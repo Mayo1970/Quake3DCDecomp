@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Q_strrchr",
+    "offset": "0x5bfbe",
+    "size": 40,
+    "hint": "Leaf between Q_isalpha and Q_strncpyz. Caller 0x4c980 loads this through 0x4ca04 and passes 47 (slash). Track the last matching byte. Check the special case for a zero search byte. No pool loads."
+  },
+  {
+    "name": "strlen",
+    "offset": "0xa77bc",
+    "size": 16,
+    "hint": "Runtime candidate. Count nonzero bytes with a postincrement pointer. Look at the two adjacent library functions. Verify call sites before naming it."
+  },
+  {
+    "name": "Q_strncpyz",
+    "offset": "0x5bfe6",
+    "size": 60,
+    "hint": "Research first. Trace the error string at file offset 0xdef4c and the call through the pool at 0x5c134. Requires relocation support and pool ownership before matching."
+  },
+  {
+    "name": "Dreamcast entry",
+    "offset": "0x459d6",
+    "size": 28,
+    "hint": "Research first. Check the startup indirect call through 0x108490. Identify the callees from pool loads and dc/dc_init.c references. Ends in a tail jump."
+  }
+]

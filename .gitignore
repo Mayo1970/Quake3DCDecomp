@@ -1,0 +1,22 @@
+# Local inputs and all generated material
+/input/*
+!/input/README.txt
+/orig/
+/build/
+/local/
+/.venv/
+__pycache__/
+*.py[cod]
+*.[cC][hH][dD]
+*.[gG][dD][iI]
+*.[bB][iI][nN]
+*.[rR][aA][wW]
+*.[iI][sS][oO]
+*.[zZ][iI][pP]
+*.[lL][iI][bB]
+*.[eE][xX][eE]
+*.obj
+*.o
+.DS_Store
+
+/dist/
