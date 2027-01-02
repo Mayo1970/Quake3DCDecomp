@@ -280,80 +280,80 @@ typedef struct {
     int cvarFlags;
 } cvarTable_t;
 
-cvar_t *g_8c316948;
-cvar_t *g_8c31694c;
+cvar_t *g_gametype;
+cvar_t *g_cheats;
 cvar_t *g_maxclients;
 cvar_t *g_maxGameClients;
 cvar_t *g_restarted;
-cvar_t *g_8c31695c;
-cvar_t *g_8c316960;
-cvar_t *g_8c316964;
-cvar_t *g_8c316968;
-cvar_t *g_8c31696c;
-cvar_t *g_8c316970;
+cvar_t *g_dmflags;
+cvar_t *g_fraglimit;
+cvar_t *g_timelimit;
+cvar_t *g_capturelimit;
+cvar_t *g_friendlyFire;
+cvar_t *g_password;
 cvar_t *g_gravity;
-cvar_t *g_8c316978;
-cvar_t *g_8c31697c;
-cvar_t *g_8c316980;
-cvar_t *g_8c316984;
-cvar_t *g_8c316988;
-cvar_t *g_8c31698c;
-cvar_t *g_8c316990;
-cvar_t *g_8c316994;
-cvar_t *g_8c316998;
-cvar_t *g_8c31699c;
+cvar_t *g_speed;
+cvar_t *g_knockback;
+cvar_t *g_quadfactor;
+cvar_t *g_forcerespawn;
+cvar_t *g_inactivity;
+cvar_t *g_debugMove;
+cvar_t *g_debugAlloc;
+cvar_t *g_debugDamage;
+cvar_t *g_weaponRespawn;
+cvar_t *g_synchronousClients;
 cvar_t *g_motd;
-cvar_t *g_8c3169a4;
-cvar_t *g_8c3169a8;
-cvar_t *g_8c3169ac;
-cvar_t *g_8c3169b0;
-cvar_t *g_8c3169b4;
-cvar_t *g_8c3169b8;
-cvar_t *g_8c3169bc;
-cvar_t *g_8c3169c0;
-cvar_t *g_8c3169c4;
-cvar_t *g_8c3169c8;
-int g_8c3169cc;
+cvar_t *g_warmup;
+cvar_t *g_blood;
+cvar_t *g_allowVote;
+cvar_t *g_spSkill;
+cvar_t *g_spScores1;
+cvar_t *g_spScores2;
+cvar_t *g_spScores3;
+cvar_t *g_spScores4;
+cvar_t *g_spScores5;
+cvar_t *g_spAwards;
+int g_warmupStarted;
 level_locals_t level;
 gentity_t g_entities[MAX_GENTITIES];
 gclient_t g_clients[MAX_CLIENTS];
 
 cvarTable_t gameCvarTable[] = {
-    {&g_8c31694c, "cl_cheats", "", 0},
+    {&g_cheats, "cl_cheats", "", 0},
     {NULL, "gamename", "baseq3", 0x44},
     {&g_restarted, "g_restarted", "0", 0x40},
     {NULL, "sv_mapname", "", 0x44},
-    {&g_8c316948, "g_gametype", "0", 0x24},
+    {&g_gametype, "g_gametype", "0", 0x24},
     {&g_maxclients, "sv_maxclients", "4", 0x24},
     {&g_maxGameClients, "g_maxGameClients", "0", 0x24},
-    {&g_8c31695c, "dmflags", "0", 0x4},
-    {&g_8c316960, "fraglimit", "20", 0x404},
-    {&g_8c316964, "timelimit", "0", 0x404},
-    {&g_8c316968, "capturelimit", "8", 0x404},
-    {&g_8c31699c, "g_syncronousClients", "0", 0x8},
-    {&g_8c31696c, "g_friendlyFire", "0", 0},
-    {&g_8c316984, "g_forcerespawn", "5", 0},
-    {&g_8c3169a4, "g_warmup", "20", 0},
-    {&g_8c316970, "g_password", "", 0x2},
-    {&g_8c316978, "g_speed", "320", 0},
+    {&g_dmflags, "dmflags", "0", 0x4},
+    {&g_fraglimit, "fraglimit", "20", 0x404},
+    {&g_timelimit, "timelimit", "0", 0x404},
+    {&g_capturelimit, "capturelimit", "8", 0x404},
+    {&g_synchronousClients, "g_syncronousClients", "0", 0x8},
+    {&g_friendlyFire, "g_friendlyFire", "0", 0},
+    {&g_forcerespawn, "g_forcerespawn", "5", 0},
+    {&g_warmup, "g_warmup", "20", 0},
+    {&g_password, "g_password", "", 0x2},
+    {&g_speed, "g_speed", "320", 0},
     {&g_gravity, "g_gravity", "800", 0},
-    {&g_8c31697c, "g_knockback", "1000", 0},
-    {&g_8c316980, "g_quadfactor", "3", 0},
-    {&g_8c316998, "g_weaponrespawn", "5", 0},
-    {&g_8c316988, "g_inactivity", "0", 0},
-    {&g_8c31698c, "g_debugMove", "0", 0},
-    {&g_8c316994, "g_debugDamage", "0", 0},
-    {&g_8c316990, "g_debugAlloc", "0", 0},
+    {&g_knockback, "g_knockback", "1000", 0},
+    {&g_quadfactor, "g_quadfactor", "3", 0},
+    {&g_weaponRespawn, "g_weaponrespawn", "5", 0},
+    {&g_inactivity, "g_inactivity", "0", 0},
+    {&g_debugMove, "g_debugMove", "0", 0},
+    {&g_debugDamage, "g_debugDamage", "0", 0},
+    {&g_debugAlloc, "g_debugAlloc", "0", 0},
     {&g_motd, "g_motd", "", 0},
-    {&g_8c3169a8, "com_blood", "1", 0},
-    {&g_8c3169ac, "g_allowVote", "1", 0},
-    {&g_8c3169b0, "g_spSkill", "2", 0},
-    {&g_8c3169b4, "g_spScores1", "", 0},
-    {&g_8c3169b8, "g_spScores2", "", 0},
-    {&g_8c3169bc, "g_spScores3", "", 0},
-    {&g_8c3169c0, "g_spScores4", "", 0},
-    {&g_8c3169c4, "g_spScores5", "", 0},
-    {&g_8c3169c8, "g_spAwards", "", 0}
+    {&g_blood, "com_blood", "1", 0},
+    {&g_allowVote, "g_allowVote", "1", 0},
+    {&g_spSkill, "g_spSkill", "2", 0},
+    {&g_spScores1, "g_spScores1", "", 0},
+    {&g_spScores2, "g_spScores2", "", 0},
+    {&g_spScores3, "g_spScores3", "", 0},
+    {&g_spScores4, "g_spScores4", "", 0},
+    {&g_spScores5, "g_spScores5", "", 0},
+    {&g_spAwards, "g_spAwards", "", 0}
 };
 
 int gameCvarTableSize = sizeof(gameCvarTable) / sizeof(gameCvarTable[0]);
@@ -686,7 +686,7 @@ void CalculateRanks(void) {
         }
     }
     qsort(level.sortedClients, level.numConnectedClients, sizeof(level.sortedClients[0]), SortRanks);
-    if (g_8c316948->integer >= GT_TEAM) {
+    if (g_gametype->integer >= GT_TEAM) {
         for (i = 0; i < level.numConnectedClients; i++) {
             cl = &level.clients[level.sortedClients[i]];
             if (level.teamScores[TEAM_RED] == level.teamScores[TEAM_BLUE]) {
@@ -711,12 +711,12 @@ void CalculateRanks(void) {
                 level.clients[level.sortedClients[i]].ps.persistant[PERS_RANK] = rank | RANK_TIED_FLAG;
             }
             score = newScore;
-            if (g_8c316948->integer == GT_SINGLE_PLAYER && level.numPlayingClients == 1) {
+            if (g_gametype->integer == GT_SINGLE_PLAYER && level.numPlayingClients == 1) {
                 level.clients[level.sortedClients[i]].ps.persistant[PERS_RANK] = rank | RANK_TIED_FLAG;
             }
         }
     }
-    if (g_8c316948->integer >= GT_TEAM) {
+    if (g_gametype->integer >= GT_TEAM) {
         SV_SetConfigstring(CS_SCORES1, va("%i", level.teamScores[TEAM_RED]));
         SV_SetConfigstring(CS_SCORES2, va("%i", level.teamScores[TEAM_BLUE]));
     } else {
@@ -791,7 +791,7 @@ void BeginIntermission(void) {
 
     if (level.intermissiontime)
         return;
-    if (g_8c316948->integer == GT_TOURNAMENT)
+    if (g_gametype->integer == GT_TOURNAMENT)
         AdjustTournamentScores();
     level.intermissiontime = level.time;
     FindIntermissionPoint();
@@ -812,7 +812,7 @@ void ExitLevel(void) {
     int i;
     char *nextmap;
 
-    if (g_8c316948->integer == GT_TOURNAMENT) {
+    if (g_gametype->integer == GT_TOURNAMENT) {
         if (!level.restarted) {
             RemoveTournamentLoser();
             Cbuf_AddText("map_restart\n");
@@ -854,7 +854,7 @@ void CheckIntermissionExit(void) {
     gclient_t *cl;
     int readyMask;
 
-    if (g_8c316948->integer == GT_SINGLE_PLAYER)
+    if (g_gametype->integer == GT_SINGLE_PLAYER)
         return;
     ready = 0;
     notReady = 0;
@@ -904,7 +904,7 @@ qboolean ScoreIsTied(void) {
 
     if (level.numPlayingClients < 2)
         return qfalse;
-    if (g_8c316948->integer >= GT_TEAM) {
+    if (g_gametype->integer >= GT_TEAM) {
         return level.teamScores[TEAM_RED] == level.teamScores[TEAM_BLUE];
     }
     a = level.clients[level.sortedClients[0]].ps.persistant[PERS_SCORE];
@@ -923,16 +923,16 @@ void CheckExitRules(void) {
     if (level.intermissionQueued) {
         if (level.time - level.intermissionQueued >= INTERMISSION_DELAY_TIME) {
             level.intermissionQueued = 0;
-            if (g_8c316948->integer == GT_SINGLE_PLAYER) {
+            if (g_gametype->integer == GT_SINGLE_PLAYER) {
                 UpdateTournamentInfo();
             }
             BeginIntermission();
         }
         return;
     }
-    if (g_8c316964->integer && !level.warmupTime) {
-        if (level.time - level.startTime >= g_8c316964->integer * 60000) {
-            if (g_8c316948->integer != GT_CTF && ScoreIsTied())
+    if (g_timelimit->integer && !level.warmupTime) {
+        if (level.time - level.startTime >= g_timelimit->integer * 60000) {
+            if (g_gametype->integer != GT_CTF && ScoreIsTied())
                 return;
             SV_GameSendServerCommand(-1, "print \"Timelimit hit.\n\"");
             LogExit();
@@ -941,13 +941,13 @@ void CheckExitRules(void) {
     }
     if (level.numPlayingClients < 2)
         return;
-    if (g_8c316948->integer != GT_CTF && g_8c316960->integer) {
-        if (level.teamScores[TEAM_RED] >= g_8c316960->integer) {
+    if (g_gametype->integer != GT_CTF && g_fraglimit->integer) {
+        if (level.teamScores[TEAM_RED] >= g_fraglimit->integer) {
             SV_GameSendServerCommand(-1, "print \"Red hit the fraglimit.\n\"");
             LogExit();
             return;
         }
-        if (level.teamScores[TEAM_BLUE] >= g_8c316960->integer) {
+        if (level.teamScores[TEAM_BLUE] >= g_fraglimit->integer) {
             SV_GameSendServerCommand(-1, "print \"Blue hit the fraglimit.\n\"");
             LogExit();
             return;
@@ -958,20 +958,20 @@ void CheckExitRules(void) {
                 continue;
             if (cl->sess.sessionTeam != TEAM_FREE)
                 continue;
-            if (cl->ps.persistant[PERS_SCORE] >= g_8c316960->integer) {
+            if (cl->ps.persistant[PERS_SCORE] >= g_fraglimit->integer) {
                 LogExit();
                 SV_GameSendServerCommand(-1, va("print \"%s^7 hit the fraglimit.\n\"", cl->pers.netname));
                 return;
             }
         }
     }
-    if (g_8c316948->integer == GT_CTF && g_8c316968->integer) {
-        if (level.teamScores[TEAM_RED] >= g_8c316968->integer) {
+    if (g_gametype->integer == GT_CTF && g_capturelimit->integer) {
+        if (level.teamScores[TEAM_RED] >= g_capturelimit->integer) {
             SV_GameSendServerCommand(-1, "print \"Red hit the capturelimit.\n\"");
             LogExit();
             return;
         }
-        if (level.teamScores[TEAM_BLUE] >= g_8c316968->integer) {
+        if (level.teamScores[TEAM_BLUE] >= g_capturelimit->integer) {
             SV_GameSendServerCommand(-1, "print \"Blue hit the capturelimit.\n\"");
             LogExit();
             return;
@@ -980,7 +980,7 @@ void CheckExitRules(void) {
 }
 
 void CheckTournament(void) {
-    if (g_8c316948->integer != GT_TOURNAMENT)
+    if (g_gametype->integer != GT_TOURNAMENT)
         return;
     if (level.numConnectedClients == 0)
         return;
@@ -995,7 +995,7 @@ void CheckTournament(void) {
         }
         return;
     }
-    if (level.warmupTime != -1 && !g_8c3169cc) {
+    if (level.warmupTime != -1 && !g_warmupStarted) {
         SV_SetConfigstring(CS_WARMUP, va("%i", level.warmupTime = -1));
         return;
     }
@@ -1003,13 +1003,13 @@ void CheckTournament(void) {
         return;
     if (level.warmupTime == -1) {
         if (level.numPlayingClients == 2) {
-            if (g_8c3169a4->integer) {
-                level.warmupTime = level.time + g_8c3169a4->integer * 1000;
+            if (g_warmup->integer) {
+                level.warmupTime = level.time + g_warmup->integer * 1000;
             } else {
                 level.warmupTime = 0;
             }
             SV_SetConfigstring(CS_WARMUP, va("%i", level.warmupTime));
-            g_8c3169cc = 1;
+            g_warmupStarted = 1;
         }
         return;
     }

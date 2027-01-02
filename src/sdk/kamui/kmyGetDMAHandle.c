@@ -35,7 +35,7 @@ typedef struct {
     KmyDMAHandle ring2[32];
 } KmyDMAState;
 
-extern KmyDMAState g_8c549460;
+extern KmyDMAState kmyDMAGlobal;
 
 void kmyZeroMemory(void *p, KMDWORD size);
 
@@ -45,7 +45,7 @@ KmyDMAHandle *kmyGetDMAHANDLE(KMDWORD type)
     KmyDMAHandle *p;
     KMDWORD n;
 
-    g = &g_8c549460;
+    g = &kmyDMAGlobal;
     p = 0;
     if (g->nest == 0) {
         g->imask = get_imask();

@@ -1,35 +1,35 @@
 /* Kamui2 kmySetPassDepth (0xba284): sets the pass size and depth, recomputes the pass buffer bounds,
-   then copies four words of g_8c52aab0 into the pass's regs. */
+   then copies four words of kmyDisplayExtension into the pass's regs. */
 typedef struct {
-    unsigned long x0;
-    unsigned long x4;
-    unsigned long x8;
-    unsigned long xc;
-    unsigned long x10;
-    unsigned long x14;
-    unsigned long x18;
-    unsigned long x1c;
-    unsigned long x20;
-    unsigned long x24;
+    unsigned long base;
+    unsigned long size;
+    unsigned long isp_base;
+    unsigned long table;
+    unsigned long ol_base;
+    unsigned long isp_limit;
+    unsigned long ol_limit;
+    unsigned long next_opb;
+    unsigned long tile_clip;
+    unsigned long bg_base;
 } KmPassBuf;
 
 typedef struct {
-    unsigned long x0;
-    unsigned long x4;
-    unsigned long x8;
-    unsigned long xc;
-    unsigned long x10;
-    unsigned long x14;
-    unsigned long x18;
+    unsigned long id;
+    unsigned long write_ctrl;
+    unsigned long bg_tag;
+    unsigned long bg_depth;
+    unsigned long write_stride;
+    unsigned long clip_x;
+    unsigned long clip_y;
 } KmPassRegs;
 
 typedef struct {
     unsigned long x0;
-    unsigned long x4;
-    unsigned long x8;
-    unsigned long xc;
-    unsigned long x10;
-    unsigned long x14;
+    unsigned long w;
+    unsigned long h;
+    unsigned long npass;
+    unsigned long index;
+    unsigned long callback;
     KmPassBuf buf;
     unsigned long x40;
     char pad44[0x88 - 0x44];
@@ -37,9 +37,9 @@ typedef struct {
 } KmPass;
 
 typedef struct {
-    unsigned long x0, x4, x8, xc, x10, x14, x18, x1c, x20, x24;
+    unsigned long mode, format, set, clip_x, clip_y, burst, read_size, write_stride, read_ctrl, write_ctrl;
     char pad28[0x1d8 - 0x28];
-    unsigned long x1d8;
+    unsigned long device_flags;
 } KmDev;
 
 typedef struct {
@@ -47,8 +47,8 @@ typedef struct {
     unsigned long used;
 } KmPool;
 
-extern volatile KmDev g_8c52aab0;
-extern volatile KmPool g_8c52ad68;
+extern volatile KmDev kmyDisplayExtension;
+extern volatile KmPool kmyTAExtension;
 
 int kmyiCheckNativeHandle(KmPass *p);
 
@@ -62,23 +62,23 @@ int kmySetPassDepth(KmPass *p, unsigned long w, unsigned long h, unsigned long n
     if (kmyiCheckNativeHandle(p) == 0) {
         return 0xeeee;
     }
-    pool = &g_8c52ad68;
+    pool = &kmyTAExtension;
     q = p;
     b = &q->buf;
     r = q->regs;
-    q->xc = n;
-    q->x4 = w;
-    q->x8 = h;
-    q->buf.x20 = ((h - 1) << 16) | (w - 1);
-    b->x8 = b->x0;
-    b->xc = b->x0 + b->x4 - q->x4 * q->x8 * q->xc * 24;
-    if (g_8c52aab0.x1d8 & 0x80) {
-        b->xc -= 24;
+    q->npass = n;
+    q->w = w;
+    q->h = h;
+    q->buf.tile_clip = ((h - 1) << 16) | (w - 1);
+    b->isp_base = b->base;
+    b->table = b->base + b->size - q->w * q->h * q->npass * 24;
+    if (kmyDisplayExtension.device_flags & 0x80) {
+        b->table -= 24;
     }
-    b->x24 = b->xc - 256;
-    r->x14 = g_8c52aab0.xc;
-    r->x18 = g_8c52aab0.x10;
-    r->x10 = g_8c52aab0.x1c;
-    r->x4 = g_8c52aab0.x24;
+    b->bg_base = b->table - 256;
+    r->clip_x = kmyDisplayExtension.clip_x;
+    r->clip_y = kmyDisplayExtension.clip_y;
+    r->write_stride = kmyDisplayExtension.write_stride;
+    r->write_ctrl = kmyDisplayExtension.write_ctrl;
     return 0;
 }

@@ -1,4 +1,4 @@
-/* cl_keys.c; DC key states are per local player, in g_8c232be0.locals[]; localMap gives each
+/* cl_keys.c; DC key states are per local player, in cls.locals[]; localMap gives each
    controller's player. Stick movement becomes key events only while keyCatchers is nonzero. */
 #ifdef __GNUC__
 /* Host build only: CL_KeyEvent keeps an unused buffer to match the original's stack frame. */
@@ -35,28 +35,28 @@ typedef struct {
 } qkey_t;
 
 typedef struct {
-    int unknown0;
+    int localNum;
     int state;
     char pad8[8];
     qkey_t keys[MAX_KEYS];
     int anykeydown;
     int capslock;
     int numlock;
-    int unknown3100;
-    int unknown3104;
-    int unknown3108;
-    int unknown3112;
-    int unknown3116;
-    int unknown3120;
-    int unknown3124;
-    int unknown3128;
-    int unknown3132;
-    int unknown3136;
-    int unknown3140;
-    int unknown3144;
-    int unknown3148;
-    int unknown3152;
-    int unknown3156;
+    int in_left;
+    int in_right;
+    int in_forward;
+    int in_back;
+    int in_lookup;
+    int in_lookdown;
+    int in_moveleft;
+    int in_moveright;
+    int in_strafe;
+    int in_speed;
+    int in_up;
+    int in_down;
+    int in_attack;
+    int in_use;
+    int in_gesture;
     int joyx;
     int joyy;
     int menux;
@@ -71,9 +71,9 @@ typedef struct {
 
 typedef struct {
     int keyCatchers;
-    int unknown4;
+    int activeLocal;
     char pad8[2240];
-    int unknown2248;
+    int localServer;
     int demoplaying;
     char pad2256[0x9e77c - 2256];
     int localMap[4];
@@ -86,18 +86,18 @@ typedef struct {
     int keynum;
 } keyname_t;
 
-extern clientStatic_t g_8c232be0;
-extern void (*g_8c100cb0[])(int localNum, int down);
+extern clientStatic_t cls;
+extern void (*keyBindingFuncs[])(int localNum, int down);
 
 unsigned long strlen(const char *s);
 int Q_stricmp(const char *a, const char *b);
-void fn_8c04d660(void);
-qboolean fn_8c06cb44(void);
-void fn_8c0a9b70(int local, int key);
-void fn_8c0aaa94(int local, int key);
-void fn_8c0aada8(int local);
-void fn_8c0ae618(int local, int ch, int key);
-void fn_8c0aea14(int a, int b);
+void CL_DemoCompleted(void);
+qboolean Cbuf_IsEmpty(void);
+void Message_Key(int local, int key);
+void Console_Key(int local, int key);
+void Con_ToggleConsole_f(int local);
+void UI_KeyEvent(int local, int ch, int key);
+void UI_SetActiveMenu(int a, int b);
 
 keyname_t keynames[] = {
     {"TAB", 9},
@@ -192,11 +192,11 @@ int numpadKeys[][2] = {
     {165, 55}, {166, 56}, {167, 57}, {168, 52}, {169, 53}, {170, 54}, {171, 49}, {172, 50}, {173, 51}, {174, 174}, {175, 48}, {176, 46}, {47, 47}, {45, 45}, {43, 43}, {180, 180}, {42, 42}
 };
 
-int fn_8c04c2d0(int localNum, int keynum) {
+int Key_IsDown(int localNum, int keynum) {
     if (keynum < 0 || keynum >= MAX_KEYS) {
         return 0;
     }
-    return g_8c232be0.locals[localNum].keys[keynum].down;
+    return cls.locals[localNum].keys[keynum].down;
 }
 
 int Key_StringToKeynum(char *str) {
@@ -247,16 +247,16 @@ void Key_SetBinding(int localNum, int keynum, int binding) {
     if (keynum == -1) {
         return;
     }
-    key = &g_8c232be0.locals[localNum].keys[keynum];
+    key = &cls.locals[localNum].keys[keynum];
     key->binding = binding;
-    key->func = g_8c100cb0[binding];
+    key->func = keyBindingFuncs[binding];
 }
 
 int Key_GetBinding(int localNum, int keynum) {
     if (keynum == -1) {
         return 0;
     }
-    return g_8c232be0.locals[localNum].keys[keynum].binding;
+    return cls.locals[localNum].keys[keynum].binding;
 }
 
 void CL_KeyEvent(int controller, int key, int down);
@@ -265,7 +265,7 @@ void Key_ClearStates(void) {
     int i, k;
     localClient_t *lc;
 
-    for (lc = g_8c232be0.locals, i = 0; i < 4; i++, lc++) {
+    for (lc = cls.locals, i = 0; i < 4; i++, lc++) {
         for (k = 0; k < MAX_KEYS; k++) {
             if (lc->keys[k].down) {
                 /* Original bug: i is a local player, but CL_KeyEvent takes a controller. */
@@ -275,27 +275,27 @@ void Key_ClearStates(void) {
         lc->anykeydown = 0;
         lc->capslock = 0;
         lc->numlock = 0;
-        lc->unknown3100 = 0;
-        lc->unknown3104 = 0;
-        lc->unknown3108 = 0;
-        lc->unknown3112 = 0;
-        lc->unknown3116 = 0;
-        lc->unknown3120 = 0;
-        lc->unknown3124 = 0;
-        lc->unknown3128 = 0;
-        lc->unknown3132 = 0;
-        lc->unknown3136 = 0;
-        lc->unknown3140 = 0;
-        lc->unknown3144 = 0;
-        lc->unknown3148 = 0;
-        lc->unknown3152 = 0;
+        lc->in_left = 0;
+        lc->in_right = 0;
+        lc->in_forward = 0;
+        lc->in_back = 0;
+        lc->in_lookup = 0;
+        lc->in_lookdown = 0;
+        lc->in_moveleft = 0;
+        lc->in_moveright = 0;
+        lc->in_strafe = 0;
+        lc->in_speed = 0;
+        lc->in_up = 0;
+        lc->in_down = 0;
+        lc->in_attack = 0;
+        lc->in_use = 0;
         lc->joyx = 0;
         lc->joyy = 0;
     }
 }
 
-void fn_8c04c520(int controller, int localNum) {
-    g_8c232be0.localMap[controller] = localNum;
+void Key_SetLocalNum(int controller, int localNum) {
+    cls.localMap[controller] = localNum;
 }
 
 void CL_KeyEvent(int controller, int key, int down) {
@@ -306,20 +306,20 @@ void CL_KeyEvent(int controller, int key, int down) {
     void (*func)(int localNum, int down);
     char unused[128];
 
-    if (g_8c232be0.demoplaying && down && g_8c232be0.locals[0].state == CA_ACTIVE) {
-        fn_8c04d660();
+    if (cls.demoplaying && down && cls.locals[0].state == CA_ACTIVE) {
+        CL_DemoCompleted();
         return;
     }
 
-    localNum = g_8c232be0.localMap[controller];
+    localNum = cls.localMap[controller];
     if (localNum < 0) {
         return;
     }
-    lc = &g_8c232be0.locals[localNum];
+    lc = &cls.locals[localNum];
 
     if (down) {
         if (key >= 198 && key <= 203) {
-            if (g_8c232be0.keyCatchers) {
+            if (cls.keyCatchers) {
                 if (down < 63 || lc->keys[key].down) {
                     return;
                 }
@@ -346,7 +346,7 @@ void CL_KeyEvent(int controller, int key, int down) {
         }
 
         if (key == '`' || key == 160) {
-            fn_8c0aada8(localNum);
+            Con_ToggleConsole_f(localNum);
             return;
         }
     } else {
@@ -365,7 +365,7 @@ void CL_KeyEvent(int controller, int key, int down) {
         return;
     }
 
-    if (g_8c232be0.keyCatchers) {
+    if (cls.keyCatchers) {
         if (key >= 33 && key <= 126) {
             if (key >= 'a' && key <= 'z') {
                 shift = (lc->keys[K_SHIFT].down > 0) ^
@@ -380,18 +380,18 @@ void CL_KeyEvent(int controller, int key, int down) {
             ch = key;
         }
 
-        if (g_8c232be0.keyCatchers & KEYCATCH_CONSOLE) {
-            fn_8c0aaa94(localNum, ch);
-        } else if (g_8c232be0.keyCatchers & KEYCATCH_UI) {
-            fn_8c0ae618(localNum, ch, key);
-        } else if (g_8c232be0.keyCatchers & KEYCATCH_MESSAGE) {
-            fn_8c0a9b70(localNum, ch);
+        if (cls.keyCatchers & KEYCATCH_CONSOLE) {
+            Console_Key(localNum, ch);
+        } else if (cls.keyCatchers & KEYCATCH_UI) {
+            UI_KeyEvent(localNum, ch, key);
+        } else if (cls.keyCatchers & KEYCATCH_MESSAGE) {
+            Message_Key(localNum, ch);
         }
     } else if (lc->state == CA_ACTIVE) {
         if (key == K_ESCAPE || key == K_DC_START) {
-            if (fn_8c06cb44()) {
-                g_8c232be0.unknown4 = localNum;
-                fn_8c0aea14(2, 1 << localNum);
+            if (Cbuf_IsEmpty()) {
+                cls.activeLocal = localNum;
+                UI_SetActiveMenu(2, 1 << localNum);
             }
         } else {
             func = lc->keys[key].func;
@@ -406,13 +406,13 @@ void CL_JoystickEvent(int controller, int dx, int dy) {
     int localNum;
     localClient_t *lc;
 
-    localNum = g_8c232be0.localMap[controller];
+    localNum = cls.localMap[controller];
     if (localNum < 0) {
         return;
     }
-    lc = &g_8c232be0.locals[localNum];
+    lc = &cls.locals[localNum];
 
-    if (!g_8c232be0.keyCatchers) {
+    if (!cls.keyCatchers) {
         lc->joyx += dx;
         lc->joyy += dy;
     } else {

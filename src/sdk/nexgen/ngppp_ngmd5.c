@@ -20,12 +20,12 @@ void *memset(void *s, int c, unsigned long n);
 #define S3(w, x, y, z, data, s) (w += F3(x, y, z) + data, ROT(w, s), w += x)
 #define S4(w, x, y, z, data, s) (w += F4(x, y, z) + data, ROT(w, s), w += x)
 
-static UINT32 fn_8c0ddd6c(unsigned char *p)
+static UINT32 NG_MD5GetLE32(unsigned char *p)
 {
     return (((((UINT32)p[3] << 8) | p[2]) << 8 | p[1]) << 8) | p[0];
 }
 
-static void fn_8c0ddd8e(UINT32 v, unsigned char *p)
+static void NG_MD5PutLE32(UINT32 v, unsigned char *p)
 {
     p[0] = (unsigned char)v;
     p[1] = (unsigned char)(v >> 8);
@@ -33,7 +33,7 @@ static void fn_8c0ddd8e(UINT32 v, unsigned char *p)
     p[3] = (unsigned char)(v >> 24);
 }
 
-static void fn_8c0ddf24(UINT32 *state, unsigned char *block);
+static void NG_MD5Transform(UINT32 *state, unsigned char *block);
 
 void ngMD5Init(MD5_CTX *ctx)
 {
@@ -64,13 +64,13 @@ void ngMD5Update(MD5_CTX *ctx, unsigned char *buf, unsigned long len)
             return;
         }
         memcpy(p, buf, t);
-        fn_8c0ddf24(ctx->state, ctx->buffer);
+        NG_MD5Transform(ctx->state, ctx->buffer);
         buf += t;
         len -= t;
     }
     while (len >= 64) {
         memcpy(ctx->buffer, buf, 64);
-        fn_8c0ddf24(ctx->state, ctx->buffer);
+        NG_MD5Transform(ctx->state, ctx->buffer);
         buf += 64;
         len -= 64;
     }
@@ -88,29 +88,29 @@ void ngMD5Final(unsigned char *digest, MD5_CTX *ctx)
     count = 64 - 1 - count;
     if (count < 8) {
         memset(p, 0, count);
-        fn_8c0ddf24(ctx->state, ctx->buffer);
+        NG_MD5Transform(ctx->state, ctx->buffer);
         memset(ctx->buffer, 0, 56);
     } else {
         memset(p, 0, count - 8);
     }
-    fn_8c0ddd8e(ctx->count[0], ctx->buffer + 56);
-    fn_8c0ddd8e(ctx->count[1], ctx->buffer + 60);
-    fn_8c0ddf24(ctx->state, ctx->buffer);
-    fn_8c0ddd8e(ctx->state[0], digest);
-    fn_8c0ddd8e(ctx->state[1], digest + 4);
-    fn_8c0ddd8e(ctx->state[2], digest + 8);
-    fn_8c0ddd8e(ctx->state[3], digest + 12);
+    NG_MD5PutLE32(ctx->count[0], ctx->buffer + 56);
+    NG_MD5PutLE32(ctx->count[1], ctx->buffer + 60);
+    NG_MD5Transform(ctx->state, ctx->buffer);
+    NG_MD5PutLE32(ctx->state[0], digest);
+    NG_MD5PutLE32(ctx->state[1], digest + 4);
+    NG_MD5PutLE32(ctx->state[2], digest + 8);
+    NG_MD5PutLE32(ctx->state[3], digest + 12);
     /* Clears only a pointer's worth of the context, as on the disc. */
     memset(ctx, 0, sizeof(void *));
 }
 
-static void fn_8c0ddf24(UINT32 *state, unsigned char *block)
+static void NG_MD5Transform(UINT32 *state, unsigned char *block)
 {
     UINT32 a, b, c, d, x[16];
     int i;
 
     for (i = 0; i < 16; i++) {
-        x[i] = fn_8c0ddd6c(block + 4 * i);
+        x[i] = NG_MD5GetLE32(block + 4 * i);
     }
     a = state[0];
     b = state[1];

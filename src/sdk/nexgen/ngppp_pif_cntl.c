@@ -13,15 +13,15 @@ typedef struct {
     int pad0[43];
     int flags;
     int pad176[11];
-    int f220;
-    int f224;
-    int f228;
-    int f232;
+    int pif_termmax;
+    int pif_confmax;
+    int pif_failmax;
+    int pif_restartmax;
     int pad236;
-    int f240;
-    int f244;
+    int pif_auth_user;
+    int pif_auth_secret;
     int pad248[3];
-    int f260;
+    int pif_chap_chperiod;
     int pad264[13];
     NGlcpo lcp;
     int pad328;
@@ -29,18 +29,18 @@ typedef struct {
     unsigned short pad334;
     unsigned long hisaccm;
     int pad340[10];
-    int f380;
-    int f384;
-    int f388;
-    int f392;
+    int pif_init_dns1_addr;
+    int pif_init_dns2_addr;
+    int pif_ipcp_dns1_addr;
+    int pif_ipcp_dns2_addr;
     NGipcpo ipcp;
     int pad400[4];
-    int f416;
-    char f420;
+    int pif_ipcp_vj_table;
+    char pif_ipcp_vj_tablemax;
     char pad421[7];
-    int f428;
-    int f432;
-    int f436;
+    int pif_cb_connect_f;
+    int pif_cb_disc_f;
+    int pif_cb_auth_f;
 } NGppp;
 
 extern unsigned long ngBufDataMax;
@@ -78,16 +78,16 @@ int ngPppifCntl(NGppp *u, int set, int opt, int *val)
             }
             break;
         case 775:
-            u->f220 = *val;
+            u->pif_termmax = *val;
             break;
         case 776:
-            u->f224 = *val;
+            u->pif_confmax = *val;
             break;
         case 777:
-            u->f228 = *val;
+            u->pif_failmax = *val;
             break;
         case 784:
-            u->f232 = *val;
+            u->pif_restartmax = *val;
             break;
         case 800:
             if (*val) {
@@ -175,10 +175,10 @@ int ngPppifCntl(NGppp *u, int set, int opt, int *val)
             }
             break;
         case 820:
-            u->f416 = *val;
+            u->pif_ipcp_vj_table = *val;
             break;
         case 821:
-            u->f420 = *(char *)val;
+            u->pif_ipcp_vj_tablemax = *(char *)val;
             break;
         case 822:
             if (*val) {
@@ -188,7 +188,7 @@ int ngPppifCntl(NGppp *u, int set, int opt, int *val)
             }
             break;
         case 836:
-            u->f380 = *val;
+            u->pif_init_dns1_addr = *val;
             break;
         case 823:
             if (*val) {
@@ -198,25 +198,25 @@ int ngPppifCntl(NGppp *u, int set, int opt, int *val)
             }
             break;
         case 837:
-            u->f384 = *val;
+            u->pif_init_dns2_addr = *val;
             break;
         case 809:
-            u->f260 = *val * 5;
+            u->pif_chap_chperiod = *val * 5;
             break;
         case 824:
-            u->f240 = *val;
+            u->pif_auth_user = *val;
             break;
         case 825:
-            u->f244 = *val;
+            u->pif_auth_secret = *val;
             break;
         case 833:
-            u->f436 = *val;
+            u->pif_cb_auth_f = *val;
             break;
         case 834:
-            u->f428 = *val;
+            u->pif_cb_connect_f = *val;
             break;
         case 835:
-            u->f432 = *val;
+            u->pif_cb_disc_f = *val;
             break;
         default:
             return ngIfGenCntl(u, set, opt, val);
@@ -248,22 +248,22 @@ int ngPppifCntl(NGppp *u, int set, int opt, int *val)
             *val = (io->want & 4) ? 1 : 0;
             break;
         case 820:
-            *val = u->f416;
+            *val = u->pif_ipcp_vj_table;
             break;
         case 821:
-            *(char *)val = u->f420;
+            *(char *)val = u->pif_ipcp_vj_tablemax;
             break;
         case 822:
             *val = (io->want & 0x20) ? 1 : 0;
             break;
         case 836:
-            *val = u->f388;
+            *val = u->pif_ipcp_dns1_addr;
             break;
         case 823:
             *val = (io->want & 0x40) ? 1 : 0;
             break;
         case 837:
-            *val = u->f392;
+            *val = u->pif_ipcp_dns2_addr;
             break;
         default:
             return ngIfGenCntl(u, set, opt, val);

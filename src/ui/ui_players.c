@@ -211,11 +211,11 @@ typedef struct {
 } playerInfo_t;
 
 extern gitem_t bg_itemlist[];
-extern int g_8c17d7a0[];
+extern int cgs[];
 typedef struct {
     int keyCatchers;
     int activeLocal;
-    int unknown8;
+    int pausetime;
     char servername[128];
     qboolean rendererStarted;
     qboolean uiStarted;
@@ -224,18 +224,18 @@ typedef struct {
     int frametime;
 } clientStatic_t;
 
-extern clientStatic_t g_8c232be0;
-int g_8c10c738 = 1;
-extern sfxHandle_t g_8c5259ec;
-extern int g_8c5259f0;
-extern float g_8c5259f4;
-extern int g_8c5259f8;
-extern int g_8c525a8c;
+extern clientStatic_t cls;
+int uiPlayerModelId = 1;
+extern sfxHandle_t weaponChangeSound;
+extern int dp_realtime;
+extern float jumpHeight;
+extern int uiWeaponsLoadedSession;
+extern int uiLoadCount;
 
 float _builtin_fabsf(float);
 double sin(double);
 void *memset(void *s, int c, unsigned long n);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 char *strchr(const char *s, int c);
 char *strcat(char *d, const char *s);
 char *va(char *format, ...);
@@ -253,13 +253,13 @@ qhandle_t RE_RegisterModel(const char *name, int lod);
 void RE_AddRefEntityToScene(const refEntity_t *re);
 void RE_AddDynamicLightToScene(const vec3_t org, float intensity, float r, float g, float b);
 int rand(void);
-sfxHandle_t fn_8c0507cc(const char *sample);
-void fn_8c050a88(sfxHandle_t sfx, int channel);
-int fn_8c081cd2(int mode);
+sfxHandle_t S_RegisterSound(const char *sample);
+void S_StartLocalSound(sfxHandle_t sfx, int channel);
+int RE_SetResourceTag(int mode);
 int FS_LoadZipFile(const char *name);
 void FS_UnloadZipFile(const char *name);
-qboolean fn_8c041a58(clientInfo_t *ci, const char *modelName, const char *skinName, int flags);
-qboolean fn_8c0420c2(clientInfo_t *ci);
+qboolean CG_RegisterClientModelname(clientInfo_t *ci, const char *modelName, const char *skinName, int flags);
+qboolean CG_ScanForExistingClientInfo(clientInfo_t *ci);
 
 static void UI_PlayerInfo_SetWeapon(playerInfo_t *pi, int weaponNum);
 
@@ -352,7 +352,7 @@ static void UI_LegsSequencing(playerInfo_t *pi)
 
     if (pi->legsAnimationTimer > 0) {
         if (currentAnim == LEGS_JUMP) {
-            g_8c5259f4 = JUMP_HEIGHT * sin(M_PI * (UI_TIMER_JUMP - pi->legsAnimationTimer) / UI_TIMER_JUMP);
+            jumpHeight = JUMP_HEIGHT * sin(M_PI * (UI_TIMER_JUMP - pi->legsAnimationTimer) / UI_TIMER_JUMP);
         }
         return;
     }
@@ -360,7 +360,7 @@ static void UI_LegsSequencing(playerInfo_t *pi)
     if (currentAnim == LEGS_JUMP) {
         UI_ForceLegsAnim(pi, LEGS_LAND);
         pi->legsAnimationTimer = UI_TIMER_LAND;
-        g_8c5259f4 = 0;
+        jumpHeight = 0;
         return;
     }
 
@@ -433,12 +433,12 @@ static void UI_RunLerpFrame(playerInfo_t *ci, lerpFrame_t *lf, int newAnimation)
         UI_SetLerpFrameAnimation(ci, lf, newAnimation);
     }
 
-    if (g_8c5259f0 >= lf->frameTime) {
+    if (dp_realtime >= lf->frameTime) {
         lf->oldFrame = lf->frame;
         lf->oldFrameTime = lf->frameTime;
 
         anim = lf->animation;
-        if (g_8c5259f0 < lf->animationTime) {
+        if (dp_realtime < lf->animationTime) {
             lf->frameTime = lf->animationTime;
         } else {
             lf->frameTime = lf->oldFrameTime + anim->frameLerp;
@@ -451,33 +451,33 @@ static void UI_RunLerpFrame(playerInfo_t *ci, lerpFrame_t *lf, int newAnimation)
                 f += anim->numFrames - anim->loopFrames;
             } else {
                 f = anim->numFrames - 1;
-                lf->frameTime = g_8c5259f0;
+                lf->frameTime = dp_realtime;
             }
         }
         lf->frame = anim->firstFrame + f;
-        if (g_8c5259f0 > lf->frameTime) {
-            lf->frameTime = g_8c5259f0;
+        if (dp_realtime > lf->frameTime) {
+            lf->frameTime = dp_realtime;
         }
     }
 
-    if (lf->frameTime > g_8c5259f0 + 200) {
-        lf->frameTime = g_8c5259f0;
+    if (lf->frameTime > dp_realtime + 200) {
+        lf->frameTime = dp_realtime;
     }
 
-    if (lf->oldFrameTime > g_8c5259f0) {
-        lf->oldFrameTime = g_8c5259f0;
+    if (lf->oldFrameTime > dp_realtime) {
+        lf->oldFrameTime = dp_realtime;
     }
     if (lf->frameTime == lf->oldFrameTime) {
         lf->backlerp = 0;
     } else {
-        lf->backlerp = 1.0 - (float)(g_8c5259f0 - lf->oldFrameTime) / (lf->frameTime - lf->oldFrameTime);
+        lf->backlerp = 1.0 - (float)(dp_realtime - lf->oldFrameTime) / (lf->frameTime - lf->oldFrameTime);
     }
 }
 
 static void UI_PlayerAnimation(playerInfo_t *pi, int *legsOld, int *legs, float *legsBackLerp,
                                int *torsoOld, int *torso, float *torsoBackLerp)
 {
-    pi->legsAnimationTimer -= g_8c232be0.frametime;
+    pi->legsAnimationTimer -= cls.frametime;
     if (pi->legsAnimationTimer < 0) {
         pi->legsAnimationTimer = 0;
     }
@@ -493,7 +493,7 @@ static void UI_PlayerAnimation(playerInfo_t *pi, int *legsOld, int *legs, float 
     *legs = pi->legs.frame;
     *legsBackLerp = pi->legs.backlerp;
 
-    pi->torsoAnimationTimer -= g_8c232be0.frametime;
+    pi->torsoAnimationTimer -= cls.frametime;
     if (pi->torsoAnimationTimer < 0) {
         pi->torsoAnimationTimer = 0;
     }
@@ -535,14 +535,14 @@ static void UI_SwingAngles(float destination, float swingTolerance, float clampT
     }
 
     if (swing >= 0) {
-        move = g_8c232be0.frametime * scale * speed;
+        move = cls.frametime * scale * speed;
         if (move >= swing) {
             move = swing;
             *swinging = qfalse;
         }
         *angle = AngleMod(*angle + move);
     } else if (swing < 0) {
-        move = g_8c232be0.frametime * scale * -speed;
+        move = cls.frametime * scale * -speed;
         if (move <= swing) {
             move = swing;
             *swinging = qfalse;
@@ -647,7 +647,7 @@ float UI_MachinegunSpinAngle(playerInfo_t *pi)
     float speed;
     int torsoAnim;
 
-    delta = g_8c5259f0 - pi->barrelTime;
+    delta = dp_realtime - pi->barrelTime;
     if (pi->barrelSpinning) {
         angle = pi->barrelAngle + delta * SPIN_SPEED;
     } else {
@@ -664,7 +664,7 @@ float UI_MachinegunSpinAngle(playerInfo_t *pi)
         torsoAnim = TORSO_ATTACK;
     }
     if (pi->barrelSpinning == !(torsoAnim == TORSO_ATTACK)) {
-        pi->barrelTime = g_8c5259f0;
+        pi->barrelTime = dp_realtime;
         pi->barrelAngle = AngleMod(angle);
         pi->barrelSpinning = !!(torsoAnim == TORSO_ATTACK);
     }
@@ -697,14 +697,14 @@ qboolean UI_RegisterClientModelname(playerInfo_t *pi, const char *modelSkinName)
     }
 
     memset(&ci, 0, sizeof(ci));
-    if (g_8c232be0.cgameStarted) {
+    if (cls.cgameStarted) {
         Q_strncpyz(ci.modelName, modelName, sizeof(ci.modelName));
         Q_strncpyz(ci.skinName, skinName, sizeof(ci.skinName));
-        ok = fn_8c0420c2(&ci);
+        ok = CG_ScanForExistingClientInfo(&ci);
     } else {
-        g_8c17d7a0[0] = 0;
-        g_8c17d7a0[7] = 0;
-        ok = fn_8c041a58(&ci, modelName, skinName, 0);
+        cgs[0] = 0;
+        cgs[7] = 0;
+        ok = CG_RegisterClientModelname(&ci, modelName, skinName, 0);
     }
     if (!ok) {
         return qfalse;
@@ -719,7 +719,7 @@ qboolean UI_RegisterClientModelname(playerInfo_t *pi, const char *modelSkinName)
     pi->sounds[0] = ci.sounds[MAX_CUSTOM_SOUNDS - 1];
     pi->sounds[1] = ci.announceSound;
     pi->sounds[2] = ci.winsSound;
-    fn_8c055d78(pi->animations, ci.animations, sizeof(pi->animations));
+    Com_Memcpy(pi->animations, ci.animations, sizeof(pi->animations));
     return qtrue;
 }
 
@@ -835,7 +835,7 @@ void UI_PlayerInfo_SetModel(playerInfo_t *pi, const char *model)
     pi->lastWeapon = WP_NONE;
     pi->pendingWeapon = -1;
     pi->newModel = qtrue;
-    p = &g_8c10c738;
+    p = &uiPlayerModelId;
     /* Redundant copies: reusing model keeps the id in r5, as on the disc. */
     model = (const char *)(long)*p;
     pi->id = (int)(long)model;
@@ -859,7 +859,7 @@ void UI_PlayerInfo_SetInfo(playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_t
     if (pi->newModel) {
         pi->newModel = qfalse;
 
-        g_8c5259f4 = 0;
+        jumpHeight = 0;
         pi->pendingLegsAnim = 0;
         UI_ForceLegsAnim(pi, legsAnim);
         pi->legs.yawAngle = pi->viewAngles[YAW];
@@ -882,7 +882,7 @@ void UI_PlayerInfo_SetInfo(playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_t
         pi->weaponTimer = 0;
     } else if (weaponNumber != WP_NONE) {
         pi->pendingWeapon = weaponNumber;
-        pi->weaponTimer = g_8c5259f0 + UI_TIMER_WEAPON_DELAY;
+        pi->weaponTimer = dp_realtime + UI_TIMER_WEAPON_DELAY;
     }
     weaponNum = pi->lastWeapon;
     pi->weapon = weaponNum;
@@ -892,7 +892,7 @@ void UI_PlayerInfo_SetInfo(playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_t
         pi->weapon = pi->currentWeapon = WP_NONE;
         UI_PlayerInfo_SetWeapon(pi, pi->weapon);
 
-        g_8c5259f4 = 0;
+        jumpHeight = 0;
         pi->pendingLegsAnim = 0;
         UI_ForceLegsAnim(pi, legsAnim);
 
@@ -906,7 +906,7 @@ void UI_PlayerInfo_SetInfo(playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_t
     if (legsAnim != LEGS_JUMP && (currentAnim == LEGS_JUMP || currentAnim == LEGS_LAND)) {
         pi->pendingLegsAnim = legsAnim;
     } else if (legsAnim != currentAnim) {
-        g_8c5259f4 = 0;
+        jumpHeight = 0;
         pi->pendingLegsAnim = 0;
         UI_ForceLegsAnim(pi, legsAnim);
     }
@@ -925,7 +925,7 @@ void UI_PlayerInfo_SetInfo(playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_t
         } else {
             torsoAnim = TORSO_ATTACK;
         }
-        pi->muzzleFlashTime = g_8c5259f0 + UI_TIMER_MUZZLE_FLASH;
+        pi->muzzleFlashTime = dp_realtime + UI_TIMER_MUZZLE_FLASH;
     }
 
     currentAnim = pi->torsoAnim & ~ANIM_TOGGLEBIT;
@@ -942,34 +942,34 @@ void UI_PlayerInfo_SetInfo(playerInfo_t *pi, int legsAnim, int torsoAnim, vec3_t
 
 /* Loads the weapon models from machinegun to BFG and the weapon-change sound once per UI session, so the player
    previews do not stall. */
-qboolean fn_8c0ac804(void)
+qboolean UI_PrecacheWeapons(void)
 {
     playerInfo_t pi;
     int mode;
     int i;
 
-    if (g_8c5259f8 == g_8c525a8c) {
+    if (uiWeaponsLoadedSession == uiLoadCount) {
         return qfalse;
     }
     memset(&pi, 0, sizeof(pi));
-    mode = fn_8c081cd2(3);
+    mode = RE_SetResourceTag(3);
     FS_LoadZipFile("models/weapons2/weapons.zip");
     for (i = WP_MACHINEGUN; i <= WP_BFG; i++) {
         UI_PlayerInfo_SetWeapon(&pi, i);
     }
-    g_8c5259ec = fn_8c0507cc("sound/weapons/change.adp");
+    weaponChangeSound = S_RegisterSound("sound/weapons/change.adp");
     FS_UnloadZipFile("models/weapons2/weapons.zip");
-    fn_8c081cd2(mode);
-    g_8c5259f8 = g_8c525a8c;
+    RE_SetResourceTag(mode);
+    uiWeaponsLoadedSession = uiLoadCount;
     return qtrue;
 }
 
-int fn_8c0ac882(int next)
+int UI_PlayerModelId(int next)
 {
     if (next) {
-        g_8c10c738++;
+        uiPlayerModelId++;
     }
-    return g_8c10c738;
+    return uiPlayerModelId;
 }
 
 void UI_DrawPlayer(playerInfo_t *pi)
@@ -987,13 +987,13 @@ void UI_DrawPlayer(playerInfo_t *pi)
         return;
     }
 
-    if (pi->pendingWeapon != -1 && g_8c5259f0 > pi->weaponTimer) {
+    if (pi->pendingWeapon != -1 && dp_realtime > pi->weaponTimer) {
         pi->weapon = pi->pendingWeapon;
         pi->lastWeapon = pi->pendingWeapon;
         pi->pendingWeapon = -1;
         pi->weaponTimer = 0;
         if (pi->currentWeapon != pi->weapon && !pi->chat) {
-            fn_8c050a88(g_8c5259ec, 0);
+            S_StartLocalSound(weaponChangeSound, 0);
         }
     }
 
@@ -1070,7 +1070,7 @@ void UI_DrawPlayer(playerInfo_t *pi)
         RE_AddRefEntityToScene(&barrel);
     }
 
-    if (g_8c5259f0 <= pi->muzzleFlashTime) {
+    if (dp_realtime <= pi->muzzleFlashTime) {
         if (pi->flashModel) {
             memset(&flash, 0, sizeof(flash));
             flash.hModel = pi->flashModel;

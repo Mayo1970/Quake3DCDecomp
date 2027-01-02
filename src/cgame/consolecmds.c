@@ -29,11 +29,11 @@ typedef struct {
     void (*function)(void);
 } consoleCommand_t;
 
-extern cgs_t g_8c17d7a0;
-extern clientStatic_t g_8c232be0;
+extern cgs_t cgs;
+extern clientStatic_t cls;
 
-int fn_8c03fb5a(void);
-int fn_8c03fb72(void);
+int CG_CrosshairPlayer(void);
+int CG_LastAttacker(void);
 void Cmd_ArgvBuffer(int arg, char *buffer, int bufferLength);
 void Cmd_ArgsBuffer(char *buffer, int bufferLength);
 char *Cmd_Argv(int arg);
@@ -41,7 +41,7 @@ int atoi(const char *s);
 char *va(char *format, ...);
 void Cbuf_AddText(const char *text);
 void Com_sprintf(char *dest, int size, const char *fmt, ...);
-void fn_8c04d614(localClient_t *client, const char *cmd);
+void CL_AddReliableCommand(localClient_t *client, const char *cmd);
 void Com_Printf(const char *fmt, ...);
 void Cmd_AddCommand(const char *cmd, void (*function)(void));
 
@@ -50,7 +50,7 @@ void CG_TargetCommand_f(void)
     int targetNum;
     char test[4];
 
-    targetNum = fn_8c03fb5a();
+    targetNum = CG_CrosshairPlayer();
     if (!targetNum) {
         return;
     }
@@ -66,7 +66,7 @@ void CG_TellTarget_f(void)
     char message[128];
     int i, local;
 
-    clientNum = fn_8c03fb5a();
+    clientNum = CG_CrosshairPlayer();
     if (clientNum == -1) {
         return;
     }
@@ -75,12 +75,12 @@ void CG_TellTarget_f(void)
     Com_sprintf(command, 128, "tell %i %s", clientNum, message);
     local = 0;
     for (i = 0; i < MAX_SPLIT; i++) {
-        if (g_8c232be0.local[i].state == CA_ACTIVE) {
+        if (cls.local[i].state == CA_ACTIVE) {
             local = i;
             break;
         }
     }
-    fn_8c04d614(&g_8c232be0.local[local], command);
+    CL_AddReliableCommand(&cls.local[local], command);
 }
 
 void CG_TellAttacker_f(void)
@@ -90,7 +90,7 @@ void CG_TellAttacker_f(void)
     char message[128];
     int i, local;
 
-    clientNum = fn_8c03fb72();
+    clientNum = CG_LastAttacker();
     if (clientNum == -1) {
         return;
     }
@@ -99,12 +99,12 @@ void CG_TellAttacker_f(void)
     Com_sprintf(command, 128, "tell %i %s", clientNum, message);
     local = 0;
     for (i = 0; i < MAX_SPLIT; i++) {
-        if (g_8c232be0.local[i].state == CA_ACTIVE) {
+        if (cls.local[i].state == CA_ACTIVE) {
             local = i;
             break;
         }
     }
-    fn_8c04d614(&g_8c232be0.local[local], command);
+    CL_AddReliableCommand(&cls.local[local], command);
 }
 
 void CG_Who_f(void)
@@ -113,8 +113,8 @@ void CG_Who_f(void)
     char *name;
 
     for (i = 0; i < MAX_SPLIT; i++) {
-        if (g_8c17d7a0.clientinfo[i].infoValid) {
-            name = g_8c17d7a0.clientinfo[i].name;
+        if (cgs.clientinfo[i].infoValid) {
+            name = cgs.clientinfo[i].name;
         } else {
             name = "";
         }
@@ -143,12 +143,12 @@ void CG_SayTo_f(void)
     Com_sprintf(command, 128, "tell %i %s", clientNum, message);
     local = 0;
     for (i = 0; i < MAX_SPLIT; i++) {
-        if (g_8c232be0.local[i].state == CA_ACTIVE) {
+        if (cls.local[i].state == CA_ACTIVE) {
             local = i;
             break;
         }
     }
-    fn_8c04d614(&g_8c232be0.local[local], command);
+    CL_AddReliableCommand(&cls.local[local], command);
 }
 
 consoleCommand_t commands[] = {

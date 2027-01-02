@@ -1,6 +1,6 @@
 /* DC LAN link: NexGen Ethernet/PPPoE setup and the LAN connect state machines. */
 #ifdef __GNUC__
-/* Host build only: -Wpedantic warns where g_8c0ea354 casts functions to void *. */
+/* Host build only: -Wpedantic warns where lanStackConfig casts functions to void *. */
 #pragma GCC diagnostic ignored "-Wpedantic"
 #endif
 #define NULL ((void *)0)
@@ -23,7 +23,7 @@ typedef struct {
     void *arg;
 } ngCfgEnt_t;
 
-int fn_8c057fb0(void);
+int Sys_Milliseconds(void);
 void Com_Printf(const char *fmt, ...);
 void Com_Error(int level, const char *fmt, ...);
 void Com_sprintf(char *dest, int size, const char *fmt, ...);
@@ -51,14 +51,14 @@ int ngDhcpcStart(ngIfnet_t *ifp);
 int ngDnsInit(const char *domain, unsigned int dns1, unsigned int dns2);
 int ETD_Init(void);
 int ETD_Finish(void);
-int fn_8c0520e6(const char *s, unsigned int *out);
-int fn_8c052222(int port);
-void fn_8c052638(void);
-void fn_8c051750(int event);
+int NET_ParseIP(const char *s, unsigned int *out);
+int NET_IPSocket(int port);
+void NET_Disconnect(void);
+void LAN_DhcpEvent(int event);
 
-void *fn_8c0521cc(unsigned int size);
-extern char g_8c2e1328[];
-extern char g_8c2e17c8[];
+void *NG_Alloc(unsigned int size);
+extern char netSocketTable[];
+extern char netTcpTable[];
 extern char ngProto_TCP[];
 extern char ngProto_UDP[];
 extern char ngProto_RAWIP[];
@@ -69,85 +69,85 @@ extern char ngProto_DHCPC[];
 extern char ngProto_PPP[];
 extern char ngProto_PPPOE[];
 extern char ngNetDrv_PPPOE[];
-extern int g_8c101028;
-extern int g_8c2e130c;
-extern int g_8c2e1310;
-extern cvar_t *g_8c2e1314;
-extern int g_8c2e1e68;
-extern unsigned int g_8c2e1e6c;
-extern unsigned int g_8c2e1e70;
-extern unsigned int g_8c2e1e74;
-extern unsigned int g_8c2e1e78;
-extern unsigned int g_8c2e1e7c;
-extern char g_8c2e1e80[32];
-extern char g_8c2e1ea0[16];
+extern int ip_socket;
+extern int netError;
+extern int netState;
+extern cvar_t *net_whoami;
+extern int netStateTime;
+extern unsigned int netLocalAddr;
+extern unsigned int netLocalMask;
+extern unsigned int netGateway;
+extern unsigned int netDns1;
+extern unsigned int netDns2;
+extern char netPppUser[32];
+extern char netPppPass[16];
 
-char g_8c2e0be4[88];
-unsigned int g_8c2e0c3c[2];
-unsigned int g_8c2e0c44;
-unsigned int g_8c2e0c48;
-int g_8c2e0c4c;
-unsigned int g_8c2e0c50;
+char lanDhcpMem[88];
+unsigned int lanDhcpDns[2];
+unsigned int lanPppDns1;
+unsigned int lanPppDns2;
+int lanDhcpPop3;
+unsigned int lanDhcpRouter;
 char g_8c2e0c54[64];
-unsigned int g_8c2e0c94;
-unsigned int g_8c2e0c98;
-int g_8c2e0c9c;
-char g_8c2e0ca0[236];
-ngIfnet_t *g_8c2e0d8c;
-ngIfnet_t *g_8c2e0d90;
-char g_8c2e0d94[1100];
-char g_8c2e11e0[280];
-int g_8c2e12f8;
+unsigned int lanDhcpTimeout;
+unsigned int lanPppoeTimeout;
+int lanLinkMode;
+char lanEthMem[236];
+ngIfnet_t *lanIface;
+ngIfnet_t *lanPppoeIface;
+char lanPppoeMem[1100];
+char lanArpTable[280];
+int lanDhcpStatus;
 int g_8c2e12fc;
-int g_8c2e1300;
-int g_8c2e1304;
-int g_8c2e1308;
+int lanDhcpState;
+int lanLinkStage;
+int lanPppoeState;
 
-ngCfgEnt_t g_8c100ff0[] = {
-    { 0x446, &g_8c2e0c4c },
-    { 0x806, g_8c2e0c3c },
-    { 0x403, &g_8c2e0c50 },
+ngCfgEnt_t lanDhcpOptions[] = {
+    { 0x446, &lanDhcpPop3 },
+    { 0x806, lanDhcpDns },
+    { 0x403, &lanDhcpRouter },
     { 0xff, NULL }
 };
-unsigned int g_8c101010 = 0;
-unsigned int g_8c101014 = 0;
+unsigned int lanDhcpStartTime = 0;
+unsigned int lanPppoeStartTime = 0;
 
-const ngCfgEnt_t g_8c0ea354[] = {
+const ngCfgEnt_t lanStackConfig[] = {
     { 0xfe00, (void *)0x20 },
-    { 0xfe03, (void *)fn_8c0521cc },
+    { 0xfe03, (void *)NG_Alloc },
     { 0xfe01, (void *)0x2c },
     { 0xfe02, (void *)0x5fb },
     { 0xfe04, (void *)8 },
     { 0xfe05, (void *)8 },
-    { 0xfe06, g_8c2e1328 },
+    { 0xfe06, netSocketTable },
     { 0xfe09, (void *)0xbebc2 },
     { 0xff01, ngProto_TCP },
     { 0x420, (void *)8 },
-    { 0x421, g_8c2e17c8 },
+    { 0x421, netTcpTable },
     { 0xff01, ngProto_UDP },
     { 0xff01, ngProto_RAWIP },
     { 0xff01, ngProto_IP },
     { 0xff01, ngProto_ARP },
     { 0x280, (void *)10 },
-    { 0x281, g_8c2e11e0 },
+    { 0x281, lanArpTable },
     { 0x284, (void *)600 },
-    { 0xff02, g_8c2e0ca0 },
+    { 0xff02, lanEthMem },
     { 0xff04, ngNetDrv_DCLAN },
     { 0x100, "eth0" },
     { 0x10c, NULL },
     { 0xff01, ngProto_DHCPC },
-    { 0x502, g_8c2e0be4 },
-    { 0x504, g_8c2e0ca0 },
+    { 0x502, lanDhcpMem },
+    { 0x504, lanEthMem },
     { 0x505, NULL },
-    { 0x513, (void *)fn_8c051750 },
-    { 0x512, g_8c100ff0 },
+    { 0x513, (void *)LAN_DhcpEvent },
+    { 0x512, lanDhcpOptions },
     { 0xff01, ngProto_PPP },
     { 0xff01, ngProto_PPPOE },
-    { 0xff05, g_8c2e0d94 },
+    { 0xff05, lanPppoeMem },
     { 0xff04, ngNetDrv_PPPOE },
     { 0x100, "pppoe" },
     { 0x102, (void *)6 },
-    { 0x350, g_8c2e0ca0 },
+    { 0x350, lanEthMem },
     { 0x352, (void *)5 },
     { 0x353, (void *)25 },
     { 0x302, NULL },
@@ -155,8 +155,8 @@ const ngCfgEnt_t g_8c0ea354[] = {
     { 0x304, NULL },
     { 0x327, (void *)-1 },
     { 0x328, (void *)-1 },
-    { 0x338, g_8c2e1e80 },
-    { 0x339, g_8c2e1ea0 },
+    { 0x338, netPppUser },
+    { 0x339, netPppPass },
     { 0x331, (void *)-1 },
     { 0x332, (void *)-1 },
     { 0x336, (void *)-1 },
@@ -165,115 +165,115 @@ const ngCfgEnt_t g_8c0ea354[] = {
     { 0xffff, NULL }
 };
 
-void fn_8c051708(void)
+void LAN_SeedDhcp(void)
 {
     unsigned int *seed;
     unsigned int addr[2];
     unsigned int *p;
 
     p = addr;
-    ngIfGetOption(g_8c2e0d8c, 0x200, &p);
+    ngIfGetOption(lanIface, 0x200, &p);
     *(seed = &addr[0]) ^= addr[1];
-    *seed ^= fn_8c057fb0();
-    ngDhcpcSetOption(g_8c2e0d8c, 0x514, p);
+    *seed ^= Sys_Milliseconds();
+    ngDhcpcSetOption(lanIface, 0x514, p);
 }
 
 
-void fn_8c051750(int event)
+void LAN_DhcpEvent(int event)
 {
     switch (event) {
     case 0:
-        g_8c2e12f8 = 8;
+        lanDhcpStatus = 8;
         break;
     case 1:
-        g_8c2e12f8 = 0;
+        lanDhcpStatus = 0;
         break;
     }
 }
 
-#pragma inline(fn_8c05176e, fn_8c051774, fn_8c051788)
-void fn_8c05176e(int mode)
+#pragma inline(LAN_SetLinkMode, LAN_SetTimeout, LAN_GetTimeout)
+void LAN_SetLinkMode(int mode)
 {
-    g_8c2e0c9c = mode;
+    lanLinkMode = mode;
 }
 
-void fn_8c051774(int which, unsigned int ms)
+void LAN_SetTimeout(int which, unsigned int ms)
 {
     if (which == 1) {
-        g_8c2e0c94 = ms;
+        lanDhcpTimeout = ms;
     } else {
-        g_8c2e0c98 = ms;
+        lanPppoeTimeout = ms;
     }
 }
 
-unsigned int fn_8c051788(int which)
+unsigned int LAN_GetTimeout(int which)
 {
     if (which == 1) {
-        return g_8c2e0c94;
+        return lanDhcpTimeout;
     } else {
-        return g_8c2e0c98;
+        return lanPppoeTimeout;
     }
 }
 
-int fn_8c051844(void);
-int fn_8c051894(void);
-int fn_8c0519a6(void);
+int LAN_SetStaticAddress(void);
+int LAN_RunDhcp(void);
+int LAN_RunPppoe(void);
 
-int fn_8c05179c(void)
+int LAN_RunLink(void)
 {
     int ret;
 
-    switch (g_8c2e1304) {
+    switch (lanLinkStage) {
     case 1:
-        if ((ret = fn_8c051844()) >= 0) {
-            g_8c2e1304 = 1;
+        if ((ret = LAN_SetStaticAddress()) >= 0) {
+            lanLinkStage = 1;
             return ret;
         }
-        g_8c2e1304++;
+        lanLinkStage++;
         break;
     case 2:
-        ret = fn_8c051894();
+        ret = LAN_RunDhcp();
         switch (ret) {
         case 0:
-            g_8c2e1304 = 1;
+            lanLinkStage = 1;
             return ret;
         case 2:
             return 2;
         case -3:
-            g_8c2e1304++;
+            lanLinkStage++;
             break;
         }
         break;
     case 3:
-        ret = fn_8c0519a6();
+        ret = LAN_RunPppoe();
         switch (ret) {
         case 0:
-            g_8c2e1304 = 1;
+            lanLinkStage = 1;
             return ret;
         case 2:
             return 2;
         case -13:
-            g_8c2e1304++;
+            lanLinkStage++;
             break;
         }
         break;
     case 4:
-        g_8c2e1304 = 1;
+        lanLinkStage = 1;
         return 4;
     }
 }
 
-int fn_8c051844(void)
+int LAN_SetStaticAddress(void)
 {
     int ret;
 
-    if (g_8c2e1e6c) {
-        if (ngIfSetAddr(g_8c2e0d8c, g_8c2e1e6c, g_8c2e1e70)) {
+    if (netLocalAddr) {
+        if (ngIfSetAddr(lanIface, netLocalAddr, netLocalMask)) {
             return -10;
         }
-        ret = ngRouteDefault(g_8c2e1e74);
-        if (g_8c2e1e78) {
-            ngDnsInit("", g_8c2e1e78, g_8c2e1e7c);
+        ret = ngRouteDefault(netGateway);
+        if (netDns1) {
+            ngDnsInit("", netDns1, netDns2);
         }
     } else {
         ret = -7;
@@ -281,48 +281,48 @@ int fn_8c051844(void)
     return ret;
 }
 
-int fn_8c051894(void)
+int LAN_RunDhcp(void)
 {
     int ret;
 
     ret = 0;
-    switch (g_8c2e1300) {
+    switch (lanDhcpState) {
     case 1:
-        ngDhcpcStart(g_8c2e0d8c);
-        fn_8c05176e(1);
-        g_8c101010 = fn_8c057fb0();
+        ngDhcpcStart(lanIface);
+        LAN_SetLinkMode(1);
+        lanDhcpStartTime = Sys_Milliseconds();
         ret = 1;
-        g_8c2e1300++;
+        lanDhcpState++;
         break;
     case 2:
         ret = 2;
-        ngIfGetOption(g_8c2e0d8c, 0x103, &g_8c2e1e6c);
-        if (fn_8c057fb0() - g_8c101010 >= fn_8c051788(1)) {
-            ngDhcpcRelease(g_8c2e0d8c);
-            g_8c2e1300 = 1;
+        ngIfGetOption(lanIface, 0x103, &netLocalAddr);
+        if (Sys_Milliseconds() - lanDhcpStartTime >= LAN_GetTimeout(1)) {
+            ngDhcpcRelease(lanIface);
+            lanDhcpState = 1;
             return -3;
         }
-        if (*(int *)&g_8c2e1e6c) {
-            g_8c2e1300++;
+        if (*(int *)&netLocalAddr) {
+            lanDhcpState++;
         }
         break;
     case 3:
-        ngRouteDefault(g_8c2e0c50);
-        g_8c2e1e6c = g_8c2e0d8c->addr;
-        g_8c2e1e70 = g_8c2e0d8c->netmask;
-        g_8c2e1e74 = g_8c2e0c50;
-        g_8c2e1e78 = g_8c2e0c3c[0];
-        g_8c2e1e7c = g_8c2e0c3c[1];
-        if (g_8c2e1e78) {
-            ngDnsInit("", g_8c2e1e78, g_8c2e1e7c);
+        ngRouteDefault(lanDhcpRouter);
+        netLocalAddr = lanIface->addr;
+        netLocalMask = lanIface->netmask;
+        netGateway = lanDhcpRouter;
+        netDns1 = lanDhcpDns[0];
+        netDns2 = lanDhcpDns[1];
+        if (netDns1) {
+            ngDnsInit("", netDns1, netDns2);
         }
-        g_8c2e1300 = 1;
+        lanDhcpState = 1;
         return 0;
     }
     return ret;
 }
 
-int fn_8c0519a6(void)
+int LAN_RunPppoe(void)
 {
     int xt;
     int ret;
@@ -331,77 +331,77 @@ int fn_8c0519a6(void)
     unsigned int *dns2;
 
     ret = 0;
-    switch (g_8c2e1308) {
+    switch (lanPppoeState) {
     case 1:
-        g_8c2e0d90 = ngIfGetPtr("pppoe");
-        ngIfOpen(g_8c2e0d90);
+        lanPppoeIface = ngIfGetPtr("pppoe");
+        ngIfOpen(lanPppoeIface);
         ret = 1;
-        rc = ngPppoeStart(g_8c2e0d90);
-        g_8c101014 = fn_8c057fb0();
-        fn_8c05176e(2);
+        rc = ngPppoeStart(lanPppoeIface);
+        lanPppoeStartTime = Sys_Milliseconds();
+        LAN_SetLinkMode(2);
         if (rc == 0) {
-            g_8c2e1308++;
+            lanPppoeState++;
         } else {
             return -11;
         }
         break;
     case 2:
-        rc = xt = ngPppoeGetState(g_8c2e0d90);
+        rc = xt = ngPppoeGetState(lanPppoeIface);
         ret = 2;
-        if (fn_8c057fb0() - g_8c101014 >= fn_8c051788(2)) {
-            ngPppoeStop(g_8c2e0d90);
-            g_8c2e1308 = 1;
+        if (Sys_Milliseconds() - lanPppoeStartTime >= LAN_GetTimeout(2)) {
+            ngPppoeStop(lanPppoeIface);
+            lanPppoeState = 1;
             return -13;
         }
         if (rc == -26) {
-            ngPppoeStop(g_8c2e0d90);
-            g_8c2e1308 = 1;
+            ngPppoeStop(lanPppoeIface);
+            lanPppoeState = 1;
             return -12;
         } else if (xt == 16) {
-            ngPppStart(g_8c2e0d90);
-            g_8c2e1308++;
+            ngPppStart(lanPppoeIface);
+            lanPppoeState++;
         }
         break;
     case 3:
         ret = 3;
-        rc = ngPppGetState(g_8c2e0d90);
+        rc = ngPppGetState(lanPppoeIface);
         if (rc == 1) {
-            ngPppStop(g_8c2e0d90);
-            ngPppoeStop(g_8c2e0d90);
-            g_8c2e1308 = 1;
+            ngPppStop(lanPppoeIface);
+            ngPppoeStop(lanPppoeIface);
+            lanPppoeState = 1;
             ret = -14;
         } else if (rc == 0x100) {
-            g_8c2e1308++;
+            lanPppoeState++;
         }
         break;
     case 4:
-        ngIfGetOption(g_8c2e0d90, 0x344, dns1 = &g_8c2e0c44);
-        ngIfGetOption(g_8c2e0d90, 0x345, dns2 = &g_8c2e0c48);
-        g_8c2e1e6c = g_8c2e0d90->addr;
-        g_8c2e1e70 = g_8c2e0d90->netmask;
-        g_8c2e1e78 = *dns1;
-        g_8c2e1e7c = *dns2;
+        ngIfGetOption(lanPppoeIface, 0x344, dns1 = &lanPppDns1);
+        ngIfGetOption(lanPppoeIface, 0x345, dns2 = &lanPppDns2);
+        netLocalAddr = lanPppoeIface->addr;
+        netLocalMask = lanPppoeIface->netmask;
+        netDns1 = *dns1;
+        netDns2 = *dns2;
         ret = 0;
-        if (g_8c2e1e78) {
-            ngDnsInit("", g_8c2e1e78, g_8c2e1e7c);
+        if (netDns1) {
+            ngDnsInit("", netDns1, netDns2);
         }
-        g_8c2e1308 = 5;
+        lanPppoeState = 5;
         break;
     case 5:
-        g_8c101014 = fn_8c057fb0();
-        ngPppStop(g_8c2e0d90);
-        g_8c2e1308 = 6;
+        lanPppoeStartTime = Sys_Milliseconds();
+        ngPppStop(lanPppoeIface);
+        lanPppoeState = 6;
         ret = 6;
         break;
     case 6:
-        if (fn_8c057fb0() - g_8c101014 >= 3000) {
-            g_8c2e1308 = 1;
+        if (Sys_Milliseconds() - lanPppoeStartTime >= 3000) {
+            lanPppoeState = 1;
             ret = -13;
-        } else if (ngPppGetState(g_8c2e0d90) != 1) {
+        } else if (ngPppGetState(lanPppoeIface) != 1) {
             ret = 6;
         } else {
-            ngPppoeStop(g_8c2e0d90);
-            g_8c2e1308 = 1;
+            ngPppoeStop(lanPppoeIface);
+            lanPppoeState = 1;
             ret = 0;
         }
         break;
@@ -409,68 +409,68 @@ int fn_8c0519a6(void)
     return ret;
 }
 
-void fn_8c051be8(void)
+void LAN_RunConnection(void)
 {
     int rc;
     unsigned int ip[1];
     unsigned char b[4];
 
-    switch (g_8c2e1310) {
+    switch (netState) {
     case 1:
-        g_8c2e1e68 = fn_8c057fb0();
-        g_8c2e1310 = 2;
+        netStateTime = Sys_Milliseconds();
+        netState = 2;
         break;
     case 2:
-        g_8c2e1e68 = fn_8c057fb0();
-        g_8c2e1310 = 4;
+        netStateTime = Sys_Milliseconds();
+        netState = 4;
         break;
     case 4:
-        rc = fn_8c05179c();
+        rc = LAN_RunLink();
         if (rc == 0) {
-            g_8c2e1e68 = fn_8c057fb0();
-            g_8c2e1310 = 5;
+            netStateTime = Sys_Milliseconds();
+            netState = 5;
         } else if (rc == 2 || rc == 2 || rc == 3 || rc == -3 || rc == -13 || rc == -14) {
         } else if (rc == 4) {
-            g_8c2e130c = 9;
-            fn_8c052638();
+            netError = 9;
+            NET_Disconnect();
         }
         break;
     case 5:
-        if (g_8c101028 == -1) {
-            g_8c101028 = fn_8c052222(27960);
-            if (g_8c101028 == -1) {
-                g_8c2e130c = 2;
-                fn_8c052638();
+        if (ip_socket == -1) {
+            ip_socket = NET_IPSocket(27960);
+            if (ip_socket == -1) {
+                netError = 2;
+                NET_Disconnect();
                 break;
             }
-            ip[0] = g_8c2e1e6c;
+            ip[0] = netLocalAddr;
             *(unsigned int *)b = ip[0];
             Cvar_Set("net_whoami", va("%d.%d.%d.%d", b[0], b[1], b[2], b[3]));
-            Com_Printf("Connected As %s\n", g_8c2e1314->string);
+            Com_Printf("Connected As %s\n", net_whoami->string);
             Cvar_SetValue("rate", 25000);
-            if (g_8c2e1e78) {
-                g_8c2e1310 = 6;
+            if (netDns1) {
+                netState = 6;
             } else {
-                g_8c2e1310 = 8;
+                netState = 8;
             }
         }
         break;
     }
 }
 
-int fn_8c051d26(void)
+int LAN_LinkStatus(void)
 {
     int opt;
 
-    if (g_8c2e1310 < 5) {
+    if (netState < 5) {
         return -1;
     }
     opt = 0;
-    ngIfGetOption(g_8c2e0d8c, 0x107, &opt);
+    ngIfGetOption(lanIface, 0x107, &opt);
     return opt & 1;
 }
 
-int fn_8c051d58(void)
+int LAN_AdapterPresent(void)
 {
     int err;
 
@@ -483,53 +483,53 @@ int fn_8c051d58(void)
     return err == 0;
 }
 
-void fn_8c051dd8(void)
+void LAN_Disconnect(void)
 {
     int rc;
 
-    if (g_8c2e0d90) {
-        g_8c2e1308 = 5;
-        while ((rc = fn_8c0519a6()) != 0) {
+    if (lanPppoeIface) {
+        lanPppoeState = 5;
+        while ((rc = LAN_RunPppoe()) != 0) {
             ngYield();
             if (rc == -13) {
                 break;
             }
         }
-        ngIfClose(g_8c2e0d90);
-        g_8c2e0d90 = NULL;
+        ngIfClose(lanPppoeIface);
+        lanPppoeIface = NULL;
     }
-    if (g_8c2e0d8c) {
-        ngIfClose(g_8c2e0d8c);
-        g_8c2e0d8c = NULL;
+    if (lanIface) {
+        ngIfClose(lanIface);
+        lanIface = NULL;
         ngExit(0);
     }
 }
 
-void fn_8c051e58(char *cfg)
+void LAN_Connect(char *cfg)
 {
-    Com_sprintf(g_8c2e1e80, 32, "%s", cfg + 0x126);
-    Com_sprintf(g_8c2e1ea0, 16, "%s", cfg + 0x146);
-    fn_8c0520e6(cfg + 0x186, &g_8c2e1e6c);
-    fn_8c0520e6(cfg + 0x196, &g_8c2e1e70);
-    fn_8c0520e6(cfg + 0x1a6, &g_8c2e1e74);
-    fn_8c0520e6(cfg + 0x166, &g_8c2e1e78);
-    fn_8c0520e6(cfg + 0x176, &g_8c2e1e7c);
-    if (!g_8c2e1e78 && g_8c2e1e7c) {
-        g_8c2e1e78 = g_8c2e1e7c;
-        g_8c2e1e7c = 0;
+    Com_sprintf(netPppUser, 32, "%s", cfg + 0x126);
+    Com_sprintf(netPppPass, 16, "%s", cfg + 0x146);
+    NET_ParseIP(cfg + 0x186, &netLocalAddr);
+    NET_ParseIP(cfg + 0x196, &netLocalMask);
+    NET_ParseIP(cfg + 0x1a6, &netGateway);
+    NET_ParseIP(cfg + 0x166, &netDns1);
+    NET_ParseIP(cfg + 0x176, &netDns2);
+    if (!netDns1 && netDns2) {
+        netDns1 = netDns2;
+        netDns2 = 0;
     }
-    if (ngInit(g_8c0ea354)) {
+    if (ngInit(lanStackConfig)) {
         Com_Error(ERR_FATAL, "LAN_Connect: stack failure");
     }
-    g_8c2e0d8c = ngIfGetPtr("eth0");
-    if (!g_8c2e0d8c) {
+    lanIface = ngIfGetPtr("eth0");
+    if (!lanIface) {
         Com_Error(ERR_FATAL, "LAN_Connect: ngIfGetPtr failure");
     }
-    fn_8c051708();
-    fn_8c05176e(0);
-    fn_8c051774(1, 60000);
-    fn_8c051774(2, 60000);
-    g_8c2e1300 = 1;
-    g_8c2e1304 = 1;
-    g_8c2e1308 = 1;
+    LAN_SeedDhcp();
+    LAN_SetLinkMode(0);
+    LAN_SetTimeout(1, 60000);
+    LAN_SetTimeout(2, 60000);
+    lanDhcpState = 1;
+    lanLinkStage = 1;
+    lanPppoeState = 1;
 }

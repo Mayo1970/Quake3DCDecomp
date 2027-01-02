@@ -104,10 +104,9 @@ typedef struct {
     world_t *world;
 } trGlobals_t;
 
-extern trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
+extern trGlobals_t tr;
 
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 vec_t VectorNormalize(vec3_t v);
 vec_t VectorNormalize2(const vec3_t v, vec3_t out);
 void CrossProduct(const vec3_t v1, const vec3_t v2, vec3_t cross);
@@ -164,7 +163,7 @@ static void R_ChopPolyBehindPlane(int numInPoints, vec3_t inPoints[MAX_VERTS_ON_
     }
     if (!counts[1]) {
         *numOutPoints = numInPoints;
-        fn_8c055d78(outPoints, inPoints, numInPoints * sizeof(vec3_t));
+        Com_Memcpy(outPoints, inPoints, numInPoints * sizeof(vec3_t));
         return;
     }
 
@@ -282,7 +281,7 @@ void R_AddMarkFragments(int numClipPoints, vec3_t clipPoints[2][MAX_VERTS_ON_POL
     mf = fragmentBuffer + (*returnedFragments);
     mf->firstPoint = (*returnedPoints);
     mf->numPoints = numClipPoints;
-    fn_8c055d78(pointBuffer + (*returnedPoints) * 3, clipPoints[pingPong], numClipPoints * sizeof(vec3_t));
+    Com_Memcpy(pointBuffer + (*returnedPoints) * 3, clipPoints[pingPong], numClipPoints * sizeof(vec3_t));
 
     (*returnedPoints) += numClipPoints;
     (*returnedFragments)++;

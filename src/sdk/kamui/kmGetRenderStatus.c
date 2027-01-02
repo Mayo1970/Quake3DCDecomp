@@ -9,7 +9,7 @@ typedef struct {
     KMDWORD pad24[134];
 } KmQue;
 
-/* The slots after the 48 bytes of counters of the game's g_8c527fb8; invented name. */
+/* The slots after the 48 bytes of counters of the game's kmiFlowCTRLExtension; invented name. */
 extern KmQue kmy_render_queue[8];
 
 int kmGetRenderStatus(KMDWORD id)

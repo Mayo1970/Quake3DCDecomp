@@ -235,7 +235,7 @@ char *strcat(char *dest, const char *src);
 int Q_stricmp(const char *s1, const char *s2);
 int Q_stricmpn(const char *s1, const char *s2, int n);
 void Q_strncpyz(char *dest, const char *src, int destsize);
-char *fn_8c06bdd4(const char *src, int size, char *dest);
+char *Q_CleanStrCopy(const char *src, int size, char *dest);
 char *va(char *format, ...);
 void Info_Print(const char *s);
 cvar_t *Cvar_Get(const char *var_name, const char *value, int flags);
@@ -319,7 +319,7 @@ client_t *SV_GetPlayerByName( void ) {
 			return cl;
 		}
 
-		fn_8c06bdd4( cl->name, sizeof(cleanName), cleanName );
+		Q_CleanStrCopy( cl->name, sizeof(cleanName), cleanName );
 		if ( !Q_stricmp( cleanName, s ) ) {
 			return cl;
 		}

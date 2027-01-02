@@ -8,13 +8,13 @@ typedef struct {
     KmyCallback error1;
 } KmyDMAState;
 
-extern KmyDMAState g_8c549460;
+extern KmyDMAState kmyDMAGlobal;
 
 int kmySetDMAErrorCallback(int type, KmyCallback cb)
 {
     KmyDMAState *g;
 
-    g = &g_8c549460;
+    g = &kmyDMAGlobal;
     switch (type) {
     case 0:
         g->error0 = cb;

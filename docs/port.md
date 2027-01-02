@@ -177,7 +177,7 @@ Not reported yet: the disc with the network fix.
 
 ### The network crash
 
-The screen showed an address error in `fn_8c0bdf6c` (`ngip_ip_adf6c.c`, line 175). The second network interface, `pppoe`, had `0x2FF` as its pointer to the next one. These are the bytes `FF 02 00 00`, the start of an IPv6 multicast address, at the offset where `eth0` + 206 is the start of an Ethernet frame. So the LAN adapter wrote a packet over the interface objects.
+The screen showed an address error in `NG_IpInput` (`ngip_ip_adf6c.c`, line 175). The second network interface, `pppoe`, had `0x2FF` as its pointer to the next one. These are the bytes `FF 02 00 00`, the start of an IPv6 multicast address, at the offset where `eth0` + 206 is the start of an Ethernet frame. So the LAN adapter wrote a packet over the interface objects.
 
 **Cause:** an original bug, not GCC. After a send, the network stack owns the buffer and frees it. The DNS client keeps it, and a retry sends it again. Then the free list has one buffer twice, and in the end the list leads into `eth0` itself.
 
@@ -236,9 +236,9 @@ Instructions for one call in the interpreter. This is not a time: it ignores the
 | `R_CullLocalBox` | 817 | 225 |
 | `RotatePointAroundVector` | 727 | 68 |
 | `vectoangles` | 554 | 133 |
-| GL rotate, `fn_8c056d1e` | 1,145 | 109 |
-| GL translate, `fn_8c057224` | 494 | 49 |
-| GL vertices, `fn_8c057590`, 30 vertices | 1,342 | 1,243 |
+| GL rotate, `qglRotatef` | 1,145 | 109 |
+| GL translate, `qglTranslatef` | 494 | 49 |
+| GL vertices, `qglLockArraysEXT`, 30 vertices | 1,342 | 1,243 |
 | `R_SetupProjection` | 733 | 193 |
 | `RB_CalcEnvironmentTexCoords` | 2,247 | 1,403 |
 | `RB_SurfaceMesh` with two frames | 3,791 | 3,110 |
@@ -278,7 +278,7 @@ The tool checks every pinned file before and after, the sector and size of every
 | Start to `main` in the interpreter | same hardware accesses, SP, SR and FPSCR as the original |
 
 - The startup test clears only the last 16 KiB of `.bss`, and checks the start address as a value. One earlier run cleared all of it and also passed.
-- The four fixed declarations: `ETD_Finish` returns nothing but `dc_lan.c` reads a result; `ui_pause.c` calls `fn_8c0466a4` without its argument; `ng_c7604.c` does the same with `ngIfOpen`; `net_chan.c` declares `ShortSwap` with another type.
+- The four fixed declarations: `ETD_Finish` returns nothing but `dc_lan.c` reads a result; `ui_pause.c` calls `CG_ScoresDown_f` without its argument; `ng_c7604.c` does the same with `ngIfOpen`; `net_chan.c` declares `ShortSwap` with another type.
 - Three weak points came from a comparison with the Jet Set Radio port. All hardware accesses are now `volatile`. Eight NOPs follow each write to the cache register. The display code reads its interrupt flag again in each loop.
 
 ## Results of step 3
@@ -298,7 +298,7 @@ This table is from the first link. After the changes of steps 4 and 5, the file 
 
 The other 48 pairs are in network and modem code. GCC aligns character arrays to 4 bytes. No declaration covers two of these objects.
 
-`ui_select.c` calls `fn_8c0a4008` with one argument, but the function takes two. In the original, the second one is still in R5. The adapter adds it.
+`ui_select.c` calls `PlayerSetup_SetLcdIcon` with one argument, but the function takes two. In the original, the second one is still in R5. The adapter adds it.
 
 ## Results of step 2
 
@@ -325,8 +325,8 @@ The other 48 pairs are in network and modem code. GCC aligns character arrays to
 
 Four units need an exact edit because the original depends on a register that C does not mention:
 
-- `fn_8c0cb6d8.c`: `fn_8c0cc0e2` returns the result of its last call. Its caller passes that result on.
-- `dc_lan.c`: `fn_8c05179c` returns the last result, and its caller compares it.
+- `kmFlowControl.c`: `kmiFLWCTRLStartPass` returns the result of its last call. Its caller passes that result on.
+- `dc_lan.c`: `LAN_RunLink` returns the last result, and its caller compares it.
 - `ui_botselect.c`: the key handler returns nothing for another player, and its caller plays the result as a sound. The port returns 0, no sound. This is a small difference from the original.
 - `rfiber.c`: after `longjmp`, the original has the old `i` and `fiber`, so the scan starts again at the first fiber. The port sets both.
 

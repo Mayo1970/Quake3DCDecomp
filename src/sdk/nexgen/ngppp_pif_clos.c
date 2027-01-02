@@ -17,8 +17,8 @@ typedef struct NGpppif {
     char pad16[44];
     NGbufq sendq;
     char pad72[92];
-    int f164;
-    int f168;
+    int pif_state;
+    int pif_event;
 } NGpppif;
 
 extern NGbufq ngBuf_freeq;
@@ -32,8 +32,8 @@ int ngPppifClose(NGpppif *pif)
         return -26;
     }
     pif->flags &= ~0x41;
-    pif->f164 = 1;
-    pif->f168 = 0;
+    pif->pif_state = 1;
+    pif->pif_event = 0;
     for (;;) {
         m = pif->sendq.head;
         if (m) {

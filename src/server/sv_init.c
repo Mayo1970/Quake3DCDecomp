@@ -246,9 +246,9 @@ float Cvar_VariableValue(const char *var_name);
 char *Cvar_InfoString(int bit);
 void Cbuf_ExecuteText(int exec_when, const char *text);
 int FS_LoadZipFile(const char *name);
-void fn_8c0ad838(void);
-char *fn_8c0a2478(const char *mapname);
-int fn_8c04eacc(void);
+void UI_UpdateLoadingScreen(void);
+char *StartServer_NextMap(const char *mapname);
+int CL_MapLoading(void);
 void CM_LoadMap(const char *name, qboolean clientload, int *checksum);
 sharedEntity_t *SV_GentityNum(int num);
 void SV_ClearWorld(void);
@@ -420,7 +420,7 @@ void SV_SpawnServer( char *server, qboolean killBots ) {
 
 	Cvar_Set( "mapname", server );
 	if ( sv_cyclemap->integer ) {
-		Cvar_Set( "nextmap", fn_8c0a2478( server ) );
+		Cvar_Set( "nextmap", StartServer_NextMap( server ) );
 	} else {
 		Cvar_Set( "nextmap", server );
 	}
@@ -444,7 +444,7 @@ void SV_SpawnServer( char *server, qboolean killBots ) {
 		Cvar_Set( "sv_running", "1" );
 	}
 
-	svs.startTime = fn_8c04eacc();
+	svs.startTime = CL_MapLoading();
 	for ( i = 0 ; i < numBots ; i++ ) {
 		sprintf( cmd, "addbot %s %d %s %d\n", botNames[i], botSkills[i], botTeams[i], 0 );
 		Cbuf_ExecuteText( EXEC_APPEND, cmd );
@@ -473,19 +473,19 @@ void SV_SpawnServer( char *server, qboolean killBots ) {
 	Com_sprintf( zipName, sizeof( zipName ), "maps/%s/bsp.zip", server );
 	Com_sprintf( bspName, sizeof( bspName ), "maps/%s.bsp", server );
 	FS_LoadZipFile( zipName );
-	fn_8c0ad838();
+	UI_UpdateLoadingScreen();
 
 	bot_enable = Cvar_VariableValue( "bot_enable" );
 	if ( bot_enable ) {
 		Com_sprintf( zipName, sizeof( zipName ), "maps/%s/aas.zip", server );
 		FS_LoadZipFile( zipName );
-		fn_8c0ad838();
+		UI_UpdateLoadingScreen();
 		FS_LoadZipFile( "botfiles/botfiles.zip" );
-		fn_8c0ad838();
+		UI_UpdateLoadingScreen();
 	}
 
 	CM_LoadMap( bspName, qfalse, &checksum );
-	fn_8c0ad838();
+	UI_UpdateLoadingScreen();
 
 	/* set serverinfo visible name */
 	Cvar_Set( "sv_mapChecksum", va("%i",checksum) );

@@ -10,7 +10,7 @@ typedef struct NGbuf {
     struct NGbuf *prev;
     struct NGbuf *next;
     struct NGbuf *chain;
-    int f12;
+    int buf_ifnetp;
     unsigned int flags;
     unsigned char *data;
     int len;
@@ -38,13 +38,13 @@ typedef struct NGrawcb {
     int f20[12];
     int cc;
     int hiwat;
-    int f76;
-    int f80;
+    int so_rcv_lowat;
+    int so_rcv_timeo;
     NGqueue rcvq;
     int qmax;
-    int f100;
-    int f104;
-    int f108;
+    int so_snd_cc;
+    int so_snd_hiwat;
+    int so_snd_lowat;
     int f112[2];
     int proto;
     unsigned long faddr;
@@ -84,7 +84,7 @@ extern NGrawcb ngRawip_Sockq;
 typedef void (*NGfn)(void);
 
 typedef struct {
-    void *f0;
+    void *pr_next;
     char *name;
     int type;
     int protocol;
@@ -141,13 +141,13 @@ extern int ngIpOutput(NGbuf *, int);
     ngOSIntrCtl(s); \
 }
 
-void fn_8c0be73c(void)
+void NG_RawipInit(void)
 {
     ngRawip_Sockq.next = ngRawip_Sockq.prev = &ngRawip_Sockq;
     ngIpProtoTable[0] = &ngProto_RAWIP;
 }
 
-void fn_8c0be74c(NGbuf *m)
+void NG_RawipInput(NGbuf *m)
 {
     NGip *ip;
     NGrawcb *last;
@@ -180,7 +180,7 @@ void fn_8c0be74c(NGbuf *m)
     FREE(m)
 }
 
-int fn_8c0be88e(NGrawcb *so, int req, NGbuf *m, int arg, NGsin *nam)
+int NG_RawipUsrreq(NGrawcb *so, int req, NGbuf *m, int arg, NGsin *nam)
 {
     int error;
     NGifnet *ifp;
@@ -203,9 +203,9 @@ int fn_8c0be88e(NGrawcb *so, int req, NGbuf *m, int arg, NGsin *nam)
         so->rcvq.count = 0;
         so->qmax = 4;
         so->hiwat = (so->qmax << 2) * ngBufDataMax;
-        so->f76 = 1;
-        so->f104 = ngBufDataMax * 4;
-        so->f108 = 1024;
+        so->so_rcv_lowat = 1;
+        so->so_snd_hiwat = ngBufDataMax * 4;
+        so->so_snd_lowat = 1024;
         break;
     case 5:
         so->next->prev = so->prev;
@@ -268,7 +268,7 @@ int fn_8c0be88e(NGrawcb *so, int req, NGbuf *m, int arg, NGsin *nam)
             }
             if (n) {
                 n->flags = 0;
-                n->f12 = 0;
+                n->buf_ifnetp = 0;
                 n->chain = 0;
             }
             if (n == 0) {
@@ -354,5 +354,5 @@ int fn_8c0be88e(NGrawcb *so, int req, NGbuf *m, int arg, NGsin *nam)
 
 NGprotosw ngProto_RAWIP = {
     0, "RAWIP", 3, 3, 2,
-    (NGfn)fn_8c0be73c, 0, 0, (NGfn)fn_8c0be74c, 0, 0, (NGfn)fn_8c0be88e
+    (NGfn)NG_RawipInit, 0, 0, (NGfn)NG_RawipInput, 0, 0, (NGfn)NG_RawipUsrreq
 };

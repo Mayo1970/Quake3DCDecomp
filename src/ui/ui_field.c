@@ -25,25 +25,25 @@ typedef struct {
     short buffer[64];
 } field_t;
 
-extern clientStatic_t g_8c232be0;
-extern int g_8c10c734;
-extern int g_8c5259e8;
-extern int g_8c526afc;
-extern field_t g_8c522eb8;
+extern clientStatic_t cls;
+extern int fieldTextColor;
+extern int fieldInsertMode;
+extern int keyboardActive;
+extern field_t chatField;
 
 void *memset(void *s, int c, unsigned long n);
 void *memmove(void *d, const void *s, unsigned long n);
 char *strcat(char *d, const char *s);
-void *fn_8c055d78(void *dst, const void *src, int n);
-int fn_8c0af7e4(char *text, int a, int b, short *out);
-int fn_8c0af67e(font_t *font, void *text, int style);
-void fn_8c0af64c(int x, int y, int w, int h);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, void *text);
-int fn_8c04c2d0(int local, int key);
-void fn_8c0b6270(field_t *f, int a);
-void fn_8c0aea14(int key, int down);
+void *Com_Memcpy(void *dst, const void *src, int n);
+int UI2_TextToColorChars(char *text, int a, int b, short *out);
+int UI2_StringWidth(font_t *font, void *text, int style);
+void UI2_SetClipRect(int x, int y, int w, int h);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, void *text);
+int Key_IsDown(int local, int key);
+void Keyboard_Open(field_t *f, int a);
+void UI_SetActiveMenu(int key, int down);
 
-int fn_8c0ab06c(short *s)
+int MField_Length(short *s)
 {
     int i;
 
@@ -54,7 +54,7 @@ int fn_8c0ab06c(short *s)
     return i;
 }
 
-void fn_8c0ab086(field_t *f, int wide, void *text)
+void MField_SetText(field_t *f, int wide, void *text)
 {
     int len;
 
@@ -69,19 +69,19 @@ void fn_8c0ab086(field_t *f, int wide, void *text)
     }
     memset(f->buffer, 0, sizeof(f->buffer));
     if (wide) {
-        len = fn_8c0ab06c(text) + 1;
+        len = MField_Length(text) + 1;
         if (len > f->maxchars) {
             len = f->maxchars;
         }
-        fn_8c055d78(f->buffer, text, (len - 1) * 2);
+        Com_Memcpy(f->buffer, text, (len - 1) * 2);
         f->buffer[len - 1] = 0;
     } else {
-        fn_8c0af7e4(text, f->maxchars, f->flags & 0x200, f->buffer);
+        UI2_TextToColorChars(text, f->maxchars, f->flags & 0x200, f->buffer);
     }
     f->changed = 0;
 }
 
-void fn_8c0ab114(field_t *f)
+void MField_Clear(field_t *f)
 {
     f->scroll = 0;
     f->cursor = 0;
@@ -89,7 +89,7 @@ void fn_8c0ab114(field_t *f)
     memset(f->buffer, 0, sizeof(f->buffer));
 }
 
-void fn_8c0ab132(int x, int y, field_t *f, int focus)
+void MField_Draw(int x, int y, field_t *f, int focus)
 {
     short buf[64];
     int n;
@@ -105,33 +105,33 @@ void fn_8c0ab132(int x, int y, field_t *f, int focus)
         f->scroll = 0;
         f->blink = 0;
     } else if (!f->blink) {
-        f->blink = g_8c232be0.realtime + 4000;
-    } else if (f->hint && f->blink < g_8c232be0.realtime) {
+        f->blink = cls.realtime + 4000;
+    } else if (f->hint && f->blink < cls.realtime) {
         memset(buf, ' ', f->width);
         p = (char *)buf;
         p[f->width] = 0;
-        w = fn_8c0af67e(f->font, p, 2);
-        fn_8c0af64c(x, 0, w, 480);
+        w = UI2_StringWidth(f->font, p, 2);
+        UI2_SetClipRect(x, 0, w, 480);
         if (!*f->hint) {
             strcat((char *)buf, "^5PRESS ^1\x13^5 TO OPEN KEYBOARD.");
         } else {
             strcat((char *)buf, f->hint);
         }
-        w = fn_8c0af67e(f->font, buf, 514);
-        t = (g_8c232be0.realtime - f->blink) * 0.1f;
+        w = UI2_StringWidth(f->font, buf, 514);
+        t = (cls.realtime - f->blink) * 0.1f;
         if (t > w) {
             f->blink = 0;
         } else {
-            fn_8c0aef24(x - t, y, f->font, f->color, 514, buf);
+            UI2_DrawString(x - t, y, f->font, f->color, 514, buf);
         }
-        fn_8c0af64c(0, 0, 0, 0);
+        UI2_SetClipRect(0, 0, 0, 0);
         return;
     }
     n = f->width;
     if (n > f->maxchars) {
         n = f->maxchars;
     }
-    fn_8c055d78(buf, f->buffer + f->scroll, n * 2);
+    Com_Memcpy(buf, f->buffer + f->scroll, n * 2);
     buf[n] = 0;
     style = f->flags;
     if (focus) {
@@ -145,16 +145,16 @@ void fn_8c0ab132(int x, int y, field_t *f, int focus)
         style |= 0x100;
     }
     s = (char *)buf;
-    fn_8c0aef24(x, y, f->font, color, style, buf);
+    UI2_DrawString(x, y, f->font, color, style, buf);
     if (!focus) {
         return;
     }
     buf[f->cursor - f->scroll] = 0;
-    w = fn_8c0af67e(f->font, s, style);
+    w = UI2_StringWidth(f->font, s, style);
     if (style & 0x200) {
-        buf[0] = ((g_8c10c734 & ~8) << 8) | '_';
+        buf[0] = ((fieldTextColor & ~8) << 8) | '_';
         buf[1] = 0;
-        if (!g_8c5259e8) {
+        if (!fieldInsertMode) {
             buf[0] |= 0x800;
         }
         style = 0x102;
@@ -162,16 +162,16 @@ void fn_8c0ab132(int x, int y, field_t *f, int focus)
     } else {
         s[0] = '_';
         s[1] = 0;
-        if (!g_8c5259e8) {
+        if (!fieldInsertMode) {
             style = 130;
         } else {
             style = 2;
         }
     }
-    fn_8c0aef24(x + w, y + 4, f->font, color, style, s);
+    UI2_DrawString(x + w, y + 4, f->font, color, style, s);
 }
 
-int fn_8c0ab338(field_t *f, int local, int key)
+int MField_Key(field_t *f, int local, int key)
 {
     int locked;
     int len;
@@ -180,20 +180,20 @@ int fn_8c0ab338(field_t *f, int local, int key)
     locked = f->flags & 0x800;
     f->blink = 0;
     if (!locked && (key == 191 || key == 205)) {
-        if (g_8c526afc) {
+        if (keyboardActive) {
             return 0;
         }
-        if (g_8c232be0.keyCatchers & 2) {
-            fn_8c0b6270(f, 0);
-        } else if (f == &g_8c522eb8) {
-            fn_8c0aea14(13, 1);
+        if (cls.keyCatchers & 2) {
+            Keyboard_Open(f, 0);
+        } else if (f == &chatField) {
+            UI_SetActiveMenu(13, 1);
         } else {
             return 0;
         }
         return 1;
     }
-    len = fn_8c0ab06c(f->buffer);
-    ctrl = fn_8c04c2d0(local, 136);
+    len = MField_Length(f->buffer);
+    ctrl = Key_IsDown(local, 136);
     if (ctrl && key >= 'A' && key <= 'Z') {
         key += 32;
     }
@@ -205,7 +205,7 @@ int fn_8c0ab338(field_t *f, int local, int key)
         return 1;
     }
     if (!locked && (key == 138 || key == 175)) {
-        g_8c5259e8 ^= 1;
+        fieldInsertMode ^= 1;
         return 1;
     }
     if (key == 186 || key == 203 || key == 134 || key == 170 || key == 199) {
@@ -240,7 +240,7 @@ int fn_8c0ab338(field_t *f, int local, int key)
         return 1;
     }
     if (!locked && ctrl && key == 'c') {
-        fn_8c0ab114(f);
+        MField_Clear(f);
         f->changed = 1;
         return 1;
     }
@@ -256,12 +256,12 @@ int fn_8c0ab338(field_t *f, int local, int key)
         return 1;
     }
     if (!locked && key >= 149 && key <= 156) {
-        g_8c10c734 &= 8;
-        g_8c10c734 |= key - 149;
+        fieldTextColor &= 8;
+        fieldTextColor |= key - 149;
         return 1;
     }
     if (!locked && key == 157) {
-        g_8c10c734 ^= 8;
+        fieldTextColor ^= 8;
         return 1;
     }
     if (key < 32 || key > 126) {
@@ -300,7 +300,7 @@ int fn_8c0ab338(field_t *f, int local, int key)
             return 1;
         }
     }
-    if (!g_8c5259e8) {
+    if (!fieldInsertMode) {
         if (f->cursor >= f->maxchars - 1) {
             return 1;
         }
@@ -310,7 +310,7 @@ int fn_8c0ab338(field_t *f, int local, int key)
         }
         memmove(f->buffer + f->cursor + 1, f->buffer + f->cursor, (len - f->cursor + 1) * 2);
     }
-    f->buffer[f->cursor] = (g_8c10c734 << 8) | key;
+    f->buffer[f->cursor] = (fieldTextColor << 8) | key;
     f->cursor++;
     if (f->cursor - f->scroll >= f->width) {
         f->scroll++;

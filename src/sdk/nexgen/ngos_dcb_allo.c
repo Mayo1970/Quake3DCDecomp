@@ -3,12 +3,12 @@ typedef struct NGdevcb {
     struct NGdevcb *next;
     int pad;
     int unused;
-    int f16;
-    int f20;
-    int f24;
-    int f28;
-    int f32;
-    int f36;
+    int dcb_flags;
+    int dcb_sleep;
+    int dcb_vmin;
+    int dcb_vtimeo;
+    int dcb_upcall_func;
+    int dcb_upcall_data;
 } NGdevcb;
 
 typedef struct NGdevcbq {
@@ -43,12 +43,12 @@ NGdevcb *ngDevcbAlloc(void)
     if (!cb) {
         return 0;
     }
-    cb->f16 = 0;
-    cb->f20 = 0;
-    cb->f24 = 1;
-    cb->f28 = 0;
-    cb->f32 = 0;
-    cb->f36 = 0;
+    cb->dcb_flags = 0;
+    cb->dcb_sleep = 0;
+    cb->dcb_vmin = 1;
+    cb->dcb_vtimeo = 0;
+    cb->dcb_upcall_func = 0;
+    cb->dcb_upcall_data = 0;
     return cb;
 }
 

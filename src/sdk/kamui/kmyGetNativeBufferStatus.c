@@ -2,14 +2,14 @@
 typedef unsigned long KMDWORD;
 
 typedef struct {
-    KMDWORD a0;
-    KMDWORD a4;
+    KMDWORD base;
+    KMDWORD size;
     KMDWORD pad8[3];
-    KMDWORD a20;
-    KMDWORD a24;
+    KMDWORD isp_limit;
+    KMDWORD ol_limit;
     KMDWORD pad28[3];
-    KMDWORD a40;
-    KMDWORD a44;
+    KMDWORD itp_current;
+    KMDWORD opb_current;
 } KmySub;
 
 typedef struct {
@@ -32,12 +32,12 @@ int kmyGetNativeBufferStatus(KmyHandle *h, KmyBufferStatus *st)
     if (kmyiCheckNativeHandle(h) != 0) {
         s = &h->sub;
         if (st != 0) {
-            st->w[0] = s->a0;
-            st->w[1] = s->a4;
-            st->w[2] = s->a20;
-            st->w[3] = s->a24;
-            st->w[4] = s->a40;
-            st->w[5] = s->a44;
+            st->w[0] = s->base;
+            st->w[1] = s->size;
+            st->w[2] = s->isp_limit;
+            st->w[3] = s->ol_limit;
+            st->w[4] = s->itp_current;
+            st->w[5] = s->opb_current;
             ret = 0;
         }
     }

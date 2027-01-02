@@ -9,7 +9,6 @@ typedef unsigned short Uint16;
 typedef long Sint32;
 typedef unsigned long Uint32;
 
-#define pdTmrAlarm fn_8c11d59c
 
 typedef struct {
     Uint16 year;
@@ -88,15 +87,15 @@ typedef struct {
     vmuImage_t *image;
 } vmuImageSlot_t;
 
-saveData_t *g_8c2e2504;
-vmuDrive_t *g_8c2e2508;
-int g_8c2e250c;
-void *g_8c2e2510;
-void *g_8c2e2514;
-vmuImageSlot_t g_8c2e2518[MAX_IMAGES];
-int g_8c2e2ba8;
+saveData_t *vmuSaveData;
+vmuDrive_t *vmuDrives;
+int vmuFileSize;
+void *vmuWork;
+void *vmuFileImage;
+vmuImageSlot_t vmuImages[MAX_IMAGES];
+int vmuIcon;
 
-extern int g_8c1010c0[4];
+extern int maplePorts[4];
 extern int com_frameTime;
 
 Sint32 buGetDiskInfo(Sint32 drive, BUS_DISKINFO *info);
@@ -120,7 +119,7 @@ Sint32 pdLcdGetDirection(Uint32 port);
 Sint32 pdVmsLcdWrite(Uint32 port, void *data, Uint32 flag);
 
 void *memset(void *dst, int c, unsigned long n);
-void fn_8c055d78(void *dst, const void *src, unsigned long n);
+void Com_Memcpy(void *dst, const void *src, unsigned long n);
 char *_builtin_strcpy(char *dst, const char *src);
 #define strcpy _builtin_strcpy
 unsigned long strlen(const char *s);
@@ -132,33 +131,33 @@ int FS_FOpenFileRead(const char *name, int *f, int unique);
 int FS_Read(void *buf, int len, int f);
 void FS_FCloseFile(int f);
 
-void fn_8c05380e(int drive, int on);
-void *fn_8c053b6c(int handle);
-int fn_8c053a68(const char *name, int temp);
+void DC_SetVmuAlarm(int drive, int on);
+void *DC_GetVmuImage(int handle);
+int DC_RegisterVmuImage(const char *name, int temp);
 
-static int fn_8c0532e0(void)
+static int DC_VmuChecksum(void)
 {
     int save;
     int sum;
     int i;
     Uint8 *p;
 
-    save = g_8c2e2504->checksum;
-    g_8c2e2504->checksum = 0;
+    save = vmuSaveData->checksum;
+    vmuSaveData->checksum = 0;
     sum = 0;
-    p = (Uint8 *)g_8c2e2504;
+    p = (Uint8 *)vmuSaveData;
     for (i = 0; (unsigned long)i < SAVE_SIZE; i++) {
         sum += *p;
         p++;
     }
-    g_8c2e2504->checksum = save;
+    vmuSaveData->checksum = save;
     if (sum == 0 || sum == -1) {
         sum = 1;
     }
     return sum;
 }
 
-Sint32 fn_8c053322(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param)
+Sint32 DC_VmuCompleteCallback(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param)
 {
     Uint32 size;
     Sint32 err;
@@ -168,9 +167,9 @@ Sint32 fn_8c053322(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param)
     int event = op;
 
     (void)param;
-    d = &g_8c2e2508[drive];
+    d = &vmuDrives[drive];
     if (d->beeping) {
-        fn_8c05380e(drive, 0);
+        DC_SetVmuAlarm(drive, 0);
         d->beeping = 0;
     }
     switch (event) {
@@ -193,15 +192,15 @@ Sint32 fn_8c053322(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param)
             stat = 0;
         }
         d->error = stat;
-        stat = buAnalyzeBackupFileImage(&hdr, g_8c2e2514);
+        stat = buAnalyzeBackupFileImage(&hdr, vmuFileImage);
         size = SAVE_SIZE;
         if (stat == 0 && hdr.save_size == size) {
-            fn_8c055d78(g_8c2e2504, hdr.save_data, size);
+            Com_Memcpy(vmuSaveData, hdr.save_data, size);
         }
-        sum = fn_8c0532e0();
-        if (g_8c2e2504->magic != SAVE_MAGIC || g_8c2e2504->checksum != sum) {
-            memset(g_8c2e2504, 0, size);
-            g_8c2e2504->magic = SAVE_MAGIC;
+        sum = DC_VmuChecksum();
+        if (vmuSaveData->magic != SAVE_MAGIC || vmuSaveData->checksum != sum) {
+            memset(vmuSaveData, 0, size);
+            vmuSaveData->magic = SAVE_MAGIC;
         }
         break;
     default:
@@ -213,11 +212,11 @@ Sint32 fn_8c053322(Sint32 drive, Sint32 op, Sint32 stat, Uint32 param)
     return 0;
 }
 
-Sint32 fn_8c053432(Sint32 drive, Sint32 op, Sint32 count, Sint32 max)
+Sint32 DC_VmuProgressCallback(Sint32 drive, Sint32 op, Sint32 count, Sint32 max)
 {
     vmuDrive_t *d;
 
-    d = &g_8c2e2508[drive];
+    d = &vmuDrives[drive];
     d->count = count;
     d->max = max;
     d->op = op;
@@ -226,7 +225,7 @@ Sint32 fn_8c053432(Sint32 drive, Sint32 op, Sint32 count, Sint32 max)
     case 11:
     case 12:
         if (count == 1) {
-            fn_8c05380e(drive, 1);
+            DC_SetVmuAlarm(drive, 1);
             d->beeping = 1;
         }
         break;
@@ -234,30 +233,30 @@ Sint32 fn_8c053432(Sint32 drive, Sint32 op, Sint32 count, Sint32 max)
     return 0;
 }
 
-void fn_8c053470(void)
+void DC_VmuInitCallback(void)
 {
-    buSetCompleteCallback(fn_8c053322);
-    buSetProgressCallback(fn_8c053432);
+    buSetCompleteCallback(DC_VmuCompleteCallback);
+    buSetProgressCallback(DC_VmuProgressCallback);
 }
 
-int fn_8c053482(int drive)
+int DC_VmuCheckFile(int drive)
 {
     int size;
 
     size = buGetFileSize(drive, "QUAKE3_ARENA");
-    if (size == g_8c2e250c / 512) {
+    if (size == vmuFileSize / 512) {
         return 0;
     }
     return size;
 }
 
-int fn_8c0534f0(int drive)
+int DC_VmuLoad(int drive)
 {
     int err;
 
-    memset(g_8c2e2504, 0, SAVE_SIZE);
-    if (fn_8c053482(drive) == 0) {
-        err = buLoadFile(drive, "QUAKE3_ARENA", g_8c2e2514, 0);
+    memset(vmuSaveData, 0, SAVE_SIZE);
+    if (DC_VmuCheckFile(drive) == 0) {
+        err = buLoadFile(drive, "QUAKE3_ARENA", vmuFileImage, 0);
     } else {
         err = 0xffff0000;
     }
@@ -265,12 +264,12 @@ int fn_8c0534f0(int drive)
         err = 0;
     } else {
         err = -1;
-        g_8c2e2504->magic = SAVE_MAGIC;
+        vmuSaveData->magic = SAVE_MAGIC;
     }
     return err;
 }
 
-int fn_8c053538(int drive)
+int DC_VmuSave(int drive)
 {
     SYS_RTC_DATE date;
     BUS_TIME time;
@@ -279,11 +278,11 @@ int fn_8c053538(int drive)
     char *icon;
     int n;
 
-    g_8c2e2504->magic = SAVE_MAGIC;
-    g_8c2e2504->checksum = fn_8c0532e0();
-    memset(g_8c2e2514, 0, g_8c2e250c);
+    vmuSaveData->magic = SAVE_MAGIC;
+    vmuSaveData->checksum = DC_VmuChecksum();
+    memset(vmuFileImage, 0, vmuFileSize);
     memset(&hdr, 0, sizeof(hdr));
-    icon = (char *)fn_8c053b6c(g_8c2e2ba8);
+    icon = (char *)DC_GetVmuImage(vmuIcon);
     if (icon == NULL) {
         memset(blank, 0, sizeof(blank));
         icon = blank;
@@ -294,10 +293,10 @@ int fn_8c053538(int drive)
     hdr.icon_speed = 1;
     hdr.icon_data = icon;
     hdr.icon_palette = icon + 512;
-    hdr.save_data = g_8c2e2504;
+    hdr.save_data = vmuSaveData;
     hdr.save_size = SAVE_SIZE;
-    n = buMakeBackupFileImage(g_8c2e2514, &hdr);
-    if (n != g_8c2e250c / 512) {
+    n = buMakeBackupFileImage(vmuFileImage, &hdr);
+    if (n != vmuFileSize / 512) {
         return -1;
     }
     syRtcGetDate(&date);
@@ -308,7 +307,7 @@ int fn_8c053538(int drive)
     time.minute = date.minute;
     time.second = date.second;
     time.dayofweek = date.dayofweek;
-    n = buSaveFile(drive, "QUAKE3_ARENA", g_8c2e2514, g_8c2e250c / 512, &time, 0x80000000);
+    n = buSaveFile(drive, "QUAKE3_ARENA", vmuFileImage, vmuFileSize / 512, &time, 0x80000000);
     if (n == 0) {
         n = 0;
     } else {
@@ -317,46 +316,46 @@ int fn_8c053538(int drive)
     return n;
 }
 
-void fn_8c0536b8(void)
+void DC_VmuInit(void)
 {
-    if (g_8c2e2510 != NULL) {
+    if (vmuWork != NULL) {
         return;
     }
-    g_8c2e2510 = Hunk_AllocateTempMemory(0x7a100);
-    memset(g_8c2e2510, 0, 0x7a100);
-    g_8c2e2508 = Hunk_AllocateTempMemory(8 * sizeof(vmuDrive_t));
-    memset(g_8c2e2508, 0, 8 * sizeof(vmuDrive_t));
-    g_8c2e2504 = Hunk_AllocateTempMemory(SAVE_SIZE);
-    memset(g_8c2e2504, 0, SAVE_SIZE);
-    g_8c2e250c = buCalcBackupFileSize(1, 0, SAVE_SIZE) * 512;
-    g_8c2e2514 = Hunk_AllocateTempMemory(g_8c2e250c);
-    memset(g_8c2e2514, 0, g_8c2e250c);
-    g_8c2e2ba8 = fn_8c053a68("ui/vmu/vmuicon.pal", 0);
+    vmuWork = Hunk_AllocateTempMemory(0x7a100);
+    memset(vmuWork, 0, 0x7a100);
+    vmuDrives = Hunk_AllocateTempMemory(8 * sizeof(vmuDrive_t));
+    memset(vmuDrives, 0, 8 * sizeof(vmuDrive_t));
+    vmuSaveData = Hunk_AllocateTempMemory(SAVE_SIZE);
+    memset(vmuSaveData, 0, SAVE_SIZE);
+    vmuFileSize = buCalcBackupFileSize(1, 0, SAVE_SIZE) * 512;
+    vmuFileImage = Hunk_AllocateTempMemory(vmuFileSize);
+    memset(vmuFileImage, 0, vmuFileSize);
+    vmuIcon = DC_RegisterVmuImage("ui/vmu/vmuicon.pal", 0);
     syRtcInit();
-    buInit(122, 255, g_8c2e2510, fn_8c053470);
+    buInit(122, 255, vmuWork, DC_VmuInitCallback);
 }
 
-void fn_8c0537cc(void)
+void DC_VmuShutdown(void)
 {
-    if (g_8c2e2510 != NULL) {
+    if (vmuWork != NULL) {
         while (buExit()) {
         }
-        Hunk_FreeTempMemory(g_8c2e2514);
-        Hunk_FreeTempMemory(g_8c2e2504);
-        Hunk_FreeTempMemory(g_8c2e2508);
-        Hunk_FreeTempMemory(g_8c2e2510);
+        Hunk_FreeTempMemory(vmuFileImage);
+        Hunk_FreeTempMemory(vmuSaveData);
+        Hunk_FreeTempMemory(vmuDrives);
+        Hunk_FreeTempMemory(vmuWork);
         syRtcFinish();
-        g_8c2e2510 = NULL;
+        vmuWork = NULL;
     }
 }
 
-void fn_8c05380e(int drive, int on)
+void DC_SetVmuAlarm(int drive, int on)
 {
     Uint32 alarm;
     int port;
     int err;
 
-    port = g_8c1010c0[drive / 2] + (drive & 1) + 1;
+    port = maplePorts[drive / 2] + (drive & 1) + 1;
     if (on) {
         alarm = 0x80c0;
     } else {
@@ -367,15 +366,15 @@ void fn_8c05380e(int drive, int on)
     } while (err == -1);
 }
 
-int fn_8c053854(int player)
+int DC_VmuLcdReady(int player)
 {
-    if (pdVmsLcdIsReady(g_8c1010c0[player] + 1) == 0) {
+    if (pdVmsLcdIsReady(maplePorts[player] + 1) == 0) {
         return 0;
     }
     return 1;
 }
 
-int fn_8c05387c(int player, int x, int y, int handle)
+int DC_VmuDrawLcd(int player, int x, int y, int handle)
 {
     char buf[48 * 32];
     int port;
@@ -387,12 +386,12 @@ int fn_8c05387c(int player, int x, int y, int handle)
     int n;
     int flag;
 
-    port = g_8c1010c0[player] + 1;
+    port = maplePorts[player] + 1;
     if (!pdVmsLcdIsReady(port)) {
         return 0;
     }
     if (handle > 0) {
-        p = (char *)g_8c2e2518[handle - 1].image;
+        p = (char *)vmuImages[handle - 1].image;
         if (p == NULL) {
             return 0;
         }
@@ -408,11 +407,11 @@ int fn_8c05387c(int player, int x, int y, int handle)
                 if (n > 48) {
                     n = 48;
                 }
-                fn_8c055d78(dst, p, n);
+                Com_Memcpy(dst, p, n);
                 dst += n;
                 n = 48 - n;
                 if (n > 0) {
-                    fn_8c055d78(dst, p - x, n);
+                    Com_Memcpy(dst, p - x, n);
                     dst += n;
                 }
                 p += w;
@@ -443,7 +442,7 @@ int fn_8c05387c(int player, int x, int y, int handle)
     return 1;
 }
 
-int fn_8c053a68(const char *name, int temp)
+int DC_RegisterVmuImage(const char *name, int temp)
 {
     const char *s;
     int len;
@@ -457,12 +456,12 @@ int fn_8c053a68(const char *name, int temp)
         s = name + len - 31;
     }
     for (i = 0; i < MAX_IMAGES; i++) {
-        if (!Q_stricmp(g_8c2e2518[i].name, s)) {
+        if (!Q_stricmp(vmuImages[i].name, s)) {
             return i + 1;
         }
     }
     for (i = 0; i < MAX_IMAGES; i++) {
-        if (!g_8c2e2518[i].name[0]) {
+        if (!vmuImages[i].name[0]) {
             break;
         }
     }
@@ -473,38 +472,38 @@ int fn_8c053a68(const char *name, int temp)
     if (size <= 0) {
         return 0;
     }
-    strcpy(g_8c2e2518[i].name, s);
+    strcpy(vmuImages[i].name, s);
     if (temp) {
-        g_8c2e2518[i].image = Hunk_AllocateTempMemory(size);
+        vmuImages[i].image = Hunk_AllocateTempMemory(size);
     } else {
-        g_8c2e2518[i].image = Hunk_Alloc(size, "vmu");
+        vmuImages[i].image = Hunk_Alloc(size, "vmu");
     }
-    FS_Read(g_8c2e2518[i].image, size, f);
+    FS_Read(vmuImages[i].image, size, f);
     FS_FCloseFile(f);
     return i + 1;
 }
 
-void *fn_8c053b6c(int handle)
+void *DC_GetVmuImage(int handle)
 {
     if (handle <= 0) {
         return NULL;
     }
-    return g_8c2e2518[handle - 1].image;
+    return vmuImages[handle - 1].image;
 }
 
-void fn_8c053b86(void)
+void DC_ClearVmuImages(void)
 {
-    memset(g_8c2e2518, 0, sizeof(g_8c2e2518));
+    memset(vmuImages, 0, sizeof(vmuImages));
 }
 
-void fn_8c053b90(int handle)
+void DC_FreeVmuImage(int handle)
 {
     vmuImageSlot_t *slot;
 
     if (handle <= 0) {
         return;
     }
-    slot = &g_8c2e2518[handle - 1];
+    slot = &vmuImages[handle - 1];
     if (slot->image == NULL) {
         return;
     }

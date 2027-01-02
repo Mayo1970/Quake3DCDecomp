@@ -80,8 +80,8 @@ typedef struct {
 
 extern NGbufq ngBuf_freeq;
 extern int ngBufDataOffset;
-char *g_8c117e9c = "Welcome!";
-char *g_8c117ea0 = "Sorry auth. failed!";
+char *nexgenChapWelcomeMsg = "Welcome!";
+char *nexgenChapFailMsg = "Sorry auth. failed!";
 extern int ngOSIntrCtl(int level);
 extern unsigned long ngRandom(unsigned long *seed);
 extern unsigned short ngBSwap16(unsigned short x);
@@ -133,18 +133,18 @@ extern unsigned long strlen(const char *s);
 
 void ngChapClose(NGppp *u);
 void ngChapUp(NGppp *u, int bits);
-void fn_8c0d36e8(NGppp *u);
-void fn_8c0d37d6(NGppp *u);
-void fn_8c0d3860(NGppp *u, NGbuf *m);
-void fn_8c0d3928(NGbuf *m);
-void fn_8c0d39c8(NGbuf *m);
-void fn_8c0d3c2a(NGbuf *m);
+void NG_ChapSendChallenge(NGppp *u);
+void NG_ChapNewChallenge(NGppp *u);
+void NG_ChapSendResponse(NGppp *u, NGbuf *m);
+void NG_ChapRecvChallenge(NGbuf *m);
+void NG_ChapRecvResponse(NGbuf *m);
+void NG_ChapOutput(NGbuf *m);
 
 void ngChapInit(NGppp *u)
 {
     if ((u->hisopts & 8) && u->auth) {
-        fn_8c0d37d6(u);
-        fn_8c0d36e8(u);
+        NG_ChapNewChallenge(u);
+        NG_ChapSendChallenge(u);
     }
     u->chapflags |= 1;
 }
@@ -181,10 +181,10 @@ void ngChapInput(NGbuf *m)
     } {
         switch (*p) {
         case 1:
-            fn_8c0d3928(m);
+            NG_ChapRecvChallenge(m);
             break;
         case 2:
-            fn_8c0d39c8(m);
+            NG_ChapRecvResponse(m);
             break;
         case 4:
             ngChapClose(u);
@@ -199,7 +199,7 @@ void ngChapInput(NGbuf *m)
     }
 }
 
-void fn_8c0d36e8(NGppp *u)
+void NG_ChapSendChallenge(NGppp *u)
 {
     NGbuf *m;
     unsigned char *p;
@@ -227,10 +227,10 @@ void fn_8c0d36e8(NGppp *u)
     *(unsigned short *)(p + 2) = ngBSwap16(len);
     m->len += len;
     u->chaltimer = u->resptime;
-    fn_8c0d3c2a(m);
+    NG_ChapOutput(m);
 }
 
-void fn_8c0d37d6(NGppp *u)
+void NG_ChapNewChallenge(NGppp *u)
 {
     int i;
 
@@ -242,7 +242,7 @@ void fn_8c0d37d6(NGppp *u)
     u->chaltries = u->timeout;
 }
 
-void fn_8c0d3860(NGppp *u, NGbuf *m)
+void NG_ChapSendResponse(NGppp *u, NGbuf *m)
 {
     unsigned char *p;
     unsigned char *q;
@@ -267,10 +267,10 @@ void fn_8c0d3860(NGppp *u, NGbuf *m)
     m->len = len;
     *(unsigned short *)(p + 2) = ngBSwap16(len);
     u->resptimer = u->resptime;
-    fn_8c0d3c2a(m);
+    NG_ChapOutput(m);
 }
 
-void fn_8c0d3928(NGbuf *m)
+void NG_ChapRecvChallenge(NGbuf *m)
 {
     NGppp *u;
     unsigned char *p;
@@ -285,10 +285,10 @@ void fn_8c0d3928(NGbuf *m)
     ngMD5Final(u->digest, &ctx);
     u->resptries = u->timeout;
     u->resptimer = u->resptime;
-    fn_8c0d3860(u, m);
+    NG_ChapSendResponse(u, m);
 }
 
-void fn_8c0d39c8(NGbuf *m)
+void NG_ChapRecvResponse(NGbuf *m)
 {
     NGppp *u;
     unsigned char *p;
@@ -328,21 +328,21 @@ void fn_8c0d39c8(NGbuf *m)
     q->id = u->id;
     len = 4;
     if (memcmp(p + 5, digest, 16) == 0) {
-        s = strlen(g_8c117e9c);
+        s = strlen(nexgenChapWelcomeMsg);
         q->code = 3;
-        memcpy(q->msg, g_8c117e9c, s);
+        memcpy(q->msg, nexgenChapWelcomeMsg, s);
         u->chaltimer = u->rechaltime;
-        fn_8c0d37d6(u);
+        NG_ChapNewChallenge(u);
         ngChapUp(u, 4);
     } else {
-        s = strlen(g_8c117ea0);
+        s = strlen(nexgenChapFailMsg);
         q->code = 4;
-        memcpy(q->msg, g_8c117ea0, s);
+        memcpy(q->msg, nexgenChapFailMsg, s);
         ngChapClose(u);
     }
     len += s;
     q->len = ngBSwap16(len);
-    fn_8c0d3c2a(m);
+    NG_ChapOutput(m);
 }
 
 void ngChapTimer(NGppp *u)
@@ -352,7 +352,7 @@ void ngChapTimer(NGppp *u)
         if (u->chaltimer == 0) {
             u->chaltries--;
             if (u->chaltries) {
-                fn_8c0d36e8(u);
+                NG_ChapSendChallenge(u);
             } else {
                 ngChapClose(u);
             }
@@ -363,7 +363,7 @@ void ngChapTimer(NGppp *u)
         if (u->resptimer == 0) {
             u->resptries--;
             if (u->resptries) {
-                fn_8c0d3860(u, 0);
+                NG_ChapSendResponse(u, 0);
             } else {
                 ngChapClose(u);
             }
@@ -371,7 +371,7 @@ void ngChapTimer(NGppp *u)
     }
 }
 
-void fn_8c0d3c2a(NGbuf *m)
+void NG_ChapOutput(NGbuf *m)
 {
     NGppp *u;
 

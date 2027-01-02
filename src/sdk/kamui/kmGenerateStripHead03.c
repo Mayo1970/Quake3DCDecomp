@@ -1,7 +1,7 @@
 /* Kamui2 kmGenerateStripHead03 (0xa8cf8): builds the PVR polygon header of a strip with one texture. */
 typedef struct {
     unsigned long type;
-    unsigned long x04;
+    unsigned long depth;
     unsigned long format;
     unsigned long width;
     unsigned long height;
@@ -33,7 +33,7 @@ typedef struct {
     unsigned long size;
     int list_type;
     int user_clip;
-    int x0c;
+    int nShadowMode;
     int x10;
     int offset;
     int gouraud;
@@ -63,7 +63,7 @@ int kmGenerateStripHead03(KmStripHead *h, KmStripContext *d)
         ret = 9;
     } else {
         ret = 0;
-        h->w[0] = ((d->list_type & 7) << 24) | ((d->user_clip & 3) << 16) | ((d->x0c & 3) << 6)
+        h->w[0] = ((d->list_type & 7) << 24) | ((d->user_clip & 3) << 16) | ((d->nShadowMode & 3) << 6)
                   | ((d->offset & 1) << 2) | ((d->gouraud & 1) << 1) | 0x808c0108;
         h->w[1] = ((d->depth_mode & 7) << 29) | ((d->culling & 3) << 27) | ((d->z_write & 1) << 26)
                   | ((d->d_calc & 1) << 20) | 8;

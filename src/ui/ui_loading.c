@@ -31,7 +31,7 @@ typedef struct {
     int localNum;
     int state;
     int viewport;
-    int unknown12;
+    int lastView;
     char pad16[3240];
     void *cl;
     clientConnection_t *clc;
@@ -40,7 +40,7 @@ typedef struct {
 typedef struct {
     int keyCatchers;
     int activeLocal;
-    int unknown8;
+    int pausetime;
     char servername[128];
     int rendererStarted;
     int uiStarted;
@@ -49,7 +49,7 @@ typedef struct {
     int frametime;
     int realtime;
     char pad164[2084];
-    int unknown2248;
+    int localServer;
     int demoplaying;
     char pad2256[40];
     gameState_t gameState;
@@ -89,11 +89,11 @@ typedef struct {
     float fadeOut;
 } loading_t;
 
-extern clientStatic_t g_8c232be0;
-extern loading_t g_8c5259fc;
-extern int g_8c5219d8;
-extern slot_t g_8c5209a8[];
-slotPos_t g_8c10c73c[4][4] = {
+extern clientStatic_t cls;
+extern loading_t loadingState;
+extern int uiGameType;
+extern slot_t playerSlots[];
+slotPos_t loadingSlotPos[4][4] = {
     {{61, 91, {0, 0}}, {0, 0, {0, 0}},
      {0, 0, {0, 0}}, {0, 0, {0, 0}}},
     {{61, 91, {0, 0}}, {429, 91, {0, 0}},
@@ -103,7 +103,7 @@ slotPos_t g_8c10c73c[4][4] = {
     {{40, 5, {0, 0}}, {156, 171, {0, 0}},
      {451, 5, {0, 0}}, {334, 171, {0, 0}}},
 };
-slotPos_t g_8c10c83c[4][4] = {
+slotPos_t loadingTeamSlotPos[4][4] = {
     {{259, 91, {0, 0}}, {0, 0, {0, 0}},
      {0, 0, {0, 0}}, {0, 0, {0, 0}}},
     {{293, 32, {0, 0}}, {166, 149, {0, 0}},
@@ -118,8 +118,8 @@ typedef struct {
     char *string;
 } cvar_t;
 extern cvar_t *sv_mapname;
-extern qhandle_t g_8c525aa0;
-extern int g_8c2d136c;
+extern qhandle_t uiShader_white;
+extern int numLocalViews;
 
 typedef struct {
     int unknown0;
@@ -133,16 +133,16 @@ typedef struct {
     int unknown8[3];
 } menu_t;
 
-void fn_8c0ad780(void);
-int fn_8c0ad7ce(void *menu, int key);
+void Loading_Draw(void);
+int Loading_Key(void *menu, int key);
 
-menu_t g_8c10c93c = {0, 0, NULL, NULL, fn_8c0ad780, fn_8c0ad7ce, 0, 0, {0, 0, 0}};
-extern font_t g_8c10d118;
-extern font_t g_8c10d320;
-extern font_t g_8c10d708;
+menu_t loadingMenu = {0, 0, NULL, NULL, Loading_Draw, Loading_Key, 0, 0, {0, 0, 0}};
+extern font_t fontProp_81x60;
+extern font_t fontProp_60x60;
+extern font_t fontFixed_120x120;
 
 void *memset(void *s, int c, unsigned long n);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 char *strchr(const char *s, int c);
 int atoi(const char *s);
 char *va(char *format, ...);
@@ -150,35 +150,35 @@ void Com_Error(int level, const char *fmt, ...);
 int Q_stricmp(const char *a, const char *b);
 void Q_strncpyz(char *dest, const char *src, int destsize);
 char *Info_ValueForKey(const char *s, const char *key);
-char *fn_8c06bdd4(const char *in, int size, char *out);
-char *fn_8c06be50(char *in, int size, int width, char *out);
+char *Q_CleanStrCopy(const char *in, int size, char *out);
+char *Q_WrapText(char *in, int size, int width, char *out);
 qhandle_t RE_RegisterShaderNoMip(const char *name);
-int fn_8c0521e8(void);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, const char *text);
-void fn_8c0af296(int x, int y, int w, int h, unsigned int color, qhandle_t shader);
-void fn_8c0af304(int x, int y, int w, int h, unsigned int color1, unsigned int color2, qhandle_t shader);
-void fn_8c0af4e6(int x, int y, int w, int h, unsigned int color);
+int NET_ConnectedSeconds(void);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, const char *text);
+void UI2_DrawPic(int x, int y, int w, int h, unsigned int color, qhandle_t shader);
+void UI2_DrawPicGradientV(int x, int y, int w, int h, unsigned int color1, unsigned int color2, qhandle_t shader);
+void UI2_DrawRect(int x, int y, int w, int h, unsigned int color);
 void SCR_UpdateScreen(void);
-int fn_8c057fb0(void);
-void fn_8c081d34(int);
-int fn_8c081cd2(int mode);
-void fn_8c0ae7a0(void *, int);
+int Sys_Milliseconds(void);
+void RE_FreeTaggedResources(int);
+int RE_SetResourceTag(int mode);
+void UI2_PushMenu(void *, int);
 
-static void fn_8c0acd04(void)
+static void Loading_DrawProgress(void)
 {
     float frac;
 
-    frac = g_8c5259fc.frames / 64.0f;
+    frac = loadingState.frames / 64.0f;
     if (frac > 1.0f) {
         frac = 1.0f;
     }
-    fn_8c0aef24(400, 410, &g_8c10d118, 0x70d8ff, 2, "Loading...");
-    fn_8c0af296(400, 433, 224, 12, 0x262626ff, g_8c525aa0);
-    fn_8c0af296(400, 433, frac * 224.0f, 12, 0x70d8ff, g_8c525aa0);
-    fn_8c0af4e6(400, 433, 224, 12, 0xa0a0a0ff);
+    UI2_DrawString(400, 410, &fontProp_81x60, 0x70d8ff, 2, "Loading...");
+    UI2_DrawPic(400, 433, 224, 12, 0x262626ff, uiShader_white);
+    UI2_DrawPic(400, 433, frac * 224.0f, 12, 0x70d8ff, uiShader_white);
+    UI2_DrawRect(400, 433, 224, 12, 0xa0a0a0ff);
 }
 
-static void fn_8c0acdc8(void)
+static void Loading_DrawConnect(void)
 {
     int y;
     char *s;
@@ -190,16 +190,16 @@ static void fn_8c0acdc8(void)
     unsigned int alpha;
     unsigned int color;
 
-    if (!g_8c5259fc.connectShader) {
-        g_8c5259fc.connectShader = RE_RegisterShaderNoMip("loading/loading3");
+    if (!loadingState.connectShader) {
+        loadingState.connectShader = RE_RegisterShaderNoMip("loading/loading3");
     }
-    fn_8c0af296(0, 0, 640, 480, 0xffffffff, g_8c5259fc.connectShader);
-    fn_8c0aef24(320, 104, &g_8c10d118, 0xff7700ff, 8, "Connecting To:");
-    fn_8c0aef24(320, 124, &g_8c10d708, 0x707070ff, 8, g_8c232be0.servername);
+    UI2_DrawPic(0, 0, 640, 480, 0xffffffff, loadingState.connectShader);
+    UI2_DrawString(320, 104, &fontProp_81x60, 0xff7700ff, 8, "Connecting To:");
+    UI2_DrawString(320, 124, &fontFixed_120x120, 0x707070ff, 8, cls.servername);
 
-    if (g_8c232be0.locals[0].clc->serverMessage[0]) {
-        fn_8c06bdd4(g_8c232be0.locals[0].clc->serverMessage, sizeof(message), message);
-        fn_8c06be50(message, sizeof(message), 28, message);
+    if (cls.locals[0].clc->serverMessage[0]) {
+        Q_CleanStrCopy(cls.locals[0].clc->serverMessage, sizeof(message), message);
+        Q_WrapText(message, sizeof(message), 28, message);
         y = 190;
         s = message;
         for (;;) {
@@ -213,116 +213,117 @@ static void fn_8c0acdc8(void)
                 i++;
             } while ((unsigned int)i < 63);
             line[i] = 0;
-            fn_8c0aef24(320, y, &g_8c10d320, 0xb02020ff, 0x89, line);
+            UI2_DrawString(320, y, &fontProp_60x60, 0xb02020ff, 0x89, line);
             if (!c) {
                 break;
             }
             y += 30;
         }
     } else {
-        if (g_8c232be0.locals[0].state >= 4) {
-            if (g_8c232be0.locals[0].state > 4) {
-                fn_8c0aef24(485, 170, &g_8c10d708, 0xff7700ff, 2, "OK");
+        if (cls.locals[0].state >= 4) {
+            if (cls.locals[0].state > 4) {
+                UI2_DrawString(485, 170, &fontFixed_120x120, 0xff7700ff, 2, "OK");
             }
             color = 0x8888ffff;
         } else {
             color = 0x44447fff;
         }
-        fn_8c0aef24(320, 170, &g_8c10d708, color, 8, "OPENING CONNECTION:  ");
-        if (g_8c232be0.locals[0].state >= 5) {
-            if (g_8c232be0.locals[0].state > 5) {
-                fn_8c0aef24(485, 190, &g_8c10d708, 0xff7700ff, 2, "OK");
+        UI2_DrawString(320, 170, &fontFixed_120x120, color, 8, "OPENING CONNECTION:  ");
+        if (cls.locals[0].state >= 5) {
+            if (cls.locals[0].state > 5) {
+                UI2_DrawString(485, 190, &fontFixed_120x120, 0xff7700ff, 2, "OK");
             }
             color = 0x8888ffff;
         } else {
             color = 0x44447fff;
         }
-        fn_8c0aef24(320, 190, &g_8c10d708, color, 8, "TESTING CONNECTION:  ");
-        if (g_8c232be0.locals[0].state >= 6) {
-            if (g_8c232be0.locals[0].state > 6) {
-                fn_8c0aef24(485, 210, &g_8c10d708, 0xff7700ff, 2, "OK");
+        UI2_DrawString(320, 190, &fontFixed_120x120, color, 8, "TESTING CONNECTION:  ");
+        if (cls.locals[0].state >= 6) {
+            if (cls.locals[0].state > 6) {
+                UI2_DrawString(485, 210, &fontFixed_120x120, 0xff7700ff, 2, "OK");
             }
             color = 0x8888ffff;
         } else {
             color = 0x44447fff;
         }
-        fn_8c0aef24(320, 210, &g_8c10d708, color, 8, "GETTING ARENA INFO:  ");
+        UI2_DrawString(320, 210, &fontFixed_120x120, color, 8, "GETTING ARENA INFO:  ");
     }
 
-    t = fn_8c0521e8();
-    fn_8c0aef24(320, 390, &g_8c10d708, 0xa0a0a0ff, 0x208, "^/PRESS ^3\x12^/ TO CANCEL");
-    fn_8c0aef24(320, 410, &g_8c10d708, 0x8888ffff, 8, va("%2.2d:%2.2d:%2.2d", t / 3600, t / 60 % 60, t % 60));
+    t = NET_ConnectedSeconds();
+    UI2_DrawString(320, 390, &fontFixed_120x120, 0xa0a0a0ff, 0x208, "^/PRESS ^3\x12^/ TO CANCEL");
+    UI2_DrawString(320, 410, &fontFixed_120x120, 0x8888ffff, 8, va("%2.2d:%2.2d:%2.2d", t / 3600, t / 60 % 60, t % 60));
 
-    alpha = (1.0f - g_8c5259fc.fadeOut) * 255.0f;
+    alpha = (1.0f - loadingState.fadeOut) * 255.0f;
     if (alpha) {
-        fn_8c0af296(0, 0, 640, 480, alpha, g_8c525aa0);
+        UI2_DrawPic(0, 0, 640, 480, alpha, uiShader_white);
     }
 }
 
-static void fn_8c0ad0f0(void)
+static void Loading_DrawRemote(void)
 {
     char *info;
     char *mapname;
     int t;
 
-    if (!g_8c5259fc.levelshot) {
-        info = g_8c232be0.gameState.stringData + g_8c232be0.gameState.stringOffsets[CS_SERVERINFO];
+    if (!loadingState.levelshot) {
+        info = cls.gameState.stringData + cls.gameState.stringOffsets[CS_SERVERINFO];
         mapname = Info_ValueForKey(info, "mapname");
-        g_8c5259fc.levelshot = RE_RegisterShaderNoMip(va("loading/%s", mapname));
-        if (!g_8c5259fc.levelshot) {
-            g_8c5259fc.levelshot = RE_RegisterShaderNoMip("loading/loading3");
+        loadingState.levelshot = RE_RegisterShaderNoMip(va("loading/%s", mapname));
+        if (!loadingState.levelshot) {
+            loadingState.levelshot = RE_RegisterShaderNoMip("loading/loading3");
         }
     }
-    fn_8c0af296(0, 0, 640, 480, 0xffffffff, g_8c5259fc.levelshot);
+    UI2_DrawPic(0, 0, 640, 480, 0xffffffff, loadingState.levelshot);
 
-    t = g_8c232be0.realtime;
-    if (g_8c232be0.locals[0].state == 8 && !g_8c5259fc.waitStart) {
-        g_8c5259fc.waitStart = t;
+    t = cls.realtime;
+    if (cls.locals[0].state == 8 && !loadingState.waitStart) {
+        loadingState.waitStart = t;
         return;
     }
-    if (g_8c5259fc.waitStart && t - g_8c5259fc.waitStart > 3000) {
-        fn_8c0aef24(320, 345, &g_8c10d118, 0x8888ffff, 8, "WAITING FOR SERVER...");
-        t = fn_8c0521e8();
-        fn_8c0aef24(320, 390, &g_8c10d708, 0xa0a0a0ff, 0x208, "^/PRESS ^3\x12^/ TO CANCEL");
-        fn_8c0aef24(320, 410, &g_8c10d708, 0x8888ffff, 8, va("%2.2d:%2.2d:%2.2d", t / 3600, t / 60 % 60, t % 60));
-        g_8c5259fc.connecting = 1;
+    if (loadingState.waitStart && t - loadingState.waitStart > 3000) {
+        UI2_DrawString(320, 345, &fontProp_81x60, 0x8888ffff, 8, "WAITING FOR SERVER...");
+        t = NET_ConnectedSeconds();
+        UI2_DrawString(320, 390, &fontFixed_120x120, 0xa0a0a0ff, 0x208, "^/PRESS ^3\x12^/ TO CANCEL");
+        UI2_DrawString(320, 410, &fontFixed_120x120, 0x8888ffff, 8, va("%2.2d:%2.2d:%2.2d", t / 3600, t / 60 % 60,
+            t % 60));
+        loadingState.connecting = 1;
         return;
     }
-    fn_8c0acd04();
+    Loading_DrawProgress();
 }
 
-static void fn_8c0ad290(void)
+static void Loading_DrawLevelshot(void)
 {
     char *mapname;
     char *info;
     unsigned int white;
     unsigned int color;
 
-    if (!g_8c5259fc.levelshot) {
-        if (g_8c232be0.demoplaying) {
-            info = g_8c232be0.gameState.stringData + g_8c232be0.gameState.stringOffsets[CS_SERVERINFO];
+    if (!loadingState.levelshot) {
+        if (cls.demoplaying) {
+            info = cls.gameState.stringData + cls.gameState.stringOffsets[CS_SERVERINFO];
             mapname = Info_ValueForKey(info, "mapname");
         } else {
             mapname = sv_mapname->string;
         }
-        g_8c5259fc.levelshot = RE_RegisterShaderNoMip(va("loading/%s", mapname));
-        if (!g_8c5259fc.levelshot) {
-            g_8c5259fc.levelshot = RE_RegisterShaderNoMip("loading/loading3");
+        loadingState.levelshot = RE_RegisterShaderNoMip(va("loading/%s", mapname));
+        if (!loadingState.levelshot) {
+            loadingState.levelshot = RE_RegisterShaderNoMip("loading/loading3");
         }
     }
-    if (g_8c5259fc.fadeIn) {
+    if (loadingState.fadeIn) {
         white = 0xffffff00;
-        color = (long)(g_8c5259fc.fadeIn * 255.0f) | white;
+        color = (long)(loadingState.fadeIn * 255.0f) | white;
         /* Dead assignment: it makes SHC choose the disc's registers (docs/history.md). */
         if (0) {
             white = 0;
         }
-        fn_8c0af296(0, 0, 640, 480, color, g_8c5259fc.levelshot);
-        fn_8c0acd04();
+        UI2_DrawPic(0, 0, 640, 480, color, loadingState.levelshot);
+        Loading_DrawProgress();
     }
 }
 
-static void fn_8c0ad360(void)
+static void Loading_DrawVersus(void)
 {
     int numRed;
     int i;
@@ -341,32 +342,32 @@ static void fn_8c0ad360(void)
     slotPos_t *p;
     unsigned int alpha;
 
-    if (!g_8c5259fc.versusBack) {
-        if (g_8c232be0.demoplaying) {
-            s = g_8c232be0.gameState.stringData + g_8c232be0.gameState.stringOffsets[CS_SERVERINFO];
-            g_8c5219d8 = atoi(Info_ValueForKey(s, "g_gametype"));
+    if (!loadingState.versusBack) {
+        if (cls.demoplaying) {
+            s = cls.gameState.stringData + cls.gameState.stringOffsets[CS_SERVERINFO];
+            uiGameType = atoi(Info_ValueForKey(s, "g_gametype"));
         }
-        mode = fn_8c081cd2(4);
-        if (g_8c5219d8 == GT_CTF) {
+        mode = RE_SetResourceTag(4);
+        if (uiGameType == GT_CTF) {
             model = "loading/loading_ctf";
-        } else if (g_8c5219d8 == GT_TEAM) {
+        } else if (uiGameType == GT_TEAM) {
             model = "loading/loading_team";
-        } else if (g_8c5219d8 == GT_TOURNAMENT) {
+        } else if (uiGameType == GT_TOURNAMENT) {
             model = "loading/loading_tourney";
-        } else if (g_8c5219d8 == GT_FFA) {
+        } else if (uiGameType == GT_FFA) {
             model = "loading/loading_ffa";
         } else {
             model = "loading/loading";
         }
-        g_8c5259fc.versusBack = RE_RegisterShaderNoMip(model);
-        g_8c5259fc.versusShader = RE_RegisterShaderNoMip("loading/versus");
+        loadingState.versusBack = RE_RegisterShaderNoMip(model);
+        loadingState.versusShader = RE_RegisterShaderNoMip("loading/versus");
 
         numRed = 0;
-        slot = g_8c5209a8;
+        slot = playerSlots;
         numBlue = 0;
         for (count = i = 0; i < 4; i++, slot++) {
-            if (g_8c232be0.demoplaying) {
-                s = g_8c232be0.gameState.stringData + g_8c232be0.gameState.stringOffsets[(unsigned int)(CS_PLAYERS + i)];
+            if (cls.demoplaying) {
+                s = cls.gameState.stringData + cls.gameState.stringOffsets[(unsigned int)(CS_PLAYERS + i)];
                 if (!*s) {
                     continue;
                 }
@@ -385,8 +386,8 @@ static void fn_8c0ad360(void)
                 model = slot->model;
                 skin = slot->skin;
             }
-            g_8c5259fc.splash[count] = RE_RegisterShaderNoMip(va("models/players/%s/splash_%s", model, skin));
-            if (g_8c5219d8 >= GT_TEAM) {
+            loadingState.splash[count] = RE_RegisterShaderNoMip(va("models/players/%s/splash_%s", model, skin));
+            if (uiGameType >= GT_TEAM) {
                 if (!Q_stricmp("red", skin)) {
                     red[numRed++] = count;
                 } else {
@@ -395,131 +396,131 @@ static void fn_8c0ad360(void)
             }
             count++;
         }
-        g_8c5259fc.numSplash = count;
+        loadingState.numSplash = count;
 
-        if (g_8c5219d8 < GT_TEAM) {
+        if (uiGameType < GT_TEAM) {
             if (count > 0) {
-                fn_8c055d78(g_8c5259fc.pos, g_8c10c73c[count - 1], sizeof(g_8c5259fc.pos));
+                Com_Memcpy(loadingState.pos, loadingSlotPos[count - 1], sizeof(loadingState.pos));
                 for (i = 0; i < count; i++) {
-                    g_8c5259fc.order[i] = i;
+                    loadingState.order[i] = i;
                 }
             }
         } else {
             k = 0;
             if (numRed > 0) {
-                p = g_8c10c83c[numRed - 1];
+                p = loadingTeamSlotPos[numRed - 1];
                 for (i = 0; i < numRed; i++, k++, p++) {
-                    g_8c5259fc.pos[k].x = 320 - p->x;
-                    g_8c5259fc.pos[k].y = p->y;
-                    g_8c5259fc.order[k] = red[i];
+                    loadingState.pos[k].x = 320 - p->x;
+                    loadingState.pos[k].y = p->y;
+                    loadingState.order[k] = red[i];
                 }
             }
             if (numBlue > 0) {
-                p = g_8c10c83c[numBlue - 1];
+                p = loadingTeamSlotPos[numBlue - 1];
                 for (i = 0; i < numBlue; i++, k++, p++) {
-                    g_8c5259fc.pos[k].x = p->x + 170;
-                    g_8c5259fc.pos[k].y = p->y;
-                    g_8c5259fc.order[k] = blue[i];
+                    loadingState.pos[k].x = p->x + 170;
+                    loadingState.pos[k].y = p->y;
+                    loadingState.order[k] = blue[i];
                 }
             }
         }
-        fn_8c081cd2(mode);
+        RE_SetResourceTag(mode);
     }
 
-    fn_8c0af296(0, 0, 640, 480, 0xffffffff, g_8c5259fc.versusBack);
-    for (i = 0; i < g_8c5259fc.numSplash; i++) {
-        fn_8c0af304(g_8c5259fc.pos[i].x, g_8c5259fc.pos[i].y, 150, 300, 0xffffffff, 0xffffff00,
-        g_8c5259fc.splash[g_8c5259fc.order[i]]);
+    UI2_DrawPic(0, 0, 640, 480, 0xffffffff, loadingState.versusBack);
+    for (i = 0; i < loadingState.numSplash; i++) {
+        UI2_DrawPicGradientV(loadingState.pos[i].x, loadingState.pos[i].y, 150, 300, 0xffffffff, 0xffffff00,
+        loadingState.splash[loadingState.order[i]]);
     }
-    if (g_8c5259fc.numSplash == 2) {
+    if (loadingState.numSplash == 2) {
         y = 173;
     } else {
         y = 71;
     }
-    fn_8c0af296(244, y, 161, 119, 0xffffffff, g_8c5259fc.versusShader);
-    fn_8c0acd04();
+    UI2_DrawPic(244, y, 161, 119, 0xffffffff, loadingState.versusShader);
+    Loading_DrawProgress();
 
-    alpha = (1.0f - g_8c5259fc.fadeOut) * 255.0f;
+    alpha = (1.0f - loadingState.fadeOut) * 255.0f;
     if (alpha) {
-        fn_8c0af296(0, 0, 640, 480, alpha, g_8c525aa0);
+        UI2_DrawPic(0, 0, 640, 480, alpha, uiShader_white);
     }
 }
 
-void fn_8c0ad780(void)
+void Loading_Draw(void)
 {
-    if (!g_8c232be0.unknown2248 && !g_8c232be0.demoplaying) {
-        if (g_8c232be0.locals[0].state >= 7 && g_8c5259fc.frames > 2) {
-            g_8c5259fc.connecting = 0;
-            fn_8c0ad0f0();
+    if (!cls.localServer && !cls.demoplaying) {
+        if (cls.locals[0].state >= 7 && loadingState.frames > 2) {
+            loadingState.connecting = 0;
+            Loading_DrawRemote();
         } else {
-            g_8c5259fc.connecting = 1;
-            fn_8c0acdc8();
+            loadingState.connecting = 1;
+            Loading_DrawConnect();
         }
     } else {
-        if (g_8c5259fc.stage == 0) {
-            fn_8c0ad360();
+        if (loadingState.stage == 0) {
+            Loading_DrawVersus();
         }
-        fn_8c0ad290();
+        Loading_DrawLevelshot();
     }
 }
 
-int fn_8c0ad7ce(void *menu, int key)
+int Loading_Key(void *menu, int key)
 {
     (void)menu;
-    if (!g_8c5259fc.connecting) {
+    if (!loadingState.connecting) {
         return 0;
     }
-    g_8c5259fc.connecting = 0;
+    loadingState.connecting = 0;
     if (key == 195 || key == 'x' || key == 'X') {
         Com_Error(7, NULL);
     }
     return 0;
 }
 
-void fn_8c0ad838(void)
+void UI_UpdateLoadingScreen(void)
 {
     int start;
 
-    g_8c5259fc.frames++;
-    if (!g_8c2d136c) {
+    loadingState.frames++;
+    if (!numLocalViews) {
         return;
     }
     start = 0;
     for (;;) {
         SCR_UpdateScreen();
-        if (g_8c5259fc.fadeOut == 1.0f) {
+        if (loadingState.fadeOut == 1.0f) {
             break;
         }
         if (!start) {
-            start = fn_8c057fb0();
+            start = Sys_Milliseconds();
         }
-        g_8c5259fc.fadeOut = (fn_8c057fb0() - start) * 0.0015f;
-        if (g_8c5259fc.fadeOut > 1.0f) {
-            g_8c5259fc.fadeOut = 1.0f;
+        loadingState.fadeOut = (Sys_Milliseconds() - start) * 0.0015f;
+        if (loadingState.fadeOut > 1.0f) {
+            loadingState.fadeOut = 1.0f;
         }
     }
 }
 
-void fn_8c0ad8a4(void)
+void Loading_FadeInLevelshot(void)
 {
     int start;
 
-    if (g_8c2d136c) {
-        start = fn_8c057fb0();
-        while (g_8c5259fc.fadeIn < 1.0f) {
-            g_8c5259fc.fadeIn = (fn_8c057fb0() - start) * 0.0015f;
-            if (g_8c5259fc.fadeIn > 1.0f) {
-                g_8c5259fc.fadeIn = 1.0f;
+    if (numLocalViews) {
+        start = Sys_Milliseconds();
+        while (loadingState.fadeIn < 1.0f) {
+            loadingState.fadeIn = (Sys_Milliseconds() - start) * 0.0015f;
+            if (loadingState.fadeIn > 1.0f) {
+                loadingState.fadeIn = 1.0f;
             }
             SCR_UpdateScreen();
         }
     }
-    g_8c5259fc.stage++;
-    fn_8c081d34(4);
+    loadingState.stage++;
+    RE_FreeTaggedResources(4);
 }
 
-void fn_8c0ad914(void)
+void Loading_Open(void)
 {
-    memset(&g_8c5259fc, 0, sizeof(g_8c5259fc));
-    fn_8c0ae7a0(&g_8c10c93c, 1);
+    memset(&loadingState, 0, sizeof(loadingState));
+    UI2_PushMenu(&loadingMenu, 1);
 }

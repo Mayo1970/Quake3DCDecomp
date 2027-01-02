@@ -5,12 +5,12 @@ typedef struct {
 } KmHead;
 
 typedef struct {
-    unsigned long a0;
-    unsigned long a4;
+    unsigned long type;
+    unsigned long depth;
     unsigned long fmt;
-    unsigned long a12;
-    unsigned long a16;
-    unsigned long a20;
+    unsigned long width;
+    unsigned long height;
+    unsigned long size;
     unsigned long flags;
     unsigned long addr;
 } KmSurface;

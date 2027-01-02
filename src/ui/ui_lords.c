@@ -109,29 +109,29 @@ typedef struct {
     char data[768];
 } pinfo_t;
 
-extern cvar_t *g_8c3169b0;
-extern cvar_t *g_8c2d468c;
-extern cvar_t *g_8c3e9e18;
-extern clientStatic_t g_8c232be0;
-extern int g_8c51ecd4;
-extern int g_8c52010c;
-extern botmodel_t g_8c51f1f4[];
-extern refdef_t g_8c521a04;
-extern pinfo_t g_8c521b74;
-extern modelinfo_t g_8c109f5c[];
-extern int g_8c5259f0;
-extern int g_8c525b0c;
-extern int g_8c525b10;
-extern int g_8c525b1c;
-extern int g_8c525b20;
-extern void *g_8c525c68;
-extern int g_8c525c78;
-extern font_t g_8c10d0a0;
-extern font_t g_8c10d2f8;
-extern font_t g_8c10d3c0;
-extern font_t g_8c10d3e8;
-extern font_t g_8c10d708;
-extern font_t g_8c10d7f8;
+extern cvar_t *g_spSkill;
+extern cvar_t *cl_cheats;
+extern cvar_t *com_raster;
+extern clientStatic_t cls;
+extern int vmuSelectedDrive;
+extern int botSelectCount;
+extern botmodel_t botSelectList[];
+extern refdef_t playerPreviewRefdef;
+extern pinfo_t uiPlayerInfo;
+extern modelinfo_t playerModelInfoScale[];
+extern int dp_realtime;
+extern int uiShader_button3_left0;
+extern int uiShader_button3_left1;
+extern int uiShader_button3_right0;
+extern int uiShader_button3_right1;
+extern void *uiLcd_logo;
+extern int uiSound_out;
+extern font_t fontProp_59x44;
+extern font_t fontProp_80x80;
+extern font_t fontProp_60x100;
+extern font_t fontProp_100x100;
+extern font_t fontFixed_120x120;
+extern font_t fontFixed_150x150;
 
 char *strcpy(char *d, const char *s);
 void *memset(void *s, int c, unsigned long n);
@@ -147,167 +147,169 @@ void RE_ClearScene(void);
 void RE_AddPolyToScene(int shader, int numVerts, const polyVert_t *verts);
 void RE_AddDynamicLightToScene(const vec3_t org, float intensity, float r, float g, float b);
 void RE_RenderScene(const refdef_t *fd);
-int fn_8c081cd2(int a);
-void fn_8c081d34(int a);
+int RE_SetResourceTag(int a);
+void RE_FreeTaggedResources(int a);
 int RE_RegisterShaderNoMip(const char *name);
-int fn_8c04c2d0(int local, int key);
-void *fn_8c053a68(const char *name, int a);
-unsigned char *fn_8c053b6c(void *file);
-void fn_8c053b90(void *file);
-void fn_8c05380e(int port, int a);
-int fn_8c05387c(int port, int x, int y, void *image);
-void fn_8c053e7c(int a);
-void fn_8c0b46b4(char *a, char *b, int c, int d, int e);
-int fn_8c0a521a(char *name, int *a, int *b);
-int fn_8c0a163e(botmodel_t *models, int a);
-int fn_8c0ac804(void);
-int fn_8c0ac882(int a);
+int Key_IsDown(int local, int key);
+void *DC_RegisterVmuImage(const char *name, int a);
+unsigned char *DC_GetVmuImage(void *file);
+void DC_FreeVmuImage(void *file);
+void DC_SetVmuAlarm(int port, int a);
+int DC_VmuDrawLcd(int port, int x, int y, void *image);
+void DC_PlayCDTrack(int a);
+void Confirm_Open(char *a, char *b, int c, int d, int e);
+int PlayerSetup_FindModelSkin(char *name, int *a, int *b);
+int BotSelect_BuildList(botmodel_t *models, int a);
+int UI_PrecacheWeapons(void);
+int UI_PlayerModelId(int a);
 void UI_PlayerInfo_SetModel(void *pi, char *model);
 void UI_PlayerInfo_SetInfo(void *pi, int legs, int torso, vec3_t viewAngles, vec3_t moveAngles, int weapon, int chat);
 void UI_DrawPlayer(void *pi);
-void fn_8c09bfdc(int player, int mode);
-int fn_8c0aed34(int from, int to, float frac);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *text);
-void fn_8c0af296(int x, int y, int w, int h, int color, int shader);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0ae612(int sound);
-void fn_8c0a8732(int mode, void (*func)(int), int arg);
-void fn_8c0adee0(char *title);
-void fn_8c0adf18(menu_t *m);
-int fn_8c0ae092(menu_t *m, void *item, int key);
-void fn_8c0ae7a0(menu_t *m, int a);
-void fn_8c0ae066(menu_t *m, int id);
-void fn_8c0ae940(shaderinfo_t *shaders);
+void Vmu_OpenPorts(int player, int mode);
+int UI2_LerpColor(int from, int to, float frac);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *text);
+void UI2_DrawPic(int x, int y, int w, int h, int color, int shader);
+void UI2_PopMenu(int a, int b);
+void UI2_PlaySound(int sound);
+void Fade_Start(int mode, void (*func)(int), int arg);
+void UI2_DrawTitle(char *title);
+void UI2_DrawMenu(menu_t *m);
+int UI2_DefaultKey(menu_t *m, void *item, int key);
+void UI2_PushMenu(menu_t *m, int a);
+void UI2_SetCursorToId(menu_t *m, int id);
+void UI2_RegisterShaders(shaderinfo_t *shaders);
 
-void fn_8c099232(button_t *b, int focus);
-int fn_8c09932c(item_t *item, int key);
-void fn_8c099480(void);
-void fn_8c0993a4(void);
-int fn_8c0993f4(void *item, int key);
+void Lords_DrawButton(button_t *b, int focus);
+int Lords_ButtonEvent(item_t *item, int key);
+void Lords_Activate(void);
+void Lords_Draw(void);
+int Lords_Key(void *item, int key);
 
-static int g_8c51ec24;
-static int g_8c51ec28;
-static int g_8c51ec2c;
-static int g_8c51ec30;
-static int g_8c51ec34;
-static void *g_8c51ec38;
-static int g_8c51ec3c;
-static int g_8c51ec40;
-static int g_8c51ec44;
-static int g_8c51ec48;
-static unsigned char *g_8c51ec4c;
-static int g_8c51ec50;
-static flyer_t g_8c51ec54[2];
-static int g_8c51ec7c;
+static int uiShader_winner;
+static int uiShader_champion;
+static int uiShader_victory;
+static int uiShader_arenalords;
+static int uiShader_swirl;
+static void *lordsMazeImage;
+static int lordsMazeX;
+static int lordsMazeY;
+static int lordsMazeWidth;
+static int lordsMazeHeight;
+static unsigned char *lordsMazeCells;
+static int lordsMazeMoveTime;
+static flyer_t lordsFlyers[2];
+static int lordsCreditsTime;
 
-static int g_8c1085dc[] = { 0xff80ffc0, 0x40ff40c0, 0x4040ffc0, 0xff7700c0, 0xffe040c0, 0x8888ffc0 };
+static int lordsFlyerColors[] = { 0xff80ffc0, 0x40ff40c0, 0x4040ffc0, 0xff7700c0, 0xffe040c0, 0x8888ffc0 };
 
-static shaderinfo_t g_8c1085f4[] = {
-    { &g_8c525b0c, "button3_left0" },
-    { &g_8c525b10, "button3_left1" },
-    { &g_8c525b1c, "button3_right0" },
-    { &g_8c525b20, "button3_right1" },
-    { &g_8c51ec30, "arenalords" },
-    { &g_8c51ec24, "ui/end/winner" },
-    { &g_8c51ec28, "ui/end/champion" },
-    { &g_8c51ec2c, "ui/end/victory" },
-    { &g_8c51ec34, "swirl" },
+static shaderinfo_t lordsShaders[] = {
+    { &uiShader_button3_left0, "button3_left0" },
+    { &uiShader_button3_left1, "button3_left1" },
+    { &uiShader_button3_right0, "button3_right0" },
+    { &uiShader_button3_right1, "button3_right1" },
+    { &uiShader_arenalords, "arenalords" },
+    { &uiShader_winner, "ui/end/winner" },
+    { &uiShader_champion, "ui/end/champion" },
+    { &uiShader_victory, "ui/end/victory" },
+    { &uiShader_swirl, "swirl" },
     { NULL, NULL }
 };
 
-static button_t g_8c108644 = { { 104, 100, 90, 400, 1, (int (*)(void *, int))fn_8c09932c, 0, (void (*)(void *, int))fn_8c099232 }, 171, 72, &g_8c525b0c, &g_8c525b10 };
-static button_t g_8c108674 = { { 104, 101, 379, 400, 1, (int (*)(void *, int))fn_8c09932c, 0, (void (*)(void *, int))fn_8c099232 }, 171, 72, &g_8c525b1c, &g_8c525b20 };
-static void *g_8c1086a4[] = { &g_8c108644, &g_8c108674 };
-static menu_t g_8c1086ac = { 1, 2, g_8c1086a4, fn_8c099480, fn_8c0993a4, fn_8c0993f4, 0, 0, { 0, 0 }, 0 };
+static button_t lordsBackButton = { { 104, 100, 90, 400, 1, (int (*)(void *, int))Lords_ButtonEvent, 0,
+    (void (*)(void *, int))Lords_DrawButton }, 171, 72, &uiShader_button3_left0, &uiShader_button3_left1 };
+static button_t lordsMoreButton = { { 104, 101, 379, 400, 1, (int (*)(void *, int))Lords_ButtonEvent, 0,
+    (void (*)(void *, int))Lords_DrawButton }, 171, 72, &uiShader_button3_right0, &uiShader_button3_right1 };
+static void *lordsItems[] = { &lordsBackButton, &lordsMoreButton };
+static menu_t lordsMenu = { 1, 2, lordsItems, Lords_Activate, Lords_Draw, Lords_Key, 0, 0, { 0, 0 }, 0 };
 
-static polyVert_t g_8c1086d8[4] = {
+static polyVert_t lordsSwirlVerts[4] = {
     { { 64, -64, -25 }, { 0, 1 }, { 0x60, 0x60, 0x60, 0x60 } },
     { { -64, -64, -25 }, { 0, 0 }, { 0x60, 0x60, 0x60, 0x60 } },
     { { -64, 64, -25 }, { 1, 0 }, { 0x60, 0x60, 0x60, 0x60 } },
     { { 64, 64, -25 }, { 1, 1 }, { 0x60, 0x60, 0x60, 0x60 } }
 };
 
-static credit_t g_8c108738[] = {
-    { 365, &g_8c10d3e8, 0x8888ffff, 17, "CONGRATULATIONS" },
-    { 55, &g_8c10d2f8, 0xa0a0a0ff, 513, "" },
-    { 50, &g_8c10d2f8, 0xc0c0c0ff, 1, "YOU ARE AN ARENA LORD." },
-    { 250, &g_8c10d2f8, 0xc0c0c0ff, 1, "THERE IS YET ANOTHER" },
-    { 35, &g_8c10d2f8, 0xc0c0c0ff, 1, "CHALLENGE." },
-    { 70, &g_8c10d2f8, 0xc0c0c0ff, 1, "ITS REWARD WILL BRING" },
-    { 35, &g_8c10d2f8, 0xc0c0c0ff, 1, "YOU GREAT STRENGTH AND" },
-    { 35, &g_8c10d2f8, 0xc0c0c0ff, 1, "POWER." },
-    { 70, &g_8c10d2f8, 0xc0c0c0ff, 1, "YOUR VMU WILL BE" },
-    { 35, &g_8c10d2f8, 0xc0c0c0ff, 1, "YOUR GUIDE." },
-    { 250, &g_8c10d3c0, 0xc0c0c0ff, 1, "id Software is:" },
-    { 50, &g_8c10d708, 0x8888ffff, 1, "PROGRAMMING" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "John Carmack, Robert A. Duffy," },
-    { 20, &g_8c10d708, 0xc0c0c0ff, 1, "Jim Dose" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "ART" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Adrian Carmack, Kevin Cloud," },
-    { 20, &g_8c10d708, 0xc0c0c0ff, 1, "Kenneth Scott, Seneca Menard" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "GAME DESIGNER" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Graeme Devine" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "LEVEL DESIGN" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Tim Willits, Christian Antkow," },
-    { 20, &g_8c10d708, 0xc0c0c0ff, 1, "Paul Jaquays" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "CEO" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Todd Hollenshead" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "DIRECTOR OF BUSINESS DEVELOPMENT" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Marty Stratton" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "OFFICE MANAGER" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Donna Jackson" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "DEVELOPMENT ASSISTANT" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Eric Webb" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "BOT AI" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Jan Paul van Waveren" },
-    { 250, &g_8c10d3c0, 0xc0c0c0ff, 1, "Raster Productions" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "PROGRAMMING" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Aaron Seeler" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "ART" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Won Choi" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "LEVEL DESIGN" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Martin Kaai Cluney" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "ORIGINAL DREAMCAST MUSIC" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Razor" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "ADDITIONAL LEVEL DESIGN" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "William Joseph" },
-    { 250, &g_8c10d3c0, 0xc0c0c0ff, 1, "Sega of America Dreamcast" },
-    { 50, &g_8c10d708, 0x8888ffff, 1, "SENIOR PRODUCER" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Scott Hawkins" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "NETWORK PRODUCER" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Jeff Hedges" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "PRODUCT MANAGER" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Rob Alvarez" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "ASSISTANT PRODUCT MANAGER" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Cord Smith" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "PROJECT COORDINATOR" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Frank Viloria" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "LEAD TESTER" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Chris Meyer" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "LEAD NETWORK TESTER" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Darren Nagtalon" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "ASSISTANT LEAD TESTERS" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Keehwan Her, Jordan Romaidis" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "DEVELOPER SUPPORT" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Gary Lake, David Rudolph," },
-    { 20, &g_8c10d708, 0xc0c0c0ff, 1, "Sammy Tabikh" },
-    { 250, &g_8c10d3c0, 0xc0c0c0ff, 1, "Activision" },
-    { 50, &g_8c10d708, 0x8888ffff, 1, "EXECUTIVE PRODUCER" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Jonathan Knight" },
-    { 40, &g_8c10d708, 0x8888ffff, 1, "ASSISTANT PRODUCER" },
-    { 25, &g_8c10d708, 0xc0c0c0ff, 1, "Steve Rosenthal" },
-    { 250, &g_8c10d7f8, 0xa0a0a0ff, 1, "QUAKE III ARENA" },
-    { 25, &g_8c10d7f8, 0xa0a0a0ff, 1, "DEVELOPED BY" },
-    { 25, &g_8c10d7f8, 0xa0a0a0ff, 1, "ID SOFTWARE, INC." },
-    { 25, &g_8c10d7f8, 0xa0a0a0ff, 1, "WWW.IDSOFTWARE.COM" },
-    { 75, &g_8c10d7f8, 0xa0a0a0ff, 1, "DREAMCAST EDITION BY" },
-    { 25, &g_8c10d7f8, 0xa0a0a0ff, 1, "RASTER PRODUCTIONS, LLC." },
-    { 25, &g_8c10d7f8, 0xa0a0a0ff, 1, "WWW.RASTERPRODUCTIONS.COM" }
+static credit_t lordsCredits[] = {
+    { 365, &fontProp_100x100, 0x8888ffff, 17, "CONGRATULATIONS" },
+    { 55, &fontProp_80x80, 0xa0a0a0ff, 513, "" },
+    { 50, &fontProp_80x80, 0xc0c0c0ff, 1, "YOU ARE AN ARENA LORD." },
+    { 250, &fontProp_80x80, 0xc0c0c0ff, 1, "THERE IS YET ANOTHER" },
+    { 35, &fontProp_80x80, 0xc0c0c0ff, 1, "CHALLENGE." },
+    { 70, &fontProp_80x80, 0xc0c0c0ff, 1, "ITS REWARD WILL BRING" },
+    { 35, &fontProp_80x80, 0xc0c0c0ff, 1, "YOU GREAT STRENGTH AND" },
+    { 35, &fontProp_80x80, 0xc0c0c0ff, 1, "POWER." },
+    { 70, &fontProp_80x80, 0xc0c0c0ff, 1, "YOUR VMU WILL BE" },
+    { 35, &fontProp_80x80, 0xc0c0c0ff, 1, "YOUR GUIDE." },
+    { 250, &fontProp_60x100, 0xc0c0c0ff, 1, "id Software is:" },
+    { 50, &fontFixed_120x120, 0x8888ffff, 1, "PROGRAMMING" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "John Carmack, Robert A. Duffy," },
+    { 20, &fontFixed_120x120, 0xc0c0c0ff, 1, "Jim Dose" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "ART" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Adrian Carmack, Kevin Cloud," },
+    { 20, &fontFixed_120x120, 0xc0c0c0ff, 1, "Kenneth Scott, Seneca Menard" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "GAME DESIGNER" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Graeme Devine" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "LEVEL DESIGN" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Tim Willits, Christian Antkow," },
+    { 20, &fontFixed_120x120, 0xc0c0c0ff, 1, "Paul Jaquays" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "CEO" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Todd Hollenshead" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "DIRECTOR OF BUSINESS DEVELOPMENT" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Marty Stratton" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "OFFICE MANAGER" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Donna Jackson" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "DEVELOPMENT ASSISTANT" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Eric Webb" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "BOT AI" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Jan Paul van Waveren" },
+    { 250, &fontProp_60x100, 0xc0c0c0ff, 1, "Raster Productions" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "PROGRAMMING" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Aaron Seeler" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "ART" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Won Choi" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "LEVEL DESIGN" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Martin Kaai Cluney" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "ORIGINAL DREAMCAST MUSIC" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Razor" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "ADDITIONAL LEVEL DESIGN" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "William Joseph" },
+    { 250, &fontProp_60x100, 0xc0c0c0ff, 1, "Sega of America Dreamcast" },
+    { 50, &fontFixed_120x120, 0x8888ffff, 1, "SENIOR PRODUCER" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Scott Hawkins" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "NETWORK PRODUCER" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Jeff Hedges" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "PRODUCT MANAGER" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Rob Alvarez" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "ASSISTANT PRODUCT MANAGER" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Cord Smith" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "PROJECT COORDINATOR" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Frank Viloria" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "LEAD TESTER" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Chris Meyer" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "LEAD NETWORK TESTER" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Darren Nagtalon" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "ASSISTANT LEAD TESTERS" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Keehwan Her, Jordan Romaidis" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "DEVELOPER SUPPORT" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Gary Lake, David Rudolph," },
+    { 20, &fontFixed_120x120, 0xc0c0c0ff, 1, "Sammy Tabikh" },
+    { 250, &fontProp_60x100, 0xc0c0c0ff, 1, "Activision" },
+    { 50, &fontFixed_120x120, 0x8888ffff, 1, "EXECUTIVE PRODUCER" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Jonathan Knight" },
+    { 40, &fontFixed_120x120, 0x8888ffff, 1, "ASSISTANT PRODUCER" },
+    { 25, &fontFixed_120x120, 0xc0c0c0ff, 1, "Steve Rosenthal" },
+    { 250, &fontFixed_150x150, 0xa0a0a0ff, 1, "QUAKE III ARENA" },
+    { 25, &fontFixed_150x150, 0xa0a0a0ff, 1, "DEVELOPED BY" },
+    { 25, &fontFixed_150x150, 0xa0a0a0ff, 1, "ID SOFTWARE, INC." },
+    { 25, &fontFixed_150x150, 0xa0a0a0ff, 1, "WWW.IDSOFTWARE.COM" },
+    { 75, &fontFixed_150x150, 0xa0a0a0ff, 1, "DREAMCAST EDITION BY" },
+    { 25, &fontFixed_150x150, 0xa0a0a0ff, 1, "RASTER PRODUCTIONS, LLC." },
+    { 25, &fontFixed_150x150, 0xa0a0a0ff, 1, "WWW.RASTERPRODUCTIONS.COM" }
 };
 
-static int g_8c108d14 = 0;
+static int lordsMazeBlink = 0;
 
-void fn_8c098698(void)
+void Lords_DrawCredits(void)
 {
     int i;
     int n;
@@ -317,14 +319,14 @@ void fn_8c098698(void)
     float f;
     credit_t *c;
 
-    if (!g_8c51ec7c) {
+    if (!lordsCreditsTime) {
         return;
     }
-    t = (g_8c232be0.realtime - g_8c51ec7c) * 0.025f;
+    t = (cls.realtime - lordsCreditsTime) * 0.025f;
     y = -t;
-    n = sizeof(g_8c108738) / sizeof(g_8c108738[0]);
+    n = sizeof(lordsCredits) / sizeof(lordsCredits[0]);
     for (i = 0; i < n; i++) {
-        c = &g_8c108738[i];
+        c = &lordsCredits[i];
         y += c->y;
         if (y <= 0) {
             continue;
@@ -333,17 +335,17 @@ void fn_8c098698(void)
         }
         f = (y - 240) * 1.0f / 125;
         f = 1.0f - f * f;
-        color = fn_8c0aed34(c->color & 0xffffff00, c->color, f);
+        color = UI2_LerpColor(c->color & 0xffffff00, c->color, f);
         if ((unsigned char)color) {
-            fn_8c0aef24(320, y, c->font, color, c->style | 8, c->text);
+            UI2_DrawString(320, y, c->font, color, c->style | 8, c->text);
         }
     }
     if (y <= 0) {
-        g_8c51ec7c = g_8c232be0.realtime;
+        lordsCreditsTime = cls.realtime;
     }
 }
 
-void fn_8c098760(void)
+void Lords_DrawFlyers(void)
 {
     unsigned int i;
     flyer_t *f;
@@ -355,37 +357,37 @@ void fn_8c098760(void)
     int w;
     int shader;
 
-    f = g_8c51ec54;
-    for (i = 0; i < sizeof(g_8c51ec54) / sizeof(g_8c51ec54[0]); i++, f++) {
-        t = (g_8c232be0.realtime - f->start) * 0.0002f;
+    f = lordsFlyers;
+    for (i = 0; i < sizeof(lordsFlyers) / sizeof(lordsFlyers[0]); i++, f++) {
+        t = (cls.realtime - f->start) * 0.0002f;
         if (t <= 0) {
             continue;
         } else if (t > 1.0f) {
             f->x = rand() % 600 + 20;
-            f->y = (g_8c51ec54[i ^ 1].y + ((rand() & 1) + 1) * 120) % 480;
-            f->start = g_8c232be0.realtime + rand() * 1.0f / 32767 * 2000 + 1000;
-            f->color = g_8c1085dc[rand() % 6];
+            f->y = (lordsFlyers[i ^ 1].y + ((rand() & 1) + 1) * 120) % 480;
+            f->start = cls.realtime + rand() * 1.0f / 32767 * 2000 + 1000;
+            f->color = lordsFlyerColors[rand() % 6];
             f->type = rand() % 3;
             continue;
         }
         _builtin_fsca((long)(t * 65536 + 32768), &s, &c);
-        x = f->x - (g_8c232be0.realtime - f->start) * 0.1f;
-        color = fn_8c0aed34(f->color & 0xffffff00, f->color, c * 0.5f + 0.5f);
+        x = f->x - (cls.realtime - f->start) * 0.1f;
+        color = UI2_LerpColor(f->color & 0xffffff00, f->color, c * 0.5f + 0.5f);
         if (f->type == 0) {
-            shader = g_8c51ec2c;
+            shader = uiShader_victory;
             w = 568;
         } else if (f->type == 1) {
-            shader = g_8c51ec28;
+            shader = uiShader_champion;
             w = 682;
         } else {
-            shader = g_8c51ec24;
+            shader = uiShader_winner;
             w = 527;
         }
-        fn_8c0af296(x, f->y, w, 119, color, shader);
+        UI2_DrawPic(x, f->y, w, 119, color, shader);
     }
 }
 
-void fn_8c098958(int side)
+void Lords_DrawIconColumn(int side)
 {
     int i;
     int n;
@@ -394,8 +396,8 @@ void fn_8c098958(int side)
     int y;
     botmodel_t *m;
 
-    offset = (int)(g_8c232be0.realtime * 0.04f) / 96 % g_8c52010c;
-    n = (int)(g_8c232be0.realtime * 0.04f) % 96;
+    offset = (int)(cls.realtime * 0.04f) / 96 % botSelectCount;
+    n = (int)(cls.realtime * 0.04f) % 96;
     if (!side) {
         x = 0;
         y = n - 96;
@@ -405,13 +407,13 @@ void fn_8c098958(int side)
         y = -n;
     }
     for (i = 0; i < 6; i++) {
-        m = &g_8c51f1f4[(i + offset + g_8c52010c) % g_8c52010c];
-        fn_8c0af296(x, y, 96, 96, 0xffffff50, m->icon);
+        m = &botSelectList[(i + offset + botSelectCount) % botSelectCount];
+        UI2_DrawPic(x, y, 96, 96, 0xffffff50, m->icon);
         y += 98;
     }
 }
 
-void fn_8c098a88(void)
+void Lords_InitPlayer(void)
 {
     int head;
     int skin;
@@ -420,98 +422,98 @@ void fn_8c098a88(void)
     vec3_t angles;
 
     Cvar_VariableStringBuffer("model0", model, sizeof(model));
-    if (!fn_8c0a521a(model, &head, &skin)) {
+    if (!PlayerSetup_FindModelSkin(model, &head, &skin)) {
         strcpy(model, "sarge");
         head = 0;
         skin = 0;
     }
-    fn_8c0ac804();
-    fn_8c081d34(2);
-    fn_8c0ac882(1);
-    old = fn_8c081cd2(2);
-    memset(&g_8c521b74, 0, sizeof(g_8c521b74));
-    UI_PlayerInfo_SetModel(&g_8c521b74, model);
-    UI_PlayerInfo_SetInfo(&g_8c521b74, 22, 11, NULL, NULL, 2, 0);
-    fn_8c081cd2(old);
-    memset(&g_8c521a04, 0, sizeof(g_8c521a04));
-    g_8c521a04.rdflags = 1;
-    g_8c521a04.x = 0;
-    g_8c521a04.y = 0;
-    g_8c521a04.width = 640;
-    g_8c521a04.height = 480;
-    g_8c521a04.fov_x = 90;
-    g_8c521a04.fov_y = 73.74f;
-    g_8c521a04.vieworg[0] = g_8c109f5c[head].scale * 70;
-    g_8c521a04.vieworg[1] = 0;
-    g_8c521a04.vieworg[2] = 10;
+    UI_PrecacheWeapons();
+    RE_FreeTaggedResources(2);
+    UI_PlayerModelId(1);
+    old = RE_SetResourceTag(2);
+    memset(&uiPlayerInfo, 0, sizeof(uiPlayerInfo));
+    UI_PlayerInfo_SetModel(&uiPlayerInfo, model);
+    UI_PlayerInfo_SetInfo(&uiPlayerInfo, 22, 11, NULL, NULL, 2, 0);
+    RE_SetResourceTag(old);
+    memset(&playerPreviewRefdef, 0, sizeof(playerPreviewRefdef));
+    playerPreviewRefdef.rdflags = 1;
+    playerPreviewRefdef.x = 0;
+    playerPreviewRefdef.y = 0;
+    playerPreviewRefdef.width = 640;
+    playerPreviewRefdef.height = 480;
+    playerPreviewRefdef.fov_x = 90;
+    playerPreviewRefdef.fov_y = 73.74f;
+    playerPreviewRefdef.vieworg[0] = playerModelInfoScale[head].scale * 70;
+    playerPreviewRefdef.vieworg[1] = 0;
+    playerPreviewRefdef.vieworg[2] = 10;
     angles[1] = 180;
     angles[0] = 0;
     angles[2] = 0;
-    AnglesToAxis(angles, g_8c521a04.viewaxis);
-    g_8c108738[1].text = Cvar_VariableString("name0");
+    AnglesToAxis(angles, playerPreviewRefdef.viewaxis);
+    lordsCredits[1].text = Cvar_VariableString("name0");
 }
 
-void fn_8c098bfc(void)
+void Lords_DrawPlayer(void)
 {
     float org[6];
 
-    g_8c5259f0 = g_8c232be0.realtime * 0.7f;
-    g_8c521a04.time = g_8c232be0.realtime;
+    dp_realtime = cls.realtime * 0.7f;
+    playerPreviewRefdef.time = cls.realtime;
     RE_ClearScene();
-    RE_AddPolyToScene(g_8c51ec34, 4, g_8c1086d8);
-    UI_DrawPlayer(&g_8c521b74);
-    org[0] = g_8c521a04.vieworg[0] * 2;
-    org[1] = g_8c521a04.vieworg[1] * 2;
-    org[2] = g_8c521a04.vieworg[2] * 5;
+    RE_AddPolyToScene(uiShader_swirl, 4, lordsSwirlVerts);
+    UI_DrawPlayer(&uiPlayerInfo);
+    org[0] = playerPreviewRefdef.vieworg[0] * 2;
+    org[1] = playerPreviewRefdef.vieworg[1] * 2;
+    org[2] = playerPreviewRefdef.vieworg[2] * 5;
     RE_AddDynamicLightToScene(org, 800, 1, 1, 1);
-    RE_RenderScene(&g_8c521a04);
+    RE_RenderScene(&playerPreviewRefdef);
 }
 
-void fn_8c098c8a(int mode)
+void Lords_TransitionDone(int mode)
 {
     switch (mode) {
     case 1:
-        fn_8c09bfdc(0, 4);
+        Vmu_OpenPorts(0, 4);
         break;
     case 2:
-        g_8c51ec7c = g_8c232be0.realtime;
-        if (g_8c51ecd4 >= 0) {
-            fn_8c05380e(g_8c51ecd4, 0);
+        lordsCreditsTime = cls.realtime;
+        if (vmuSelectedDrive >= 0) {
+            DC_SetVmuAlarm(vmuSelectedDrive, 0);
         }
         break;
     case 3:
-        fn_8c0ae69c(1, -1);
+        UI2_PopMenu(1, -1);
         break;
     }
 }
 
-void fn_8c098d18(void)
+void Lords_Exit(void)
 {
     int i;
 
-    if (g_8c51ec38) {
-        fn_8c053b90(g_8c51ec38);
-        g_8c51ec38 = 0;
+    if (lordsMazeImage) {
+        DC_FreeVmuImage(lordsMazeImage);
+        lordsMazeImage = 0;
     }
     for (i = 0; i < 4; i++) {
-        fn_8c05387c(i, 0, 0, g_8c525c68);
+        DC_VmuDrawLcd(i, 0, 0, uiLcd_logo);
     }
-    fn_8c0ae612(g_8c525c78);
-    fn_8c0a8732(1, fn_8c098c8a, 3);
+    UI2_PlaySound(uiSound_out);
+    Fade_Start(1, Lords_TransitionDone, 3);
 }
 
-#pragma inline(fn_8c098d76, fn_8c098d8a)
-int fn_8c098d76(int x, int y)
+#pragma inline(Lords_GetMazeCell, Lords_SetMazeCell)
+int Lords_GetMazeCell(int x, int y)
 {
-    return g_8c51ec4c[y * g_8c51ec44 + x];
+    return lordsMazeCells[y * lordsMazeWidth + x];
 }
 
-void fn_8c098d8a(int x, int y, int value)
+void Lords_SetMazeCell(int x, int y, int value)
 {
-    g_8c51ec4c[y * g_8c51ec44 + x] = value;
+    lordsMazeCells[y * lordsMazeWidth + x] = value;
 }
 
-void fn_8c098d9c(void)
+void Lords_UpdateMaze(void)
 {
     int changed;
     int dx;
@@ -521,33 +523,33 @@ void fn_8c098d9c(void)
     cvar_t *cheats;
 
     changed = 0;
-    if ((g_8c232be0.realtime & 256) && !g_8c108d14) {
-        g_8c108d14 = 1;
+    if ((cls.realtime & 256) && !lordsMazeBlink) {
+        lordsMazeBlink = 1;
         changed = 1;
-    } else if (!(g_8c232be0.realtime & 256) && g_8c108d14) {
-        g_8c108d14 = 0;
+    } else if (!(cls.realtime & 256) && lordsMazeBlink) {
+        lordsMazeBlink = 0;
         changed = 1;
     }
     dx = 0;
     dy = 0;
-    if (g_8c232be0.realtime >= g_8c51ec50) {
-        g_8c51ec50 = g_8c232be0.realtime + 50;
-        if (fn_8c04c2d0(0, 202) > 31) {
+    if (cls.realtime >= lordsMazeMoveTime) {
+        lordsMazeMoveTime = cls.realtime + 50;
+        if (Key_IsDown(0, 202) > 31) {
             dx = -1;
-        } else if (fn_8c04c2d0(0, 203) > 31) {
+        } else if (Key_IsDown(0, 203) > 31) {
             dx = 1;
         }
-        if (fn_8c04c2d0(0, 200) > 31) {
+        if (Key_IsDown(0, 200) > 31) {
             dy = -1;
-        } else if (fn_8c04c2d0(0, 201) > 31) {
+        } else if (Key_IsDown(0, 201) > 31) {
             dy = 1;
         }
         if (dx || dy) {
-            c = fn_8c098d76(g_8c51ec3c + dx, g_8c51ec40 + dy);
+            c = Lords_GetMazeCell(lordsMazeX + dx, lordsMazeY + dy);
             if (!(c & 240)) {
-                c = fn_8c098d76(g_8c51ec3c + dx, g_8c51ec40);
+                c = Lords_GetMazeCell(lordsMazeX + dx, lordsMazeY);
                 if (!(c & 240)) {
-                    c = fn_8c098d76(g_8c51ec3c, g_8c51ec40 + dy);
+                    c = Lords_GetMazeCell(lordsMazeX, lordsMazeY + dy);
                     if (!(c & 240)) {
                         dx = 0;
                         dy = 0;
@@ -560,14 +562,14 @@ void fn_8c098d9c(void)
             }
             if (dx || dy) {
                 if (c & 16) {
-                    bit = 1 << (g_8c3169b0->integer - 1);
-                    cheats = g_8c2d468c;
+                    bit = 1 << (g_spSkill->integer - 1);
+                    cheats = cl_cheats;
                     if (!(cheats->integer & bit)) {
                         Cvar_SetValue("cl_cheats", bit | cheats->integer);
-                        fn_8c0b46b4("CHEAT", "UNLOCKED!", 0, 0, 0);
+                        Confirm_Open("CHEAT", "UNLOCKED!", 0, 0, 0);
                     }
                 }
-                g_8c108d14 = 0;
+                lordsMazeBlink = 0;
                 changed |= 1;
             }
         }
@@ -575,94 +577,94 @@ void fn_8c098d9c(void)
     if (!changed) {
         return;
     }
-    if (!g_8c108d14) {
-        c = fn_8c098d76(g_8c51ec3c, g_8c51ec40 - 1);
+    if (!lordsMazeBlink) {
+        c = Lords_GetMazeCell(lordsMazeX, lordsMazeY - 1);
         if (!(c & 128)) {
-            fn_8c098d8a(g_8c51ec3c, g_8c51ec40 - 1, c & 240);
+            Lords_SetMazeCell(lordsMazeX, lordsMazeY - 1, c & 240);
         }
-        c = fn_8c098d76(g_8c51ec3c - 1, g_8c51ec40);
+        c = Lords_GetMazeCell(lordsMazeX - 1, lordsMazeY);
         if (!(c & 128)) {
-            fn_8c098d8a(g_8c51ec3c - 1, g_8c51ec40, c & 240);
+            Lords_SetMazeCell(lordsMazeX - 1, lordsMazeY, c & 240);
         }
-        c = fn_8c098d76(g_8c51ec3c + 1, g_8c51ec40);
+        c = Lords_GetMazeCell(lordsMazeX + 1, lordsMazeY);
         if (!(c & 128)) {
-            fn_8c098d8a(g_8c51ec3c + 1, g_8c51ec40, c & 240);
+            Lords_SetMazeCell(lordsMazeX + 1, lordsMazeY, c & 240);
         }
-        c = fn_8c098d76(g_8c51ec3c, g_8c51ec40 + 1);
+        c = Lords_GetMazeCell(lordsMazeX, lordsMazeY + 1);
         if (!(c & 128)) {
-            fn_8c098d8a(g_8c51ec3c, g_8c51ec40 + 1, c & 240);
+            Lords_SetMazeCell(lordsMazeX, lordsMazeY + 1, c & 240);
         }
     } else {
-        fn_8c098d8a(g_8c51ec3c, g_8c51ec40 - 1, fn_8c098d76(g_8c51ec3c, g_8c51ec40 - 1) | 15);
-        fn_8c098d8a(g_8c51ec3c - 1, g_8c51ec40, fn_8c098d76(g_8c51ec3c - 1, g_8c51ec40) | 15);
-        fn_8c098d8a(g_8c51ec3c + 1, g_8c51ec40, fn_8c098d76(g_8c51ec3c + 1, g_8c51ec40) | 15);
-        fn_8c098d8a(g_8c51ec3c, g_8c51ec40 + 1, fn_8c098d76(g_8c51ec3c, g_8c51ec40 + 1) | 15);
+        Lords_SetMazeCell(lordsMazeX, lordsMazeY - 1, Lords_GetMazeCell(lordsMazeX, lordsMazeY - 1) | 15);
+        Lords_SetMazeCell(lordsMazeX - 1, lordsMazeY, Lords_GetMazeCell(lordsMazeX - 1, lordsMazeY) | 15);
+        Lords_SetMazeCell(lordsMazeX + 1, lordsMazeY, Lords_GetMazeCell(lordsMazeX + 1, lordsMazeY) | 15);
+        Lords_SetMazeCell(lordsMazeX, lordsMazeY + 1, Lords_GetMazeCell(lordsMazeX, lordsMazeY + 1) | 15);
     }
     if (dx || dy) {
-        g_8c51ec3c += dx;
-        g_8c51ec40 += dy;
-        if ((g_8c3169b0->integer == 1 || g_8c3e9e18->integer) && ((g_8c51ec3c & 1) ^ (g_8c51ec40 & 1))) {
-            c = fn_8c098d76(g_8c51ec3c, g_8c51ec40);
+        lordsMazeX += dx;
+        lordsMazeY += dy;
+        if ((g_spSkill->integer == 1 || com_raster->integer) && ((lordsMazeX & 1) ^ (lordsMazeY & 1))) {
+            c = Lords_GetMazeCell(lordsMazeX, lordsMazeY);
             if ((c & 112) == 64) {
-                fn_8c098d8a(g_8c51ec3c, g_8c51ec40, c | 143);
+                Lords_SetMazeCell(lordsMazeX, lordsMazeY, c | 143);
             }
         }
     }
-    fn_8c05387c(g_8c51ecd4 >> 1, g_8c51ec3c - 24, g_8c51ec40 - 16, g_8c51ec38);
+    DC_VmuDrawLcd(vmuSelectedDrive >> 1, lordsMazeX - 24, lordsMazeY - 16, lordsMazeImage);
 }
 
-void fn_8c0991a0(void)
+void Lords_InitMaze(void)
 {
     int x;
     int y;
     int c;
     unsigned char *p;
 
-    g_8c51ec4c = fn_8c053b6c(g_8c51ec38);
-    g_8c51ec44 = ((short *)g_8c51ec4c)[0];
-    g_8c51ec48 = ((short *)g_8c51ec4c)[1];
-    g_8c51ec3c = 24;
-    g_8c51ec40 = 16;
-    g_8c51ec50 = 0;
-    g_8c51ec4c += 4;
-    p = g_8c51ec4c;
-    for (y = 0; y < g_8c51ec48; y++) {
-        for (x = 0; x < g_8c51ec44; x++, p++) {
+    lordsMazeCells = DC_GetVmuImage(lordsMazeImage);
+    lordsMazeWidth = ((short *)lordsMazeCells)[0];
+    lordsMazeHeight = ((short *)lordsMazeCells)[1];
+    lordsMazeX = 24;
+    lordsMazeY = 16;
+    lordsMazeMoveTime = 0;
+    lordsMazeCells += 4;
+    p = lordsMazeCells;
+    for (y = 0; y < lordsMazeHeight; y++) {
+        for (x = 0; x < lordsMazeWidth; x++, p++) {
             c = *p;
             if (c & 240) {
                 *p = c & 112;
                 if (c & 32) {
-                    g_8c51ec3c = x;
-                    g_8c51ec40 = y;
+                    lordsMazeX = x;
+                    lordsMazeY = y;
                 }
             }
         }
     }
 }
 
-void fn_8c099232(button_t *b, int focus)
+void Lords_DrawButton(button_t *b, int focus)
 {
     int color;
     int style;
 
     if (focus) {
-        color = fn_8c0aed34(0x808080ff, -1, sin(g_8c232be0.realtime * 0.013333333f) * 0.5f + 0.5f);
-        fn_8c0af296(b->generic.x, b->generic.y, b->width, b->height, color, *b->focusShader);
+        color = UI2_LerpColor(0x808080ff, -1, sin(cls.realtime * 0.013333333f) * 0.5f + 0.5f);
+        UI2_DrawPic(b->generic.x, b->generic.y, b->width, b->height, color, *b->focusShader);
         color = 0xff7700ff;
         style = 24;
     } else {
         color = 255;
         style = 8;
     }
-    fn_8c0af296(b->generic.x, b->generic.y, b->width, b->height, -1, *b->shader);
-    if (b == &g_8c108644) {
-        fn_8c0aef24(b->generic.x + 84, b->generic.y + 30, &g_8c10d0a0, color, style, "BACK");
+    UI2_DrawPic(b->generic.x, b->generic.y, b->width, b->height, -1, *b->shader);
+    if (b == &lordsBackButton) {
+        UI2_DrawString(b->generic.x + 84, b->generic.y + 30, &fontProp_59x44, color, style, "BACK");
     } else {
-        fn_8c0aef24(b->generic.x + 96, b->generic.y + 30, &g_8c10d0a0, color, style, "MORE");
+        UI2_DrawString(b->generic.x + 96, b->generic.y + 30, &fontProp_59x44, color, style, "MORE");
     }
 }
 
-int fn_8c09932c(item_t *item, int key)
+int Lords_ButtonEvent(item_t *item, int key)
 {
     int next;
 
@@ -672,36 +674,36 @@ int fn_8c09932c(item_t *item, int key)
         if (key == 103 || key == 104) {
             next = 101;
         } else if (key == 100) {
-            fn_8c098d18();
+            Lords_Exit();
         }
         break;
     case 101:
         if (key == 103 || key == 104) {
             next = 100;
         } else if (key == 100) {
-            fn_8c0a8732(1, fn_8c098c8a, 1);
+            Fade_Start(1, Lords_TransitionDone, 1);
         }
         break;
     }
     return next;
 }
 
-void fn_8c0993a4(void)
+void Lords_Draw(void)
 {
-    if (g_8c51ec38 && g_8c51ecd4 >= 0) {
-        fn_8c098d9c();
+    if (lordsMazeImage && vmuSelectedDrive >= 0) {
+        Lords_UpdateMaze();
     }
-    fn_8c098760();
-    fn_8c0af296(27, 0, 586, 356, -1, g_8c51ec30);
-    fn_8c098bfc();
-    fn_8c098958(0);
-    fn_8c098958(1);
-    fn_8c098698();
-    fn_8c0adee0("ARENA LORDS");
-    fn_8c0adf18(&g_8c1086ac);
+    Lords_DrawFlyers();
+    UI2_DrawPic(27, 0, 586, 356, -1, uiShader_arenalords);
+    Lords_DrawPlayer();
+    Lords_DrawIconColumn(0);
+    Lords_DrawIconColumn(1);
+    Lords_DrawCredits();
+    UI2_DrawTitle("ARENA LORDS");
+    UI2_DrawMenu(&lordsMenu);
 }
 
-int fn_8c0993f4(void *item, int key)
+int Lords_Key(void *item, int key)
 {
     switch (key) {
     case 202:
@@ -712,50 +714,50 @@ int fn_8c0993f4(void *item, int key)
     case 207:
     case 192:
     case 27:
-        fn_8c098d18();
+        Lords_Exit();
         return 0;
     }
-    return fn_8c0ae092(&g_8c1086ac, item, key);
+    return UI2_DefaultKey(&lordsMenu, item, key);
 }
 
-void fn_8c099480(void)
+void Lords_Activate(void)
 {
     int i;
 
-    if (g_8c51ecd4 >= 0) {
-        g_8c51ecd4 &= ~1;
+    if (vmuSelectedDrive >= 0) {
+        vmuSelectedDrive &= ~1;
     }
-    if (g_8c51ecd4 >= 0 && !g_8c51ec38) {
-        g_8c51ec38 = fn_8c053a68(va("ui/lcd/mazes/maze%d.lcd", g_8c3169b0->integer - 1), 1);
+    if (vmuSelectedDrive >= 0 && !lordsMazeImage) {
+        lordsMazeImage = DC_RegisterVmuImage(va("ui/lcd/mazes/maze%d.lcd", g_spSkill->integer - 1), 1);
     }
-    if (g_8c51ecd4 >= 0 && g_8c51ec38) {
-        fn_8c0991a0();
-        fn_8c05380e(g_8c51ecd4, 1);
+    if (vmuSelectedDrive >= 0 && lordsMazeImage) {
+        Lords_InitMaze();
+        DC_SetVmuAlarm(vmuSelectedDrive, 1);
     } else {
         for (i = 0; i < 4; i++) {
-            fn_8c05387c(i, 0, 0, g_8c525c68);
+            DC_VmuDrawLcd(i, 0, 0, uiLcd_logo);
         }
     }
-    g_8c51ec7c = 0;
-    fn_8c0a8732(2, fn_8c098c8a, 2);
-    fn_8c053e7c(15);
+    lordsCreditsTime = 0;
+    Fade_Start(2, Lords_TransitionDone, 2);
+    DC_PlayCDTrack(15);
 }
 
-void fn_8c09952a(void)
+void Lords_Open(void)
 {
     int i;
     botmodel_t *m;
 
-    fn_8c0ae940(g_8c1085f4);
-    fn_8c098a88();
-    g_8c52010c = fn_8c0a163e(g_8c51f1f4, 4);
-    for (i = 0, m = g_8c51f1f4; i < g_8c52010c; i++, m++) {
+    UI2_RegisterShaders(lordsShaders);
+    Lords_InitPlayer();
+    botSelectCount = BotSelect_BuildList(botSelectList, 4);
+    for (i = 0, m = botSelectList; i < botSelectCount; i++, m++) {
         if (!m->icon) {
             m->icon = RE_RegisterShaderNoMip(va("models/players/%s/icon_%s", m->model, m->skin));
         }
     }
-    g_8c51ecd4 = -1;
-    g_8c51ec38 = 0;
-    fn_8c0ae7a0(&g_8c1086ac, 0);
-    fn_8c0ae066(&g_8c1086ac, 101);
+    vmuSelectedDrive = -1;
+    lordsMazeImage = 0;
+    UI2_PushMenu(&lordsMenu, 0);
+    UI2_SetCursorToId(&lordsMenu, 101);
 }

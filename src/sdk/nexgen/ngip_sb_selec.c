@@ -16,16 +16,16 @@ typedef struct NGsock {
     int pad0[4];
     int so_state;
     int pad1[7];
-    int so_oobmark;
+    int so_aqlen;
     int pad2[2];
     int so_error;
-    int so_rcv_cnt;
+    int so_oobmark;
     int so_rcv_cc;
     int pad3;
     int so_rcv_lowat;
     int pad4[5];
-    int so_snd_head;
-    int so_snd_tail;
+    int so_snd_cc;
+    int so_snd_hiwat;
     int so_snd_lowat;
     int pad5[1];
     NGproto *so_proto;
@@ -76,7 +76,7 @@ int selectsocket(int nfds, NGfdset *rfds, NGfdset *wfds, NGfdset *efds, NGtimeva
                     goto badf;
                 }
                 if (so->so_rcv_cc >= so->so_rcv_lowat || (so->so_state & 4) ||
-                    so->so_oobmark || so->so_error) {
+                    so->so_aqlen || so->so_error) {
                     FD_SET(fd, &rset);
                     cnt++;
                 }
@@ -87,7 +87,7 @@ int selectsocket(int nfds, NGfdset *rfds, NGfdset *wfds, NGfdset *efds, NGtimeva
                         goto badf;
                     }
                 }
-                if ((so->so_snd_tail - so->so_snd_head >= so->so_snd_lowat &&
+                if ((so->so_snd_hiwat - so->so_snd_cc >= so->so_snd_lowat &&
                      ((so->so_state & 0x20) || !(so->so_proto->pr_flags & 4))) ||
                     (so->so_state & 8) || so->so_error) {
                     FD_SET(fd, &wset);
@@ -100,7 +100,7 @@ int selectsocket(int nfds, NGfdset *rfds, NGfdset *wfds, NGfdset *efds, NGtimeva
                         goto badf;
                     }
                 }
-                if (so->so_rcv_cnt || (so->so_state & 0x100)) {
+                if (so->so_oobmark || (so->so_state & 0x100)) {
                     FD_SET(fd, &eset);
                     cnt++;
                 }

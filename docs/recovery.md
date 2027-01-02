@@ -244,9 +244,9 @@ The check is a reading of the code. None of these faults was shown on a console.
 | `client/cl_keys.c` | `Key_ClearStates` passes a local player where `CL_KeyEvent` takes a controller | player and controller numbers differ |
 | `game/g_session.c` | no team is assigned when the model skin is not red or blue | a team game without a `team` key |
 | `game/g_items.c` | the bot test looks at the item and not at the player | `dmflags` has permanent powerups and a bot takes one |
-| `misc/fn_8c0531d8.c` | the results of two syCfg calls are not checked | the flash read fails |
+| `misc/stereo.c` | the results of two syCfg calls are not checked | the flash read fails |
 | `qcommon/cm_trace.c` | the inverse rotation only negates the angles (an id FIXME) | a model that turns about more than one axis |
-| `qcommon/q_shared.c` | `fn_8c06beae` with flags 3 also keeps `*`, `#` and `,` | a phone number has them |
+| `qcommon/q_shared.c` | `Q_FilterString` with flags 3 also keeps `*`, `#` and `,` | a phone number has them |
 | `server/sv_ccmds.c` | `kick` reads any argument that starts with a digit as a slot | a name such as `3dfx` |
 | `server/sv_ccmds.c` | `dumpuser` prints the usage text of `info` | no argument |
 | `server/sv_snapshot.c` | a snapshot can keep the old entity list or area size | an early return, or all its clients are skipped |
@@ -257,10 +257,10 @@ The check is a reading of the code. None of these faults was shown on a console.
 | File | Fault | When it shows |
 | --- | --- | --- |
 | `sdk/audio64/amheap.c` | the alignment test of a fixed block looks at the purgable table | a debug check only |
-| `sdk/kamui/fn_8c0c9490.c` | the old interrupt vector is restored only when another one replaced ours | removal |
-| `sdk/kamui/fn_8c0db090.c` | the scan line test reads bit 18, while the field bit is bit 10 | interlaced modes |
-| `sdk/kamui/fn_8c0dace0.c` | `kmyGetRenderPacket` returns 0 also when no packet is free | 8 packets in use |
-| `sdk/kamui/fn_8c0dace0.c` | `kmyReleaseRenderPacket` does not check that the packet is in use | a second release |
+| `sdk/kamui/kmyInitializeInterrupt.c` | the old interrupt vector is restored only when another one replaced ours | removal |
+| `sdk/kamui/kmyScanline.c` | the scan line test reads bit 18, while the field bit is bit 10 | interlaced modes |
+| `sdk/kamui/kmyRenderPacket.c` | `kmyGetRenderPacket` returns 0 also when no packet is free | 8 packets in use |
+| `sdk/kamui/kmyRenderPacket.c` | `kmyReleaseRenderPacket` does not check that the packet is in use | a second release |
 | `sdk/kamui/kmyMoveParameterBoundary.c` | the lower limit test adds the size, but the move subtracts it | a move down below the base |
 | `sdk/kamui/kmyCopyToTexture.c` | the callback is not called, and the DMA handle can stay unset | a DMA copy of less than 32 bytes |
 
@@ -306,11 +306,11 @@ The check is a reading of the code. None of these faults was shown on a console.
 | `nexgen/ngip_su_brecv.c` | every second chained buffer is skipped, and address 0 is read | a received chain |
 | `nexgen/ngos_rawprint.c` | `%d` prints `-0` | -2147483648 |
 | `runtime/_i_fmds.c` | the quotient can be one too large | the division rounds up to a whole number |
-| `runtime/fn_8c0c61f4.c` | `%#x` with a precision copies a negative length | the value 0 |
-| `runtime/fn_8c0c61f4.c` | the sign and `0x` count as digits, and zeros go before `0x` | `%.3d` with -5, `%#06x` with 1 |
-| `runtime/fn_8c0c72e8.c` | infinity becomes 0, and -0 loses its sign | `1e1000`, `-0` |
-| `runtime/fn_8c0e1254.c` | the modf helper keeps the fraction in the whole part | no effect on its caller |
-| `runtime/fn_8c0e2cc0.c` | the byte before the number is read | a carry out of the first byte, no effect |
+| `runtime/_fmtout.c` | `%#x` with a precision copies a negative length | the value 0 |
+| `runtime/_fmtout.c` | the sign and `0x` count as digits, and zeros go before `0x` | `%.3d` with -5, `%#06x` with 1 |
+| `runtime/strtod.c` | infinity becomes 0, and -0 loses its sign | `1e1000`, `-0` |
+| `runtime/_log10.c` | the modf helper keeps the fraction in the whole part | no effect on its caller |
+| `runtime/_rnd.c` | the byte before the number is read | a carry out of the first byte, no effect |
 | `runtime/strstr.c` | an empty search text gives NULL | an empty `s2` |
 
 ### Shinobi
@@ -365,7 +365,7 @@ These come from the work on `INTRO.BIN`. The CRI and Ginsu libraries hold most o
 
 ### Faults in our text
 
-* `fn_8c0d9f28.c` and `fn_8c0dadcc.c` had the queue fields `ch2` and `pvr` swapped. Handles with flag 8 program the channel 2 registers and wait for event 18. Handles without it program the PVR DMA registers and wait for event 17.
+* `kmyCallbackEndOf.c` and `kmyRequestDMA.c` had the queue fields `ch2` and `pvr` swapped. Handles with flag 8 program the channel 2 registers and wait for event 18. Handles without it program the PVR DMA registers and wait for event 17.
 * 22 comments and one parameter name said something that the code does not do, or did not name the fault.
 
 ### Not bugs
@@ -373,5 +373,5 @@ These come from the work on `INTRO.BIN`. The CRI and Ginsu libraries hold most o
 * `line_est.c`: the sum of modulations cannot carry, because `dp_mod_types` never has bit 23.
 * `roc_wa.c`: the renegotiation timer flag is cleared at the start of each renegotiation, in `roc_k56.c`.
 * `v42.c`: `bis_accept` is set only when `p0` is not 0, so one of the two passes always runs.
-* `fn_8c0d9634.c`: its two callers handle zero before the call, so the digits are never all zero.
+* `_stf.c`: its two callers handle zero before the call, so the digits are never all zero.
 * `syCache.c`: `syCacheOCBI` aligns the address, adds the offset to the size and excludes size 0.

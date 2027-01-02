@@ -9,19 +9,19 @@ typedef struct NGdnsreq {
 } NGdnsreq;
 
 typedef struct NGdnscfg {
-    int f0;
-    int f4;
+    int sc_family;
+    int sc_type;
     char pad[18];
     unsigned short port;
     unsigned long server;
     char pad2[40];
 } NGdnscfg;
 
-extern unsigned long g_8c52733c;
-extern NGdnsreq *g_8c527340;
-extern unsigned long g_8c527344;
-extern unsigned long g_8c5292d4;
-unsigned short g_8c10f8e4 = 1;
+extern unsigned long nexgenADnsMaxTickets;
+extern NGdnsreq *nexgenADnsTickets;
+extern unsigned long nexgenADnsTicketMask;
+extern unsigned long nexgenDnsServerAddr;
+unsigned short nexgenADnsNextId = 1;
 int ngSockOpen(NGdnscfg *, char *);
 
 int ngADnsInit(unsigned long n, NGdnsreq *tab)
@@ -32,10 +32,10 @@ int ngADnsInit(unsigned long n, NGdnsreq *tab)
     if (n > 32) {
         return -1;
     }
-    g_8c527340 = tab;
-    g_8c52733c = n;
-    g_8c527344 = 0;
-    memset(g_8c527340, 0, n * sizeof(NGdnsreq));
+    nexgenADnsTickets = tab;
+    nexgenADnsMaxTickets = n;
+    nexgenADnsTicketMask = 0;
+    memset(nexgenADnsTickets, 0, n * sizeof(NGdnsreq));
     return 0;
 }
 
@@ -48,30 +48,30 @@ int ngADnsGetTicket(char *idp, const char *name)
     int err;
 
     i = 0;
-    for (bit = 1; g_8c527344 & bit; bit <<= 1) {
+    for (bit = 1; nexgenADnsTicketMask & bit; bit <<= 1) {
         i++;
     }
-    if (i >= g_8c52733c) {
+    if (i >= nexgenADnsMaxTickets) {
         return -26;
     }
     memset(&cfg, 0, sizeof(cfg));
-    cfg.server = g_8c5292d4;
+    cfg.server = nexgenDnsServerAddr;
     if (!cfg.server) {
         return -26;
     }
     cfg.port = 0x3500;
-    cfg.f0 = 2;
-    cfg.f4 = 2;
-    req = &g_8c527340[i];
+    cfg.sc_family = 2;
+    cfg.sc_type = 2;
+    req = &nexgenADnsTickets[i];
     memset(req, 0, sizeof(NGdnsreq));
     err = ngSockOpen(&cfg, req->data);
     if (err) {
         return err;
     }
-    *(unsigned short *)(req->data + 16) = g_8c10f8e4++;
+    *(unsigned short *)(req->data + 16) = nexgenADnsNextId++;
     strcpy(req->name, name);
     *idp = (char)i;
-    g_8c527344 |= bit;
+    nexgenADnsTicketMask |= bit;
     return 0;
 }
 
@@ -80,10 +80,10 @@ int ngADnsReleaseTicket(char *idp)
     char id;
 
     id = *idp;
-    if (id < 0 || id > (int)g_8c52733c) {
+    if (id < 0 || id > (int)nexgenADnsMaxTickets) {
         return -26;
     }
-    g_8c527344 &= ~(1 << id);
+    nexgenADnsTicketMask &= ~(1 << id);
     *idp = -1;
     return 0;
 }

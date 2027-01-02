@@ -20,19 +20,19 @@ typedef struct {
     int flag;
 } vibParms_t;
 
-extern int g_8c1010c0[4];
+extern int maplePorts[4];
 
 Sint32 pdVibMxIsReady(Uint32 port);
 Sint32 pdVibMxStart(Uint32 port, const PDS_VIBPARAM *prm);
 Sint32 pdVibMxStop(Uint32 port);
 
-void fn_8c053224(int player, vibParms_t *parms)
+void DC_StartVibration(int player, vibParms_t *parms)
 {
     PDS_VIBPARAM prm;
     int i;
     int port;
 
-    port = g_8c1010c0[player] + 1;
+    port = maplePorts[player] + 1;
     for (i = 0; i < 2; i++, port++) {
         if (pdVibMxIsReady(port)) {
             prm.unit = 1;
@@ -46,12 +46,12 @@ void fn_8c053224(int player, vibParms_t *parms)
     }
 }
 
-void fn_8c05328c(int player)
+void DC_StopVibration(int player)
 {
     int i;
     int port;
 
-    port = g_8c1010c0[player] + 1;
+    port = maplePorts[player] + 1;
     for (i = 0; i < 2; i++, port++) {
         if (pdVibMxIsReady(port)) {
             pdVibMxStop(port);

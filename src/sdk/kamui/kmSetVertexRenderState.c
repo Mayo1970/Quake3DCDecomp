@@ -41,7 +41,7 @@ typedef struct {
 #define COLOR_INTENSITY_TWO 0x1000
 #define COLOR_PACKED_SPRITE 0x2000
 
-extern KmMisc g_8c52b360;
+extern KmMisc kmiMiscParam;
 
 int kmSetVertexRenderState(KmVertexBuffer *vb, KmVertexContext *ctx)
 {
@@ -49,7 +49,7 @@ int kmSetVertexRenderState(KmVertexBuffer *vb, KmVertexContext *ctx)
 
     vb->global[0] = ctx->global;
     if (vb->global[0] & GLOBAL_SHADOW) {
-        vb->global[0] = (vb->global[0] & ~GLOBAL_VOLUME) | ((1 - g_8c52b360.volume_order) << 6);
+        vb->global[0] = (vb->global[0] & ~GLOBAL_VOLUME) | ((1 - kmiMiscParam.volume_order) << 6);
     }
     vb->global[1] = ctx->isp;
     vb->global[2] = ctx->tsp;

@@ -1,5 +1,5 @@
 /* cl_cgame.c; DC split-screen client: each local player has its own cl and clc in
-   g_8c232be0.locals[], and all share g_8c232be0.gameState. */
+   cls.locals[], and all share cls.gameState. */
 #define strcmp _builtin_strcmp
 #define NULL ((void *)0)
 #define qfalse 0
@@ -107,7 +107,7 @@ typedef struct {
 } clientConnection_t;
 
 typedef struct {
-    int unknown0;
+    int localNum;
     int state;
     char pad8[3224];
     int view[5];
@@ -125,12 +125,12 @@ typedef struct {
 typedef struct {
     int keyCatchers;
     char pad4[144];
-    int unknown148;
+    int cgameStarted;
     char pad152[8];
     int realtime;
     char pad164[1060];
     char info1224[1024];
-    int unknown2248;
+    int localServer;
     int demoplaying;
     int demowaiting;
     int firstDemoFrameSkipped;
@@ -154,20 +154,20 @@ typedef struct {
     int view[5];
 } cg_t;
 
-extern clientStatic_t g_8c232be0;
+extern clientStatic_t cls;
 extern cvar_t *com_sv_running;
 extern cvar_t *com_timescale;
 extern cvar_t *cl_paused;
-extern cvar_t *g_8c2d4680;
-extern cvar_t *g_8c2d4684;
-extern cvar_t *g_8c2d4688;
+extern cvar_t *cl_timeNudge;
+extern cvar_t *cl_showTimeDelta;
+extern cvar_t *cl_timedemo;
 
 void *memset(void *s, int c, unsigned long n);
 unsigned long strlen(const char *s);
 int strcmp(const char *a, const char *b);
 int atoi(const char *s);
 int abs(int n);
-void *fn_8c055d78(void *dst, const void *src, int n);
+void *Com_Memcpy(void *dst, const void *src, int n);
 void Q_strncpyz(char *dest, const char *src, int destsize);
 char *va(char *fmt, ...);
 char *Info_ValueForKey(const char *s, const char *key);
@@ -178,26 +178,26 @@ void Cmd_TokenizeString(const char *text);
 void Cvar_Set(const char *name, const char *value);
 int Cvar_VariableIntegerValue(const char *name);
 void CL_SystemInfoChanged(void);
-void fn_8c0a9e1e(void);
+void Con_ClearNotify(void);
 void CL_ReadDemoMessage(void);
-void fn_8c04d4a8(void);
-void fn_8c04d53a(void);
-void fn_8c0aea14(int a, int b);
+void CL_FlushMemory(void);
+void CL_StartHunkUsers(void);
+void UI_SetActiveMenu(int a, int b);
 void CG_Init(void);
-void fn_8c040e78(int clientNum, int serverMessageSequence, int serverCommandSequence);
-void fn_8c0aad70(int a);
-void fn_8c0aaefa(char *s);
-void fn_8c040c68(void);
-int fn_8c057fb0(void);
+void CG_PrimeLocalClient(int clientNum, int serverMessageSequence, int serverCommandSequence);
+void Con_SetEnabled(int a);
+void CL_ConsolePrint(char *s);
+void CG_StartMusic(void);
+int Sys_Milliseconds(void);
 
-int fn_8c04b69c(int index, char *buf, int size) {
+int GetConfigString(int index, char *buf, int size) {
     int offset;
 
     if (index < 0 || index >= MAX_CONFIGSTRINGS) {
         return qfalse;
     }
 
-    offset = g_8c232be0.gameState.stringOffsets[index];
+    offset = cls.gameState.stringOffsets[index];
     if (!offset) {
         if (size) {
             buf[0] = 0;
@@ -205,7 +205,7 @@ int fn_8c04b69c(int index, char *buf, int size) {
         return qfalse;
     }
 
-    Q_strncpyz(buf, g_8c232be0.gameState.stringData + offset, size);
+    Q_strncpyz(buf, cls.gameState.stringData + offset, size);
 
     return qtrue;
 }
@@ -213,7 +213,7 @@ int fn_8c04b69c(int index, char *buf, int size) {
 qboolean CL_GetUserCmd(int localNum, int cmdNumber, usercmd_t *ucmd) {
     clientActive_t *cl;
 
-    cl = g_8c232be0.locals[localNum].cl;
+    cl = cls.locals[localNum].cl;
 
     if (cmdNumber > cl->cmdNumber) {
         Com_Error(ERR_DROP, "CL_GetUserCmd: %i >= %i", cmdNumber, cl->cmdNumber);
@@ -229,23 +229,23 @@ qboolean CL_GetUserCmd(int localNum, int cmdNumber, usercmd_t *ucmd) {
 }
 
 int CL_GetCurrentCmdNumber(int localNum) {
-    return g_8c232be0.locals[localNum].cl->cmdNumber;
+    return cls.locals[localNum].cl->cmdNumber;
 }
 
-void fn_8c04b770(int localNum, int *snapshotNumber, int *serverTime) {
+void CL_GetCurrentSnapshotNumber(int localNum, int *snapshotNumber, int *serverTime) {
     clientActive_t *cl;
 
-    cl = g_8c232be0.locals[localNum].cl;
+    cl = cls.locals[localNum].cl;
     *snapshotNumber = cl->snap.messageNum;
     *serverTime = cl->snap.serverTime;
 }
 
-qboolean fn_8c04b7a4(int localNum, int snapshotNumber, snapshot_t *snapshot) {
+qboolean CL_GetSnapshot(int localNum, int snapshotNumber, snapshot_t *snapshot) {
     clientActive_t *cl;
     clSnapshot_t *clSnap;
     int i, count;
 
-    cl = g_8c232be0.locals[localNum].cl;
+    cl = cls.locals[localNum].cl;
 
     if (snapshotNumber > cl->snap.messageNum) {
         Com_Error(ERR_DROP, "CL_GetSnapshot: snapshotNumber > clptr->snapshot.messageNum");
@@ -255,7 +255,7 @@ qboolean fn_8c04b7a4(int localNum, int snapshotNumber, snapshot_t *snapshot) {
         return qfalse;
     }
 
-    if (g_8c232be0.unknown2248) {
+    if (cls.localServer) {
         clSnap = &cl->snap;
     } else {
         clSnap = &cl->snapshots[snapshotNumber & PACKET_MASK];
@@ -264,7 +264,7 @@ qboolean fn_8c04b7a4(int localNum, int snapshotNumber, snapshot_t *snapshot) {
         return qfalse;
     }
 
-    if (g_8c232be0.parseEntitiesNum - clSnap->parseEntitiesNum >= MAX_PARSE_ENTITIES) {
+    if (cls.parseEntitiesNum - clSnap->parseEntitiesNum >= MAX_PARSE_ENTITIES) {
         return qfalse;
     }
 
@@ -272,7 +272,7 @@ qboolean fn_8c04b7a4(int localNum, int snapshotNumber, snapshot_t *snapshot) {
     snapshot->serverCommandSequence = clSnap->serverCommandNum;
     snapshot->ping = clSnap->ping;
     snapshot->serverTime = clSnap->serverTime;
-    fn_8c055d78(snapshot->areamask, clSnap->areamask, sizeof(snapshot->areamask));
+    Com_Memcpy(snapshot->areamask, clSnap->areamask, sizeof(snapshot->areamask));
     snapshot->ps = clSnap->ps;
     count = clSnap->numEntities;
     if (count > MAX_ENTITIES_IN_SNAPSHOT) {
@@ -282,24 +282,24 @@ qboolean fn_8c04b7a4(int localNum, int snapshotNumber, snapshot_t *snapshot) {
     snapshot->numEntities = count;
     for (i = 0; i < count; i++) {
         snapshot->entities[i] =
-            g_8c232be0.parseEntities[(clSnap->parseEntitiesNum + i) & (MAX_PARSE_ENTITIES - 1)];
+            cls.parseEntities[(clSnap->parseEntitiesNum + i) & (MAX_PARSE_ENTITIES - 1)];
     }
 
     return qtrue;
 }
 
-void fn_8c04b8fc(int localNum, int userCmdValue, float sensitivityScale) {
+void CL_SetUserCmdValue(int localNum, int userCmdValue, float sensitivityScale) {
     clientActive_t *cl;
 
-    cl = g_8c232be0.locals[localNum].cl;
+    cl = cls.locals[localNum].cl;
     cl->cgameUserCmdValue = userCmdValue;
     cl->cgameSensitivity = sensitivityScale;
 }
 
-void fn_8c04b910(int localNum, int clientNum, cg_t *cg) {
+void CL_BindCGameClient(int localNum, int clientNum, cg_t *cg) {
     localClient_t *lc;
 
-    lc = &g_8c232be0.locals[localNum];
+    lc = &cls.locals[localNum];
     lc->cl->clientNum = clientNum;
     cg->localNum = localNum;
     cg->view[0] = lc->view[0];
@@ -323,16 +323,16 @@ void CL_ConfigstringModified(void) {
     }
     s = Cmd_Argv(2);
 
-    old = g_8c232be0.gameState.stringData + g_8c232be0.gameState.stringOffsets[index];
+    old = cls.gameState.stringData + cls.gameState.stringOffsets[index];
     if (!strcmp(old, s)) {
         return;
     }
 
-    oldGs = g_8c232be0.gameState;
+    oldGs = cls.gameState;
 
-    memset(&g_8c232be0.gameState, 0, sizeof(g_8c232be0.gameState));
+    memset(&cls.gameState, 0, sizeof(cls.gameState));
 
-    g_8c232be0.gameState.dataCount = 1;
+    cls.gameState.dataCount = 1;
 
     for (i = 0; i < MAX_CONFIGSTRINGS; i++) {
         if (i == index) {
@@ -346,31 +346,31 @@ void CL_ConfigstringModified(void) {
 
         len = strlen(dup);
 
-        if (len + 1 + g_8c232be0.gameState.dataCount > MAX_GAMESTATE_CHARS) {
+        if (len + 1 + cls.gameState.dataCount > MAX_GAMESTATE_CHARS) {
             Com_Error(ERR_DROP, "MAX_GAMESTATE_CHARS exceeded");
         }
 
-        g_8c232be0.gameState.stringOffsets[i] = g_8c232be0.gameState.dataCount;
-        fn_8c055d78(g_8c232be0.gameState.stringData + g_8c232be0.gameState.dataCount, dup, len + 1);
-        g_8c232be0.gameState.dataCount += len + 1;
+        cls.gameState.stringOffsets[i] = cls.gameState.dataCount;
+        Com_Memcpy(cls.gameState.stringData + cls.gameState.dataCount, dup, len + 1);
+        cls.gameState.dataCount += len + 1;
     }
 
     if (index == CS_SYSTEMINFO) {
         CL_SystemInfoChanged();
-        for (lc = g_8c232be0.locals, i = 0; i < MAX_LOCAL_CLIENTS; i++, lc++) {
+        for (lc = cls.locals, i = 0; i < MAX_LOCAL_CLIENTS; i++, lc++) {
             if (lc->state == CA_ACTIVE) {
-                lc->cl->serverId = g_8c232be0.serverId;
+                lc->cl->serverId = cls.serverId;
             }
         }
     }
 }
 
-qboolean fn_8c04bb02(int localNum, int serverCommandNumber) {
+qboolean CL_GetServerCommand(int localNum, int serverCommandNumber) {
     char *s;
     char *cmd;
     clientConnection_t *clc;
 
-    clc = g_8c232be0.locals[localNum].clc;
+    clc = cls.locals[localNum].clc;
 
     if (serverCommandNumber <= clc->serverCommandSequence - MAX_RELIABLE_COMMANDS) {
         Com_Error(ERR_DROP, "CL_GetServerCommand: a reliable command was cycled out");
@@ -398,8 +398,8 @@ qboolean fn_8c04bb02(int localNum, int serverCommandNumber) {
     }
 
     if (!strcmp(cmd, "map_restart")) {
-        fn_8c0a9e1e();
-        memset(g_8c232be0.locals[localNum].cl->cmds, 0, sizeof(g_8c232be0.locals[localNum].cl->cmds));
+        Con_ClearNotify();
+        memset(cls.locals[localNum].cl->cmds, 0, sizeof(cls.locals[localNum].cl->cmds));
         return qtrue;
     }
 
@@ -413,7 +413,7 @@ void CL_AdjustTimeDelta(clientActive_t *cl) {
 
     cl->newSnapshots = qfalse;
 
-    if (g_8c232be0.demoplaying) {
+    if (cls.demoplaying) {
         return;
     }
 
@@ -423,19 +423,19 @@ void CL_AdjustTimeDelta(clientActive_t *cl) {
         resetTime = RESET_TIME;
     }
 
-    newDelta = cl->snap.serverTime - g_8c232be0.realtime;
+    newDelta = cl->snap.serverTime - cls.realtime;
     deltaDelta = abs(newDelta - cl->serverTimeDelta);
 
     if (deltaDelta > RESET_TIME) {
         cl->serverTimeDelta = newDelta;
         cl->oldServerTime = cl->snap.serverTime;
         cl->serverTime = cl->snap.serverTime;
-        if (g_8c2d4684->integer) {
+        if (cl_showTimeDelta->integer) {
             Com_DPrintf("<RESET>\n");
         }
     } else if (deltaDelta > 100) {
         cl->serverTimeDelta = (cl->serverTimeDelta + newDelta) >> 1;
-        if (g_8c2d4684->integer) {
+        if (cl_showTimeDelta->integer) {
             Com_DPrintf("<FAST>\n");
         }
     } else {
@@ -449,7 +449,7 @@ void CL_AdjustTimeDelta(clientActive_t *cl) {
         }
     }
 
-    if (g_8c2d4684->integer) {
+    if (cl_showTimeDelta->integer) {
         Com_DPrintf("%i\n", cl->serverTimeDelta);
     }
 }
@@ -461,48 +461,48 @@ void CL_SetCGameTime(localClient_t *lc) {
     cl = lc->cl;
 
     if (lc->state == CA_LOADING) {
-        if (g_8c232be0.demoplaying) {
+        if (cls.demoplaying) {
             CL_ReadDemoMessage();
         }
         count = 0;
         for (i = 0; i < MAX_LOCAL_CLIENTS; i++) {
-            if (g_8c232be0.locals[i].state == CA_LOADING &&
-                g_8c232be0.locals[i].cl->serverId == g_8c232be0.serverId) {
+            if (cls.locals[i].state == CA_LOADING &&
+                cls.locals[i].cl->serverId == cls.serverId) {
                 count++;
             }
         }
-        if (count < g_8c232be0.splitscreen) {
+        if (count < cls.splitscreen) {
             return;
         }
-        if (g_8c232be0.unknown148) {
-            fn_8c04d4a8();
+        if (cls.cgameStarted) {
+            CL_FlushMemory();
         }
-        fn_8c04d53a();
+        CL_StartHunkUsers();
         for (i = 0; i < MAX_LOCAL_CLIENTS; i++) {
-            if (g_8c232be0.locals[i].state == CA_LOADING) {
-                g_8c232be0.locals[i].state = CA_LOADED;
+            if (cls.locals[i].state == CA_LOADING) {
+                cls.locals[i].state = CA_LOADED;
             }
         }
-        fn_8c0aea14(5, -1);
-        if (!g_8c232be0.unknown148) {
-            g_8c232be0.unknown148 = 1;
+        UI_SetActiveMenu(5, -1);
+        if (!cls.cgameStarted) {
+            cls.cgameStarted = 1;
             CG_Init();
         }
         for (i = 0; i < MAX_LOCAL_CLIENTS; i++) {
-            if (g_8c232be0.locals[i].state == CA_LOADED) {
-                g_8c232be0.locals[i].state = CA_PRIMED;
-                fn_8c040e78(g_8c232be0.locals[i].cl->clientNum,
-                            g_8c232be0.locals[i].clc->serverMessageSequence,
-                            g_8c232be0.locals[i].clc->serverCommandSequence);
+            if (cls.locals[i].state == CA_LOADED) {
+                cls.locals[i].state = CA_PRIMED;
+                CG_PrimeLocalClient(cls.locals[i].cl->clientNum,
+                            cls.locals[i].clc->serverMessageSequence,
+                            cls.locals[i].clc->serverCommandSequence);
             }
         }
         Cvar_Set("cl_paused", "0");
         return;
     }
     if (lc->state == CA_PRIMED) {
-        if (g_8c232be0.demoplaying) {
-            if (!g_8c232be0.firstDemoFrameSkipped) {
-                g_8c232be0.firstDemoFrameSkipped = qtrue;
+        if (cls.demoplaying) {
+            if (!cls.firstDemoFrameSkipped) {
+                cls.firstDemoFrameSkipped = qtrue;
                 return;
             }
             CL_ReadDemoMessage();
@@ -510,9 +510,9 @@ void CL_SetCGameTime(localClient_t *lc) {
         if (cl->newSnapshots) {
             cl->newSnapshots = qfalse;
             if (!(cl->snap.snapFlags & SNAPFLAG_NOT_ACTIVE)) {
-                cl->serverTimeDelta = cl->snap.serverTime - g_8c232be0.realtime;
+                cl->serverTimeDelta = cl->snap.serverTime - cls.realtime;
                 cl->oldServerTime = cl->snap.serverTime;
-                g_8c232be0.timeDemoBaseTime = cl->snap.serverTime;
+                cls.timeDemoBaseTime = cl->snap.serverTime;
                 lc->state = CA_ACTIVE;
             }
         }
@@ -521,22 +521,22 @@ void CL_SetCGameTime(localClient_t *lc) {
         }
         count = 0;
         for (i = 0; i < MAX_LOCAL_CLIENTS; i++) {
-            if (g_8c232be0.locals[i].state == CA_ACTIVE) {
+            if (cls.locals[i].state == CA_ACTIVE) {
                 count++;
             }
         }
-        if (count == g_8c232be0.splitscreen) {
-            fn_8c0aea14(0, 0);
-            fn_8c0aad70(1);
-            if (!g_8c232be0.unknown2248 && !g_8c232be0.demoplaying) {
+        if (count == cls.splitscreen) {
+            UI_SetActiveMenu(0, 0);
+            Con_SetEnabled(1);
+            if (!cls.localServer && !cls.demoplaying) {
                 char *motd;
 
-                motd = Info_ValueForKey(g_8c232be0.info1224, "motd");
+                motd = Info_ValueForKey(cls.info1224, "motd");
                 if (motd[0]) {
-                    fn_8c0aaefa(va("SEGA Message:\n%s\n", motd));
+                    CL_ConsolePrint(va("SEGA Message:\n%s\n", motd));
                 }
             }
-            fn_8c040c68();
+            CG_StartMusic();
         }
     }
 
@@ -557,14 +557,14 @@ void CL_SetCGameTime(localClient_t *lc) {
     }
     cl->oldFrameServerTime = cl->snap.serverTime;
 
-    cl->serverTime = g_8c232be0.realtime + cl->serverTimeDelta - g_8c2d4680->integer;
+    cl->serverTime = cls.realtime + cl->serverTimeDelta - cl_timeNudge->integer;
 
     if (cl->serverTime < cl->oldServerTime) {
         cl->serverTime = cl->oldServerTime;
     }
     cl->oldServerTime = cl->serverTime;
 
-    if (g_8c232be0.realtime + cl->serverTimeDelta >= cl->snap.serverTime - 5) {
+    if (cls.realtime + cl->serverTimeDelta >= cl->snap.serverTime - 5) {
         cl->extrapolatedSnapshot = qtrue;
     }
 
@@ -572,19 +572,19 @@ void CL_SetCGameTime(localClient_t *lc) {
         CL_AdjustTimeDelta(cl);
     }
 
-    if (!g_8c232be0.demoplaying) {
+    if (!cls.demoplaying) {
         return;
     }
 
-    if (g_8c2d4688->integer) {
-        if (!g_8c232be0.timeDemoStart) {
-            g_8c232be0.timeDemoStart = fn_8c057fb0();
+    if (cl_timedemo->integer) {
+        if (!cls.timeDemoStart) {
+            cls.timeDemoStart = Sys_Milliseconds();
         }
-        g_8c232be0.timeDemoFrames++;
-        cl->serverTime = g_8c232be0.timeDemoBaseTime + g_8c232be0.timeDemoFrames * 50;
+        cls.timeDemoFrames++;
+        cl->serverTime = cls.timeDemoBaseTime + cls.timeDemoFrames * 50;
     }
 
-    while (cl->serverTime >= cl->snap.serverTime && !g_8c232be0.demowaiting) {
+    while (cl->serverTime >= cl->snap.serverTime && !cls.demowaiting) {
         CL_ReadDemoMessage();
         if (lc->state != CA_ACTIVE) {
             return;
@@ -592,11 +592,11 @@ void CL_SetCGameTime(localClient_t *lc) {
     }
 }
 
-int fn_8c04c298(void) {
-    if (!g_8c232be0.unknown2248) {
+int CL_IsLocalServer(void) {
+    if (!cls.localServer) {
         return qfalse;
     }
-    if (g_8c232be0.serverId != Cvar_VariableIntegerValue("sv_serverid")) {
+    if (cls.serverId != Cvar_VariableIntegerValue("sv_serverid")) {
         return qfalse;
     }
     return qtrue;

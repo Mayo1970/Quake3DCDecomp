@@ -17,7 +17,7 @@ typedef struct {
 
 unsigned short ngBSwap16(unsigned short);
 
-int fn_8c0d48a4(PPPCtx *pp, NGbuf *bufp)
+int NG_LcpNakRejCI(PPPCtx *pp, NGbuf *bufp)
 {
     unsigned char *hdr;
     PPPOpt *opt;

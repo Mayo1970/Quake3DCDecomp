@@ -31,10 +31,10 @@ typedef struct {
 } imfflash_t;
 
 void *memset(void *dest, int c, unsigned long count);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 void Q_strncpyz(char *dest, const char *src, int destsize);
 int ngInetNTOA(int addr, char *out, int size);
-int fn_8c0520e6(const char *s, int *addr);
+int NET_ParseIP(const char *s, int *addr);
 Sint32 fmMngInit(Sint32 bank, void *work);
 Sint32 fmMngFormat(Sint32 type);
 Sint32 fmMngRead(Sint32 ofs, void *buf);
@@ -46,15 +46,15 @@ void fmMngFinish(void);
 #define IMF_SIZE sizeof(imfflash_t)
 #define IMF_BLOCK 60
 
-static imfflash_t *g_8c2e24e8;
-static void *g_8c2e24ec;
-static void *(*g_8c2e24f0)(unsigned int size);
-static void (*g_8c2e24f4)(void *ptr);
-static int g_8c2e24f8;
+static imfflash_t *imfSettings;
+static void *imfFlashWork;
+static void *(*imfAlloc)(unsigned int size);
+static void (*imfFree)(void *ptr);
+static int imfSettingsDirty;
 
 /* The empty if (0) is inferred, perhaps from a disabled debug macro. It changes one of the
    compiler's choices between r2 and r3. */
-int fn_8c052b00(void *work, int format)
+int IMF_FlashMount(void *work, int format)
 {
     int rc;
 
@@ -83,7 +83,7 @@ int fn_8c052b00(void *work, int format)
     return rc;
 }
 
-int fn_8c052b52(char *data)
+int IMF_FlashWrite(char *data)
 {
     char buf[IMF_BLOCK];
     unsigned int i;
@@ -103,9 +103,9 @@ int fn_8c052b52(char *data)
             rc = fmMngGetErr();
             if (rc)
                 return rc;
-            fn_8c055d78(buf, data + i * IMF_BLOCK, IMF_SIZE % IMF_BLOCK);
+            Com_Memcpy(buf, data + i * IMF_BLOCK, IMF_SIZE % IMF_BLOCK);
         } else {
-            fn_8c055d78(buf, data + i * IMF_BLOCK, IMF_BLOCK);
+            Com_Memcpy(buf, data + i * IMF_BLOCK, IMF_BLOCK);
         }
         fmMngWrite(i + 96, buf);
         do {
@@ -118,7 +118,7 @@ int fn_8c052b52(char *data)
     return 0;
 }
 
-int fn_8c052bf6(char *data)
+int IMF_FlashRead(char *data)
 {
     char buf[IMF_BLOCK];
     unsigned int i;
@@ -138,47 +138,47 @@ int fn_8c052bf6(char *data)
         if (rc)
             return rc;
         if (i == n) {
-            fn_8c055d78(data + i * IMF_BLOCK, buf, IMF_SIZE % IMF_BLOCK);
+            Com_Memcpy(data + i * IMF_BLOCK, buf, IMF_SIZE % IMF_BLOCK);
         } else {
-            fn_8c055d78(data + i * IMF_BLOCK, buf, IMF_BLOCK);
+            Com_Memcpy(data + i * IMF_BLOCK, buf, IMF_BLOCK);
         }
     }
     return 0;
 }
 
-void fn_8c052c90(imfmem_t *mem)
+void IMF_FlashInit(imfmem_t *mem)
 {
-    if (!g_8c2e24e8) {
-        g_8c2e24f0 = mem->alloc;
-        g_8c2e24f4 = mem->free;
-        g_8c2e24e8 = g_8c2e24f0(600);
-        g_8c2e24ec = g_8c2e24f0(8192);
-        fn_8c052b00(g_8c2e24ec, 0);
-        fn_8c052bf6((char *)g_8c2e24e8);
-        if (g_8c2e24e8->magic != 0x41474553) {
-            memset(g_8c2e24e8, 0, 600);
-            g_8c2e24e8->magic = 0x41474553;
+    if (!imfSettings) {
+        imfAlloc = mem->alloc;
+        imfFree = mem->free;
+        imfSettings = imfAlloc(600);
+        imfFlashWork = imfAlloc(8192);
+        IMF_FlashMount(imfFlashWork, 0);
+        IMF_FlashRead((char *)imfSettings);
+        if (imfSettings->magic != 0x41474553) {
+            memset(imfSettings, 0, 600);
+            imfSettings->magic = 0x41474553;
         }
-        g_8c2e24f8 = 0;
+        imfSettingsDirty = 0;
     }
 }
 
-void fn_8c052cf2(void)
+void IMF_FlashShutdown(void)
 {
-    if (g_8c2e24e8) {
+    if (imfSettings) {
         fmMngFinish();
-        g_8c2e24f4(g_8c2e24e8);
-        g_8c2e24f4(g_8c2e24ec);
-        g_8c2e24e8 = 0;
+        imfFree(imfSettings);
+        imfFree(imfFlashWork);
+        imfSettings = 0;
     }
 }
 
-void fn_8c052d20(imfdial_t *out)
+void IMF_FlashGetDial(imfdial_t *out)
 {
     imfflash_t f;
 
-    if (g_8c2e24e8)
-        fn_8c055d78(&f, g_8c2e24e8, 600);
+    if (imfSettings)
+        Com_Memcpy(&f, imfSettings, 600);
     else
         memset(&f, 0, 600);
     Q_strncpyz(out->name, f.name, 32);
@@ -190,7 +190,7 @@ void fn_8c052d20(imfdial_t *out)
     ngInetNTOA(f.dns2, out->dns2, 16);
 }
 
-void fn_8c052ddc(imfdial_t *in)
+void IMF_FlashSetDial(imfdial_t *in)
 {
     int addr;
     imfflash_t f;
@@ -199,27 +199,27 @@ void fn_8c052ddc(imfdial_t *in)
     int n;
     int ok;
 
-    if (!g_8c2e24e8)
+    if (!imfSettings)
         return;
-    fn_8c055d78(&f, g_8c2e24e8, 600);
+    Com_Memcpy(&f, imfSettings, 600);
     Q_strncpyz(f.name, in->name, 32);
     Q_strncpyz(f.user, in->user, 32);
-    ok = fn_8c0520e6(in->ip, &addr);
+    ok = NET_ParseIP(in->ip, &addr);
     if (ok)
         f.ip = addr;
-    ok = fn_8c0520e6(in->mask, &addr);
+    ok = NET_ParseIP(in->mask, &addr);
     if (ok)
         f.mask = addr;
-    ok = fn_8c0520e6(in->gateway, &addr);
+    ok = NET_ParseIP(in->gateway, &addr);
     if (ok)
         f.gateway = addr;
-    ok = fn_8c0520e6(in->dns1, &addr);
+    ok = NET_ParseIP(in->dns1, &addr);
     if (ok)
         f.dns1 = addr;
-    ok = fn_8c0520e6(in->dns2, &addr);
+    ok = NET_ParseIP(in->dns2, &addr);
     if (ok)
         f.dns2 = addr;
-    a = (char *)g_8c2e24e8;
+    a = (char *)imfSettings;
     b = (char *)&f;
     n = 600;
     do {
@@ -229,15 +229,15 @@ void fn_8c052ddc(imfdial_t *in)
         a++;
     } while (--n > 0);
     if (n) {
-        fn_8c055d78(g_8c2e24e8, &f, 600);
-        g_8c2e24f8 = 1;
+        Com_Memcpy(imfSettings, &f, 600);
+        imfSettingsDirty = 1;
     }
 }
 
-void fn_8c052eb4(void)
+void IMF_FlashFlush(void)
 {
-    if (g_8c2e24e8 && g_8c2e24f8) {
-        fn_8c052b52((char *)g_8c2e24e8);
-        g_8c2e24f8 = 0;
+    if (imfSettings && imfSettingsDirty) {
+        IMF_FlashWrite((char *)imfSettings);
+        imfSettingsDirty = 0;
     }
 }

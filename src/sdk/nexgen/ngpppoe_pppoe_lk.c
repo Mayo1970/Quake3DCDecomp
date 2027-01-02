@@ -10,8 +10,8 @@
 typedef struct NGbuf {
     struct NGbuf *prev;
     struct NGbuf *next;
-    int f8;
-    int f12;
+    int chain;
+    int buf_ifnetp;
     int flags;
     unsigned char *data;
     int len;
@@ -95,8 +95,8 @@ extern unsigned long strlen(const char *);
     ngOSIntrCtl(s); \
     if (m) { \
         m->flags = 0; \
-        m->f12 = 0; \
-        m->f8 = 0; \
+        m->buf_ifnetp = 0; \
+        m->chain = 0; \
     } \
 }
 

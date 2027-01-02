@@ -8,7 +8,7 @@
 #define NULL ((void *)0)
 
 typedef struct {
-    int unknown0;
+    int localNum;
     int state;
     char pad8[3084];
     int caps;
@@ -38,7 +38,7 @@ typedef struct font_s font_t;
 typedef struct {
     char *label;
     char *hint;
-    int unknown8;
+    int flags;
     font_t *font;
     int color;
     int color2;
@@ -46,12 +46,12 @@ typedef struct {
     int width;
     int cursor;
     int unknown36[2];
-    int unknown44;
+    int blink;
     short buffer[64];
 } field_t;
 
 typedef struct {
-    int unknown0;
+    int enabled;
     int active;
     short text[4096];
     int local;
@@ -82,23 +82,23 @@ struct font_s {
     int lines;
 };
 
-extern clientStatic_t g_8c232be0;
-extern font_t g_8c10d6e0;
-extern font_t g_8c10d7a8;
-extern int g_8c525aa0;
-extern int g_8c525afc;
-extern int g_8c525b00;
-extern int g_8c2e1310;
+extern clientStatic_t cls;
+extern font_t fontFixed_100x100;
+extern font_t fontFixed_100x140;
+extern int uiShader_white;
+extern int uiShader_console;
+extern int uiShader_console_frame;
+extern int netState;
 
-void fn_8c0af764(short *field, int a, int b, int c, char *out);
+void UI2_ColorCharsToText(short *field, int a, int b, int c, char *out);
 int strlen(const char *s);
 void Com_sprintf(char *dest, int size, const char *fmt, ...);
-void fn_8c04d614(localClient_t *lc, char *cmd);
-int fn_8c0ab338(field_t *field, int local, int key);
-void fn_8c0ab114(field_t *field);
-int fn_8c03fb5a(void);
-int fn_8c03fb72(void);
-int fn_8c0af7e4(char *text, int a, int b, short *out);
+void CL_AddReliableCommand(localClient_t *lc, char *cmd);
+int MField_Key(field_t *field, int local, int key);
+void MField_Clear(field_t *field);
+int CG_CrosshairPlayer(void);
+int CG_LastAttacker(void);
+int UI2_TextToColorChars(char *text, int a, int b, short *out);
 int Q_stricmpn(const char *s1, const char *s2, int n);
 void Q_strncpyz(char *dest, const char *src, int destsize);
 void Com_Printf(const char *fmt, ...);
@@ -107,12 +107,12 @@ char *Cmd_Argv(int arg);
 void Cmd_TokenizeString(const char *text);
 void Cmd_CommandCompletion(void (*callback)(const char *s));
 void Cvar_CommandCompletion(void (*callback)(const char *s));
-int fn_8c0ab06c(short *s);
+int MField_Length(short *s);
 extern unsigned char _ctype[];
-int fn_8c04c2d0(int local, int key);
+int Key_IsDown(int local, int key);
 void Cbuf_AddText(const char *text);
-char *fn_8c06bdd4(char *dest, int size, const char *src);
-void fn_8c0ae612(int sound);
+char *Q_CleanStrCopy(char *dest, int size, const char *src);
+void UI2_PlaySound(int sound);
 void Cmd_AddCommand(const char *name, void (*func)(void));
 
 typedef struct {
@@ -120,35 +120,35 @@ typedef struct {
     int integer;
 } cvar_t;
 
-extern cvar_t *g_8c3e9e18;
-extern int g_8c525c70;
-extern int g_8c525c78;
+extern cvar_t *com_raster;
+extern int uiSound_in;
+extern int uiSound_out;
 #define tolower(c) ((_ctype[(c) & 0xff] & 1) ? (c) + 32 : (c))
-void fn_8c0af43c(int x, int y, int w, int h, unsigned int color);
-void fn_8c0af64c(int x, int y, int w, int h);
-void *fn_8c055d78(void *dst, const void *src, int n);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, void *text);
-void fn_8c0ab132(int x, int y, field_t *field, int cursor);
-void fn_8c0af296(int x, int y, int w, int h, unsigned int color, int shader);
-int fn_8c0521e8(void);
+void UI2_FillCutCornerRect(int x, int y, int w, int h, unsigned int color);
+void UI2_SetClipRect(int x, int y, int w, int h);
+void *Com_Memcpy(void *dst, const void *src, int n);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, void *text);
+void MField_Draw(int x, int y, field_t *field, int cursor);
+void UI2_DrawPic(int x, int y, int w, int h, unsigned int color, int shader);
+int NET_ConnectedSeconds(void);
 char *va(char *format, ...);
 int sprintf(char *buf, const char *fmt, ...);
 
-extern int g_8c525ca4;
+extern int uiShader_font2;
 
-static font_t g_8c10c70c = {0, &g_8c525ca4, 1.0f, 1.0f, 0, 0.00390625f, 2, 2, 16, 16};
-int g_8c10c734 = 5;
+static font_t chatFont = {0, &uiShader_font2, 1.0f, 1.0f, 0, 0.00390625f, 2, 2, 16, 16};
+int fieldTextColor = 5;
 
-static field_t g_8c522eb8;
+static field_t chatField;
 static int g_8c522f68;
-static int g_8c522f6c;
-static int g_8c522f70;
-static console_t g_8c522f74;
-static char *g_8c5255e0;
-static char g_8c5255e4[1024];
-static int g_8c5259e4;
+static int chat_team;
+static int chat_playerNum;
+static console_t con;
+static char *completionString;
+static char shortestMatch[1024];
+static int matchCount;
 
-void fn_8c0a9b70(int local, int key)
+void Message_Key(int local, int key)
 {
     char cmd[1024];
     char text[64];
@@ -161,12 +161,12 @@ void fn_8c0a9b70(int local, int key)
     case 27:
     case 192:
     case 207:
-        g_8c232be0.keyCatchers &= ~4;
+        cls.keyCatchers &= ~4;
         break;
     case 13:
     case 174:
     case 204:
-        fn_8c0af764(g_8c522eb8.buffer, 64, 64, 1, text);
+        UI2_ColorCharsToText(chatField.buffer, 64, 64, 1, text);
         len = strlen(text);
         for (s = text, i = 0; i < len; i++, s++) {
             c = *s;
@@ -174,119 +174,119 @@ void fn_8c0a9b70(int local, int key)
                 *s = '.';
             }
         }
-        if (text[0] && g_8c232be0.locals[local].state == 9) {
-            if (g_8c522f70 != -1) {
-                Com_sprintf(cmd, 1024, "tell %i \"%s\"", g_8c522f70, text);
-            } else if (g_8c522f6c) {
+        if (text[0] && cls.locals[local].state == 9) {
+            if (chat_playerNum != -1) {
+                Com_sprintf(cmd, 1024, "tell %i \"%s\"", chat_playerNum, text);
+            } else if (chat_team) {
                 Com_sprintf(cmd, 1024, "say_team \"%s\"", text);
             } else {
                 Com_sprintf(cmd, 1024, "say \"%s\"", text);
             }
-            fn_8c04d614(&g_8c232be0.locals[local], cmd);
+            CL_AddReliableCommand(&cls.locals[local], cmd);
         }
-        g_8c232be0.keyCatchers &= ~4;
+        cls.keyCatchers &= ~4;
         break;
     default:
-        fn_8c0ab338(&g_8c522eb8, local, key);
+        MField_Key(&chatField, local, key);
         break;
     }
 }
 
-void fn_8c0a9ccc(int key)
+void Message_KeyLocal0(int key)
 {
-    fn_8c0a9b70(0, key);
+    Message_Key(0, key);
 }
 
-void fn_8c0a9cd6(int local, int mode)
+void Con_MessageMode(int local, int mode)
 {
-    if (g_8c232be0.splitscreen != 1) {
+    if (cls.splitscreen != 1) {
         return;
     }
-    if (!g_8c232be0.locals[local].info->integer) {
+    if (!cls.locals[local].info->integer) {
         return;
     }
     switch (mode) {
     case 0:
-        g_8c522f70 = -1;
-        g_8c522f6c = 0;
-        g_8c522eb8.label = "TO EVERYONE:";
+        chat_playerNum = -1;
+        chat_team = 0;
+        chatField.label = "TO EVERYONE:";
         break;
     case 1:
-        g_8c522f70 = -1;
-        g_8c522f6c = 1;
-        g_8c522eb8.label = "TO TEAM:";
+        chat_playerNum = -1;
+        chat_team = 1;
+        chatField.label = "TO TEAM:";
         break;
     case 2:
-        g_8c522f6c = 0;
-        g_8c522f70 = fn_8c03fb5a();
-        if (g_8c522f70 < 0 || g_8c522f70 >= 4) {
-            g_8c522f70 = -1;
+        chat_team = 0;
+        chat_playerNum = CG_CrosshairPlayer();
+        if (chat_playerNum < 0 || chat_playerNum >= 4) {
+            chat_playerNum = -1;
             return;
         }
-        g_8c522eb8.label = "TO TARGET:";
+        chatField.label = "TO TARGET:";
         break;
     case 3:
-        g_8c522f6c = 0;
-        g_8c522f70 = fn_8c03fb72();
-        if (g_8c522f70 < 0 || g_8c522f70 >= 4) {
-            g_8c522f70 = -1;
+        chat_team = 0;
+        chat_playerNum = CG_LastAttacker();
+        if (chat_playerNum < 0 || chat_playerNum >= 4) {
+            chat_playerNum = -1;
             return;
         }
-        g_8c522eb8.label = "TO ATTACKER:";
+        chatField.label = "TO ATTACKER:";
         break;
     }
-    fn_8c0ab114(&g_8c522eb8);
-    g_8c232be0.keyCatchers |= 4;
+    MField_Clear(&chatField);
+    cls.keyCatchers |= 4;
 }
 
-void fn_8c0a9dcc(void)
+void Con_Clear_f(void)
 {
     int i;
 
     for (i = 0; i < 4096; i++) {
-        g_8c522f74.text[i] = (7 << 8) | ' ';
+        con.text[i] = (7 << 8) | ' ';
     }
-    fn_8c0af7e4("^5Quake III Arena - Dreamcast", 34, 1, g_8c522f74.text);
-    g_8c522f74.first = 0;
-    g_8c522f74.display = 0;
-    g_8c522f74.current = 1;
-    g_8c10c734 = 5;
+    UI2_TextToColorChars("^5Quake III Arena - Dreamcast", 34, 1, con.text);
+    con.first = 0;
+    con.display = 0;
+    con.current = 1;
+    fieldTextColor = 5;
 }
 
-void fn_8c0a9e1e(void)
+void Con_ClearNotify(void)
 {
     int i;
 
     for (i = 0; i < 3; i++) {
-        g_8c522f74.times[i] = 0;
+        con.times[i] = 0;
     }
 }
 
-void fn_8c0a9e70(void)
+void Con_Linefeed(void)
 {
     int i;
 
-    if (g_8c522f74.current >= 0) {
-        g_8c522f74.times[g_8c522f74.current % 3] = g_8c232be0.realtime + 5000;
+    if (con.current >= 0) {
+        con.times[con.current % 3] = cls.realtime + 5000;
     }
-    g_8c522f74.x = 0;
-    if (g_8c522f74.display == g_8c522f74.current - 1) {
-        g_8c522f74.display++;
-        g_8c522f74.scroll = g_8c10d6e0.height * g_8c10d6e0.lines;
+    con.x = 0;
+    if (con.display == con.current - 1) {
+        con.display++;
+        con.scroll = fontFixed_100x100.height * fontFixed_100x100.lines;
     }
-    g_8c522f74.current++;
+    con.current++;
     for (i = 0; i < 34; i++) {
-        g_8c522f74.text[(g_8c522f74.current % 120) * 34 + i] = (7 << 8) | ' ';
+        con.text[(con.current % 120) * 34 + i] = (7 << 8) | ' ';
     }
-    if (g_8c522f74.current - g_8c522f74.first >= 120) {
-        g_8c522f74.first++;
-        if (g_8c522f74.display != g_8c522f74.current - 1) {
-            g_8c522f74.display++;
+    if (con.current - con.first >= 120) {
+        con.first++;
+        if (con.display != con.current - 1) {
+            con.display++;
         }
     }
 }
 
-void fn_8c0a9f50(void)
+void Con_DrawNotify(void)
 {
     int lines[3];
     short buf[36];
@@ -300,10 +300,10 @@ void fn_8c0a9f50(void)
     int x;
     char *label;
 
-    if (g_8c232be0.keyCatchers & 1) {
+    if (cls.keyCatchers & 1) {
         return;
     }
-    if (g_8c232be0.keyCatchers & 4) {
+    if (cls.keyCatchers & 4) {
         chat = 1;
     } else {
         chat = 0;
@@ -311,15 +311,15 @@ void fn_8c0a9f50(void)
     frac = 0;
     count = 0;
     skip = (2 - chat) * 1000;
-    for (i = g_8c522f74.current + chat - 3; i < g_8c522f74.current; i++) {
+    for (i = con.current + chat - 3; i < con.current; i++) {
         if (i < 0) {
             continue;
         }
-        time = g_8c522f74.times[i % 3] - skip;
-        if (time > g_8c232be0.realtime) {
+        time = con.times[i % 3] - skip;
+        if (time > cls.realtime) {
             lines[count++] = i;
-            if (time - 250 < g_8c232be0.realtime) {
-                frac = 1 - (time - g_8c232be0.realtime) * 0.0025f;
+            if (time - 250 < cls.realtime) {
+                frac = 1 - (time - cls.realtime) * 0.0025f;
             }
         }
         skip -= 1000;
@@ -327,33 +327,33 @@ void fn_8c0a9f50(void)
     if (!chat && !count) {
         return;
     }
-    fn_8c0af43c(28, 40, 584, 62, 0x10101080);
+    UI2_FillCutCornerRect(28, 40, 584, 62, 0x10101080);
     if (frac != 0) {
-        fn_8c0af64c(0, 44, 640, 54);
+        UI2_SetClipRect(0, 44, 640, 54);
     }
     y = 44 - frac * 18;
     for (i = 0; i < count; i++) {
-        fn_8c055d78(buf, &g_8c522f74.text[(lines[i] % 120) * 34], 68);
+        Com_Memcpy(buf, &con.text[(lines[i] % 120) * 34], 68);
         buf[34] = 0;
-        fn_8c0aef24(48, y, &g_8c10c70c, 255, 259, buf);
+        UI2_DrawString(48, y, &chatFont, 255, 259, buf);
         y += 18;
     }
-    fn_8c0af64c(0, 0, 0, 0);
+    UI2_SetClipRect(0, 0, 0, 0);
     if (!chat) {
         return;
     }
-    if (g_8c522f6c) {
+    if (chat_team) {
         label = "TEAM:";
         x = 136;
     } else {
         label = "SAY:";
         x = 118;
     }
-    fn_8c0aef24(48, 80, &g_8c10c70c, 0xa0a0a0ff, 19, label);
-    fn_8c0ab132(x, 80, &g_8c522eb8, 1);
+    UI2_DrawString(48, 80, &chatFont, 0xa0a0a0ff, 19, label);
+    MField_Draw(x, 80, &chatField, 1);
 }
 
-void fn_8c0aa156(void)
+void Con_DrawSolidConsole(void)
 {
     char prompt[8];
     short buf[36];
@@ -365,145 +365,146 @@ void fn_8c0aa156(void)
     int row;
     int i;
 
-    if (g_8c522f74.opentime > 0) {
-        frac = (g_8c232be0.realtime - g_8c522f74.opentime) * 0.002f;
+    if (con.opentime > 0) {
+        frac = (cls.realtime - con.opentime) * 0.002f;
         if (frac > 1) {
             frac = 1;
-            g_8c522f74.opentime = 0;
+            con.opentime = 0;
         }
-    } else if (g_8c522f74.opentime < 0) {
-        frac = 1 - (g_8c232be0.realtime + g_8c522f74.opentime) * 0.002f;
+    } else if (con.opentime < 0) {
+        frac = 1 - (cls.realtime + con.opentime) * 0.002f;
         if (frac < 0) {
-            g_8c522f74.opentime = 0;
-            g_8c232be0.keyCatchers &= ~1;
+            con.opentime = 0;
+            cls.keyCatchers &= ~1;
             return;
         }
     } else {
         frac = 1;
     }
     y = frac * 364 - 304;
-    fn_8c0af296(40, (int)y, 560, 304, -1, g_8c525afc);
-    fn_8c0af296(40, (int)y, 560, 24, 76, g_8c525aa0);
-    fn_8c0af296(40, (int)(y + 280), 560, 24, 76, g_8c525aa0);
-    fn_8c0af296(30, y - 9, 580, 324, -1, g_8c525b00);
-    if (g_8c232be0.locals[g_8c522f74.local].caps) {
-        fn_8c0aef24(410, (int)(y - 2), &g_8c10d7a8, 0xff7700ff, 2, "\x08\t\t\t\n");
+    UI2_DrawPic(40, (int)y, 560, 304, -1, uiShader_console);
+    UI2_DrawPic(40, (int)y, 560, 24, 76, uiShader_white);
+    UI2_DrawPic(40, (int)(y + 280), 560, 24, 76, uiShader_white);
+    UI2_DrawPic(30, y - 9, 580, 324, -1, uiShader_console_frame);
+    if (cls.locals[con.local].caps) {
+        UI2_DrawString(410, (int)(y - 2), &fontFixed_100x140, 0xff7700ff, 2, "\x08\t\t\t\n");
     }
-    fn_8c0aef24(410, (int)(y - 2), &g_8c10d7a8, 255, 2, "\x05\x06\x06\x06\x07");
-    fn_8c0aef24(420, (int)y, &g_8c10d6e0, 0x888888ff, 2, "CAPS");
-    if (g_8c232be0.locals[g_8c522f74.local].num) {
-        fn_8c0aef24(504, (int)(y - 2), &g_8c10d7a8, 0xff7700ff, 2, "\x08\t\t\n");
+    UI2_DrawString(410, (int)(y - 2), &fontFixed_100x140, 255, 2, "\x05\x06\x06\x06\x07");
+    UI2_DrawString(420, (int)y, &fontFixed_100x100, 0x888888ff, 2, "CAPS");
+    if (cls.locals[con.local].num) {
+        UI2_DrawString(504, (int)(y - 2), &fontFixed_100x140, 0xff7700ff, 2, "\x08\t\t\n");
     }
-    fn_8c0aef24(504, (int)(y - 2), &g_8c10d7a8, 255, 2, "\x05\x06\x06\x07");
-    fn_8c0aef24(514, (int)y, &g_8c10d6e0, 0x888888ff, 2, "NUM");
-    if (g_8c2e1310) {
-        seconds = fn_8c0521e8();
+    UI2_DrawString(504, (int)(y - 2), &fontFixed_100x140, 255, 2, "\x05\x06\x06\x07");
+    UI2_DrawString(514, (int)y, &fontFixed_100x100, 0x888888ff, 2, "NUM");
+    if (netState) {
+        seconds = NET_ConnectedSeconds();
     } else {
         seconds = 0;
     }
-    fn_8c0aef24(48, y + 4, &g_8c10d6e0, 0x707070ff, 2, va("ONLINE FOR: %2.2d:%2.2d:%2.2d", seconds / 3600, seconds / 60 % 60, seconds % 60));
-    if (g_8c522f74.display < g_8c522f74.current - 1) {
-        fn_8c0af296(40, (int)(y + 280), 560, 2, 0x1672ffff, g_8c525aa0);
+    UI2_DrawString(48, y + 4, &fontFixed_100x100, 0x707070ff, 2, va("ONLINE FOR: %2.2d:%2.2d:%2.2d", seconds / 3600,
+        seconds / 60 % 60, seconds % 60));
+    if (con.display < con.current - 1) {
+        UI2_DrawPic(40, (int)(y + 280), 560, 2, 0x1672ffff, uiShader_white);
     }
-    if (g_8c522f74.scroll > 0) {
-        g_8c522f74.scroll -= g_8c232be0.frametime * 0.11999999f;
-        if (g_8c522f74.scroll < 0) {
-            g_8c522f74.scroll = 0;
+    if (con.scroll > 0) {
+        con.scroll -= cls.frametime * 0.11999999f;
+        if (con.scroll < 0) {
+            con.scroll = 0;
         }
-    } else if (g_8c522f74.scroll < 0) {
-        g_8c522f74.scroll += g_8c232be0.frametime * 0.11999999f;
-        if (g_8c522f74.scroll > 0) {
-            g_8c522f74.scroll = 0;
+    } else if (con.scroll < 0) {
+        con.scroll += cls.frametime * 0.11999999f;
+        if (con.scroll > 0) {
+            con.scroll = 0;
         }
     }
-    h = g_8c10d6e0.height * g_8c10d6e0.lines;
-    fn_8c0af64c(0, y + 24, 640, h * 16);
-    yy = y + h * 16 + g_8c522f74.scroll + 24;
-    row = g_8c522f74.display + 1;
+    h = fontFixed_100x100.height * fontFixed_100x100.lines;
+    UI2_SetClipRect(0, y + 24, 640, h * 16);
+    yy = y + h * 16 + con.scroll + 24;
+    row = con.display + 1;
     for (i = 0; i < 18; i++, row--, yy -= h) {
         if (row < 0) {
             break;
         }
-        if (g_8c522f74.current - row >= 120) {
+        if (con.current - row >= 120) {
             continue;
         }
-            fn_8c055d78(buf, &g_8c522f74.text[(row % 120) * 34], 68);
+            Com_Memcpy(buf, &con.text[(row % 120) * 34], 68);
             buf[34] = 0;
-            fn_8c0aef24(48, yy, &g_8c10d6e0, 255, 258, buf);
+            UI2_DrawString(48, yy, &fontFixed_100x100, 255, 258, buf);
     }
-    fn_8c0af64c(0, 0, 0, 0);
-    sprintf(prompt, "^%c]", g_8c10c734 + '0');
-    fn_8c0aef24(48, y + 284, &g_8c10d6e0, 0xa0a0a0ff, 514, prompt);
-    fn_8c0ab132(64, y + 284, &g_8c522f74.field, 1);
+    UI2_SetClipRect(0, 0, 0, 0);
+    sprintf(prompt, "^%c]", fieldTextColor + '0');
+    UI2_DrawString(48, y + 284, &fontFixed_100x100, 0xa0a0a0ff, 514, prompt);
+    MField_Draw(64, y + 284, &con.field, 1);
 }
 
-void fn_8c0aa5b4(void)
+void Con_PageUp(void)
 {
-    g_8c522f74.display--;
-    if (g_8c522f74.display < g_8c522f74.first) {
-        g_8c522f74.display = g_8c522f74.first;
+    con.display--;
+    if (con.display < con.first) {
+        con.display = con.first;
     } else {
-        g_8c522f74.scroll = -(g_8c10d6e0.height * g_8c10d6e0.lines);
+        con.scroll = -(fontFixed_100x100.height * fontFixed_100x100.lines);
     }
 }
 
-void fn_8c0aa5ec(void)
+void Con_PageDown(void)
 {
-    g_8c522f74.display++;
-    if (g_8c522f74.display > g_8c522f74.current - 1) {
-        g_8c522f74.display = g_8c522f74.current - 1;
+    con.display++;
+    if (con.display > con.current - 1) {
+        con.display = con.current - 1;
     } else {
-        g_8c522f74.scroll = g_8c10d6e0.height * g_8c10d6e0.lines;
+        con.scroll = fontFixed_100x100.height * fontFixed_100x100.lines;
     }
 }
 
-void fn_8c0aa660(void)
+void Con_Top(void)
 {
-    g_8c522f74.display = g_8c522f74.first;
+    con.display = con.first;
 }
 
-void fn_8c0aa66c(void)
+void Con_Bottom(void)
 {
-    g_8c522f74.display = g_8c522f74.current - 1;
+    con.display = con.current - 1;
 }
 
-void fn_8c0aa67a(void)
+void Con_Close(void)
 {
-    if (g_8c522f74.active) {
-        fn_8c0ab114(&g_8c522f74.field);
-        fn_8c0a9e1e();
-        g_8c232be0.keyCatchers &= ~1;
-        g_8c522f74.opentime = 0;
+    if (con.active) {
+        MField_Clear(&con.field);
+        Con_ClearNotify();
+        cls.keyCatchers &= ~1;
+        con.opentime = 0;
     }
 }
 
-void fn_8c0aa6a8(const char *s)
+void FindMatches(const char *s)
 {
     int i;
 
-    if (Q_stricmpn(s, g_8c5255e0, strlen(g_8c5255e0))) {
+    if (Q_stricmpn(s, completionString, strlen(completionString))) {
         return;
     }
-    g_8c5259e4++;
-    if (g_8c5259e4 == 1) {
-        Q_strncpyz(g_8c5255e4, s, sizeof(g_8c5255e4));
+    matchCount++;
+    if (matchCount == 1) {
+        Q_strncpyz(shortestMatch, s, sizeof(shortestMatch));
         return;
     }
     for (i = 0; s[i]; i++) {
-        if (tolower(g_8c5255e4[i]) != tolower(s[i])) {
-            g_8c5255e4[i] = 0;
+        if (tolower(shortestMatch[i]) != tolower(s[i])) {
+            shortestMatch[i] = 0;
         }
     }
 }
 
-void fn_8c0aa780(const char *s)
+void PrintMatches(const char *s)
 {
-    if (!Q_stricmpn(s, g_8c5255e4, strlen(g_8c5255e4))) {
+    if (!Q_stricmpn(s, shortestMatch, strlen(shortestMatch))) {
         Com_Printf("^5    %s\n", s);
     }
 }
 
-void fn_8c0aa7b2(short *out)
+void keyConcatArgs(short *out)
 {
     char buf[128];
     char *p;
@@ -520,95 +521,95 @@ void fn_8c0aa7b2(short *out)
         p += len;
         size -= len;
     }
-    len = fn_8c0ab06c(out);
+    len = MField_Length(out);
     out += len;
-    fn_8c0af7e4(buf, 64, 0, out);
+    UI2_TextToColorChars(buf, 64, 0, out);
 }
 
-void fn_8c0aa832(void)
+void CompleteCommand(void)
 {
     char text[1024];
     int slash;
     int n;
 
-    fn_8c0af764(g_8c522f74.field.buffer, 1024, 1024, 0, text);
+    UI2_ColorCharsToText(con.field.buffer, 1024, 1024, 0, text);
     Cmd_TokenizeString(text);
-    g_8c5255e0 = Cmd_Argv(0);
-    if (*g_8c5255e0 == '\\' || *g_8c5255e0 == '/') {
+    completionString = Cmd_Argv(0);
+    if (*completionString == '\\' || *completionString == '/') {
         slash = 1;
-        g_8c5255e0++;
-    } else if (g_8c232be0.locals[g_8c522f74.local].state == 9) {
+        completionString++;
+    } else if (cls.locals[con.local].state == 9) {
         slash = 1;
     } else {
         slash = 0;
     }
-    if (!strlen(g_8c5255e0)) {
+    if (!strlen(completionString)) {
         return;
     }
-    g_8c5259e4 = 0;
-    g_8c5255e4[0] = 0;
-    Cmd_CommandCompletion(fn_8c0aa6a8);
-    Cvar_CommandCompletion(fn_8c0aa6a8);
-    if (g_8c5259e4 == 0) {
+    matchCount = 0;
+    shortestMatch[0] = 0;
+    Cmd_CommandCompletion(FindMatches);
+    Cvar_CommandCompletion(FindMatches);
+    if (matchCount == 0) {
         return;
     }
-    if (g_8c5259e4 == 1) {
+    if (matchCount == 1) {
         if (slash) {
-            Com_sprintf(text, 1024, "\\^%c%s", g_8c10c734 + '0', g_8c5255e4);
+            Com_sprintf(text, 1024, "\\^%c%s", fieldTextColor + '0', shortestMatch);
         } else {
-            Com_sprintf(text, 1024, "^%c%s", g_8c10c734 + '0', g_8c5255e4);
+            Com_sprintf(text, 1024, "^%c%s", fieldTextColor + '0', shortestMatch);
         }
-        fn_8c0af7e4(text, 128, 1, g_8c522f74.field.buffer);
+        UI2_TextToColorChars(text, 128, 1, con.field.buffer);
         if (Cmd_Argc() == 1) {
-            n = fn_8c0ab06c(g_8c522f74.field.buffer);
-            g_8c522f74.field.buffer[n] = (g_8c10c734 << 8) | ' ';
-            g_8c522f74.field.buffer[n + 1] = 0;
+            n = MField_Length(con.field.buffer);
+            con.field.buffer[n] = (fieldTextColor << 8) | ' ';
+            con.field.buffer[n + 1] = 0;
         } else {
-            fn_8c0aa7b2(g_8c522f74.field.buffer);
+            keyConcatArgs(con.field.buffer);
         }
-        g_8c522f74.field.cursor = fn_8c0ab06c(g_8c522f74.field.buffer);
+        con.field.cursor = MField_Length(con.field.buffer);
         return;
     }
     if (slash) {
-        Com_sprintf(text, 1024, "^%c\\%s", g_8c10c734 + '0', g_8c5255e4);
+        Com_sprintf(text, 1024, "^%c\\%s", fieldTextColor + '0', shortestMatch);
     } else {
-        Com_sprintf(text, 1024, "^%c%s", g_8c10c734 + '0', g_8c5255e4);
+        Com_sprintf(text, 1024, "^%c%s", fieldTextColor + '0', shortestMatch);
     }
-    fn_8c0af7e4(text, 128, 1, g_8c522f74.field.buffer);
-    fn_8c0aa7b2(g_8c522f74.field.buffer);
-    g_8c522f74.field.cursor = fn_8c0ab06c(g_8c522f74.field.buffer);
-    fn_8c0af764(g_8c522f74.field.buffer, 1024, 1024, 1, text);
-    Com_Printf("^%c]%s\n", g_8c10c734 + '0', text);
-    Cmd_CommandCompletion(fn_8c0aa780);
-    Cvar_CommandCompletion(fn_8c0aa780);
+    UI2_TextToColorChars(text, 128, 1, con.field.buffer);
+    keyConcatArgs(con.field.buffer);
+    con.field.cursor = MField_Length(con.field.buffer);
+    UI2_ColorCharsToText(con.field.buffer, 1024, 1024, 1, text);
+    Com_Printf("^%c]%s\n", fieldTextColor + '0', text);
+    Cmd_CommandCompletion(PrintMatches);
+    Cvar_CommandCompletion(PrintMatches);
 }
 
-void fn_8c0aaa94(int local, int key)
+void Console_Key(int local, int key)
 {
     char text[1024];
     int ctrl;
     char *cmd;
 
-    if (g_8c522f74.opentime) {
+    if (con.opentime) {
         return;
     }
-    if (local != g_8c522f74.local) {
+    if (local != con.local) {
         return;
     }
-    g_8c522f74.field.unknown44 = 0;
-    ctrl = fn_8c04c2d0(g_8c522f74.local, 136);
+    con.field.blink = 0;
+    ctrl = Key_IsDown(con.local, 136);
     if (ctrl && key >= 'A' && key <= 'Z') {
         key += 32;
     }
     if (key == 13 || key == 174) {
-        fn_8c0af764(g_8c522f74.field.buffer, 1024, 1024, 1, text);
-        Com_Printf("^%c]%s\n", g_8c10c734 + '0', text);
+        UI2_ColorCharsToText(con.field.buffer, 1024, 1024, 1, text);
+        Com_Printf("^%c]%s\n", fieldTextColor + '0', text);
         if (!text[0]) {
             return;
         }
-        cmd = (char *)g_8c522f74.field.buffer;
-        if (g_8c232be0.locals[g_8c522f74.local].state != 9 || *cmd == '\\' || *cmd == '/') {
-            fn_8c06bdd4(text, 1024, text);
+        cmd = (char *)con.field.buffer;
+        if (cls.locals[con.local].state != 9 || *cmd == '\\' || *cmd == '/') {
+            Q_CleanStrCopy(text, 1024, text);
             if (*cmd == '\\' || *cmd == '/') {
                 text[0] = '\\';
             } else {
@@ -619,10 +620,10 @@ void fn_8c0aaa94(int local, int key)
         } else {
             Cbuf_AddText(va("cmd %d say %s\n", local, text));
         }
-        g_8c522f74.history[g_8c522f74.nextHistoryLine % 8] = g_8c522f74.field;
-        g_8c522f74.nextHistoryLine++;
-        g_8c522f74.historyLine = g_8c522f74.nextHistoryLine;
-        fn_8c0ab114(&g_8c522f74.field);
+        con.history[con.nextHistoryLine % 8] = con.field;
+        con.nextHistoryLine++;
+        con.historyLine = con.nextHistoryLine;
+        MField_Clear(&con.field);
         return;
     }
     if (ctrl && key == 'l') {
@@ -630,99 +631,99 @@ void fn_8c0aaa94(int local, int key)
         return;
     }
     if (key == 9) {
-        fn_8c0aa832();
+        CompleteCommand();
         return;
     }
     if (key == 131 || key == 166 || (ctrl && key == 'p')) {
-        if (g_8c522f74.nextHistoryLine - g_8c522f74.historyLine < 8 && g_8c522f74.historyLine > 0) {
-            g_8c522f74.historyLine--;
+        if (con.nextHistoryLine - con.historyLine < 8 && con.historyLine > 0) {
+            con.historyLine--;
         }
-        g_8c522f74.field = g_8c522f74.history[g_8c522f74.historyLine % 8];
+        con.field = con.history[con.historyLine % 8];
         return;
     }
     if (key == 132 || key == 172 || (ctrl && key == 'n')) {
-        if (g_8c522f74.historyLine == g_8c522f74.nextHistoryLine) {
+        if (con.historyLine == con.nextHistoryLine) {
             return;
         }
-        g_8c522f74.historyLine++;
-        g_8c522f74.field = g_8c522f74.history[g_8c522f74.historyLine % 8];
+        con.historyLine++;
+        con.field = con.history[con.historyLine % 8];
         return;
     }
     if (key == 141) {
-        fn_8c0aa5b4();
+        Con_PageUp();
         return;
     }
     if (key == 140) {
-        fn_8c0aa5ec();
+        Con_PageDown();
         return;
     }
     if (ctrl && key == 142) {
-        fn_8c0aa660();
+        Con_Top();
         return;
     }
     if (ctrl && key == 143) {
-        fn_8c0aa66c();
+        Con_Bottom();
         return;
     }
-    fn_8c0ab338(&g_8c522f74.field, local, key);
+    MField_Key(&con.field, local, key);
 }
 
-void fn_8c0aad70(int active)
+void Con_SetEnabled(int active)
 {
-    g_8c522f74.unknown0 = active;
+    con.enabled = active;
     if (!active) {
-        fn_8c0aa67a();
+        Con_Close();
     }
 }
 
-void fn_8c0aada8(int local)
+void Con_ToggleConsole_f(int local)
 {
-    if (g_8c232be0.splitscreen > 1) {
+    if (cls.splitscreen > 1) {
         return;
     }
-    if (g_8c232be0.keyCatchers & 1) {
-        if (local == g_8c522f74.local && !g_8c522f74.opentime) {
-            g_8c522f74.opentime = -g_8c232be0.realtime;
-            fn_8c0a9e1e();
-            fn_8c0ae612(g_8c525c78);
+    if (cls.keyCatchers & 1) {
+        if (local == con.local && !con.opentime) {
+            con.opentime = -cls.realtime;
+            Con_ClearNotify();
+            UI2_PlaySound(uiSound_out);
         }
-    } else if (g_8c3e9e18->integer || g_8c522f74.unknown0) {
-        g_8c232be0.keyCatchers |= 1;
-        g_8c522f74.opentime = g_8c232be0.realtime;
-        g_8c522f74.local = local;
-        fn_8c0ab114(&g_8c522f74.field);
-        fn_8c0ae612(g_8c525c70);
+    } else if (com_raster->integer || con.enabled) {
+        cls.keyCatchers |= 1;
+        con.opentime = cls.realtime;
+        con.local = local;
+        MField_Clear(&con.field);
+        UI2_PlaySound(uiSound_in);
     }
 }
 
-void fn_8c0aae50(void)
+void Con_Init(void)
 {
     int i;
 
-    g_8c522f74.field.font = &g_8c10d6e0;
-    g_8c522f74.field.maxchars = 64;
-    g_8c522f74.field.width = 33;
-    g_8c522f74.field.unknown8 = 512;
-    g_8c522f74.field.hint = "^5PRESS ~ or F12 TO TOGGLE CONSOLE DURING GAME. TYPE \"\\HELP\" FOR A LIST OF COMMANDS.";
-    g_8c522f74.field.color = 255;
-    g_8c522f74.field.color2 = 255;
-    fn_8c0ab114(&g_8c522f74.field);
+    con.field.font = &fontFixed_100x100;
+    con.field.maxchars = 64;
+    con.field.width = 33;
+    con.field.flags = 512;
+    con.field.hint = "^5PRESS ~ or F12 TO TOGGLE CONSOLE DURING GAME. TYPE \"\\HELP\" FOR A LIST OF COMMANDS.";
+    con.field.color = 255;
+    con.field.color2 = 255;
+    MField_Clear(&con.field);
     for (i = 0; i < 8; i++) {
-        fn_8c055d78(&g_8c522f74.history[i], &g_8c522f74.field, sizeof(field_t));
+        Com_Memcpy(&con.history[i], &con.field, sizeof(field_t));
     }
-    g_8c522eb8.font = &g_8c10c70c;
-    g_8c522eb8.maxchars = 64;
-    g_8c522eb8.width = 28;
-    g_8c522eb8.unknown8 = 512;
-    g_8c522eb8.hint = "";
-    g_8c522eb8.color = 255;
-    g_8c522eb8.color2 = 255;
-    Cmd_AddCommand("!clear", fn_8c0a9dcc);
-    fn_8c0a9dcc();
-    g_8c522f74.active = 1;
+    chatField.font = &chatFont;
+    chatField.maxchars = 64;
+    chatField.width = 28;
+    chatField.flags = 512;
+    chatField.hint = "";
+    chatField.color = 255;
+    chatField.color2 = 255;
+    Cmd_AddCommand("!clear", Con_Clear_f);
+    Con_Clear_f();
+    con.active = 1;
 }
 
-void fn_8c0aaefa(char *txt)
+void CL_ConsolePrint(char *txt)
 {
     int c;
     int l;
@@ -731,10 +732,10 @@ void fn_8c0aaefa(char *txt)
     char *p;
     int c2;
 
-    if (!g_8c522f74.active) {
+    if (!con.active) {
         return;
     }
-    if (g_8c232be0.noprint) {
+    if (cls.noprint) {
         return;
     }
     color = 7;
@@ -769,26 +770,26 @@ void fn_8c0aaefa(char *txt)
                 }
                 l++;
             } while (l < 34);
-            if (g_8c522f74.x + l >= 34) {
-                fn_8c0a9e70();
+            if (con.x + l >= 34) {
+                Con_Linefeed();
             }
         }
         switch (c) {
         case '\n':
-            fn_8c0a9e70();
+            Con_Linefeed();
             break;
         case '\r':
-            g_8c522f74.x = 0;
+            con.x = 0;
             break;
         default:
-            g_8c522f74.text[(g_8c522f74.current % 120) * 34 + g_8c522f74.x] = (color << 8) | c;
-            g_8c522f74.x++;
-            if (g_8c522f74.x >= 34) {
-                fn_8c0a9e70();
+            con.text[(con.current % 120) * 34 + con.x] = (color << 8) | c;
+            con.x++;
+            if (con.x >= 34) {
+                Con_Linefeed();
             }
             break;
         }
-        if (g_8c522f74.x > 0 && c <= ' ') {
+        if (con.x > 0 && c <= ' ') {
             newword = 1;
         } else {
             newword = 0;

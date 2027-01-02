@@ -33,15 +33,15 @@ typedef struct NGboot {
     unsigned char pad1[3];
     unsigned long xid;
     int pad8;
-    unsigned long f12;
-    unsigned long f16;
-    unsigned long f20;
-    unsigned long f24;
+    unsigned long ciaddr;
+    unsigned long yiaddr;
+    unsigned long siaddr;
+    unsigned long giaddr;
 } NGboot;
 
 typedef struct NGifnet {
     int pad0[13];
-    long f52;
+    long if_mtu;
     int pad56[9];
     int (*cntl)(struct NGifnet *, int, int, void *);
 } NGifnet;
@@ -52,8 +52,8 @@ typedef struct NGtx {
     NGifnet *ifp;
     NGtagd *opts;
     unsigned long xid;
-    unsigned char f20;
-    unsigned char f21;
+    unsigned char noopts;
+    unsigned char op;
 } NGtx;
 
 typedef struct NGdhcp {
@@ -65,21 +65,21 @@ typedef struct NGdhcp {
     unsigned long xid;
     int timer;
     unsigned int timeout;
-    unsigned long f24;
-    unsigned long f28;
+    unsigned long dc_saddr;
+    unsigned long dc_caddr;
     unsigned long t1;
     unsigned long t2;
     unsigned long t3;
-    int f44;
-    int f48;
-    int f52;
-    int f56;
-    void *f60;
-    int f64;
+    int dc_app_saddr;
+    int dc_app_T1;
+    int dc_app_T2;
+    int dc_app_lease;
+    void *dc_app_cid;
+    int dc_app_cidlen;
     unsigned long *reqlist;
     NGtagd *tags;
-    int f76;
-    int f80;
+    int dc_optcount;
+    int dc_optflags;
     void (*notify)(int, int, struct NGdhcp *);
 } NGdhcp;
 
@@ -97,15 +97,15 @@ extern int ngOSIntrCtl(int);
 extern unsigned long ngRandom(int *);
 extern void *memset(void *, int, unsigned long);
 
-extern unsigned char g_8c527304;
-extern unsigned short g_8c527306;
-extern unsigned long g_8c527308;
-extern unsigned long g_8c52730c;
-extern unsigned long g_8c527310;
-extern unsigned long g_8c527314;
-extern unsigned long g_8c527318;
+extern unsigned char dhcpcOptMsgType;
+extern unsigned short dhcpcOptMaxMsgSize;
+extern unsigned long dhcpcOptServerId;
+extern unsigned long dhcpcOptRequestedAddr;
+extern unsigned long dhcpcOptLeaseTime;
+extern unsigned long dhcpcOptRenewalTime;
+extern unsigned long dhcpcOptRebindTime;
 /* A list of option tags, declared as one byte because an array type changes SHC's register choice */
-extern unsigned char g_8c52731c;
+extern unsigned char dhcpcOptParamList;
 extern unsigned long ngBufDataMax;
 typedef struct {
     char pad0[44];
@@ -160,7 +160,7 @@ extern unsigned short ngBSwap16(unsigned short);
     }
 
 #define MIN_LEN(ifp, e) \
-    ngBSwap16(ngBufDataMax < (unsigned long)(ifp = (e)->ifp)->f52 ? ngBufDataMax : (unsigned long)ifp->f52)
+    ngBSwap16(ngBufDataMax < (unsigned long)(ifp = (e)->ifp)->if_mtu ? ngBufDataMax : (unsigned long)ifp->if_mtu)
 #define ANYADDR 0xffffffffUL
 
 int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m);
@@ -209,31 +209,31 @@ int dhcpcCntl(int set, int cmd, int *arg)
             e->flags = (*(unsigned char *)arg & 6) | 1;
             return 0;
         case 1286:
-            e->f44 = *arg;
+            e->dc_app_saddr = *arg;
             return 0;
         case 1287:
-            e->f28 = *arg;
+            e->dc_caddr = *arg;
             return 0;
         case 1296:
-            e->f56 = *arg * 5;
+            e->dc_app_lease = *arg * 5;
             return 0;
         case 1298:
             e->tags = *(NGtagd **)arg;
             return 0;
         case 1288:
-            e->f48 = *arg;
+            e->dc_app_T1 = *arg;
             return 0;
         case 1289:
-            e->f52 = *arg;
+            e->dc_app_T2 = *arg;
             return 0;
         case 1297:
             e->reqlist = *(unsigned long **)arg;
             return 0;
         case 1301:
-            e->f60 = *(void **)arg;
+            e->dc_app_cid = *(void **)arg;
             return 0;
         case 1302:
-            e->f64 = *arg;
+            e->dc_app_cidlen = *arg;
             return 0;
         case 1299:
             e->notify = *(void (**)(int, int, NGdhcp *))arg;
@@ -326,15 +326,15 @@ int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m)
     int send = 0;
     NGboot *bp = 0;
     NGtagd opts[10] = {
-        {53, 1, &g_8c527304},
-        {57, 2, &g_8c527306},
-        {54, 4, &g_8c527308},
-        {50, 4, &g_8c52730c},
-        {51, 4, &g_8c527310},
-        {58, 4, &g_8c527314},
-        {59, 4, &g_8c527318},
+        {53, 1, &dhcpcOptMsgType},
+        {57, 2, &dhcpcOptMaxMsgSize},
+        {54, 4, &dhcpcOptServerId},
+        {50, 4, &dhcpcOptRequestedAddr},
+        {51, 4, &dhcpcOptLeaseTime},
+        {58, 4, &dhcpcOptRenewalTime},
+        {59, 4, &dhcpcOptRebindTime},
         {61, 0, 0},
-        {55, 0, &g_8c52731c},
+        {55, 0, &dhcpcOptParamList},
         {255, 0, 0}
     };
     NGtx tx;
@@ -353,37 +353,37 @@ int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m)
     if (bp) {
         code = 0;
         chg = 0;
-        old = e->f80;
-        g_8c527310 = 0;
-        g_8c527318 = 0;
-        g_8c527314 = 0;
-        err = ngDhcpParsePacket(m, opts, e->tags, &e->f80);
+        old = e->dc_optflags;
+        dhcpcOptLeaseTime = 0;
+        dhcpcOptRebindTime = 0;
+        dhcpcOptRenewalTime = 0;
+        err = ngDhcpParsePacket(m, opts, e->tags, &e->dc_optflags);
         if (err)
             return err;
-        if ((g_8c527304 == 6 || g_8c527304 == 5) && g_8c527308 != e->f24)
+        if ((dhcpcOptMsgType == 6 || dhcpcOptMsgType == 5) && dhcpcOptServerId != e->dc_saddr)
             return -26;
-        switch (g_8c527304) {
+        switch (dhcpcOptMsgType) {
         case 5:
             switch (e->state) {
             case 7:
             case 2:
             case 5:
             case 4:
-                e->f28 = bp->f16;
-                if (g_8c527314)
-                    e->t1 = ngBSwap32(g_8c527314) * 5;
+                e->dc_caddr = bp->yiaddr;
+                if (dhcpcOptRenewalTime)
+                    e->t1 = ngBSwap32(dhcpcOptRenewalTime) * 5;
                 else
-                    e->t1 = ngBSwap32(g_8c527310) * 5 / 2;
-                if (g_8c527318)
-                    e->t2 = ngBSwap32(g_8c527318) * 5;
+                    e->t1 = ngBSwap32(dhcpcOptLeaseTime) * 5 / 2;
+                if (dhcpcOptRebindTime)
+                    e->t2 = ngBSwap32(dhcpcOptRebindTime) * 5;
                 else
-                    e->t2 = ngBSwap32(g_8c527310) * 35 / 8;
+                    e->t2 = ngBSwap32(dhcpcOptLeaseTime) * 35 / 8;
                 if (e->t1)
                     e->t1--;
                 e->t2 -= e->t1;
-                e->t3 = ngBSwap32(g_8c527310) * 5 - e->t1 - e->t2;
+                e->t3 = ngBSwap32(dhcpcOptLeaseTime) * 5 - e->t1 - e->t2;
                 e->timer = e->timeout = 10;
-                err = e->ifp->cntl(e->ifp, 1, 259, &bp->f16);
+                err = e->ifp->cntl(e->ifp, 1, 259, &bp->yiaddr);
                 if (err)
                     return err;
                 if (e->state == 7 || e->state == 2) {
@@ -394,7 +394,7 @@ int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m)
                 break;
             case 3:
                 if (old) {
-                    old = e->f80 & (e->f80 ^ old);
+                    old = e->dc_optflags & (e->dc_optflags ^ old);
                     if (old) {
                         code = 2;
                         chg = 1;
@@ -407,7 +407,7 @@ int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m)
             if (chg && e->notify)
                 e->notify(code, old, e);
             if (e->tags) {
-                if (e->f80 == (1 << e->f76) - 1)
+                if (e->dc_optflags == (1 << e->dc_optcount) - 1)
                     return 0;
             }
             break;
@@ -420,24 +420,24 @@ int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m)
             case 5:
             case 4:
                 e->state = 0;
-                e->f24 = 0;
+                e->dc_saddr = 0;
                 e->t3 = 0;
                 e->t1 = 0;
                 e->t2 = 0;
-                e->f80 = 0;
-                g_8c52730c = 0;
-                err = e->ifp->cntl(e->ifp, 1, 259, &g_8c52730c);
+                e->dc_optflags = 0;
+                dhcpcOptRequestedAddr = 0;
+                err = e->ifp->cntl(e->ifp, 1, 259, &dhcpcOptRequestedAddr);
                 if (e->notify && (e->state == 2 || e->state == 5 || e->state == 4))
                     e->notify(1, 0, e);
                 return err;
             }
             break;
         case 2:
-            if (e->state == 1 && (e->flags & 2) && e->f24 != g_8c527308 &&
-                e->t3 < g_8c527310) {
-                e->f28 = bp->f16;
-                e->f24 = g_8c527308;
-                e->t3 = ngBSwap32(g_8c527310);
+            if (e->state == 1 && (e->flags & 2) && e->dc_saddr != dhcpcOptServerId &&
+                e->t3 < dhcpcOptLeaseTime) {
+                e->dc_caddr = bp->yiaddr;
+                e->dc_saddr = dhcpcOptServerId;
+                e->t3 = ngBSwap32(dhcpcOptLeaseTime);
             }
             break;
         }
@@ -454,15 +454,15 @@ int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m)
         case 7:
             for (; e->tags[i].tag != 255; i++) {
                 if (e->tags[i].ptr)
-                    (&g_8c52731c)[n++] = e->tags[i].tag;
+                    (&dhcpcOptParamList)[n++] = e->tags[i].tag;
             }
             break;
         case 3:
         case 5:
-            if (e->f80 != (1 << e->f76) - 1) {
+            if (e->dc_optflags != (1 << e->dc_optcount) - 1) {
                 for (; e->tags[i].tag != 255; i++) {
-                    if (e->tags[i].ptr && !(e->f80 & (1 << i)))
-                        (&g_8c52731c)[n++] = e->tags[i].tag;
+                    if (e->tags[i].ptr && !(e->dc_optflags & (1 << i)))
+                        (&dhcpcOptParamList)[n++] = e->tags[i].tag;
                 }
                 break;
             }
@@ -475,19 +475,19 @@ int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m)
     } else {
         opts[8].ptr = 0;
     }
-    if (e->f60 && e->f64) {
-        opts[7].ptr = e->f60;
-        opts[7].len = e->f64;
+    if (e->dc_app_cid && e->dc_app_cidlen) {
+        opts[7].ptr = e->dc_app_cid;
+        opts[7].len = e->dc_app_cidlen;
     }
     switch (e->state) {
     case 0:
     case 1:
     case 6:
         if (e->t3) {
-            g_8c527310 = ngBSwap32(e->t3 / 5);
+            dhcpcOptLeaseTime = ngBSwap32(e->t3 / 5);
             if (e->t1 && e->t2) {
-                g_8c527314 = ngBSwap32(e->t1 / 5);
-                g_8c527318 = ngBSwap32(e->t2 / 5);
+                dhcpcOptRenewalTime = ngBSwap32(e->t1 / 5);
+                dhcpcOptRebindTime = ngBSwap32(e->t2 / 5);
             } else {
                 opts[5].ptr = 0;
                 opts[6].ptr = 0;
@@ -517,26 +517,26 @@ int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m)
         if (bp)
             break;
         send = 1;
-        if (e->f24)
-            sin.addr = e->f24;
+        if (e->dc_saddr)
+            sin.addr = e->dc_saddr;
         else
             sin.addr = ANYADDR;
-        g_8c527304 = 3;
+        dhcpcOptMsgType = 3;
         opts[1].ptr = 0;
-        opts[3].ptr = &e->f28;
+        opts[3].ptr = &e->dc_caddr;
         if (e->state == 6) {
             e->state = 7;
             e->timeout = 10;
         }
         e->timer = e->timeout;
-        p->f16 = e->f28;
+        p->yiaddr = e->dc_caddr;
         break;
     case 0:
         if (!bp) {
             send = 1;
             sin.addr = ANYADDR;
-            g_8c527304 = 1;
-            g_8c527306 = MIN_LEN(ifp, e);
+            dhcpcOptMsgType = 1;
+            dhcpcOptMaxMsgSize = MIN_LEN(ifp, e);
             e->state = 1;
             if (e->flags & 2) {
                 e->timer = ngDhcpcVar.retry;
@@ -553,40 +553,40 @@ int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m)
         if (!bp) {
             if (e->timer)
                 break;
-            if ((e->flags & 2) && e->f28 && e->f24 && e->t3) {
+            if ((e->flags & 2) && e->dc_caddr && e->dc_saddr && e->t3) {
                 send = 1;
                 sin.addr = ANYADDR;
-                g_8c527304 = 3;
+                dhcpcOptMsgType = 3;
                 opts[1].ptr = 0;
-                opts[2].ptr = &e->f24;
-                opts[3].ptr = &e->f28;
-                g_8c527310 = ngBSwap32(e->t3);
+                opts[2].ptr = &e->dc_saddr;
+                opts[3].ptr = &e->dc_caddr;
+                dhcpcOptLeaseTime = ngBSwap32(e->t3);
                 e->state = 2;
                 e->timeout = 10;
                 e->timer = e->timeout;
-                p->f16 = e->f28;
+                p->yiaddr = e->dc_caddr;
             } else {
                 send = 1;
                 sin.addr = ANYADDR;
-                g_8c527304 = 1;
-                g_8c527306 = MIN_LEN(ifp, e);
+                dhcpcOptMsgType = 1;
+                dhcpcOptMaxMsgSize = MIN_LEN(ifp, e);
                 e->timer = e->timeout;
             }
         } else {
-            if (g_8c527304 == 2) {
+            if (dhcpcOptMsgType == 2) {
                 if (!(e->flags & 2)) {
-                    e->f28 = bp->f16;
-                    e->f24 = g_8c527308;
+                    e->dc_caddr = bp->yiaddr;
+                    e->dc_saddr = dhcpcOptServerId;
                     send = 1;
                     sin.addr = ANYADDR;
-                    g_8c527304 = 3;
+                    dhcpcOptMsgType = 3;
                     opts[1].ptr = 0;
-                    opts[3].ptr = &bp->f16;
+                    opts[3].ptr = &bp->yiaddr;
                     e->state = 2;
                     e->timer = e->timeout = 10;
-                    p->f16 = bp->f16;
-                    p->f24 = bp->f24;
-                    p->f20 = bp->f20;
+                    p->yiaddr = bp->yiaddr;
+                    p->giaddr = bp->giaddr;
+                    p->siaddr = bp->siaddr;
                 }
             }
         }
@@ -594,25 +594,25 @@ int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m)
     case 2:
         if (!bp && !e->timer) {
             send = 1;
-            sin.addr = e->f24;
-            g_8c527304 = 3;
+            sin.addr = e->dc_saddr;
+            dhcpcOptMsgType = 3;
             opts[1].ptr = 0;
-            opts[3].ptr = &e->f24;
+            opts[3].ptr = &e->dc_saddr;
             e->timer = e->timeout;
-            p->f16 = e->f28;
+            p->yiaddr = e->dc_caddr;
         }
         break;
     case 3:
         opts[1].ptr = 0;
         if (!bp && !e->t1) {
             send = 1;
-            sin.addr = e->f24;
-            g_8c527304 = 3;
+            sin.addr = e->dc_saddr;
+            dhcpcOptMsgType = 3;
             e->state = 4;
             e->timeout = 10;
             e->timer = e->timeout;
-            p->f16 = e->f28;
-            p->f12 = e->f28;
+            p->yiaddr = e->dc_caddr;
+            p->ciaddr = e->dc_caddr;
         }
         break;
     case 4:
@@ -624,27 +624,27 @@ int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m)
                 e->timeout = 10;
             } else if (!e->timer) {
                 send = 1;
-                sin.addr = e->f24;
+                sin.addr = e->dc_saddr;
             }
             if (send) {
-                g_8c527304 = 3;
+                dhcpcOptMsgType = 3;
                 opts[1].ptr = 0;
-                opts[3].ptr = &e->f28;
+                opts[3].ptr = &e->dc_caddr;
                 e->timer = e->timeout;
-                p->f16 = e->f28;
-                p->f12 = e->f28;
+                p->yiaddr = e->dc_caddr;
+                p->ciaddr = e->dc_caddr;
             }
         }
         break;
     case 5:
         if (!bp) {
             if (!e->t3) {
-                g_8c52730c = 0;
-                e->ifp->cntl(e->ifp, 1, 259, &g_8c52730c);
+                dhcpcOptRequestedAddr = 0;
+                e->ifp->cntl(e->ifp, 1, 259, &dhcpcOptRequestedAddr);
                 send = 1;
                 sin.addr = ANYADDR;
-                g_8c527304 = 1;
-                g_8c527306 = MIN_LEN(ifp, e);
+                dhcpcOptMsgType = 1;
+                dhcpcOptMaxMsgSize = MIN_LEN(ifp, e);
                 e->state = 1;
                 e->timer = e->timeout = 10;
                 if (e->notify)
@@ -653,7 +653,7 @@ int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m)
                 send = 1;
                 sin.addr = ANYADDR;
                 opts[1].ptr = 0;
-                opts[3].ptr = &e->f24;
+                opts[3].ptr = &e->dc_saddr;
                 e->timer = e->timeout;
             }
         }
@@ -665,13 +665,13 @@ int ngDhcpcStateMachine(NGdhcp *e, NGbuf *m)
             b->flags |= 0x4000;
             b->rcvif = e->ifp;
         }
-        tx.f21 = 1;
+        tx.op = 1;
         tx.m = b;
         tx.xid = e->xid;
         tx.ifp = e->ifp;
         tx.opts = opts;
         tx.sin = &sin;
-        tx.f20 = 0;
+        tx.noopts = 0;
         if ((err = ngDhcpSendPacket(&tx)) != 0) {
             BUF_FREE(b);
             return err;
@@ -701,7 +701,7 @@ NGdhcp *ngDhcpcFindClient(void *ifp)
 typedef void (*NGfn)(void);
 
 typedef struct {
-    void *f0;
+    void *pr_next;
     char *name;
     int type;
     int protocol;

@@ -260,7 +260,7 @@ Bool amUtilGetMiddleOfBufferInFrames(Uint32 bitDepthOfSample, Uint32 sizeOfBuffe
     return TRUE;
 }
 
-Bool fn_8c0e2a2c(Uint32 bitDepthOfSample, Uint32 sizeOfBufferInBytes, Uint32 *frames)
+Bool amUtilGetEndOfBufferInFrames(Uint32 bitDepthOfSample, Uint32 sizeOfBufferInBytes, Uint32 *frames)
 {
     Uint32 result;
 

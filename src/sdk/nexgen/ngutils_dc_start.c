@@ -28,9 +28,9 @@ typedef struct NGdhcpent {
 
 typedef struct NGrand {
     unsigned long seed;
-    unsigned long f4;
-    unsigned long f8;
-    unsigned long f12;
+    unsigned long clients;
+    unsigned long clientCur;
+    unsigned long timerSelecting;
 } NGrand;
 
 extern NGrand ngDhcpcVar;

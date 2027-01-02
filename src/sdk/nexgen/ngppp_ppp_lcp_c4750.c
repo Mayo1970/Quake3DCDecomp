@@ -25,7 +25,7 @@ void *memcpy(void *, const void *, unsigned long);
 
 #define OPT_NEXT() len += opt->len; opt = (PPPOpt *)((unsigned char *)opt + opt->len)
 
-void fn_8c0d4750(PPPCtx *pp, NGbuf *bufp)
+void NG_LcpAddCI(PPPCtx *pp, NGbuf *bufp)
 {
     unsigned char *hdr;
     PPPOpt *opt;

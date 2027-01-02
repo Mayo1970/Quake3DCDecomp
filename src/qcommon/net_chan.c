@@ -76,7 +76,7 @@ void *memset(void *s, int c, unsigned long n);
 unsigned long strlen(const char *s);
 char *strstr(const char *s1, const char *s2);
 int atoi(const char *s);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 void Q_strncpyz(char *dest, const char *src, int destsize);
 int Q_vsnprintf(char *dest, const char *fmt, char *argptr, int size);
 void Com_sprintf(char *dest, int size, const char *fmt, ...);
@@ -85,21 +85,21 @@ void Com_Error(int code, const char *fmt, ...);
 /* Upstream's BigShort, but with int in place of short: NET_AdrToString sign-extends neither the port it
    passes nor the result. */
 int ShortSwap(int l);
-int fn_8c057fb0(void);
-void fn_8c052a50(int length, const void *data, netadr_t *to);
-qboolean fn_8c0527aa(const char *s, netadr_t *a);
-void fn_8c04e968(int sequence, netadr_t *from, msg_t *msg);
+int Sys_Milliseconds(void);
+void Sys_SendPacket(int length, const void *data, netadr_t *to);
+qboolean Sys_StringToAdr(const char *s, netadr_t *a);
+void CL_LoopbackPacketEvent(int sequence, netadr_t *from, msg_t *msg);
 void SV_PacketEvent(int sequence, netadr_t *from, msg_t *msg);
-void fn_8c07673c(msg_t *buf, byte *data, int length);
-void fn_8c076762(msg_t *buf, byte *data, int length);
+void MSG_Init(msg_t *buf, byte *data, int length);
+void MSG_InitFilled(msg_t *buf, byte *data, int length);
 void MSG_BeginReading(msg_t *msg);
-void fn_8c07682c(msg_t *buf, const void *data, int length);
-void fn_8c0769e0(msg_t *sb, int c);
-void fn_8c0769e4(msg_t *sb, int c);
-int fn_8c076b54(msg_t *msg);
+void MSG_WriteData(msg_t *buf, const void *data, int length);
+void MSG_WriteShort(msg_t *sb, int c);
+void MSG_WriteLong(msg_t *sb, int c);
+int MSG_ReadShort(msg_t *msg);
 int MSG_ReadLong(msg_t *msg);
 
-int g_8c3eefe4;
+int netchanQport;
 int g_8c3eefe8;
 int g_8c3eefec;
 
@@ -108,11 +108,11 @@ void NET_SendPacket(netsrc_t sock, int length, const void *data, netadr_t *to)
     msg_t msg;
 
     if (to->type == NA_IP) {
-        fn_8c052a50(length, data, to);
+        Sys_SendPacket(length, data, to);
     } else if (to->type == NA_LOOPBACK) {
-        fn_8c076762(&msg, (byte *)data, length);
+        MSG_InitFilled(&msg, (byte *)data, length);
         if (sock == NS_SERVER) {
-            fn_8c04e968(0, to, &msg);
+            CL_LoopbackPacketEvent(0, to, &msg);
         } else {
             SV_PacketEvent(0, to, &msg);
         }
@@ -210,7 +210,7 @@ qboolean NET_StringToAdr(const char *s, netadr_t *a)
         *port = 0;
         port++;
     }
-    r = fn_8c0527aa(base, a);
+    r = Sys_StringToAdr(base, a);
     if (!r) {
         Com_DPrintf("DNS: Could not resolve %s\n", s);
         a->type = NA_BAD;
@@ -224,9 +224,9 @@ qboolean NET_StringToAdr(const char *s, netadr_t *a)
     return qtrue;
 }
 
-void fn_8c0781a6(void)
+void Netchan_Init(void)
 {
-    g_8c3eefe4 = fn_8c057fb0();
+    netchanQport = Sys_Milliseconds();
 }
 
 void Netchan_Setup(netsrc_t sock, netchan_t *chan, netadr_t *adr, int qport)
@@ -314,9 +314,9 @@ void Netchan_Transmit(netchan_t *chan, int length, const byte *data)
         return;
     }
     if (chan->remoteAddress.type == NA_LOOPBACK) {
-        fn_8c076762(&send, (byte *)data, length);
+        MSG_InitFilled(&send, (byte *)data, length);
         if (chan->sock == NS_SERVER) {
-            fn_8c04e968(chan->outgoingSequence, &chan->remoteAddress, &send);
+            CL_LoopbackPacketEvent(chan->outgoingSequence, &chan->remoteAddress, &send);
         } else {
             SV_PacketEvent(chan->outgoingSequence, &chan->remoteAddress, &send);
         }
@@ -326,18 +326,18 @@ void Netchan_Transmit(netchan_t *chan, int length, const byte *data)
     if (length >= FRAGMENT_SIZE) {
         fragmentStart = 0;
         do {
-            fn_8c07673c(&send, send_buf, sizeof(send_buf));
-            fn_8c0769e4(&send, chan->outgoingSequence | FRAGMENT_BIT);
+            MSG_Init(&send, send_buf, sizeof(send_buf));
+            MSG_WriteLong(&send, chan->outgoingSequence | FRAGMENT_BIT);
             if (chan->sock != NS_SERVER) {
-                fn_8c0769e0(&send, chan->qport);
+                MSG_WriteShort(&send, chan->qport);
             }
             fragmentLength = FRAGMENT_SIZE;
             if (fragmentStart + fragmentLength > length) {
                 fragmentLength = length - fragmentStart;
             }
-            fn_8c0769e0(&send, fragmentStart);
-            fn_8c0769e0(&send, fragmentLength);
-            fn_8c07682c(&send, data + fragmentStart, fragmentLength);
+            MSG_WriteShort(&send, fragmentStart);
+            MSG_WriteShort(&send, fragmentLength);
+            MSG_WriteData(&send, data + fragmentStart, fragmentLength);
             Netchan_ScramblePacket(&send);
             NET_SendPacket(chan->sock, send.cursize, send.data, &chan->remoteAddress);
             fragmentStart += fragmentLength;
@@ -345,13 +345,13 @@ void Netchan_Transmit(netchan_t *chan, int length, const byte *data)
         chan->outgoingSequence++;
         return;
     }
-    fn_8c07673c(&send, send_buf, sizeof(send_buf));
-    fn_8c0769e4(&send, chan->outgoingSequence);
+    MSG_Init(&send, send_buf, sizeof(send_buf));
+    MSG_WriteLong(&send, chan->outgoingSequence);
     chan->outgoingSequence++;
     if (chan->sock != NS_SERVER) {
-        fn_8c0769e0(&send, chan->qport);
+        MSG_WriteShort(&send, chan->qport);
     }
-    fn_8c07682c(&send, data, length);
+    MSG_WriteData(&send, data, length);
     Netchan_ScramblePacket(&send);
     NET_SendPacket(chan->sock, send.cursize, send.data, &chan->remoteAddress);
 }
@@ -372,11 +372,11 @@ qboolean Netchan_Process(netchan_t *chan, msg_t *msg)
         fragmented = qfalse;
     }
     if (chan->sock == NS_SERVER) {
-        fn_8c076b54(msg);
+        MSG_ReadShort(msg);
     }
     if (fragmented) {
-        fragmentStart = fn_8c076b54(msg);
-        fragmentLength = fn_8c076b54(msg);
+        fragmentStart = MSG_ReadShort(msg);
+        fragmentLength = MSG_ReadShort(msg);
     } else {
         fragmentStart = 0;
         fragmentLength = 0;
@@ -397,7 +397,7 @@ qboolean Netchan_Process(netchan_t *chan, msg_t *msg)
             || chan->fragmentLength + fragmentLength > sizeof(chan->fragmentBuffer)) {
             return qfalse;
         }
-        fn_8c055d78(chan->fragmentBuffer + chan->fragmentLength,
+        Com_Memcpy(chan->fragmentBuffer + chan->fragmentLength,
             msg->data + msg->readcount, fragmentLength);
         chan->fragmentLength += fragmentLength;
         if (fragmentLength == FRAGMENT_SIZE) {
@@ -409,7 +409,7 @@ qboolean Netchan_Process(netchan_t *chan, msg_t *msg)
             return qfalse;
         }
         *(int *)msg->data = sequence;
-        fn_8c055d78(msg->data + 4, chan->fragmentBuffer, chan->fragmentLength);
+        Com_Memcpy(msg->data + 4, chan->fragmentBuffer, chan->fragmentLength);
         msg->cursize = chan->fragmentLength + 4;
         chan->fragmentLength = 0;
         msg->readcount = 4;

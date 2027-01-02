@@ -47,26 +47,26 @@ typedef struct NGudpcb {
     struct NGudpcb *head;
     struct NGudpcb *link;
     int qlen;
-    int f44;
-    int f48;
+    int so_acceptq;
+    int so_aqlen;
     int qlimit;
-    int f56;
+    int so_timeo;
     int error;
     int oobmark;
-    unsigned long f68;
+    unsigned long so_rcv_cc;
     int hiwat;
     int lowat;
-    int f80;
-    NGbuf *f84;
-    NGbuf *f88;
-    int f92;
+    int so_rcv_timeo;
+    NGbuf *so_rcv_head;
+    NGbuf *so_rcv_tail;
+    int so_rcv_count;
     int qmax;
-    int f100;
+    int so_snd_cc;
     int sndhiwat;
     int sndqmax;
-    int f112;
+    int so_snd_timeo;
     void *proto;
-    int f120;
+    int so_ipproto;
     unsigned long faddr;
     unsigned long laddr;
     unsigned short fport;
@@ -91,9 +91,9 @@ typedef struct {
             unsigned char tos;
             unsigned short len;
         } h;
-        unsigned long w0;
+        unsigned long ui_zero1;
     } u;
-    unsigned long f4;
+    unsigned long ui_zero2;
     unsigned char ttl;
     unsigned char pr;
     unsigned short len;
@@ -109,7 +109,7 @@ extern NGqueue ngBuf_freeq;
 extern int ngBufDataMax;
 extern int ngBufDataOffset;
 extern NGudpcb ngUdp_Sockq;
-extern unsigned short g_8c5270f0;
+extern unsigned short nexgenUdpLastPort;
 extern unsigned short ngUdp_DirectPort;
 extern unsigned int ngIp_flags;
 extern unsigned char ngIp_ttl;
@@ -132,7 +132,7 @@ typedef struct {
 typedef void (*NGfn)(void);
 
 typedef struct {
-    void *f0;
+    void *pr_next;
     char *name;
     int type;
     int protocol;
@@ -153,16 +153,16 @@ extern NGudpcb *ngSoLookup(NGudpcb *head, unsigned long laddr, unsigned short lp
 extern void *memcpy(void *dst, const void *src, unsigned long n);
 extern void *memmove(void *, const void *, unsigned long);
 
-void fn_8c0c14dc(void)
+void NG_UdpInit(void)
 {
     ngUdp_Sockq.prev = ngUdp_Sockq.next = &ngUdp_Sockq;
     ngIpProtoTable[1] = &ngProto_UDP;
-    g_8c5270f0 = 1024;
+    nexgenUdpLastPort = 1024;
     ngUdp_DirectPort = 0;
     ngUdp_DirectInput_f = 0;
 }
 
-void fn_8c0c14fc(NGbuf *m)
+void NG_UdpInput(NGbuf *m)
 {
     NGsin sin;
     NGiov iov[8];
@@ -192,8 +192,8 @@ void fn_8c0c14fc(NGbuf *m)
             memmove((char *)ip + ip->u.b.hl - 20, ip, 20);
             ip = (NGudpip *)((char *)ip + ip->u.b.hl - 20);
         }
-        ip->u.w0 = 0;
-        ip->f4 = 0;
+        ip->u.ui_zero1 = 0;
+        ip->ui_zero2 = 0;
         ip->ttl = 0;
         ip->len = uh->ulen;
         if (m->flags & 0x2000) {
@@ -218,7 +218,7 @@ void fn_8c0c14fc(NGbuf *m)
         flag = 0;
         inp = ngSoLookup(&ngUdp_Sockq, ip->dst, uh->dport, ip->src, uh->sport);
     }
-    if ((inp == 0 && flag == 0) || (flag == 0 && inp->f92 >= inp->qmax))
+    if ((inp == 0 && flag == 0) || (flag == 0 && inp->so_rcv_count >= inp->qmax))
         goto bad;
     ulen -= 8;
     sin.addr = ip->src;
@@ -228,17 +228,17 @@ void fn_8c0c14fc(NGbuf *m)
         (*ngUdp_DirectInput_f)(m, m->data - 8);
         return;
     }
-    inp->f68 += ulen;
+    inp->so_rcv_cc += ulen;
     m->next = 0;
-    m->prev = inp->f88;
-    if (inp->f88) {
-        inp->f88->next = m;
-        inp->f88 = m;
+    m->prev = inp->so_rcv_tail;
+    if (inp->so_rcv_tail) {
+        inp->so_rcv_tail->next = m;
+        inp->so_rcv_tail = m;
     } else {
-        inp->f84 = m;
-        inp->f88 = m;
+        inp->so_rcv_head = m;
+        inp->so_rcv_tail = m;
     }
-    inp->f92++;
+    inp->so_rcv_count++;
     return;
 bad:
     if (m->flags & 0x2000) {
@@ -280,7 +280,7 @@ bad:
     }
 }
 
-int fn_8c0c1782(NGudpcb *so, int req, NGbuf *m, int cnt, NGsin *nam)
+int NG_UdpUsrreq(NGudpcb *so, int req, NGbuf *m, int cnt, NGsin *nam)
 {
 #define zero 0
     int error = zero;
@@ -300,9 +300,9 @@ int fn_8c0c1782(NGudpcb *so, int req, NGbuf *m, int cnt, NGsin *nam)
         so->prev = &ngUdp_Sockq;
         ngUdp_Sockq.next->prev = so;
         ngUdp_Sockq.next = so;
-        so->f84 = zero;
-        so->f88 = zero;
-        so->f92 = zero;
+        so->so_rcv_head = zero;
+        so->so_rcv_tail = zero;
+        so->so_rcv_count = zero;
         so->qmax = 4;
         so->hiwat = so->qmax * (ngBufDataMax - 28);
         so->lowat = 1;
@@ -319,14 +319,14 @@ int fn_8c0c1782(NGudpcb *so, int req, NGbuf *m, int cnt, NGsin *nam)
         so->state |= 8;
         break;
     case 3:
-        error = ngSoBind(so, nam, &ngUdp_Sockq, &g_8c5270f0);
+        error = ngSoBind(so, nam, &ngUdp_Sockq, &nexgenUdpLastPort);
         break;
     case 4:
         if (so->state & 0x20) {
             error = -28;
             break;
         }
-        error = ngSoConnect(so, nam, &ngUdp_Sockq, &g_8c5270f0);
+        error = ngSoConnect(so, nam, &ngUdp_Sockq, &nexgenUdpLastPort);
         if (error == 0)
             so->state |= 0x20;
         break;
@@ -349,7 +349,7 @@ int fn_8c0c1782(NGudpcb *so, int req, NGbuf *m, int cnt, NGsin *nam)
                     break;
                 }
                 laddr = so->laddr;
-                error = ngSoConnect(so, nam, &ngUdp_Sockq, &g_8c5270f0);
+                error = ngSoConnect(so, nam, &ngUdp_Sockq, &nexgenUdpLastPort);
                 if (error)
                     break;
             } else if (!so->faddr) {
@@ -416,8 +416,8 @@ int fn_8c0c1782(NGudpcb *so, int req, NGbuf *m, int cnt, NGsin *nam)
             n->iovcnt = 0;
         }
         ui = (NGudpip *)n->data;
-        ui->u.w0 = 0;
-        ui->f4 = 0;
+        ui->u.ui_zero1 = 0;
+        ui->ui_zero2 = 0;
         ui->ttl = 0;
         ui->pr = 17;
         ui->len = ngBSwap16(tot + 8);
@@ -502,5 +502,5 @@ int fn_8c0c1782(NGudpcb *so, int req, NGbuf *m, int cnt, NGsin *nam)
 
 NGprotosw ngProto_UDP = {
     0, "UDP", 2, 3, 3,
-    (NGfn)fn_8c0c14dc, 0, 0, (NGfn)fn_8c0c14fc, 0, 0, (NGfn)fn_8c0c1782
+    (NGfn)NG_UdpInit, 0, 0, (NGfn)NG_UdpInput, 0, 0, (NGfn)NG_UdpUsrreq
 };

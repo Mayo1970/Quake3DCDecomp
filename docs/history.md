@@ -1339,3 +1339,3624 @@ Findings:
 * Code after a `#pragma section` switch starts a new block after the pool (`mpvadec_d.c`). A pool that two functions share proves that they are in one file.
 * `#define NULL ((void *)0)` and `0` can give different code. So can `int` and `long`.
 * A loop that runs once, or a dead `if (0) goto label;` with its label, leaves no code. It ends the reuse of constants, starts the scratch register order again, and moves the place where SHC loads shared constants. Climb over the label positions when the structure is right but the registers are not.
+
+## Names in the DC renderer, 2027-01-02
+
+261 address names have a better name now. The text above this section keeps the old ones, so use these tables to translate. Only names changed: no compiled byte did.
+
+A string can name the wrong function. `qglLockArraysEXT` prints `qglDrawElements`, but it takes a first vertex and a count, and the renderer calls it where the GPL source locks the arrays. `CM_GeneratePatchCollide` prints `CM_GeneratePatchFacets`, as in the GPL source.
+
+`amBankFetchMidiPpqn` was on the wrong function. Three functions share its strings. The MIDI record in the SDK header `ambnkhdr.h` gives the field that each one reads: 0 is ppqn, 3 is loop and 5 is uspqn. The function at 0xd1c94 is therefore `amBankFetchMidiUspqn`.
+
+Still unnamed: `fn_8c056274` (an empty function that nothing calls), `g_8c301574` (only ever cleared), `g_8c4a82e8` and `g_8c4a8338` (cvar pointers that nothing uses), and `fn_8c0dff48` (its string names its caller).
+
+### From a string in the function
+
+| Address name | Name |
+|---|---|
+| `fn_8c054fea` | `DC_InitSystem` |
+| `fn_8c0560c4` | `TranslateBlendFactor` |
+| `fn_8c056278` | `qglArrayElement` |
+| `fn_8c056440` | `qglDisable` |
+| `fn_8c0566b4` | `qglEnable` |
+| `fn_8c056c70` | `qglPopMatrix` |
+| `fn_8c056c9e` | `qglPushMatrix` |
+| `fn_8c056eb4` | `qglTexCoord2f` |
+| `fn_8c056f02` | `qglTexCoord2fv` |
+| `fn_8c05729e` | `qglVertex2f` |
+| `fn_8c057306` | `qglVertex3f` |
+| `fn_8c0573a4` | `qglVertex3fv` |
+| `fn_8c057b66` | `DC_BuildStripList` |
+| `fn_8c07bddc` | `GL_SelectTexture` |
+| `fn_8c080686` | `R_ReloadImageFile` |
+| `fn_8c088904` | `RB_EndSurface` |
+| `fn_8c040c34` | `CG_ConfigString` |
+| `fn_8c04b7a4` | `CL_GetSnapshot` |
+| `fn_8c04bb02` | `CL_GetServerCommand` |
+| `fn_8c050994` | `S_StartSound` |
+| `fn_8c050c40` | `S_UpdateEntityPosition` |
+| `fn_8c051616` | `MDM_Connect` |
+| `fn_8c051e58` | `LAN_Connect` |
+| `fn_8c0521cc` | `NG_Alloc` |
+| `fn_8c052222` | `NET_IPSocket` |
+| `fn_8c052986` | `Sys_GetPacket` |
+| `fn_8c052a50` | `Sys_SendPacket` |
+| `fn_8c053032` | `IMF_Malloc` |
+| `fn_8c054114` | `A_LoadSound` |
+| `fn_8c054624` | `DC_CacheTree` |
+| `fn_8c054760` | `DC_InitFileSystem` |
+| `fn_8c054a02` | `DC_open` |
+| `fn_8c054a9a` | `DC_close` |
+| `fn_8c054b00` | `DC_read` |
+| `fn_8c054c8a` | `DC_write` |
+| `fn_8c054cc4` | `DC_lseek` |
+| `fn_8c06c86c` | `Zone_Free` |
+| `fn_8c07684a` | `MSG_WriteBits` |
+| `fn_8c0a821c` | `UI2_LoadPresets` |
+| `fn_8c0ae69c` | `UI2_PopMenu` |
+| `fn_8c0ae7a0` | `UI2_PushMenu` |
+
+### From the GPL source
+
+The code, arguments or callers agree with the function or variable of this name in id's release. The `qgl` functions of `dc_gl.c` are in alphabetical order, which places `qglReadPixels` and `qglRotatef`: their arguments differ from OpenGL's.
+
+| Address name | Name |
+|---|---|
+| `fn_8c054fb8` | `Sys_Quit` |
+| `fn_8c05597c` | `Sys_Error` |
+| `fn_8c057fb0` | `Sys_Milliseconds` |
+| `fn_8c055b0c` | `myGlMultMatrix` |
+| `fn_8c055d78` | `Com_Memcpy` |
+| `fn_8c05630c` | `qglBegin` |
+| `fn_8c05632e` | `qglBindTexture` |
+| `fn_8c05636e` | `qglBlendFunc` |
+| `fn_8c056378` | `qglClear` |
+| `fn_8c056392` | `qglClipPlane` |
+| `fn_8c056396` | `qglColor3f` |
+| `fn_8c05639a` | `qglColorPointer` |
+| `fn_8c0563b8` | `qglCullFace` |
+| `fn_8c0563be` | `qglDeleteTextures` |
+| `fn_8c0563de` | `qglDepthFunc` |
+| `fn_8c0563e4` | `qglDepthMask` |
+| `fn_8c0564bc` | `qglDisableClientState` |
+| `fn_8c056538` | `qglDrawElements` |
+| `fn_8c056722` | `qglEnableClientState` |
+| `fn_8c056794` | `qglEnd` |
+| `fn_8c056a78` | `qglGetIntegerv` |
+| `fn_8c056a8e` | `qglLineWidth` |
+| `fn_8c056a92` | `qglLoadIdentity` |
+| `fn_8c056afc` | `qglLoadMatrixf` |
+| `fn_8c056b82` | `qglMatrixMode` |
+| `fn_8c056bb8` | `qglOrtho` |
+| `fn_8c056d0e` | `qglReadPixels` |
+| `fn_8c056d1e` | `qglRotatef` |
+| `fn_8c056f4e` | `qglTexCoordPointer` |
+| `fn_8c056f6e` | `qglTexImage2D` |
+| `fn_8c05717a` | `qglTexParameterf` |
+| `fn_8c057224` | `qglTranslatef` |
+| `fn_8c057406` | `qglVertexPointer` |
+| `fn_8c057522` | `qglViewport` |
+| `fn_8c057590` | `qglLockArraysEXT` |
+| `fn_8c0576a2` | `qglUnlockArraysEXT` |
+| `fn_8c07bd6c` | `R_SyncRenderThread` |
+| `fn_8c07bf4c` | `GL_TexEnv` |
+| `fn_8c07c77c` | `R_AddDrawSurfCmd` |
+| `fn_8c07c7ec` | `RE_StretchPic` |
+| `fn_8c07cf94` | `RE_BeginFrame` |
+| `fn_8c07d00e` | `RE_EndFrame` |
+| `fn_8c08033c` | `Upload32` |
+| `fn_8c087436` | `RB_BeginSurface` |
+| `fn_8c088478` | `RB_StageIteratorGeneric` |
+| `fn_8c088610` | `RB_StageIteratorVertexLitTexture` |
+| `fn_8c088744` | `RB_StageIteratorLightmappedMultitexture` |
+| `g_8c106f00` | `s_flipMatrix` |
+| `g_8c1073d0` | `rb_surfaceTable` |
+| `g_8c3ef03c` | `backEnd` |
+| `g_8c3ef54c` | `backEndData` |
+| `g_8c4a83c8` | `qglMultiTexCoord2fARB` |
+| `g_8c4a83cc` | `qglActiveTextureARB` |
+| `g_8c4a83d0` | `qglClientActiveTextureARB` |
+| `g_8c4a83ec` | `tr` |
+| `g_8c4b49e0` | `tess` |
+| `fn_8c0707e4` | `CM_GeneratePatchCollide` |
+| `fn_8c0779fc` | `MSG_WriteDeltaPlayerstate` |
+
+### From the SDK headers
+
+The arguments and the effect agree with the declaration in the Katana R11b headers.
+
+| Address name | Name |
+|---|---|
+| `fn_8c0b79a8` | `kmSetEORCallback` |
+| `fn_8c0b79c0` | `kmSetPALEXTCallback` |
+| `fn_8c0b7acc` | `kmChangeStripCullingMode` |
+| `fn_8c0b7b1c` | `kmChangeStripListType` |
+| `fn_8c0b7bcc` | `kmChangeStripZWriteDisable` |
+| `fn_8c0b7c00` | `kmAdjustDisplayCenter` |
+| `fn_8c0b7c52` | `kmInitDevice` |
+| `fn_8c0b7f3c` | `kmBeginPass` |
+| `fn_8c0b8094` | `kmBeginScene` |
+| `fn_8c0b8260` | `kmEndPass` |
+| `fn_8c0b8420` | `kmSetWaitVsyncCount` |
+| `fn_8c0b8448` | `kmSetBorderColor` |
+| `fn_8c0b845c` | `kmSetRegionClipping` |
+| `fn_8c0b8478` | `kmRender` |
+| `fn_8c0b84f0` | `kmRenderRect` |
+| `fn_8c0b8568` | `kmSetSystemConfiguration` |
+| `fn_8c0b8764` | `kmCreateTextureSurface` |
+| `fn_8c0b8838` | `kmGarbageCollectTexture` |
+| `fn_8c0b884c` | `kmGetFreeTextureMem` |
+| `fn_8c0b8860` | `kmGetTexture` |
+| `fn_8c0b899c` | `kmLoadTexture` |
+| `fn_8c0b8acc` | `kmSetVertex` |
+| `fn_8c11e1d2` | `pdMouseExecServer` |
+| `fn_8c0bb396` | `acSystemGetIntArrayStartPtr` |
+| `fn_8c0bb3ce` | `acSystemGetBaseOfSoundMemory` |
+| `fn_8c0bb446` | `acSystemGetIntArray` |
+| `fn_8c0bb47c` | `acSystemGetIntArrayLength` |
+| `fn_8c0e1d3e` | `amBankFetchMidiLoop` |
+| `fn_8c0e1dc0` | `amBankFetchMidiPpqn` |
+| `fn_8c0e2a2c` | `amUtilGetEndOfBufferInFrames` |
+
+### Descriptive names
+
+These are our words for what the code does. They are not original symbols.
+
+| Address name | Name |
+|---|---|
+| `fn_8c053be8` | `DC_ShowTitleScreen` |
+| `fn_8c054f68` | `DC_AssertFailed` |
+| `fn_8c054f7e` | `DC_VBlankHandler` |
+| `fn_8c054fb2` | `DC_PALExtCallback` |
+| `fn_8c055950` | `DC_PrintTextureMemory` |
+| `fn_8c057fa4` | `DC_Printf` |
+| `fn_8c058008` | `DC_Microseconds` |
+| `fn_8c05802c` | `DC_InitTimer` |
+| `fn_8c055a2c` | `DC_LoadXMTRX` |
+| `fn_8c055a52` | `DC_StoreXMTRX` |
+| `fn_8c055a6e` | `DC_MultXMTRX` |
+| `fn_8c055aac` | `DC_MultMatrixAligned` |
+| `fn_8c055dd0` | `DC_CopyStripToSQ` |
+| `fn_8c055e60` | `DC_WaitForRender` |
+| `fn_8c055eb0` | `DC_CreateTexture` |
+| `fn_8c055f8a` | `DC_UpdateCullMode` |
+| `fn_8c055ffc` | `DC_UpdateDepthMode` |
+| `fn_8c05615a` | `DC_UpdateBlendMode` |
+| `fn_8c0561d4` | `DC_FlushState` |
+| `fn_8c056268` | `DC_SetDisplayCenter` |
+| `fn_8c057426` | `DC_SetRenderArea` |
+| `fn_8c0576f8` | `DC_InitGL` |
+| `fn_8c0577b4` | `DC_BeginFrame` |
+| `fn_8c05785a` | `DC_EndFrame` |
+| `fn_8c057990` | `DC_RenderDoneCallback` |
+| `fn_8c057998` | `DC_DrawStrip` |
+| `fn_8c0579b0` | `DC_DrawClippedStrip` |
+| `fn_8c057d14` | `DC_ClearDepth` |
+| `fn_8c057e1c` | `DC_TwiddleTexture` |
+| `g_8c101030` | `dc_stripContext` |
+| `g_8c10133c` | `dc_triangleEdges` |
+| `g_8c2e52a0` | `dc_renderBusy` |
+| `g_8c2e52a4` | `dc_frameBuffers` |
+| `g_8c2e52ac` | `dc_kmConfig` |
+| `g_8c2e54a4` | `dc_vertexBuffDesc` |
+| `g_8c2e54c4` | `dc_frameBuffer0` |
+| `g_8c2e54e4` | `dc_frameBuffer1` |
+| `g_8c2e5504` | `dc_vblankHandlerId` |
+| `g_8c2e5508` | `dc_mapleRecvBuf` |
+| `g_8c2f1528` | `dc_mapleSendBuf` |
+| `g_8c2fd560` | `dc_textureWork` |
+| `g_8c301478` | `dcgl_viewScaleX` |
+| `g_8c30147c` | `dcgl_viewScaleY` |
+| `g_8c301480` | `dcgl_viewCenterX` |
+| `g_8c301484` | `dcgl_viewCenterY` |
+| `g_8c301488` | `dcgl_numTriangles` |
+| `g_8c30148c` | `dcgl_dirtyState` |
+| `g_8c301490` | `dcgl_xmtrxValid` |
+| `g_8c301494` | `dcgl_matrixDepth` |
+| `g_8c30149c` | `dcgl_kmCullMode` |
+| `g_8c3014a0` | `dcgl_kmDepthMode` |
+| `g_8c3014a4` | `dcgl_kmZWriteDisable` |
+| `g_8c3014a8` | `dcgl_kmBlendSrc` |
+| `g_8c3014ac` | `dcgl_kmBlendDst` |
+| `g_8c3014b0` | `dcgl_stripHead` |
+| `g_8c3014f0` | `dcgl_defaultStripHead` |
+| `g_8c301530` | `dcgl_clearStripHead` |
+| `g_8c301570` | `dcgl_clampUV` |
+| `g_8c301578` | `dcgl_numStrips` |
+| `g_8c30157c` | `dcgl_stripList` |
+| `g_8c303d7c` | `dcgl_texMemFree` |
+| `g_8c303d80` | `dcgl_texMemReady` |
+| `g_8c303d84` | `dcgl_numVertexes` |
+| `g_8c303d88` | `dcgl_numClippedTriangles` |
+| `g_8c303d8c` | `dcgl_cullFace` |
+| `g_8c303d90` | `dcgl_cullEnabled` |
+| `g_8c303d98` | `dcgl_textureEnabled` |
+| `g_8c303d9c` | `dcgl_wrapS` |
+| `g_8c303da0` | `dcgl_wrapT` |
+| `g_8c303da4` | `dcgl_depthFunc` |
+| `g_8c303da8` | `dcgl_depthMask` |
+| `g_8c303db0` | `dcgl_depthTestEnabled` |
+| `g_8c303db4` | `dcgl_blendEnabled` |
+| `g_8c303db8` | `dcgl_blendSrc` |
+| `g_8c303dbc` | `dcgl_blendDst` |
+| `g_8c303dc4` | `dcgl_alphaTestEnabled` |
+| `g_8c303dcc` | `dcgl_stencilTestEnabled` |
+| `g_8c303dd0` | `dcgl_colorSize` |
+| `g_8c303dd4` | `dcgl_colorType` |
+| `g_8c303dd8` | `dcgl_colorStride` |
+| `g_8c303ddc` | `dcgl_colorPointer` |
+| `g_8c303de0` | `dcgl_texCoordSize` |
+| `g_8c303de4` | `dcgl_texCoordType` |
+| `g_8c303de8` | `dcgl_texCoordStride` |
+| `g_8c303dec` | `dcgl_texCoordPointer` |
+| `g_8c303df0` | `dcgl_vertexSize` |
+| `g_8c303df4` | `dcgl_vertexType` |
+| `g_8c303df8` | `dcgl_vertexStride` |
+| `g_8c303dfc` | `dcgl_vertexPointer` |
+| `g_8c303e00` | `dcgl_elements` |
+| `g_8c304000` | `dcgl_numElements` |
+| `g_8c304004` | `dcgl_beginMode` |
+| `g_8c304008` | `dcgl_numImmTexCoords` |
+| `g_8c30400c` | `dcgl_numImmVertexes` |
+| `g_8c304010` | `dcgl_arrayState` |
+| `g_8c304014` | `dcgl_clientState` |
+| `g_8c304018` | `dcgl_matrixMode` |
+| `g_8c304020` | `dcgl_clipPlaneEnabled` |
+| `g_8c304024` | `dcgl_currentTexture` |
+| `g_8c304028` | `dcgl_stripTexture` |
+| `g_8c30402c` | `dcgl_immTexCoords` |
+| `g_8c30442c` | `dcgl_immVertexes` |
+| `g_8c304a2c` | `dcgl_fullScreen` |
+| `g_8c304a30` | `dcgl_displayX` |
+| `g_8c304a34` | `dcgl_displayY` |
+| `g_8c304be8` | `sys_milliseconds` |
+| `g_8c304bec` | `sys_lastTicks` |
+| `g_8c304c00` | `dcgl_vertexes` |
+| `g_8c312c00` | `dcgl_matrixStack` |
+| `g_8c312d00` | `dcgl_tempMatrix` |
+| `fn_8c07ca24` | `RE_DrawQuad2D` |
+| `fn_8c07cc90` | `RE_DrawPoly2D` |
+| `fn_8c07ce6e` | `RE_DrawLines2D` |
+| `fn_8c07ebc0` | `RE_FinishWorldShaders` |
+| `fn_8c07f808` | `R_SubdivideCtrlToGrid` |
+| `fn_8c080dfa` | `R_LoadSkin` |
+| `fn_8c081c58` | `RE_SetLowCurveDetail` |
+| `fn_8c081cac` | `RE_SetModelZone` |
+| `fn_8c081cd2` | `RE_SetResourceTag` |
+| `fn_8c081d34` | `RE_FreeTaggedResources` |
+| `fn_8c081e1c` | `RE_LoadShaderFiles` |
+| `fn_8c08af34` | `R_ReloadShaderImages` |
+| `fn_8c08dd98` | `R_InitSkyBoxFaces` |
+| `g_8c106f40` | `re_viewRects` |
+| `fn_8c06c816` | `Zone_Alloc` |
+| `fn_8c06c944` | `Zone_AllocAligned` |
+| `fn_8c06c9b8` | `Zone_FreeAligned` |
+| `fn_8c06ca56` | `Zone_ReallocAligned` |
+| `fn_8c0ad838` | `UI_UpdateLoadingScreen` |
+| `fn_8c05593a` | `DC_InitInput` |
+| `fn_8c0540ce` | `DC_SetMasterVolume` |
+| `fn_8c0544e0` | `DC_InitAudio` |
+
+## Names in the UI, sound and network code, 2027-01-02
+
+1,688 address names in the UI, the sound code, the network code and the SDK libraries under them (Audio64 and NexGen) have a better name now. Functions and variables of other files that this code uses are included. The text above keeps the old names, so use these tables to translate. Only names changed, and lines that became longer than 120 characters are split. No compiled byte changed.
+
+Terse proposed most names, from the code and the code that uses it. The names of the network core, the sound layer, the sign-up code and the message code come from a reading by hand.
+
+The descriptive names are ours and not original. This matters most in two places. `NG_Name` in `sdk/nexgen` is ours, while `ngName` comes from the SDK library. In `sdk/audio64`, the `ac`, `am` and `a64` names in the last table are ours too.
+
+The 32-slot buffers `modemVjSlots` and `signupVjSlots` hold the PPP header compression state: 32 slots of 136 bytes fill the 4,352 bytes up to the next variable. `g_8c2df7d8` is the rest of the first one.
+
+Still unnamed: 30 variables of which the code has no use or no clear use (`g_8c0fd9b8`, `g_8c2df7d8`, `g_8c2e0c54`, `g_8c2e12fc`, `g_8c2e131c`, `g_8c3eefe8`, `g_8c3eefec`, `g_8c522f68`, `g_8c5269fc` and 21 unused variables in `ui_atoms.c`), two functions that `ui_font.c` only declares (`fn_8c08b006`, `fn_8c09f4f4`) and four C runtime functions (`fn_8c0b72a0`, `fn_8c0b74b4`, `fn_8c0c7298`, `fn_8c0e1ab4`).
+
+### From a cvar name
+
+| Address name | Name |
+|---|---|
+| `g_8c2d468c` | `cl_cheats` |
+| `g_8c3e9e18` | `com_raster` |
+
+### From the GPL source
+
+| Address name | Name |
+|---|---|
+| `fn_8c03fb5a` | `CG_CrosshairPlayer` |
+| `fn_8c03fb72` | `CG_LastAttacker` |
+| `fn_8c041a58` | `CG_RegisterClientModelname` |
+| `fn_8c0420c2` | `CG_ScanForExistingClientInfo` |
+| `fn_8c0466a4` | `CG_ScoresDown_f` |
+| `fn_8c04b69c` | `GetConfigString` |
+| `fn_8c04c2d0` | `Key_IsDown` |
+| `fn_8c04d614` | `CL_AddReliableCommand` |
+| `fn_8c04e968` | `CL_LoopbackPacketEvent` |
+| `fn_8c0507cc` | `S_RegisterSound` |
+| `fn_8c050a88` | `S_StartLocalSound` |
+| `fn_8c050b08` | `S_StopAllSounds` |
+| `fn_8c050b80` | `S_AddLoopingSound` |
+| `fn_8c050cb0` | `S_Respatialize` |
+| `fn_8c052754` | `NET_Shutdown` |
+| `fn_8c052772` | `NET_Init` |
+| `fn_8c0527aa` | `Sys_StringToAdr` |
+| `fn_8c07673c` | `MSG_Init` |
+| `fn_8c07682c` | `MSG_WriteData` |
+| `fn_8c07692a` | `MSG_ReadBits` |
+| `fn_8c0769e0` | `MSG_WriteShort` |
+| `fn_8c0769e4` | `MSG_WriteLong` |
+| `fn_8c076b54` | `MSG_ReadShort` |
+| `fn_8c076cb4` | `MSG_ReadData` |
+| `fn_8c077182` | `MSG_ReadDeltaEntity` |
+| `fn_8c077418` | `MSG_ReadDeltaPlayerstate` |
+| `fn_8c0781a6` | `Netchan_Init` |
+| `fn_8c09d02a` | `UI_SPSkillMenu` |
+| `fn_8c09e6f2` | `UI_SPLevelMenu` |
+| `fn_8c0a7d6e` | `Controls_GetKeyAssignment` |
+| `fn_8c0a7e28` | `Controls_GetConfig` |
+| `fn_8c0a7fa0` | `Controls_SetConfig` |
+| `fn_8c0a9b70` | `Message_Key` |
+| `fn_8c0a9dcc` | `Con_Clear_f` |
+| `fn_8c0a9e1e` | `Con_ClearNotify` |
+| `fn_8c0a9e70` | `Con_Linefeed` |
+| `fn_8c0a9f50` | `Con_DrawNotify` |
+| `fn_8c0aa156` | `Con_DrawSolidConsole` |
+| `fn_8c0aa5b4` | `Con_PageUp` |
+| `fn_8c0aa5ec` | `Con_PageDown` |
+| `fn_8c0aa660` | `Con_Top` |
+| `fn_8c0aa66c` | `Con_Bottom` |
+| `fn_8c0aa67a` | `Con_Close` |
+| `fn_8c0aa6a8` | `FindMatches` |
+| `fn_8c0aa780` | `PrintMatches` |
+| `fn_8c0aa7b2` | `keyConcatArgs` |
+| `fn_8c0aaa94` | `Console_Key` |
+| `fn_8c0aada8` | `Con_ToggleConsole_f` |
+| `fn_8c0aae50` | `Con_Init` |
+| `fn_8c0aaefa` | `CL_ConsolePrint` |
+| `fn_8c0ab114` | `MField_Clear` |
+| `fn_8c0ab132` | `MField_Draw` |
+| `fn_8c0ae5e0` | `UI_ConsoleCommand` |
+| `fn_8c0ae618` | `UI_KeyEvent` |
+| `fn_8c0ae846` | `UI_Refresh` |
+| `fn_8c0aea14` | `UI_SetActiveMenu` |
+| `fn_8c0b2bd6` | `ArenaServers_Compare` |
+| `fn_8c0b2cf4` | `ArenaServers_Sort` |
+| `fn_8c0b2d6c` | `ArenaServers_Insert` |
+| `fn_8c0b2ef8` | `ArenaServers_StartRefresh` |
+| `fn_8c0b2f8a` | `ArenaServers_StopRefresh` |
+| `fn_8c0b2fb6` | `ArenaServers_DoRefresh` |
+| `g_8c101028` | `ip_socket` |
+| `g_8c101af4` | `g_botInfos` |
+| `g_8c101b74` | `g_arenaInfos` |
+| `g_8c109ccc` | `gamecodetoui` |
+| `g_8c109ce8` | `uitogamecode` |
+| `g_8c17d7a0` | `cgs` |
+| `g_8c232be0` | `cls` |
+| `g_8c2d4678` | `cl_shownet` |
+| `g_8c31695c` | `g_dmflags` |
+| `g_8c3169b0` | `g_spSkill` |
+| `g_8c51ef60` | `postgameMenuInfo` |
+| `g_8c522eb8` | `chatField` |
+| `g_8c522f6c` | `chat_team` |
+| `g_8c522f70` | `chat_playerNum` |
+| `g_8c522f74` | `con` |
+| `g_8c5255e0` | `completionString` |
+| `g_8c5255e4` | `shortestMatch` |
+| `g_8c5259e4` | `matchCount` |
+| `g_8c5259ec` | `weaponChangeSound` |
+| `g_8c5259f0` | `dp_realtime` |
+| `g_8c5259f4` | `jumpHeight` |
+| `g_8c5269b8` | `g_sortkey` |
+
+### From the SDK
+
+| Address name | Name |
+|---|---|
+| `fn_8c126ef8` | `syExtChkConnect` |
+
+### From the asset that the table registers
+
+| Address name | Name |
+|---|---|
+| `g_8c51ea9c` | `uiShader_seganet5` |
+| `g_8c51eaa0` | `uiShader_seganet7b` |
+| `g_8c51eaa4` | `uiShader_seganet_front` |
+| `g_8c51ec24` | `uiShader_winner` |
+| `g_8c51ec28` | `uiShader_champion` |
+| `g_8c51ec2c` | `uiShader_victory` |
+| `g_8c51ec30` | `uiShader_arenalords` |
+| `g_8c51ec34` | `uiShader_swirl` |
+| `g_8c525a94` | `uiShader_seganet_center0` |
+| `g_8c525a98` | `uiShader_seganet_center1` |
+| `g_8c525a9c` | `uiShader_startup` |
+| `g_8c525aa0` | `uiShader_white` |
+| `g_8c525ac4` | `uiShader_connecticon_1` |
+| `g_8c525ac8` | `uiShader_connecticon_2` |
+| `g_8c525acc` | `uiShader_connecticon_3` |
+| `g_8c525ad0` | `uiShader_connecticon_4` |
+| `g_8c525ad4` | `uiShader_connecticonerror` |
+| `g_8c525ae8` | `uiShader_disconnectlayer01` |
+| `g_8c525aec` | `uiShader_dialog` |
+| `g_8c525af0` | `uiShader_keyboard01` |
+| `g_8c525af4` | `uiShader_keyboardsel` |
+| `g_8c525af8` | `uiShader_keyboardsel_2` |
+| `g_8c525afc` | `uiShader_console` |
+| `g_8c525b00` | `uiShader_console_frame` |
+| `g_8c525b04` | `uiShader_bracket_left` |
+| `g_8c525b08` | `uiShader_bracket_right` |
+| `g_8c525b0c` | `uiShader_button3_left0` |
+| `g_8c525b10` | `uiShader_button3_left1` |
+| `g_8c525b14` | `uiShader_button3_center0` |
+| `g_8c525b18` | `uiShader_button3_center1` |
+| `g_8c525b1c` | `uiShader_button3_right0` |
+| `g_8c525b20` | `uiShader_button3_right1` |
+| `g_8c525b24` | `uiShader_back_layer02` |
+| `g_8c525b28` | `uiShader_back_layer03` |
+| `g_8c525b2c` | `uiShader_back_layer02a` |
+| `g_8c525b30` | `uiShader_back_layer03a` |
+| `g_8c525b34` | `uiShader_vmu01` |
+| `g_8c525b3c` | `uiShader_vmu03` |
+| `g_8c525b70` | `uiShader_setup_control` |
+| `g_8c525b74` | `uiShader_setup_player` |
+| `g_8c525b78` | `uiShader_setup_speaker` |
+| `g_8c525b7c` | `uiShader_setup_exit` |
+| `g_8c525b80` | `uiShader_setup_vmu` |
+| `g_8c525b84` | `uiShader_setup_arrow_left` |
+| `g_8c525b88` | `uiShader_setup_arrow_right` |
+| `g_8c525b8c` | `uiShader_setup_bar` |
+| `g_8c525b90` | `uiShader_setup_thumb` |
+| `g_8c525ba4` | `uiShader_setup_preset_sel` |
+| `g_8c525ba8` | `uiShader_select` |
+| `g_8c525bac` | `uiShader_icon_free_left` |
+| `g_8c525bb0` | `uiShader_icon_free_right` |
+| `g_8c525bb4` | `uiShader_icon_tou_left` |
+| `g_8c525bb8` | `uiShader_icon_tou_right` |
+| `g_8c525bbc` | `uiShader_icon_team_blue` |
+| `g_8c525bc0` | `uiShader_icon_team_red` |
+| `g_8c525bc4` | `uiShader_icon_ctf_blue` |
+| `g_8c525bc8` | `uiShader_icon_ctf_red` |
+| `g_8c525be0` | `uiShader_popup` |
+| `g_8c525be8` | `uiShader_fadelogo` |
+| `g_8c525bec` | `uiShader_dc_end` |
+| `g_8c525bf0` | `uiShader_dc_nomap` |
+| `g_8c525bf4` | `uiShader_dc_locked` |
+| `g_8c525bf8` | `uiShader_dc_played` |
+| `g_8c525bfc` | `uiShader_dc_boss` |
+| `g_8c525c00` | `uiShader_medals` |
+| `g_8c525c04` | `uiShader_medal_impressive` |
+| `g_8c525c08` | `uiShader_medal_excellent` |
+| `g_8c525c0c` | `uiShader_medal_gauntlet` |
+| `g_8c525c10` | `uiShader_medal_frags` |
+| `g_8c525c14` | `uiShader_medal_victory` |
+| `g_8c525c18` | `uiShader_player_nums` |
+| `g_8c525c1c` | `uiShader_player_num02` |
+| `g_8c525c20` | `uiShader_player_num03` |
+| `g_8c525c24` | `uiShader_player_num04` |
+| `g_8c525c28` | `uiShader_vmu_ports` |
+| `g_8c525c2c` | `uiShader_vmu_portb` |
+| `g_8c525c30` | `uiShader_vmu_portc` |
+| `g_8c525c34` | `uiShader_vmu_portd` |
+| `g_8c525c38` | `uiShader_button_a` |
+| `g_8c525c3c` | `uiShader_button_b` |
+| `g_8c525c40` | `uiShader_button_x` |
+| `g_8c525c44` | `uiShader_button_y` |
+| `g_8c525c48` | `uiShader_button_y2` |
+| `g_8c525c4c` | `uiShader_frame01` |
+| `g_8c525c50` | `uiShader_frame02` |
+| `g_8c525c54` | `uiShader_navbar` |
+| `g_8c525c58` | `uiShader_navbar_left` |
+| `g_8c525c5c` | `uiShader_navbar_center` |
+| `g_8c525c60` | `uiShader_bracket1_layer` |
+| `g_8c525c64` | `uiShader_bracket2_layer` |
+| `g_8c525c68` | `uiLcd_logo` |
+| `g_8c525c6c` | `uiLcd_q3arena` |
+| `g_8c525c70` | `uiSound_in` |
+| `g_8c525c74` | `uiSound_move` |
+| `g_8c525c78` | `uiSound_out` |
+| `g_8c525c7c` | `uiSound_buzz` |
+| `g_8c525c84` | `uiShader_device_outline` |
+| `g_8c525c88` | `uiShader_device_texture` |
+| `g_8c525c8c` | `uiShader_device_joy` |
+| `g_8c525c90` | `uiShader_device_key` |
+| `g_8c525c94` | `uiShader_device_mouse` |
+| `g_8c525c98` | `uiShader_dreamcastlogo` |
+| `g_8c525c9c` | `uiShader_device_panther` |
+| `g_8c525ca0` | `uiShader_font1` |
+| `g_8c525ca4` | `uiShader_font2` |
+| `g_8c525ca8` | `uiShader_font4` |
+| `g_8c525cac` | `uiShader_font4glow` |
+| `g_8c525cc4` | `uiShader_bracket1` |
+| `g_8c525cc8` | `uiShader_bracket2` |
+| `g_8c525ccc` | `uiShader_splash1` |
+| `g_8c525cd0` | `uiShader_newlogo` |
+| `g_8c525cd4` | `uiShader_pr_sega` |
+| `g_8c526748` | `uiShader_quake3banner1a` |
+| `g_8c52674c` | `uiShader_quake3banner1b` |
+| `g_8c526750` | `uiShader_quake3_text1` |
+| `g_8c526754` | `uiShader_arena_a` |
+| `g_8c526758` | `uiShader_arena_r` |
+| `g_8c52675c` | `uiShader_arena_e` |
+| `g_8c526760` | `uiShader_arena_n` |
+| `g_8c5267b4` | `uiSound_poweruprespawn` |
+| `g_8c526ba4` | `uiShader_uimajor` |
+| `g_8c526ba8` | `uiShader_uisarge01` |
+| `g_8c526bac` | `uiShader_uisarge02` |
+| `g_8c526bb0` | `uiShader_uistripe01` |
+| `g_8c526bb4` | `uiShader_uislash03` |
+| `g_8c526bb8` | `uiShader_uivisor01` |
+| `g_8c526bbc` | `uiShader_uivisor02` |
+| `g_8c526bc0` | `uiShader_uipatriot` |
+| `g_8c526bc4` | `uiShader_uianarki` |
+| `g_8c526bc8` | `uiShader_uiwrack` |
+| `g_8c526bcc` | `uiShader_uitankjr` |
+| `g_8c526bd0` | `uiShader_uiklesk` |
+| `g_8c526bd4` | `uiShader_uicrash` |
+| `g_8c526bd8` | `uiShader_uibfg` |
+| `g_8c526bdc` | `uiShader_uirail` |
+| `g_8c526be0` | `uiShader_uirocket` |
+| `g_8c526be4` | `uiShader_uimachine` |
+| `g_8c526be8` | `uiShader_circuit` |
+| `g_8c526bec` | `uiSound_electric` |
+
+### Descriptive names
+
+| Address name | Name |
+|---|---|
+| `fn_8c046740` | `CG_ResetScoreboard` |
+| `fn_8c04c298` | `CL_IsLocalServer` |
+| `fn_8c04c520` | `Key_SetLocalNum` |
+| `fn_8c051054` | `MDM_BuildDialString` |
+| `fn_8c0511f2` | `MDM_RunConnection` |
+| `fn_8c051526` | `MDM_LinkStatus` |
+| `fn_8c051594` | `MDM_Disconnect` |
+| `fn_8c051708` | `LAN_SeedDhcp` |
+| `fn_8c051750` | `LAN_DhcpEvent` |
+| `fn_8c05176e` | `LAN_SetLinkMode` |
+| `fn_8c051774` | `LAN_SetTimeout` |
+| `fn_8c051788` | `LAN_GetTimeout` |
+| `fn_8c05179c` | `LAN_RunLink` |
+| `fn_8c051844` | `LAN_SetStaticAddress` |
+| `fn_8c051894` | `LAN_RunDhcp` |
+| `fn_8c0519a6` | `LAN_RunPppoe` |
+| `fn_8c051be8` | `LAN_RunConnection` |
+| `fn_8c051d26` | `LAN_LinkStatus` |
+| `fn_8c051d58` | `LAN_AdapterPresent` |
+| `fn_8c051dd8` | `LAN_Disconnect` |
+| `fn_8c051fa0` | `NET_CacheDns` |
+| `fn_8c0520e6` | `NET_ParseIP` |
+| `fn_8c0521e8` | `NET_ConnectedSeconds` |
+| `fn_8c0522f2` | `NET_RunConnection` |
+| `fn_8c052638` | `NET_Disconnect` |
+| `fn_8c0526a0` | `NET_Connect` |
+| `fn_8c052758` | `NET_LinkStatus` |
+| `fn_8c05276c` | `NET_UsingLan` |
+| `fn_8c052ef8` | `IMF_GetAccountStatus` |
+| `fn_8c052f3c` | `IMF_ReadConfig` |
+| `fn_8c052fdc` | `IMF_WriteConfig` |
+| `fn_8c05307a` | `IMF_Free` |
+| `fn_8c053088` | `IMF_CopyString` |
+| `fn_8c0530e4` | `IMF_Init` |
+| `fn_8c053132` | `IMF_Shutdown` |
+| `fn_8c05316c` | `IMF_Restart` |
+| `fn_8c0531d8` | `DC_IsStereo` |
+| `fn_8c05328c` | `DC_StopVibration` |
+| `fn_8c0532e0` | `DC_VmuChecksum` |
+| `fn_8c053482` | `DC_VmuCheckFile` |
+| `fn_8c0534f0` | `DC_VmuLoad` |
+| `fn_8c053538` | `DC_VmuSave` |
+| `fn_8c0536b8` | `DC_VmuInit` |
+| `fn_8c0537cc` | `DC_VmuShutdown` |
+| `fn_8c05380e` | `DC_SetVmuAlarm` |
+| `fn_8c053854` | `DC_VmuLcdReady` |
+| `fn_8c05387c` | `DC_VmuDrawLcd` |
+| `fn_8c053a68` | `DC_RegisterVmuImage` |
+| `fn_8c053b6c` | `DC_GetVmuImage` |
+| `fn_8c053b90` | `DC_FreeVmuImage` |
+| `fn_8c053e7c` | `DC_PlayCDTrack` |
+| `fn_8c053f16` | `DC_StopCDTrack` |
+| `fn_8c053f50` | `DC_PauseCDTrack` |
+| `fn_8c053f72` | `DC_ResumeCDTrack` |
+| `fn_8c053fea` | `DC_GetCDTrack` |
+| `fn_8c054012` | `DC_QueueCDTrack` |
+| `fn_8c054018` | `DC_SetVolumes` |
+| `fn_8c0541f2` | `A_StopChannel` |
+| `fn_8c054246` | `A_StartChannel` |
+| `fn_8c05434c` | `A_UpdateChannel` |
+| `fn_8c05440c` | `A_CountActiveChannels` |
+| `fn_8c05448a` | `A_VoiceFinished` |
+| `fn_8c0544aa` | `A_ResetSoundMemory` |
+| `fn_8c0558bc` | `DC_GetDeviceType` |
+| `fn_8c06bdd4` | `Q_CleanStrCopy` |
+| `fn_8c06be50` | `Q_WrapText` |
+| `fn_8c06beae` | `Q_FilterString` |
+| `fn_8c06cac2` | `Z_CreateZone` |
+| `fn_8c0752d0` | `Cvar_PackPlayerVars` |
+| `fn_8c076762` | `MSG_InitFilled` |
+| `fn_8c095d84` | `SegaNet_ShowInstructions` |
+| `fn_8c095d90` | `SegaNet_ConfirmDecline` |
+| `fn_8c095d9c` | `SegaNet_Close` |
+| `fn_8c095e06` | `SegaNet_SaveAccount` |
+| `fn_8c095f70` | `SegaNet_MessageAction` |
+| `fn_8c09609e` | `SegaNet_ConfirmSaveAction` |
+| `fn_8c0960b6` | `SegaNet_DrawButton` |
+| `fn_8c096214` | `SegaNet_DrawFieldBox` |
+| `fn_8c096258` | `SegaNet_MessageBodyKey` |
+| `fn_8c096352` | `SegaNet_MessageBodyDraw` |
+| `fn_8c0965a6` | `SegaNet_MessageCallback` |
+| `fn_8c0966cc` | `SegaNet_MessageDraw` |
+| `fn_8c09670a` | `SegaNet_MessageKey` |
+| `fn_8c09673c` | `SegaNet_SaveAction` |
+| `fn_8c096786` | `SegaNet_SaveInit` |
+| `fn_8c09678e` | `SegaNet_SaveCallback` |
+| `fn_8c09688c` | `SegaNet_SaveDraw` |
+| `fn_8c096964` | `SegaNet_SaveKey` |
+| `fn_8c096a14` | `SegaNet_NumbersAction` |
+| `fn_8c096a42` | `SegaNet_NumbersInit` |
+| `fn_8c096a6a` | `SegaNet_NumbersListKey` |
+| `fn_8c096b7e` | `SegaNet_NumbersListDraw` |
+| `fn_8c096e50` | `SegaNet_NumbersCallback` |
+| `fn_8c096f38` | `SegaNet_NumbersDraw` |
+| `fn_8c096f76` | `SegaNet_NumbersKey` |
+| `fn_8c096fa8` | `SegaNet_StopDial` |
+| `fn_8c096fda` | `SegaNet_DialCallback` |
+| `fn_8c097038` | `SegaNet_DialDraw` |
+| `fn_8c097254` | `SegaNet_DialKey` |
+| `fn_8c097286` | `SegaNet_UpdateDialSummary` |
+| `fn_8c0973d4` | `SegaNet_CheckBirthdate` |
+| `fn_8c097498` | `SegaNet_SubmitForm` |
+| `fn_8c0977a0` | `SegaNet_FormAction` |
+| `fn_8c0977cc` | `SegaNet_UpdateFormHelp` |
+| `fn_8c097830` | `SegaNet_ToggleKey` |
+| `fn_8c0978cc` | `SegaNet_FormListKey` |
+| `fn_8c097a0e` | `SegaNet_FormListDraw` |
+| `fn_8c097d7a` | `SegaNet_FormCallback` |
+| `fn_8c097e7a` | `SegaNet_FormDraw` |
+| `fn_8c097eec` | `SegaNet_FormKey` |
+| `fn_8c097f4a` | `SegaNet_ShowSaveMenu` |
+| `fn_8c098050` | `SegaNet_ShowNumbersMenu` |
+| `fn_8c0981ac` | `SegaNet_StartDial` |
+| `fn_8c098324` | `SegaNet_ShowMessage` |
+| `fn_8c09858a` | `SegaNet_ShowForm` |
+| `fn_8c0985b0` | `SegaNet_Menu` |
+| `fn_8c098698` | `Lords_DrawCredits` |
+| `fn_8c098760` | `Lords_DrawFlyers` |
+| `fn_8c098958` | `Lords_DrawIconColumn` |
+| `fn_8c098a88` | `Lords_InitPlayer` |
+| `fn_8c098bfc` | `Lords_DrawPlayer` |
+| `fn_8c098c8a` | `Lords_TransitionDone` |
+| `fn_8c098d18` | `Lords_Exit` |
+| `fn_8c098d76` | `Lords_GetMazeCell` |
+| `fn_8c098d8a` | `Lords_SetMazeCell` |
+| `fn_8c098d9c` | `Lords_UpdateMaze` |
+| `fn_8c0991a0` | `Lords_InitMaze` |
+| `fn_8c099232` | `Lords_DrawButton` |
+| `fn_8c09932c` | `Lords_ButtonEvent` |
+| `fn_8c0993a4` | `Lords_Draw` |
+| `fn_8c0993f4` | `Lords_Key` |
+| `fn_8c099480` | `Lords_Activate` |
+| `fn_8c09952a` | `Lords_Open` |
+| `fn_8c09960c` | `Cheats_Close` |
+| `fn_8c099b14` | `Cheats_Open` |
+| `fn_8c099c08` | `ServerInfo_Close` |
+| `fn_8c09a114` | `ServerInfo_Open` |
+| `fn_8c09bf7c` | `Vmu_OpenCheck` |
+| `fn_8c09bfdc` | `Vmu_OpenPorts` |
+| `fn_8c09ce2a` | `Device_Menu` |
+| `fn_8c09d310` | `UI_SPLevelMenu_UpdateLocked` |
+| `fn_8c09e974` | `UI_GetHighestTier` |
+| `fn_8c09fd20` | `CenterDisplay_Open` |
+| `fn_8c09fd50` | `Alert_Draw` |
+| `fn_8c09fe06` | `Alert_Key` |
+| `fn_8c09fea0` | `Alert_Open` |
+| `fn_8c09fecc` | `UI2_DrawPopupFrame` |
+| `fn_8c0a011a` | `ListMenu_CursorUp` |
+| `fn_8c0a0170` | `ListMenu_CursorDown` |
+| `fn_8c0a0202` | `ListMenu_Push` |
+| `fn_8c0a029a` | `ListMenu_Pop` |
+| `fn_8c0a0348` | `ListMenu_CloseAll` |
+| `fn_8c0a0370` | `ListMenu_HandleKey` |
+| `fn_8c0a0480` | `ListMenu_DrawList` |
+| `fn_8c0a0810` | `ListMenu_IsActive` |
+| `fn_8c0a0832` | `ListMenu_Draw` |
+| `fn_8c0a0852` | `ListMenu_Key` |
+| `fn_8c0a089a` | `ListMenu_Reset` |
+| `fn_8c0a08b8` | `ArenaOpts_LoadCvars` |
+| `fn_8c0a0936` | `ArenaOpts_SaveCvars` |
+| `fn_8c0a097a` | `ArenaOpts_ResetCvars` |
+| `fn_8c0a09aa` | `ArenaOpts_Event` |
+| `fn_8c0a0af0` | `ArenaOpts_StepSlider` |
+| `fn_8c0a0b62` | `ArenaOpts_StepNumber` |
+| `fn_8c0a0bec` | `ArenaOpts_ToggleOption` |
+| `fn_8c0a0c24` | `ArenaOpts_DrawSlider` |
+| `fn_8c0a0c9c` | `ArenaOpts_DrawNumber` |
+| `fn_8c0a0cf8` | `ArenaOpts_DrawOnOff` |
+| `fn_8c0a0dae` | `ArenaOpts_ListKey` |
+| `fn_8c0a0fbc` | `ArenaOpts_DrawList` |
+| `fn_8c0a1330` | `ArenaOpts_DrawButton` |
+| `fn_8c0a1404` | `ArenaOpts_DrawReset` |
+| `fn_8c0a14a0` | `ArenaOpts_Draw` |
+| `fn_8c0a14d0` | `ArenaOpts_KeyHook` |
+| `fn_8c0a14de` | `UI_ArenaOptsMenu` |
+| `fn_8c0a1568` | `BotSelect_FindBot` |
+| `fn_8c0a163e` | `BotSelect_BuildList` |
+| `fn_8c0a178c` | `BotSelect_SaveSlot` |
+| `fn_8c0a1830` | `BotSelect_InitView` |
+| `fn_8c0a1870` | `BotSelect_UpdateModel` |
+| `fn_8c0a1998` | `BotSelect_LoadSlot` |
+| `fn_8c0a19fe` | `BotSelect_DrawModel` |
+| `fn_8c0a1c3c` | `BotSelect_SkillKey` |
+| `fn_8c0a1cba` | `BotSelect_DrawSkill` |
+| `fn_8c0a1d88` | `BotSelect_ListKey` |
+| `fn_8c0a1f36` | `BotSelect_DrawList` |
+| `fn_8c0a2200` | `BotSelect_DrawDone` |
+| `fn_8c0a2258` | `BotSelect_Draw` |
+| `fn_8c0a229e` | `BotSelect_ItemKey` |
+| `fn_8c0a2376` | `BotSelect_Key` |
+| `fn_8c0a23ba` | `BotSelect_KeyHook` |
+| `fn_8c0a23f4` | `BotSelect_Open` |
+| `fn_8c0a2478` | `StartServer_NextMap` |
+| `fn_8c0a250c` | `StartServer_LaunchGame` |
+| `fn_8c0a26a8` | `StartServer_Fight` |
+| `fn_8c0a26cc` | `StartServer_Event` |
+| `fn_8c0a2810` | `StartServer_Key` |
+| `fn_8c0a2964` | `StartServer_DrawLimit` |
+| `fn_8c0a2a7c` | `StartServer_DrawArenas` |
+| `fn_8c0a2d34` | `StartServer_DrawButton` |
+| `fn_8c0a2e08` | `StartServer_Draw` |
+| `fn_8c0a2e98` | `UI_StartServerMenu` |
+| `fn_8c0a3064` | `Select_SaveSlot` |
+| `fn_8c0a3112` | `Select_LoadSlot` |
+| `fn_8c0a3250` | `Select_CountTeams` |
+| `fn_8c0a32ba` | `Select_CountPlayers` |
+| `fn_8c0a330e` | `Select_ApplyModel` |
+| `fn_8c0a3398` | `Select_SetActiveSlot` |
+| `fn_8c0a34fc` | `Select_CarouselKey` |
+| `fn_8c0a3720` | `Select_DrawSlots` |
+| `fn_8c0a3b2c` | `Select_Key` |
+| `fn_8c0a3b50` | `Select_Draw` |
+| `fn_8c0a3bc4` | `Select_Activate` |
+| `fn_8c0a3c2c` | `Select_Open` |
+| `fn_8c0a3d8c` | `GameType_DrawItem` |
+| `fn_8c0a3f24` | `GameType_ItemKey` |
+| `fn_8c0a3f80` | `GameType_Draw` |
+| `fn_8c0a3fe4` | `GameType_Open` |
+| `fn_8c0a4008` | `PlayerSetup_SetLcdIcon` |
+| `fn_8c0a4110` | `PlayerSetup_InitRefdef` |
+| `fn_8c0a4150` | `PlayerSetup_UpdateModel` |
+| `fn_8c0a4260` | `PlayerSetup_DrawPlayer` |
+| `fn_8c0a4440` | `PlayerSetup_DrawName` |
+| `fn_8c0a4570` | `PlayerSetup_EffectsKey` |
+| `fn_8c0a45ee` | `PlayerSetup_DrawEffects` |
+| `fn_8c0a47e8` | `PlayerSetup_HandicapKey` |
+| `fn_8c0a4868` | `PlayerSetup_DrawHandicap` |
+| `fn_8c0a4994` | `PlayerSetup_CrosshairKey` |
+| `fn_8c0a4a12` | `PlayerSetup_DrawCrosshair` |
+| `fn_8c0a4b36` | `PlayerSetup_ModelListKey` |
+| `fn_8c0a4d40` | `PlayerSetup_DrawModelList` |
+| `fn_8c0a4fd4` | `PlayerSetup_DrawDone` |
+| `fn_8c0a502c` | `PlayerSetup_Draw` |
+| `fn_8c0a5072` | `PlayerSetup_FindModelEntry` |
+| `fn_8c0a51a0` | `PlayerSetup_BuildModelList` |
+| `fn_8c0a521a` | `PlayerSetup_FindModelSkin` |
+| `fn_8c0a5304` | `PlayerSetup_SaveChanges` |
+| `fn_8c0a5454` | `PlayerSetup_LoadSettings` |
+| `fn_8c0a5564` | `PlayerSetup_KeyHook` |
+| `fn_8c0a55e4` | `PlayerSetup_ItemCallback` |
+| `fn_8c0a56e8` | `PlayerSetup_Key` |
+| `fn_8c0a5722` | `PlayerSetup_Open` |
+| `fn_8c0a5814` | `PlayerSettings_FindLoadedModel` |
+| `fn_8c0a58a0` | `PlayerSettings_DrawLabel` |
+| `fn_8c0a5944` | `PlayerSettings_DrawName` |
+| `fn_8c0a598e` | `PlayerSettings_EffectsKey` |
+| `fn_8c0a5a48` | `PlayerSettings_DrawEffects` |
+| `fn_8c0a5bf0` | `PlayerSettings_HandicapKey` |
+| `fn_8c0a5c76` | `PlayerSettings_DrawHandicap` |
+| `fn_8c0a5d4c` | `PlayerSettings_CrosshairKey` |
+| `fn_8c0a5e10` | `PlayerSettings_DrawCrosshair` |
+| `fn_8c0a5eb2` | `PlayerSettings_ToggleKey` |
+| `fn_8c0a5fba` | `PlayerSettings_DrawToggle` |
+| `fn_8c0a60dc` | `PlayerSettings_DrawDone` |
+| `fn_8c0a6140` | `PlayerSettings_Draw` |
+| `fn_8c0a63b0` | `PlayerSettings_LoadSettings` |
+| `fn_8c0a6600` | `PlayerSettings_SaveChanges` |
+| `fn_8c0a670a` | `PlayerSettings_Close` |
+| `fn_8c0a6726` | `PlayerSettings_ItemCallback` |
+| `fn_8c0a6800` | `PlayerSettings_Key` |
+| `fn_8c0a6860` | `PlayerSettings_Open` |
+| `fn_8c0a690c` | `Controls_ApplyPreset` |
+| `fn_8c0a6972` | `Controls_SaveCustomPreset` |
+| `fn_8c0a69cc` | `Controls_UpdateHelp` |
+| `fn_8c0a6a32` | `Controls_ClearBind` |
+| `fn_8c0a6aa4` | `Controls_AssignKey` |
+| `fn_8c0a6bd2` | `Controls_AdjustSlider` |
+| `fn_8c0a6c76` | `Controls_ToggleValue` |
+| `fn_8c0a6cbc` | `Controls_KeyName` |
+| `fn_8c0a6d30` | `Controls_DrawSlider` |
+| `fn_8c0a6da8` | `Controls_DrawToggle` |
+| `fn_8c0a6e00` | `Controls_DrawKey` |
+| `fn_8c0a6ff8` | `Controls_InitGroup` |
+| `fn_8c0a7030` | `Controls_GroupKey` |
+| `fn_8c0a7100` | `Controls_GroupDraw` |
+| `fn_8c0a7150` | `Controls_ListKey` |
+| `fn_8c0a7470` | `Controls_ListDraw` |
+| `fn_8c0a783c` | `Controls_DoneDraw` |
+| `fn_8c0a78a0` | `Controls_PresetKey` |
+| `fn_8c0a7992` | `Controls_PresetDraw` |
+| `fn_8c0a7c0a` | `Controls_Draw` |
+| `fn_8c0a8072` | `Controls_Close` |
+| `fn_8c0a80c8` | `Controls_ItemCallback` |
+| `fn_8c0a81b4` | `Controls_Key` |
+| `fn_8c0a84e8` | `Controls_Open` |
+| `fn_8c0a858c` | `Fade_ComError` |
+| `fn_8c0a8732` | `Fade_Start` |
+| `fn_8c0a8e00` | `Pause_OpenGameOver` |
+| `fn_8c0a8e14` | `Pause_OpenVote` |
+| `fn_8c0a8e78` | `Pause_Open` |
+| `fn_8c0a8fc4` | `SoundMenu_Apply` |
+| `fn_8c0a8ffc` | `SoundMenu_Close` |
+| `fn_8c0a9052` | `SoundMenu_DrawSlider` |
+| `fn_8c0a91ba` | `SoundMenu_DrawStereo` |
+| `fn_8c0a9294` | `SoundMenu_DrawDone` |
+| `fn_8c0a92c0` | `SoundMenu_ItemKey` |
+| `fn_8c0a93e0` | `SoundMenu_Draw` |
+| `fn_8c0a94ee` | `SoundMenu_Key` |
+| `fn_8c0a9588` | `SoundMenu_Open` |
+| `fn_8c0a96c0` | `Setup_ItemKey` |
+| `fn_8c0a981c` | `Setup_Draw` |
+| `fn_8c0a9af0` | `Setup_Activate` |
+| `fn_8c0a9b04` | `Setup_Open` |
+| `fn_8c0a9ccc` | `Message_KeyLocal0` |
+| `fn_8c0a9cd6` | `Con_MessageMode` |
+| `fn_8c0aa832` | `CompleteCommand` |
+| `fn_8c0aad70` | `Con_SetEnabled` |
+| `fn_8c0ab06c` | `MField_Length` |
+| `fn_8c0ab086` | `MField_SetText` |
+| `fn_8c0ab338` | `MField_Key` |
+| `fn_8c0ac804` | `UI_PrecacheWeapons` |
+| `fn_8c0ac882` | `UI_PlayerModelId` |
+| `fn_8c0acd04` | `Loading_DrawProgress` |
+| `fn_8c0acdc8` | `Loading_DrawConnect` |
+| `fn_8c0ad0f0` | `Loading_DrawRemote` |
+| `fn_8c0ad290` | `Loading_DrawLevelshot` |
+| `fn_8c0ad360` | `Loading_DrawVersus` |
+| `fn_8c0ad780` | `Loading_Draw` |
+| `fn_8c0ad7ce` | `Loading_Key` |
+| `fn_8c0ad8a4` | `Loading_FadeInLevelshot` |
+| `fn_8c0ad914` | `Loading_Open` |
+| `fn_8c0ad958` | `UI2_DrawTextItem` |
+| `fn_8c0ad9a0` | `UI2_DrawBitmapItem` |
+| `fn_8c0ada14` | `UI2_InitHelpBox` |
+| `fn_8c0adac8` | `UI2_DrawHelpBox` |
+| `fn_8c0adcbc` | `UI2_FieldItemKey` |
+| `fn_8c0adcc8` | `UI2_DrawFieldItem` |
+| `fn_8c0adce2` | `UI2_SetFieldItemText` |
+| `fn_8c0add18` | `UI2_SliderKey` |
+| `fn_8c0ade32` | `UI2_RadioKey` |
+| `fn_8c0adee0` | `UI2_DrawTitle` |
+| `fn_8c0adf18` | `UI2_DrawMenu` |
+| `fn_8c0adfa0` | `UI2_MoveCursor` |
+| `fn_8c0ae066` | `UI2_SetCursorToId` |
+| `fn_8c0ae092` | `UI2_DefaultKey` |
+| `fn_8c0ae31a` | `UI2_DrawRects` |
+| `fn_8c0ae34c` | `UI2_DrawBracketBox` |
+| `fn_8c0ae408` | `UI2_DrawBracketFrame` |
+| `fn_8c0ae4ec` | `UI2_DrawTextButton` |
+| `fn_8c0ae612` | `UI2_PlaySound` |
+| `fn_8c0ae940` | `UI2_RegisterShaders` |
+| `fn_8c0ae972` | `UI2_LoadIngameAssets` |
+| `fn_8c0ae9b4` | `UI2_SetPlayerMask` |
+| `fn_8c0aed34` | `UI2_LerpColor` |
+| `fn_8c0aed98` | `UI2_DrawStretchPicClipped` |
+| `fn_8c0aef24` | `UI2_DrawString` |
+| `fn_8c0af296` | `UI2_DrawPic` |
+| `fn_8c0af2bc` | `UI2_DrawPicNoClip` |
+| `fn_8c0af304` | `UI2_DrawPicGradientV` |
+| `fn_8c0af39c` | `UI2_DrawPicGradientH` |
+| `fn_8c0af43c` | `UI2_FillCutCornerRect` |
+| `fn_8c0af4e6` | `UI2_DrawRect` |
+| `fn_8c0af64c` | `UI2_SetClipRect` |
+| `fn_8c0af67e` | `UI2_StringWidth` |
+| `fn_8c0af764` | `UI2_ColorCharsToText` |
+| `fn_8c0af7e4` | `UI2_TextToColorChars` |
+| `fn_8c0af84c` | `UI2_CopyVisibleChars` |
+| `fn_8c0af8b0` | `Splash_FadeDone` |
+| `fn_8c0af8ea` | `Splash_Key` |
+| `fn_8c0af8fe` | `Splash_Draw` |
+| `fn_8c0af974` | `Title_DrawPlayers` |
+| `fn_8c0afe48` | `Title_InitPlayers` |
+| `fn_8c0b0154` | `Title_StartDemo` |
+| `fn_8c0b0260` | `Title_OpenSelected` |
+| `fn_8c0b0320` | `Title_ItemKey` |
+| `fn_8c0b03f0` | `Title_ItemDraw` |
+| `fn_8c0b0884` | `Title_ItemCallback` |
+| `fn_8c0b08e0` | `Title_Draw` |
+| `fn_8c0b0c94` | `Title_Key` |
+| `fn_8c0b0d18` | `Title_Setup` |
+| `fn_8c0b0d74` | `Title_Open` |
+| `fn_8c0b0dea` | `Splash_Open` |
+| `fn_8c0b0e80` | `Internet_BuildDialSummary` |
+| `fn_8c0b1050` | `Internet_LoadAccount` |
+| `fn_8c0b120a` | `Internet_SaveAccount` |
+| `fn_8c0b1264` | `Internet_CollectChanges` |
+| `fn_8c0b1750` | `Internet_ConfirmAction` |
+| `fn_8c0b1858` | `Internet_Validate` |
+| `fn_8c0b19fc` | `Internet_RequestAction` |
+| `fn_8c0b1a44` | `Internet_UpdateHelp` |
+| `fn_8c0b1aa0` | `Internet_ToggleKey` |
+| `fn_8c0b1b3c` | `Internet_AccountKey` |
+| `fn_8c0b1b8e` | `Internet_AccountDraw` |
+| `fn_8c0b1c3c` | `Internet_ListKey` |
+| `fn_8c0b1d84` | `Internet_ListDraw` |
+| `fn_8c0b2118` | `Internet_ButtonDraw` |
+| `fn_8c0b2230` | `Internet_ItemCallback` |
+| `fn_8c0b23d4` | `Internet_Draw` |
+| `fn_8c0b2404` | `Internet_Key` |
+| `fn_8c0b2474` | `Internet_Init` |
+| `fn_8c0b2520` | `Internet_Open` |
+| `fn_8c0b2614` | `Connect_DrawStatus` |
+| `fn_8c0b29f4` | `Connect_Draw` |
+| `fn_8c0b2a32` | `Connect_CancelKey` |
+| `fn_8c0b2a68` | `Connect_Frame` |
+| `fn_8c0b2a8a` | `Connect_Open` |
+| `fn_8c0b2b54` | `Lobby_CanJoin` |
+| `fn_8c0b2b9c` | `Lobby_Connect` |
+| `fn_8c0b3260` | `Lobby_DrawButton` |
+| `fn_8c0b3398` | `Lobby_DrawSpeedBar` |
+| `fn_8c0b348a` | `Lobby_DisconnectAction` |
+| `fn_8c0b34d2` | `Lobby_AskDisconnect` |
+| `fn_8c0b34ec` | `Lobby_CheckConnection` |
+| `fn_8c0b3534` | `Lobby_ListKey` |
+| `fn_8c0b3a08` | `Lobby_DrawList` |
+| `fn_8c0b405a` | `Lobby_ButtonEvent` |
+| `fn_8c0b4260` | `Lobby_Key` |
+| `fn_8c0b4310` | `Lobby_Draw` |
+| `fn_8c0b4352` | `Lobby_Activate` |
+| `fn_8c0b4384` | `Lobby_Open` |
+| `fn_8c0b4434` | `Confirm_DrawItem` |
+| `fn_8c0b4474` | `Confirm_ItemKey` |
+| `fn_8c0b44c0` | `Confirm_Draw` |
+| `fn_8c0b45fa` | `Confirm_Key` |
+| `fn_8c0b46b4` | `Confirm_Open` |
+| `fn_8c0b474c` | `Servers_CanConnect` |
+| `fn_8c0b4776` | `Servers_Connect` |
+| `fn_8c0b478e` | `Servers_StartQuery` |
+| `fn_8c0b4810` | `Servers_StopQuery` |
+| `fn_8c0b487c` | `Servers_CheckQuery` |
+| `fn_8c0b4af0` | `Servers_DrawButton` |
+| `fn_8c0b4c30` | `Servers_DrawInfo` |
+| `fn_8c0b507e` | `Servers_DrawAddress` |
+| `fn_8c0b50dc` | `Servers_DisconnectAction` |
+| `fn_8c0b50e4` | `Servers_CheckOnline` |
+| `fn_8c0b516c` | `Servers_ItemKey` |
+| `fn_8c0b5308` | `Servers_Draw` |
+| `fn_8c0b53de` | `Servers_Activate` |
+| `fn_8c0b53e6` | `Servers_KeyHook` |
+| `fn_8c0b5460` | `Servers_Open` |
+| `fn_8c0b54ec` | `Keyboard_Close` |
+| `fn_8c0b553a` | `Keyboard_GridKey` |
+| `fn_8c0b5568` | `Keyboard_GridDraw` |
+| `fn_8c0b5dd2` | `Keyboard_FieldCallback` |
+| `fn_8c0b5dd6` | `Keyboard_Key` |
+| `fn_8c0b616c` | `Keyboard_Draw` |
+| `fn_8c0b6270` | `Keyboard_Open` |
+| `fn_8c0b637c` | `UI2_DrawCharacterBackdrop` |
+| `fn_8c0b65a4` | `UI2_DrawWeaponBackdrop` |
+| `fn_8c0b6666` | `UI2_RegisterBackdrops` |
+| `fn_8c0b6728` | `UI2_DrawCircuitBackdrop` |
+| `fn_8c0b8fb4` | `acGetFreePortCounts` |
+| `fn_8c0b907a` | `acMarkPortOpen` |
+| `fn_8c0b90e6` | `acMarkPortClosed` |
+| `fn_8c0b9868` | `acCalcOctaveAndFnum` |
+| `fn_8c0babc8` | `acSetVolumeTableEnabled` |
+| `fn_8c0babf8` | `acG2ClearDspRegisters` |
+| `fn_8c0bac72` | `acG2FifoCheck` |
+| `fn_8c0bb30c` | `acTranslateVolume` |
+| `fn_8c0bb32a` | `acSystemIsSoundMemory` |
+| `fn_8c0bb340` | `acSystemShutdown` |
+| `fn_8c0bb5a8` | `acG2GetFifoWaitCount` |
+| `fn_8c0bb5ae` | `acSystemDelay` |
+| `fn_8c0bb5c4` | `acSystemEnableArmInterrupt` |
+| `fn_8c0bb5ce` | `acSystemDisableArmInterrupt` |
+| `fn_8c0bb6c4` | `acSystemGetSystemFlag` |
+| `fn_8c0bb8f8` | `Trisig_Read` |
+| `fn_8c0bba38` | `Trisig_Write` |
+| `fn_8c0bbb70` | `Trisig_SetModemStatus` |
+| `fn_8c0bbc14` | `Trisig_GetDteSettings` |
+| `fn_8c0bbc1a` | `Trisig_SetEventMask` |
+| `fn_8c0bbc22` | `Trisig_SetLineControl` |
+| `fn_8c0bbd12` | `Trisig_SetModemControl` |
+| `fn_8c0bbd98` | `Trisig_SetBaudRate` |
+| `fn_8c0bbe98` | `Trisig_UpdateDtrRts` |
+| `fn_8c0bbee6` | `Trisig_StartOutput` |
+| `fn_8c0bbf58` | `Trisig_PostRingEvent` |
+| `fn_8c0bbfc4` | `Trisig_Open` |
+| `fn_8c0bc0b2` | `Trisig_Close` |
+| `fn_8c0bd0c0` | `DcLan_Open` |
+| `fn_8c0bd1e6` | `DcLan_Close` |
+| `fn_8c0bd274` | `DcLan_Start` |
+| `fn_8c0bd37c` | `DcLan_RecvCallback` |
+| `fn_8c0bd4c0` | `DcLan_SendCallback` |
+| `fn_8c0bd612` | `DcLan_LinkCallback` |
+| `fn_8c0bd63e` | `DcLan_ErrCallback` |
+| `fn_8c0bd644` | `NG_ArpInit` |
+| `fn_8c0bd666` | `NG_ArpCntl` |
+| `fn_8c0bd90c` | `NG_ArpTimer` |
+| `fn_8c0bda24` | `NG_ArpInput` |
+| `fn_8c0bdcb8` | `NG_IpInit` |
+| `fn_8c0bdcec` | `NG_IpCntl` |
+| `fn_8c0bdeac` | `NG_IpTimer` |
+| `fn_8c0bdf6c` | `NG_IpInput` |
+| `fn_8c0be73c` | `NG_RawipInit` |
+| `fn_8c0be74c` | `NG_RawipInput` |
+| `fn_8c0be88e` | `NG_RawipUsrreq` |
+| `fn_8c0bef3c` | `NG_TcpTemplate` |
+| `fn_8c0befbe` | `NG_TcpUsrClosed` |
+| `fn_8c0bf014` | `NG_TcpInit` |
+| `fn_8c0bf088` | `NG_TcpCntl` |
+| `fn_8c0bf0f2` | `NG_TcpTimer` |
+| `fn_8c0bf31c` | `NG_TcpInput` |
+| `fn_8c0c0e8c` | `NG_TcpUsrreq` |
+| `fn_8c0c1408` | `NG_TcpCtloutput` |
+| `fn_8c0c14dc` | `NG_UdpInit` |
+| `fn_8c0c14fc` | `NG_UdpInput` |
+| `fn_8c0c1782` | `NG_UdpUsrreq` |
+| `fn_8c0c2560` | `NG_ApppOpen` |
+| `fn_8c0c2684` | `NG_ApppClose` |
+| `fn_8c0c2780` | `NG_ApppStart` |
+| `fn_8c0c27b8` | `NG_ApppCntl` |
+| `fn_8c0c2840` | `NG_ModemMatch` |
+| `fn_8c0c2862` | `NG_ModemSendLine` |
+| `fn_8c0c2a68` | `NG_PppInit` |
+| `fn_8c0c2a84` | `NG_PppTimer` |
+| `fn_8c0c2ad8` | `NG_PppInput` |
+| `fn_8c0c2dc4` | `NG_PppSendProtocolReject` |
+| `fn_8c0c2f6c` | `NG_PppoeInit` |
+| `fn_8c0c2f9e` | `NG_PppoeCntl` |
+| `fn_8c0c3014` | `NG_PppoeTimer` |
+| `fn_8c0c30ba` | `NG_PppoeInput` |
+| `fn_8c0c3510` | `NG_PppoeIfInit` |
+| `fn_8c0c3578` | `NG_PppoeIfOpen` |
+| `fn_8c0c35b0` | `NG_PppoeIfClose` |
+| `fn_8c0c367a` | `NG_PppoeIfStart` |
+| `fn_8c0c37e0` | `NG_PppoeIfCntl` |
+| `fn_8c0c506c` | `NG_SignupInit` |
+| `fn_8c0c50b4` | `NG_SignupStart` |
+| `fn_8c0c50f0` | `NG_SignupPoll` |
+| `fn_8c0c5194` | `NG_SignupStop` |
+| `fn_8c0c51b0` | `NG_SignupShutdown` |
+| `fn_8c0c51d6` | `NG_GetDialConfig` |
+| `fn_8c0c51dc` | `NG_SetDialConfig` |
+| `fn_8c0c51e2` | `NG_GetAccount` |
+| `fn_8c0c51e8` | `NG_SetAccount` |
+| `fn_8c0c51ee` | `NG_ReloadConfig` |
+| `fn_8c0c51f4` | `NG_SaveConfig` |
+| `fn_8c0cd8e4` | `NG_PrintPad` |
+| `fn_8c0cd942` | `NG_DigitToChar` |
+| `fn_8c0ce14c` | `a64ChainAddHandler` |
+| `fn_8c0ce152` | `a64ChainDeleteHandler` |
+| `fn_8c0ce2d0` | `acCmdQueueGetStats` |
+| `fn_8c0ce320` | `acCmdShutdown` |
+| `fn_8c0ce332` | `acCmdQueueNextBucket` |
+| `fn_8c0ce342` | `acCmdQueuePrevBucket` |
+| `fn_8c0ce352` | `acCmdQueueSendBucket` |
+| `fn_8c0ce510` | `acCmdQueueTransferCallback` |
+| `fn_8c0ce584` | `acCmdQueueAdd` |
+| `fn_8c0ce660` | `acCmdSendDirect` |
+| `fn_8c0ce704` | `acErrorSet` |
+| `fn_8c0ce758` | `acErrorGetText` |
+| `fn_8c0ce75e` | `acErrorIsSet` |
+| `fn_8c0ce76a` | `acErrorClear` |
+| `fn_8c0ce80c` | `acGetTransferMode` |
+| `fn_8c0ce9ac` | `acTransferShutdown` |
+| `fn_8c0ce9fa` | `acTransferDmaHandler` |
+| `fn_8c0cea2a` | `acTransferStartNext` |
+| `fn_8c0cea88` | `acTransferQueueIsFull` |
+| `fn_8c0cead4` | `acTransferQueueAdd` |
+| `fn_8c0ceb1c` | `acTransferQueueGetHead` |
+| `fn_8c0ceb76` | `acTransferAddHandler` |
+| `fn_8c0ceb8a` | `acTransferDeleteHandler` |
+| `fn_8c0d2652` | `NG_ApppReceive` |
+| `fn_8c0d291c` | `NG_ApppTransmit` |
+| `fn_8c0d2c60` | `NG_ApppLineStatus` |
+| `fn_8c0d36e8` | `NG_ChapSendChallenge` |
+| `fn_8c0d37d6` | `NG_ChapNewChallenge` |
+| `fn_8c0d3860` | `NG_ChapSendResponse` |
+| `fn_8c0d3928` | `NG_ChapRecvChallenge` |
+| `fn_8c0d39c8` | `NG_ChapRecvResponse` |
+| `fn_8c0d3c2a` | `NG_ChapOutput` |
+| `fn_8c0d3cc8` | `NG_IpcpUp` |
+| `fn_8c0d3d64` | `NG_IpcpDown` |
+| `fn_8c0d3d70` | `NG_IpcpResetCI` |
+| `fn_8c0d3dd8` | `NG_IpcpReqCI` |
+| `fn_8c0d4074` | `NG_IpcpAddCI` |
+| `fn_8c0d417c` | `NG_IpcpNakCI` |
+| `fn_8c0d42a0` | `NG_IpcpRejCI` |
+| `fn_8c0d43fa` | `NG_LcpFinished` |
+| `fn_8c0d4406` | `NG_LcpUp` |
+| `fn_8c0d444c` | `NG_LcpDown` |
+| `fn_8c0d4450` | `NG_LcpResetCI` |
+| `fn_8c0d4494` | `NG_LcpReqCI` |
+| `fn_8c0d4750` | `NG_LcpAddCI` |
+| `fn_8c0d48a4` | `NG_LcpNakRejCI` |
+| `fn_8c0d4a90` | `NG_PppLinkTerminate` |
+| `fn_8c0d4aac` | `NG_PppLinkNetwork` |
+| `fn_8c0d4ac6` | `NG_PppLinkDead` |
+| `fn_8c0d4e88` | `NG_OnaRecvConfReq` |
+| `fn_8c0d4fc2` | `NG_OnaSendConfReq` |
+| `fn_8c0d50f0` | `NG_OnaRecvConfAck` |
+| `fn_8c0d520e` | `NG_OnaRecvConfNakRej` |
+| `fn_8c0d5314` | `NG_OnaRecvTermReq` |
+| `fn_8c0d5374` | `NG_OnaRecvTermAck` |
+| `fn_8c0d5434` | `NG_OnaRecvCodeRej` |
+| `fn_8c0d547e` | `NG_OnaSendCodeRej` |
+| `fn_8c0d55f6` | `NG_PapClose` |
+| `fn_8c0d5610` | `NG_PapUp` |
+| `fn_8c0d56ec` | `NG_PapSendRequest` |
+| `fn_8c0d57d2` | `NG_PapNewRequest` |
+| `fn_8c0d5808` | `NG_PapRecvRequest` |
+| `fn_8c0d5966` | `NG_PapOutput` |
+| `fn_8c0d6ed8` | `FlashCfg_Wait` |
+| `fn_8c0d6efe` | `FlashCfg_ReadBlocks` |
+| `fn_8c0d6f44` | `FlashCfg_WriteBlocks` |
+| `fn_8c0d6f8a` | `FlashCfg_GetAccounts` |
+| `fn_8c0d6f94` | `FlashCfg_GetBrowser` |
+| `fn_8c0d6f9a` | `FlashCfg_Init` |
+| `fn_8c0d701c` | `FlashCfg_GetDial` |
+| `fn_8c0d70a8` | `FlashCfg_SetDial` |
+| `fn_8c0d7172` | `FlashCfg_GetAccount` |
+| `fn_8c0d72a6` | `FlashCfg_SetAccount` |
+| `fn_8c0d73e0` | `FlashCfg_Reload` |
+| `fn_8c0d73f6` | `FlashCfg_Save` |
+| `fn_8c0d7414` | `FlashCfg_Shutdown` |
+| `fn_8c0d743c` | `FlashCfg_BytesDiffer` |
+| `fn_8c0d7458` | `FlashCfg_HasSuffix` |
+| `fn_8c0d74c4` | `Signup_Init` |
+| `fn_8c0d7604` | `Signup_Start` |
+| `fn_8c0d7ef6` | `Signup_SocketError` |
+| `fn_8c0d7f0e` | `Signup_RunLink` |
+| `fn_8c0d83da` | `Signup_Run` |
+| `fn_8c0d85d8` | `Signup_Cancel` |
+| `fn_8c0d85ec` | `Signup_Shutdown` |
+| `fn_8c0d864c` | `Signup_GetResult` |
+| `fn_8c0d8694` | `Signup_GetErrorText` |
+| `fn_8c0d86e2` | `Signup_AllocStackMem` |
+| `fn_8c0d86f8` | `Signup_Connect` |
+| `fn_8c0d87dc` | `Signup_PollConnect` |
+| `fn_8c0d88a0` | `Signup_SendHello` |
+| `fn_8c0d88ae` | `Signup_CheckHello` |
+| `fn_8c0d893a` | `Signup_SendRequest` |
+| `fn_8c0d8964` | `Signup_ParseReply` |
+| `fn_8c0d8a72` | `Signup_CheckServerError` |
+| `fn_8c0d8af0` | `Signup_CopyStr` |
+| `fn_8c0d8b06` | `Signup_CopyStrN` |
+| `fn_8c0d8b28` | `Signup_SerialRoom` |
+| `fn_8c0d8b36` | `Signup_ResetReply` |
+| `fn_8c0d8b42` | `Signup_SendQuit` |
+| `fn_8c0d8b8c` | `Signup_GetConsoleId` |
+| `fn_8c0d8bf4` | `Signup_HasBadChar` |
+| `fn_8c0d8c2a` | `Signup_BadDate` |
+| `fn_8c0d8d82` | `Signup_CloseLink` |
+| `fn_8c0dc306` | `amShutdown` |
+| `fn_8c0dc32e` | `amGetDriverName` |
+| `fn_8c0ddd6c` | `NG_MD5GetLE32` |
+| `fn_8c0ddd8e` | `NG_MD5PutLE32` |
+| `fn_8c0ddf24` | `NG_MD5Transform` |
+| `fn_8c0df27c` | `amHeapShutdown` |
+| `fn_8c0dfef6` | `amSoundIsQChannel` |
+| `fn_8c0dff48` | `amSoundGetMixLevels` |
+| `fn_8c0e00b0` | `amSoundRandomizeSampleRate` |
+| `fn_8c0e06b2` | `amSoundStopAll` |
+| `fn_8c0e0b5c` | `amVoiceCallbackHandler` |
+| `fn_8c0e0c7e` | `amVoiceInit` |
+| `fn_8c0e2df8` | `a64FileInit` |
+| `fn_8c0e32bc` | `a64FileAllocHandle` |
+| `fn_8c0e32e2` | `a64FileFreeHandle` |
+| `fn_8c0e3304` | `a64FileIsValidFd` |
+| `fn_8c0e330e` | `a64FileVblankHandler` |
+| `g_8c0ea354` | `lanStackConfig` |
+| `g_8c0fc518` | `nexgenVerModemBuild` |
+| `g_8c0fc5bc` | `nexgenVerDcLanBuild` |
+| `g_8c0fc62c` | `nexgenVerOsBuild` |
+| `g_8c0fcc28` | `nexgenTcpOutflags` |
+| `g_8c0fcd34` | `signupIfaceName` |
+| `g_8c0fcf40` | `nexgenVerNGIPBuild` |
+| `g_8c0fcfb4` | `nexgenPppVersionString` |
+| `g_8c0fcff4` | `nexgenPppoeVersionString` |
+| `g_8c0fd03c` | `nexgenVerUtilsBuild` |
+| `g_8c100d60` | `modemChat` |
+| `g_8c100e50` | `modemStackConfig` |
+| `g_8c100fd8` | `modemErrorText` |
+| `g_8c100ff0` | `lanDhcpOptions` |
+| `g_8c101010` | `lanDhcpStartTime` |
+| `g_8c101014` | `lanPppoeStartTime` |
+| `g_8c101018` | `netHostNames` |
+| `g_8c10102c` | `cdQueuedTrack` |
+| `g_8c1073fc` | `segaNetShaders` |
+| `g_8c107424` | `segaNetMessages` |
+| `g_8c107488` | `segaNetHelp` |
+| `g_8c1074ec` | `segaNetUserField` |
+| `g_8c10759c` | `segaNetPassField` |
+| `g_8c10764c` | `segaNetConfirmField` |
+| `g_8c1076fc` | `segaNetBirthField` |
+| `g_8c1077ac` | `segaNetFirstNameField` |
+| `g_8c10785c` | `segaNetLastNameField` |
+| `g_8c10790c` | `segaNetAddressField` |
+| `g_8c1079bc` | `segaNetAddress2Field` |
+| `g_8c107a6c` | `segaNetCityField` |
+| `g_8c107b1c` | `segaNetStateField` |
+| `g_8c107bcc` | `segaNetZipField` |
+| `g_8c107c7c` | `segaNetEmailField` |
+| `g_8c107d2c` | `segaNetAreaCodeField` |
+| `g_8c107ddc` | `segaNetPhoneField` |
+| `g_8c107e8c` | `segaNetOutsideField` |
+| `g_8c107f3c` | `segaNetCallWaitField` |
+| `g_8c107fec` | `segaNetLongDistField` |
+| `g_8c10809c` | `segaNetDialAreaToggle` |
+| `g_8c1080a4` | `segaNetPulseToggle` |
+| `g_8c1080ac` | `segaNetSummaryField` |
+| `g_8c10815c` | `segaNetFormFields` |
+| `g_8c10824c` | `segaNetMessageBody` |
+| `g_8c10826c` | `segaNetYesButton` |
+| `g_8c10828c` | `segaNetNoButton` |
+| `g_8c1082ac` | `segaNetOkButton` |
+| `g_8c1082cc` | `segaNetMessageItems` |
+| `g_8c1082d8` | `segaNetMessageMenu` |
+| `g_8c108304` | `segaNetFormList` |
+| `g_8c108324` | `segaNetRegisterButton` |
+| `g_8c108344` | `segaNetFormCancelButton` |
+| `g_8c108364` | `segaNetFormHelpBox` |
+| `g_8c1083a0` | `segaNetFormItems` |
+| `g_8c1083b0` | `segaNetFormMenu` |
+| `g_8c1083dc` | `segaNetDialCancelButton` |
+| `g_8c1083fc` | `segaNetDialItems` |
+| `g_8c108400` | `segaNetDialMenu` |
+| `g_8c10842c` | `segaNetNumbersList` |
+| `g_8c10844c` | `segaNetContinueButton` |
+| `g_8c10846c` | `segaNetNumbersCancelButton` |
+| `g_8c10848c` | `segaNetNumbersHelpBox` |
+| `g_8c1084c8` | `segaNetNumbersItems` |
+| `g_8c1084d8` | `segaNetNumbersMenu` |
+| `g_8c108504` | `segaNetSave1Button` |
+| `g_8c108524` | `segaNetSave2Button` |
+| `g_8c108544` | `segaNetSaveCancelButton` |
+| `g_8c108564` | `segaNetSaveHelpBox` |
+| `g_8c1085a0` | `segaNetSaveItems` |
+| `g_8c1085b0` | `segaNetSaveMenu` |
+| `g_8c1085dc` | `lordsFlyerColors` |
+| `g_8c1085f4` | `lordsShaders` |
+| `g_8c108644` | `lordsBackButton` |
+| `g_8c108674` | `lordsMoreButton` |
+| `g_8c1086a4` | `lordsItems` |
+| `g_8c1086ac` | `lordsMenu` |
+| `g_8c1086d8` | `lordsSwirlVerts` |
+| `g_8c108738` | `lordsCredits` |
+| `g_8c108d14` | `lordsMazeBlink` |
+| `g_8c108d18` | `cheatsArmorItem` |
+| `g_8c108d38` | `cheatsWeaponsItem` |
+| `g_8c108d58` | `cheatsHealthItem` |
+| `g_8c108d78` | `cheatsPowerupsItem` |
+| `g_8c108d98` | `cheatsAmmoItem` |
+| `g_8c108db8` | `cheatsDoneItem` |
+| `g_8c108dd8` | `cheatsItems` |
+| `g_8c108df0` | `cheatsMenu` |
+| `g_8c108e1c` | `serverInfoDoneItem` |
+| `g_8c108e3c` | `serverInfoItems` |
+| `g_8c108e40` | `serverInfoMenu` |
+| `g_8c109370` | `awardDrawOrder` |
+| `g_8c109434` | `alertMenu` |
+| `g_8c109460` | `arenaOptsShaders` |
+| `g_8c1094e8` | `arenaOptsListItem` |
+| `g_8c109508` | `arenaOptsResetItem` |
+| `g_8c109528` | `arenaOptsLeftBackButton` |
+| `g_8c109558` | `arenaOptsFightButton` |
+| `g_8c109588` | `arenaOptsRightBackButton` |
+| `g_8c1095b8` | `arenaOptsItems` |
+| `g_8c1095d0` | `arenaOptsMenu` |
+| `g_8c1095fc` | `arenaOptsFriendlyFire` |
+| `g_8c109610` | `arenaOptsSpeed` |
+| `g_8c109624` | `arenaOptsGravity` |
+| `g_8c109638` | `arenaOptsKnockback` |
+| `g_8c10964c` | `arenaOptsQuadFactor` |
+| `g_8c109660` | `arenaOptsWeaponRespawn` |
+| `g_8c109674` | `arenaOptsForceRespawn` |
+| `g_8c109688` | `arenaOptsBlood` |
+| `g_8c10969c` | `arenaOptsWarmup` |
+| `g_8c1096b0` | `arenaOptsCycleMap` |
+| `g_8c1096c4` | `arenaOptsTable` |
+| `g_8c109764` | `botSelectShaders` |
+| `g_8c1097b4` | `botSelectSkillItem` |
+| `g_8c1097d4` | `botSelectDoneItem` |
+| `g_8c1097f4` | `botSelectListItem` |
+| `g_8c109814` | `botSelectHelpBox` |
+| `g_8c109850` | `botSelectItems` |
+| `g_8c109860` | `botSelectMenu` |
+| `g_8c10988c` | `botSelectHelpText` |
+| `g_8c109898` | `botSelectSkillNames` |
+| `g_8c1098ac` | `startServerShaders` |
+| `g_8c10993c` | `startServerArenaItem` |
+| `g_8c10995c` | `startServerScoreLimitItem` |
+| `g_8c10997c` | `startServerTimeLimitItem` |
+| `g_8c10999c` | `startServerBackButton` |
+| `g_8c1099cc` | `startServerFightButton` |
+| `g_8c1099fc` | `startServerMoreButton` |
+| `g_8c109a2c` | `startServerItems` |
+| `g_8c109a48` | `startServerMenu` |
+| `g_8c109a74` | `selectShaders` |
+| `g_8c109acc` | `selectCarouselItem` |
+| `g_8c109aec` | `selectItems` |
+| `g_8c109af4` | `selectMenu` |
+| `g_8c109b20` | `playerColors` |
+| `g_8c109b40` | `gameTypeShaders` |
+| `g_8c109ba8` | `gameTypeFfaItem` |
+| `g_8c109bc8` | `gameTypeTourneyItem` |
+| `g_8c109be8` | `gameTypeTeamItem` |
+| `g_8c109c08` | `gameTypeCtfItem` |
+| `g_8c109c28` | `gameTypeReturnButton` |
+| `g_8c109c5c` | `gameTypeItems` |
+| `g_8c109c70` | `gameTypeMenu` |
+| `g_8c109c9c` | `gameTypeNames` |
+| `g_8c109cb4` | `gameTypeArenaKeys` |
+| `g_8c109d04` | `playerSetupShaders` |
+| `g_8c109d54` | `playerSetupName` |
+| `g_8c109e24` | `playerSetupEffects` |
+| `g_8c109e44` | `playerSetupHandicap` |
+| `g_8c109e64` | `playerSetupCrosshair` |
+| `g_8c109e84` | `playerSetupDone` |
+| `g_8c109ea4` | `playerSetupModelList` |
+| `g_8c109ec4` | `playerSetupHelp` |
+| `g_8c109f00` | `playerSetupItems` |
+| `g_8c109f1c` | `playerSetupMenu` |
+| `g_8c109f48` | `playerSexNames` |
+| `g_8c109f54` | `playerModelInfo` |
+| `g_8c109f5c` | `playerModelInfoScale` |
+| `g_8c10a348` | `playerFxColors` |
+| `g_8c10a380` | `playerSetupHelpText` |
+| `g_8c10a398` | `playerSettingsName` |
+| `g_8c10a468` | `playerSettingsEffects` |
+| `g_8c10a488` | `playerSettingsHandicap` |
+| `g_8c10a4a8` | `playerSettingsCrosshair` |
+| `g_8c10a4c8` | `playerSettingsBodyView` |
+| `g_8c10a4e8` | `playerSettingsStatusBar` |
+| `g_8c10a508` | `playerSettingsMessages` |
+| `g_8c10a528` | `playerSettingsJumpPack` |
+| `g_8c10a548` | `playerSettingsDone` |
+| `g_8c10a568` | `playerSettingsItems` |
+| `g_8c10a58c` | `playerSettingsMenu` |
+| `g_8c10a5b8` | `controlsShaders` |
+| `g_8c10a5f8` | `controlsGroupItem` |
+| `g_8c10a618` | `controlsListItem` |
+| `g_8c10a638` | `controlsPresetItem` |
+| `g_8c10a658` | `controlsDoneItem` |
+| `g_8c10a678` | `controlsHelpBox` |
+| `g_8c10a6b4` | `controlsItems` |
+| `g_8c10a6c4` | `controlsMenu` |
+| `g_8c10a6f0` | `controlsHelpText` |
+| `g_8c10a70c` | `controlsCvars` |
+| `g_8c10a7ac` | `controlsBinds` |
+| `g_8c10a9bc` | `controlsMovementItems` |
+| `g_8c10aa4c` | `controlsLookingItems` |
+| `g_8c10aaa0` | `controlsWeaponsItems` |
+| `g_8c10ab48` | `controlsSensitivityItems` |
+| `g_8c10ab9c` | `controlsMiscItems` |
+| `g_8c10abfc` | `controlsGroupNames` |
+| `g_8c10ac10` | `controlsGroups` |
+| `g_8c10ac24` | `controlsKeyNames` |
+| `g_8c10aeb4` | `controlsPreset1` |
+| `g_8c10b210` | `controlsPreset2` |
+| `g_8c10b56c` | `controlsPreset3` |
+| `g_8c10b8c8` | `controlsPreset4` |
+| `g_8c10bc24` | `controlsPresetCustom` |
+| `g_8c10bf80` | `controlsPresetTables` |
+| `g_8c10bf94` | `fadeMenu` |
+| `g_8c10c36c` | `soundMenuShaders` |
+| `g_8c10c3a4` | `soundTrackSlider` |
+| `g_8c10c3d8` | `soundMusicSlider` |
+| `g_8c10c40c` | `soundEffectsSlider` |
+| `g_8c10c440` | `soundStereoRadio` |
+| `g_8c10c464` | `soundDoneItem` |
+| `g_8c10c484` | `soundHelpBox` |
+| `g_8c10c4c0` | `soundMenuItems` |
+| `g_8c10c4d4` | `soundMenu` |
+| `g_8c10c500` | `soundHelpText` |
+| `g_8c10c510` | `setupShaders` |
+| `g_8c10c570` | `setupPlayerItem` |
+| `g_8c10c590` | `setupControlsItem` |
+| `g_8c10c5b0` | `setupSoundItem` |
+| `g_8c10c5d0` | `setupVmuItem` |
+| `g_8c10c5f0` | `setupExitItem` |
+| `g_8c10c610` | `setupHelpBox` |
+| `g_8c10c64c` | `setupRootItems` |
+| `g_8c10c668` | `setupRootMenu` |
+| `g_8c10c694` | `setupLabels` |
+| `g_8c10c6a8` | `setupHelpText` |
+| `g_8c10c6bc` | `setupIcons` |
+| `g_8c10c6f8` | `setupDrawOrder` |
+| `g_8c10c70c` | `chatFont` |
+| `g_8c10c734` | `fieldTextColor` |
+| `g_8c10c738` | `uiPlayerModelId` |
+| `g_8c10c73c` | `loadingSlotPos` |
+| `g_8c10c83c` | `loadingTeamSlotPos` |
+| `g_8c10c93c` | `loadingMenu` |
+| `g_8c10c968` | `uiCommonShaders` |
+| `g_8c10c9c0` | `uiIngameShaders` |
+| `g_8c10ca00` | `propFontGlyphs` |
+| `g_8c10cd3c` | `bigFontGlyphs` |
+| `g_8c10d078` | `fontProp_134x100` |
+| `g_8c10d0a0` | `fontProp_59x44` |
+| `g_8c10d0c8` | `fontProp_121x90` |
+| `g_8c10d0f0` | `fontProp_67x50` |
+| `g_8c10d118` | `fontProp_81x60` |
+| `g_8c10d140` | `fontProp_50x50` |
+| `g_8c10d168` | `fontProp_81x50` |
+| `g_8c10d190` | `fontProp_128x95` |
+| `g_8c10d1b8` | `fontProp_108x80` |
+| `g_8c10d1e0` | `fontProp_67x70` |
+| `g_8c10d208` | `fontProp_67x150` |
+| `g_8c10d230` | `fontProp_54x120` |
+| `g_8c10d258` | `fontProp_54x50` |
+| `g_8c10d280` | `fontProp_80x150` |
+| `g_8c10d2a8` | `fontProp_200x200` |
+| `g_8c10d2d0` | `fontProp_70x60` |
+| `g_8c10d2f8` | `fontProp_80x80` |
+| `g_8c10d320` | `fontProp_60x60` |
+| `g_8c10d348` | `fontProp_120x150` |
+| `g_8c10d370` | `fontProp_60x120` |
+| `g_8c10d398` | `fontProp_120x120` |
+| `g_8c10d3c0` | `fontProp_60x100` |
+| `g_8c10d3e8` | `fontProp_100x100` |
+| `g_8c10d410` | `fontBig_160x160` |
+| `g_8c10d438` | `fontBigGlow_160x160` |
+| `g_8c10d460` | `fontBig_140x140` |
+| `g_8c10d488` | `fontBigGlow_140x140` |
+| `g_8c10d4b0` | `fontBig_80x120` |
+| `g_8c10d4d8` | `fontBigGlow_80x120` |
+| `g_8c10d500` | `fontBig_60x100` |
+| `g_8c10d528` | `fontBigGlow_60x100` |
+| `g_8c10d550` | `fontBig_200x200` |
+| `g_8c10d578` | `fontBigGlow_200x200` |
+| `g_8c10d5a0` | `fontBig_100x100` |
+| `g_8c10d5c8` | `fontBigGlow_100x100` |
+| `g_8c10d5f0` | `fontBig_120x120` |
+| `g_8c10d618` | `fontBigGlow_120x120` |
+| `g_8c10d640` | `fontBig_75x200` |
+| `g_8c10d668` | `fontBigGlow_75x200` |
+| `g_8c10d690` | `fontBig_100x150` |
+| `g_8c10d6b8` | `fontBigGlow_100x150` |
+| `g_8c10d6e0` | `fontFixed_100x100` |
+| `g_8c10d708` | `fontFixed_120x120` |
+| `g_8c10d730` | `fontFixed_80x90` |
+| `g_8c10d758` | `fontFixed_93x100` |
+| `g_8c10d780` | `fontFixed_80x100` |
+| `g_8c10d7a8` | `fontFixed_100x140` |
+| `g_8c10d7d0` | `fontFixed_200x200` |
+| `g_8c10d7f8` | `fontFixed_150x150` |
+| `g_8c10d820` | `fontFixed_120x140` |
+| `g_8c10d848` | `fontFixed_120x100` |
+| `g_8c10d870` | `fontFixed_120x120Tight` |
+| `g_8c10d898` | `fontFixed_300x300` |
+| `g_8c10d8c0` | `fontFixed_50x120` |
+| `g_8c10d8e8` | `fontScoreboard` |
+| `g_8c10d8f0` | `speedFontScaleX` |
+| `g_8c10d910` | `textColorTable` |
+| `g_8c10d930` | `titleShaders` |
+| `g_8c10d998` | `titleItemNames` |
+| `g_8c10d9ac` | `titleItem` |
+| `g_8c10d9cc` | `titleItems` |
+| `g_8c10d9d0` | `titleMenu` |
+| `g_8c10d9fc` | `splashMenu` |
+| `g_8c10da28` | `titleLetterOrder` |
+| `g_8c10da3c` | `internetShaders` |
+| `g_8c10dab4` | `internetHelp` |
+| `g_8c10db10` | `internetUserField` |
+| `g_8c10dbc0` | `internetPassField` |
+| `g_8c10dc70` | `internetIpField` |
+| `g_8c10dd20` | `internetMaskField` |
+| `g_8c10ddd0` | `internetGatewayField` |
+| `g_8c10de80` | `internetDns1Field` |
+| `g_8c10df30` | `internetDns2Field` |
+| `g_8c10dfe0` | `internetOutsideField` |
+| `g_8c10e090` | `internetCallWaitField` |
+| `g_8c10e140` | `internetLongDistField` |
+| `g_8c10e1f0` | `internetAreaField` |
+| `g_8c10e2a0` | `internetPhoneField` |
+| `g_8c10e350` | `internetDialAreaToggle` |
+| `g_8c10e358` | `internetPulseToggle` |
+| `g_8c10e360` | `internetSummaryField` |
+| `g_8c10e410` | `internetDialEntries` |
+| `g_8c10e4a0` | `internetLanEntries` |
+| `g_8c10e4f4` | `internetAccountItem` |
+| `g_8c10e514` | `internetListItem` |
+| `g_8c10e534` | `internetBackButton` |
+| `g_8c10e564` | `internetSeganetButton` |
+| `g_8c10e594` | `internetConnectButton` |
+| `g_8c10e5c4` | `internetHelpBox` |
+| `g_8c10e600` | `internetItems` |
+| `g_8c10e618` | `internetMenu` |
+| `g_8c10e644` | `connectShaders` |
+| `g_8c10e694` | `connectIcons` |
+| `g_8c10e70c` | `connectCancelButton` |
+| `g_8c10e740` | `connectHelpBox` |
+| `g_8c10e77c` | `connectItems` |
+| `g_8c10e784` | `connectMenu` |
+| `g_8c10e7b0` | `connectHelpText` |
+| `g_8c10e7d0` | `lobbyShaders` |
+| `g_8c10e828` | `lobbyRects` |
+| `g_8c10e8e8` | `lobbyList` |
+| `g_8c10e908` | `lobbyHelp` |
+| `g_8c10e944` | `lobbyBackButton` |
+| `g_8c10e974` | `lobbyFightButton` |
+| `g_8c10e9a4` | `lobbyMoreButton` |
+| `g_8c10e9d4` | `lobbyItems` |
+| `g_8c10e9e8` | `lobbyHelpText` |
+| `g_8c10ea00` | `lobbyGametypes` |
+| `g_8c10ea18` | `lobbyMenu` |
+| `g_8c10ea44` | `confirmYesItem` |
+| `g_8c10ea64` | `confirmNoItem` |
+| `g_8c10ea84` | `confirmOkItem` |
+| `g_8c10eaa4` | `confirmItems` |
+| `g_8c10eaac` | `confirmMenu` |
+| `g_8c10ead8` | `serversShaders` |
+| `g_8c10eb58` | `serversHelpText` |
+| `g_8c10eb68` | `serversAddressField` |
+| `g_8c10ec38` | `serversInfoItem` |
+| `g_8c10ec58` | `serversBackButton` |
+| `g_8c10ec88` | `serversFightButton` |
+| `g_8c10ecb8` | `serversInfoButton` |
+| `g_8c10ece8` | `serversHelpBox` |
+| `g_8c10ed24` | `serversItems` |
+| `g_8c10ed3c` | `serversMenu` |
+| `g_8c10ed68` | `keyboardShaders` |
+| `g_8c10ed88` | `keyboardGridItem` |
+| `g_8c10eda8` | `keyboardField` |
+| `g_8c10ee78` | `keyboardKeys` |
+| `g_8c10efa4` | `keyboardShiftKeys` |
+| `g_8c10f0d0` | `keyboardLayouts` |
+| `g_8c10f0d8` | `keyboardItems` |
+| `g_8c10f0dc` | `keyboardMenu` |
+| `g_8c10f108` | `backdropCharLayers0` |
+| `g_8c10f16c` | `backdropCharLayers1` |
+| `g_8c10f194` | `backdropCharLayers2` |
+| `g_8c10f1f8` | `backdropCharLayers3` |
+| `g_8c10f20c` | `backdropCharShaders` |
+| `g_8c10f27c` | `backdropWeaponShaders` |
+| `g_8c10f2a4` | `backdropPhases` |
+| `g_8c10f2b4` | `backdropLayerIndex` |
+| `g_8c10f2c4` | `circuitCeilingVerts` |
+| `g_8c10f324` | `circuitFloorVerts` |
+| `g_8c10f390` | `acg_fifoWaitCount` |
+| `g_8c10f398` | `gAmCallbackHandler` |
+| `g_8c10f3b8` | `gAcSystemFlag` |
+| `g_8c10f4bc` | `trisigDteCallbacks` |
+| `g_8c10f4d0` | `etdName_Init` |
+| `g_8c10f4dc` | `etdName_Diag` |
+| `g_8c10f4e8` | `etdName_SetEthAddr` |
+| `g_8c10f4fa` | `etdName_GetEthAddr` |
+| `g_8c10f50c` | `etdName_SetCtlPrm` |
+| `g_8c10f51d` | `etdName_GetCtlPrm` |
+| `g_8c10f52e` | `etdName_CtlXmit` |
+| `g_8c10f53d` | `etdName_GetEthXinf` |
+| `g_8c10f54f` | `etdName_SetRecvBuf` |
+| `g_8c10f561` | `etdName_SetSendBuf` |
+| `g_8c10f573` | `etdName_MainDlcInt` |
+| `g_8c10f58c` | `etdName_ReceiveComplete` |
+| `g_8c10f5aa` | `etdName_TransferSendFrame` |
+| `g_8c10f5ca` | `etdName_TransferRecvFrame` |
+| `g_8c10f5ea` | `etdName_G2DmaFuncSend` |
+| `g_8c10f606` | `etdName_G2DmaFuncRecv` |
+| `g_8c10f622` | `etdMsg_notReady` |
+| `g_8c10f636` | `etdMsg_badBufferAlign` |
+| `g_8c10f64b` | `etdMsg_badBufferSize` |
+| `g_8c10f65d` | `etdMsg_nullPointer` |
+| `g_8c10f66d` | `etdMsg_badParam1` |
+| `g_8c10f67d` | `etdMsg_badParam2` |
+| `g_8c10f68d` | `etdMsg_badErrpkt` |
+| `g_8c10f6a2` | `etdMsg_badXmit` |
+| `g_8c10f6b5` | `etdMsg_badRcvmod` |
+| `g_8c10f6ca` | `etdMsg_badTrns` |
+| `g_8c10f6dd` | `etdMsg_dmaBusy` |
+| `g_8c10f6e6` | `etdMsg_sendBusy` |
+| `g_8c10f6f7` | `etdMsg_nullCallback` |
+| `g_8c10f70d` | `etdMsg_madisonError` |
+| `g_8c10f71b` | `etdMsg_lancError` |
+| `g_8c10f726` | `etdMsg_diagError` |
+| `g_8c10f736` | `etdMsg_badIsr` |
+| `g_8c10f878` | `nexgenModemCrLf` |
+| `g_8c10f87c` | `nexgenPppProtRejId` |
+| `g_8c10f8b0` | `dhcpReleaseMsgType` |
+| `g_8c10f8e4` | `nexgenADnsNextId` |
+| `g_8c10f8e8` | `signupReady` |
+| `g_8c10f8ec` | `signupRunning` |
+| `g_8c10f8f0` | `signupTextAlloc` |
+| `g_8c10f8f4` | `signupTextFree` |
+| `g_8c10f964` | `acg_noQueueSent` |
+| `g_8c10f968` | `acg_noQueueTotal` |
+| `g_8c10f96c` | `acg_noQueueHistogram` |
+| `g_8c10f9ec` | `gAcCmdArmCallbackHandler` |
+| `g_8c10f9f0` | `gAcCmdQueueHandler` |
+| `g_8c117c9c` | `nexgenPppFcsTable` |
+| `g_8c117e9c` | `nexgenChapWelcomeMsg` |
+| `g_8c117ea0` | `nexgenChapFailMsg` |
+| `g_8c117ef4` | `nexgenPapWelcomeMsg` |
+| `g_8c117ef8` | `nexgenPapFailMsg` |
+| `g_8c117efc` | `segaNetDomain` |
+| `g_8c117f06` | `browserSignature` |
+| `g_8c117f10` | `browserHeaderByte` |
+| `g_8c117f14` | `flashCfgAlloc` |
+| `g_8c117f18` | `flashCfgFree` |
+| `g_8c117f1c` | `flashCfgReady` |
+| `g_8c117f20` | `flashCfgDirty` |
+| `g_8c117f24` | `signupAlloc` |
+| `g_8c117f28` | `signupFree` |
+| `g_8c117f2c` | `signupSocket` |
+| `g_8c117f30` | `signupIfaceOpen` |
+| `g_8c117f34` | `signupPppStopping` |
+| `g_8c117f38` | `signupModemOpen` |
+| `g_8c117f3c` | `signupReply` |
+| `g_8c117f40` | `signupReplyPos` |
+| `g_8c117f44` | `signupReplyLen` |
+| `g_8c117f48` | `signupReplyDone` |
+| `g_8c117f4c` | `signupSendPos` |
+| `g_8c117f50` | `signupSendLeft` |
+| `g_8c117f54` | `signupServerError` |
+| `g_8c117f58` | `signupErrorText` |
+| `g_8c117f5c` | `signupRequest` |
+| `g_8c117f60` | `signupResult` |
+| `g_8c117f64` | `signupHost` |
+| `g_8c117f80` | `signupPort` |
+| `g_8c117f82` | `signupPppUser` |
+| `g_8c117f8f` | `signupPppPass` |
+| `g_8c117f99` | `signupToneDial` |
+| `g_8c117f9e` | `signupPulseDial` |
+| `g_8c117fa3` | `signupPhone` |
+| `g_8c117fb0` | `signupChat` |
+| `g_8c1180a0` | `signupLinkState` |
+| `g_8c1180a4` | `signupState` |
+| `g_8c1180a8` | `signupQuitSent` |
+| `g_8c1180ac` | `signupSerialRecvBuf` |
+| `g_8c1180b0` | `signupSerialSendBuf` |
+| `g_8c1180b4` | `signupSocketTable` |
+| `g_8c1180b8` | `signupTcpTable` |
+| `g_8c1180bc` | `signupStackConfig` |
+| `g_8c118244` | `signupHello` |
+| `g_8c118250` | `signupHelloReply` |
+| `g_8c11825c` | `signupQuit` |
+| `g_8c118264` | `signupSysCfgWork` |
+| `g_8c118268` | `signupHexDigits` |
+| `g_8c1182d4` | `rawPrintPercent` |
+| `g_8c1182d8` | `rawPrintBadFormat` |
+| `g_8c1182dc` | `rawPrintEthFormat` |
+| `g_8c1182e0` | `rawPrintIpFormat` |
+| `g_8c1182f0` | `gInternalError` |
+| `g_8c17f124` | `cgsClientinfo` |
+| `g_8c17f23c` | `cgsClientLcd` |
+| `g_8c17feb4` | `cgsModelCache` |
+| `g_8c180a54` | `cgsCgByClientNum` |
+| `g_8c180ba0` | `cgsPodiumMedia` |
+| `g_8c180cc8` | `cgsYouWinSound` |
+| `g_8c232c80` | `clsRealtime` |
+| `g_8c2d136c` | `numLocalViews` |
+| `g_8c2dd78c` | `modemRecvBuf` |
+| `g_8c2de78c` | `modemSendBuf` |
+| `g_8c2df78c` | `modemChatState` |
+| `g_8c2df7b8` | `modemVjSlots` |
+| `g_8c2e08b8` | `modemPppMem` |
+| `g_8c2e0a94` | `modemSerialDev` |
+| `g_8c2e0b4c` | `modemDialString` |
+| `g_8c2e0b8c` | `modemIface` |
+| `g_8c2e0b90` | `modemFd` |
+| `g_8c2e0b94` | `modemDevTable` |
+| `g_8c2e0be4` | `lanDhcpMem` |
+| `g_8c2e0c3c` | `lanDhcpDns` |
+| `g_8c2e0c44` | `lanPppDns1` |
+| `g_8c2e0c48` | `lanPppDns2` |
+| `g_8c2e0c4c` | `lanDhcpPop3` |
+| `g_8c2e0c50` | `lanDhcpRouter` |
+| `g_8c2e0c94` | `lanDhcpTimeout` |
+| `g_8c2e0c98` | `lanPppoeTimeout` |
+| `g_8c2e0c9c` | `lanLinkMode` |
+| `g_8c2e0ca0` | `lanEthMem` |
+| `g_8c2e0d8c` | `lanIface` |
+| `g_8c2e0d90` | `lanPppoeIface` |
+| `g_8c2e0d94` | `lanPppoeMem` |
+| `g_8c2e11e0` | `lanArpTable` |
+| `g_8c2e12f8` | `lanDhcpStatus` |
+| `g_8c2e1300` | `lanDhcpState` |
+| `g_8c2e1304` | `lanLinkStage` |
+| `g_8c2e1308` | `lanPppoeState` |
+| `g_8c2e130c` | `netError` |
+| `g_8c2e1310` | `netState` |
+| `g_8c2e1314` | `net_whoami` |
+| `g_8c2e1318` | `netPacketsSent` |
+| `g_8c2e1320` | `netSocketErrors` |
+| `g_8c2e1324` | `netUseLan` |
+| `g_8c2e1328` | `netSocketTable` |
+| `g_8c2e17c8` | `netTcpTable` |
+| `g_8c2e1e68` | `netStateTime` |
+| `g_8c2e1e6c` | `netLocalAddr` |
+| `g_8c2e1e70` | `netLocalMask` |
+| `g_8c2e1e74` | `netGateway` |
+| `g_8c2e1e78` | `netDns1` |
+| `g_8c2e1e7c` | `netDns2` |
+| `g_8c2e1e80` | `netPppUser` |
+| `g_8c2e1ea0` | `netPppPass` |
+| `g_8c2e1eb0` | `netMemory` |
+| `g_8c2e1eb4` | `netDisconnectTime` |
+| `g_8c2e1eb8` | `netConnectTime` |
+| `g_8c2e1ebc` | `dnsCache` |
+| `g_8c2e221c` | `dnsWork` |
+| `g_8c2e24dc` | `dnsResult` |
+| `g_8c2e24e4` | `dnsTickets` |
+| `g_8c2e2504` | `vmuSaveData` |
+| `g_8c2e2508` | `vmuDrives` |
+| `g_8c2e250c` | `vmuFileSize` |
+| `g_8c2e2bac` | `sfxMemNext` |
+| `g_8c2e2bb0` | `sfxMemBase` |
+| `g_8c2e2bb4` | `sfxVolume` |
+| `g_8c2e2bb8` | `cdVolume` |
+| `g_8c2e2bbc` | `stereoSound` |
+| `g_8c2e2bc0` | `cdCurrentTrack` |
+| `g_8c2e2bc4` | `cdState` |
+| `g_8c3eefe4` | `netchanQport` |
+| `g_8c51ea44` | `segaNetMessageAction` |
+| `g_8c51ea48` | `segaNetMessageString` |
+| `g_8c51ea4c` | `segaNetMessageArg` |
+| `g_8c51ea50` | `segaNetMessageLines` |
+| `g_8c51ea54` | `segaNetMessageScroll` |
+| `g_8c51ea58` | `segaNetMessageOffset` |
+| `g_8c51ea5c` | `segaNetRootMenu` |
+| `g_8c51ea88` | `segaNetStackDepth` |
+| `g_8c51ea8c` | `segaNetAgreed` |
+| `g_8c51ea90` | `segaNetFormTop` |
+| `g_8c51ea94` | `segaNetFormCursor` |
+| `g_8c51ea98` | `segaNetFormScroll` |
+| `g_8c51eaa8` | `segaNetInfo` |
+| `g_8c51ebcc` | `segaNetReply` |
+| `g_8c51ebd0` | `segaNetErrorText` |
+| `g_8c51ebd4` | `segaNetNumbersTop` |
+| `g_8c51ebd8` | `segaNetNumbersCursor` |
+| `g_8c51ebdc` | `segaNetNumbersScroll` |
+| `g_8c51ebe0` | `segaNetNumbers` |
+| `g_8c51ebe4` | `segaNetNumberNames` |
+| `g_8c51ebe8` | `segaNetNumberCount` |
+| `g_8c51ebec` | `segaNetAccount1Name` |
+| `g_8c51ec07` | `segaNetAccount2Name` |
+| `g_8c51ec38` | `lordsMazeImage` |
+| `g_8c51ec3c` | `lordsMazeX` |
+| `g_8c51ec40` | `lordsMazeY` |
+| `g_8c51ec44` | `lordsMazeWidth` |
+| `g_8c51ec48` | `lordsMazeHeight` |
+| `g_8c51ec4c` | `lordsMazeCells` |
+| `g_8c51ec50` | `lordsMazeMoveTime` |
+| `g_8c51ec54` | `lordsFlyers` |
+| `g_8c51ec7c` | `lordsCreditsTime` |
+| `g_8c51ec80` | `cheatsSlideTime` |
+| `g_8c51ec84` | `cheatsSlideX` |
+| `g_8c51ec88` | `serverInfoSlideTime` |
+| `g_8c51ec8c` | `serverInfoSlideX` |
+| `g_8c51ec90` | `serverInfoMapName` |
+| `g_8c51ec99` | `serverInfoHostName` |
+| `g_8c51ecbc` | `serverInfoMaxClients` |
+| `g_8c51ecc0` | `serverInfoTimeLimit` |
+| `g_8c51ecc4` | `serverInfoFragLimit` |
+| `g_8c51ecc8` | `serverInfoCaptureLimit` |
+| `g_8c51eccc` | `serverInfoGameType` |
+| `g_8c51ecd4` | `vmuSelectedDrive` |
+| `g_8c51ecf8` | `deviceReadyCount` |
+| `g_8c51ecfc` | `deviceSlotLocked` |
+| `g_8c51ef5c` | `postgameAction` |
+| `g_8c51f0dc` | `displayCenterX` |
+| `g_8c51f0e0` | `displayCenterY` |
+| `g_8c51f0e4` | `centerFadeTime` |
+| `g_8c51f0e8` | `alertShader_loading3` |
+| `g_8c51f0ec` | `listMenuDepth` |
+| `g_8c51f0f0` | `listMenuStack` |
+| `g_8c51f110` | `listMenuUpper` |
+| `g_8c51f114` | `listMenuLower` |
+| `g_8c51f118` | `arenaOptsSelected` |
+| `g_8c51f11c` | `arenaOptsTop` |
+| `g_8c51f120` | `arenaOptsScroll` |
+| `g_8c51f124` | `botSlots` |
+| `g_8c51f1f4` | `botSelectList` |
+| `g_8c52010c` | `botSelectCount` |
+| `g_8c520110` | `botSelectSlot` |
+| `g_8c520114` | `botSelectPlayer` |
+| `g_8c520118` | `botSelectNames` |
+| `g_8c520318` | `botSelectSkill` |
+| `g_8c52031c` | `botSelectRefdef` |
+| `g_8c52048c` | `botSelectPlayerInfo` |
+| `g_8c52078c` | `botSelectModelName` |
+| `g_8c5207ac` | `botSelectModelScale` |
+| `g_8c5207b0` | `botSelectViewHeight` |
+| `g_8c5207b4` | `botSelectCurrent` |
+| `g_8c5207b8` | `botSelectFirst` |
+| `g_8c5207bc` | `botSelectScroll` |
+| `g_8c5207c0` | `startServerSelected` |
+| `g_8c5207c4` | `startServerArenas` |
+| `g_8c52098c` | `startServerNumHumans` |
+| `g_8c520990` | `startServerNumBots` |
+| `g_8c520994` | `startServerFragLimit` |
+| `g_8c520998` | `startServerTimeLimit` |
+| `g_8c52099c` | `startServerCaptureLimit` |
+| `g_8c5209a0` | `startServerNumArenas` |
+| `g_8c5209a4` | `startServerScroll` |
+| `g_8c5209a8` | `playerSlots` |
+| `g_8c520aa8` | `selectModels` |
+| `g_8c5219c0` | `selectModelCount` |
+| `g_8c5219c4` | `selectModelIndex` |
+| `g_8c5219c8` | `selectActiveSlot` |
+| `g_8c5219cc` | `selectAdvanceTime` |
+| `g_8c5219d0` | `selectSlideOffset` |
+| `g_8c5219d4` | `selectTeamFilter` |
+| `g_8c5219d8` | `uiGameType` |
+| `g_8c5219dc` | `uiCrosshairShaders` |
+| `g_8c521a04` | `playerPreviewRefdef` |
+| `g_8c521b74` | `uiPlayerInfo` |
+| `g_8c521e74` | `playerSetupModelScale` |
+| `g_8c521e78` | `playerSetupCrosshairValue` |
+| `g_8c521e7c` | `playerSetupHandicapValue` |
+| `g_8c521e80` | `playerSetupEffectsValue` |
+| `g_8c521e84` | `playerSetupLoadedModel` |
+| `g_8c521ea4` | `playerSetupCameraTilt` |
+| `g_8c521ea8` | `playerSetupModels` |
+| `g_8c522dc0` | `playerSetupNumModels` |
+| `g_8c522dc4` | `playerSetupCurModel` |
+| `g_8c522dc8` | `playerSetupFirstModel` |
+| `g_8c522dcc` | `playerSetupScrollOffset` |
+| `g_8c522dd0` | `playerSetupPlayerNum` |
+| `g_8c522dd4` | `playerSettingsEffectsValue` |
+| `g_8c522dd8` | `playerSettingsHandicapValue` |
+| `g_8c522ddc` | `playerSettingsCrosshairValue` |
+| `g_8c522de0` | `playerSettingsStatusBarValue` |
+| `g_8c522de4` | `playerSettingsMessagesValue` |
+| `g_8c522de8` | `playerSettingsBodyViewValue` |
+| `g_8c522dec` | `playerSettingsSlideTime` |
+| `g_8c522df0` | `playerSettingsSlideX` |
+| `g_8c522df4` | `playerSettingsPlayerNum` |
+| `g_8c522df8` | `playerSettingsJumpPackValue` |
+| `g_8c522dfc` | `playerSettingsModelIndex` |
+| `g_8c522e00` | `controlsGroupNum` |
+| `g_8c522e04` | `controlsItemCount` |
+| `g_8c522e08` | `controlsCursor` |
+| `g_8c522e0c` | `controlsTopItem` |
+| `g_8c522e10` | `controlsScrollOffset` |
+| `g_8c522e14` | `controlsWaitingForKey` |
+| `g_8c522e18` | `controlsPresetNum` |
+| `g_8c522e1c` | `controlsChanged` |
+| `g_8c522e20` | `controlsSlideTime` |
+| `g_8c522e24` | `controlsSlideX` |
+| `g_8c522e28` | `controlsClientNum` |
+| `g_8c522e2c` | `controlsKeyNameBuf` |
+| `g_8c522ea4` | `soundMenuSlideTime` |
+| `g_8c522ea8` | `soundMenuSlideX` |
+| `g_8c522eac` | `setupTeam` |
+| `g_8c522eb0` | `setupRotation` |
+| `g_8c522eb4` | `setupPlayer` |
+| `g_8c5259e8` | `fieldInsertMode` |
+| `g_8c5259f8` | `uiWeaponsLoadedSession` |
+| `g_8c5259fc` | `loadingState` |
+| `g_8c525a88` | `vmuLcdSentMask` |
+| `g_8c525a8c` | `uiLoadCount` |
+| `g_8c525a90` | `uiPlayerMask` |
+| `g_8c525b40` | `uiZone` |
+| `g_8c525b44` | `menuStack` |
+| `g_8c525b6c` | `menuStackDepth` |
+| `g_8c525bdc` | `activeMenu` |
+| `g_8c525be4` | `uiMenuCommand` |
+| `g_8c525c80` | `uiKeyDown` |
+| `g_8c525cb0` | `uiClipEnabled` |
+| `g_8c525cb4` | `uiClipLeft` |
+| `g_8c525cb8` | `uiClipTop` |
+| `g_8c525cbc` | `uiClipRight` |
+| `g_8c525cc0` | `uiClipBottom` |
+| `g_8c525cd8` | `scenePlayer1` |
+| `g_8c525fd8` | `scenePlayer2` |
+| `g_8c5262d8` | `scenePlayer3` |
+| `g_8c5265d8` | `sceneRefdef` |
+| `g_8c526764` | `titleLetterDelay` |
+| `g_8c526778` | `titleDemoTime` |
+| `g_8c52677c` | `titleCursor` |
+| `g_8c526780` | `titleScroll` |
+| `g_8c526784` | `titleMapLoaded` |
+| `g_8c526788` | `splashTime` |
+| `g_8c52678c` | `titleWeapon1` |
+| `g_8c526790` | `titleWeapon2` |
+| `g_8c526794` | `titleWeapon3` |
+| `g_8c526798` | `titleGestureDone1` |
+| `g_8c52679c` | `titleGestureDone2` |
+| `g_8c5267a0` | `titleGestureDone3` |
+| `g_8c5267a4` | `titleWeaponTurn1` |
+| `g_8c5267a8` | `titleWeaponTurn2` |
+| `g_8c5267ac` | `titleWeaponTurn3` |
+| `g_8c5267b0` | `titleSoundPlayed` |
+| `g_8c5267b8` | `titleBots` |
+| `g_8c5267c4` | `titleDemoNum` |
+| `g_8c5267c8` | `titleVmuScroll` |
+| `g_8c5267cc` | `internetDialInfo` |
+| `g_8c526984` | `internetAccount` |
+| `g_8c526988` | `internetListTop` |
+| `g_8c52698c` | `internetListCursor` |
+| `g_8c526990` | `internetListScroll` |
+| `g_8c526994` | `internetListCount` |
+| `g_8c526998` | `internetListEntries` |
+| `g_8c52699c` | `internetLanMode` |
+| `g_8c5269a0` | `connectCancelled` |
+| `g_8c5269a4` | `connectDoneTime` |
+| `g_8c5269a8` | `connectStage` |
+| `g_8c5269ac` | `connectLastStage` |
+| `g_8c5269b0` | `connectErrorShown` |
+| `g_8c5269b4` | `lobbyData` |
+| `g_8c5269bc` | `lobbyCursor` |
+| `g_8c5269c0` | `lobbyTop` |
+| `g_8c5269c4` | `lobbyNumServers` |
+| `g_8c5269c8` | `lobbyScroll` |
+| `g_8c5269cc` | `lobbyRevealTime` |
+| `g_8c5269d0` | `lobbyScanning` |
+| `g_8c5269d4` | `lobbyNoResponse` |
+| `g_8c5269d8` | `lobbyNextPingTime` |
+| `g_8c5269dc` | `lobbyCurrentPing` |
+| `g_8c5269e0` | `lobbyNumQueried` |
+| `g_8c5269e4` | `lobbyMasterTimeout` |
+| `g_8c5269e8` | `lobbyLinkCheckTime` |
+| `g_8c5269ec` | `confirmAction` |
+| `g_8c5269f0` | `confirmText1` |
+| `g_8c5269f4` | `confirmText2` |
+| `g_8c5269f8` | `confirmFadeTime` |
+| `g_8c526a00` | `confirmArg` |
+| `g_8c526a04` | `serversQuery` |
+| `g_8c526af8` | `serversOnlineCheckTime` |
+| `g_8c526afc` | `keyboardActive` |
+| `g_8c526b00` | `keyboardTarget` |
+| `g_8c526b04` | `keyboardSlideY` |
+| `g_8c526b08` | `keyboardCapsLock` |
+| `g_8c526b0c` | `keyboardShift` |
+| `g_8c526b10` | `keyboardCursor` |
+| `g_8c526b14` | `keyboardCurrentKeys` |
+| `g_8c526b18` | `keyboardSlideTime` |
+| `g_8c526b1c` | `keyboardTitle` |
+| `g_8c526b9c` | `keyboardCallback` |
+| `g_8c526ba0` | `keyboardResult` |
+| `g_8c526bf4` | `circuitNextSoundTime` |
+| `g_8c526c0c` | `gAcSystem` |
+| `g_8c526c8c` | `acg_driverName` |
+| `g_8c526dc0` | `acg_volumeTableEnabled` |
+| `g_8c526ecc` | `acg_delayCounter` |
+| `g_8c526ed0` | `trisigState` |
+| `g_8c527024` | `nexgenIpRouteDefault` |
+| `g_8c527030` | `nexgenIpFragQueue` |
+| `g_8c5270dc` | `nexgenTcpLastPort` |
+| `g_8c5270f0` | `nexgenUdpLastPort` |
+| `g_8c5270f4` | `nexgenTimerInterval` |
+| `g_8c527108` | `nexgenBufPoolAllocArg` |
+| `g_8c5272e0` | `nexgenTimerLast` |
+| `g_8c5272e4` | `nexgenPppIpInput` |
+| `g_8c5272ec` | `nexgenPppoeIfList` |
+| `g_8c5272f0` | `nexgenPppoePppInput` |
+| `g_8c5272fc` | `nexgenDhcpcCurClient` |
+| `g_8c527304` | `dhcpcOptMsgType` |
+| `g_8c527306` | `dhcpcOptMaxMsgSize` |
+| `g_8c527308` | `dhcpcOptServerId` |
+| `g_8c52730c` | `dhcpcOptRequestedAddr` |
+| `g_8c527310` | `dhcpcOptLeaseTime` |
+| `g_8c527314` | `dhcpcOptRenewalTime` |
+| `g_8c527318` | `dhcpcOptRebindTime` |
+| `g_8c52731c` | `dhcpcOptParamList` |
+| `g_8c52733c` | `nexgenADnsMaxTickets` |
+| `g_8c527340` | `nexgenADnsTickets` |
+| `g_8c527344` | `nexgenADnsTicketMask` |
+| `g_8c5292d4` | `nexgenDnsServerAddr` |
+| `g_8c5292dc` | `nexgenDnsTimeoutSec` |
+| `g_8c5292e0` | `nexgenDnsMaxTries` |
+| `g_8c5292ec` | `flashCfgWork` |
+| `g_8c5292f0` | `flashCfgData` |
+| `g_8c5292f4` | `signupStackMem` |
+| `g_8c5292f8` | `signupDnsWork` |
+| `g_8c5295b8` | `signupDnsAnswer` |
+| `g_8c5295c0` | `signupDnsTicket` |
+| `g_8c5295c4` | `signupReplyLeft` |
+| `g_8c5295c8` | `signupServerAddr` |
+| `g_8c5295cc` | `signupDialString` |
+| `g_8c52962c` | `signupError` |
+| `g_8c529630` | `signupChatState` |
+| `g_8c52965c` | `signupModemFd` |
+| `g_8c529660` | `signupPppMem` |
+| `g_8c52983c` | `signupIface` |
+| `g_8c529840` | `signupSerialDev` |
+| `g_8c5298f8` | `signupDevTable` |
+| `g_8c529998` | `signupVjSlots` |
+| `g_8c52b400` | `gAmSystem` |
+
+## Names in the client, server and game code, 2027-01-02
+
+113 address names in the client, the server, the game and cgame have a better name now. The text above keeps the old names, so use these tables to translate. Only names changed, and lines that became longer than 120 characters are split.
+
+Terse proposed most names, and each one was compared with the code or the GPL source. The descriptive names are ours and not original.
+
+Two names from before changed. The real `CL_PacketEvent` is 0x8c04e8b0, which takes packets from the network. The function at 0x8c04e968 takes loopback packets and is now `CL_LoopbackPacketEvent`. The botlib variable 0x8c158984 was `g_gametype`. The game's cvar has that name now, and the botlib one is `botlibGametype`.
+
+Names that start with `cgs`, `cls`, `svs` or `cgWeapons` and `cgItems` are addresses inside a larger struct or array. `svsNumLocalClients` is `svs` + 0x20, which `sv_init.c` calls `startTime`. It receives the number of local players from `CL_MapLoading`.
+
+Still unnamed: `fn_8c0b7198`, a C runtime function that computes `atan2f`.
+
+### From a cvar name
+
+| Address name | Name |
+|---|---|
+| `g_8c228d28` | `cg_debug` |
+| `g_8c228d3c` | `cg_overlay` |
+| `g_8c2d467c` | `cl_showSend` |
+| `g_8c2d4680` | `cl_timeNudge` |
+| `g_8c2d4684` | `cl_showTimeDelta` |
+| `g_8c316948` | `g_gametype` |
+| `g_8c31696c` | `g_friendlyFire` |
+| `g_8c316970` | `g_password` |
+| `g_8c316978` | `g_speed` |
+| `g_8c31697c` | `g_knockback` |
+| `g_8c316980` | `g_quadfactor` |
+| `g_8c316984` | `g_forcerespawn` |
+| `g_8c316988` | `g_inactivity` |
+| `g_8c31698c` | `g_debugMove` |
+| `g_8c316990` | `g_debugAlloc` |
+| `g_8c316994` | `g_debugDamage` |
+| `g_8c3169a4` | `g_warmup` |
+| `g_8c3169ac` | `g_allowVote` |
+| `g_8c3169b4` | `g_spScores1` |
+| `g_8c3169b8` | `g_spScores2` |
+| `g_8c3169bc` | `g_spScores3` |
+| `g_8c3169c0` | `g_spScores4` |
+| `g_8c3169c4` | `g_spScores5` |
+| `g_8c3169c8` | `g_spAwards` |
+
+### From the GPL source
+
+| Address name | Name |
+|---|---|
+| `fn_8c038ae4` | `CG_CenterPrint` |
+| `fn_8c039924` | `CG_DrawIntermission` |
+| `fn_8c040c68` | `CG_StartMusic` |
+| `fn_8c0460cc` | `CG_DrawScoreboard` |
+| `fn_8c046300` | `CG_DrawTourneyScoreboard` |
+| `fn_8c0466e4` | `CG_ScoresUp_f` |
+| `fn_8c04b770` | `CL_GetCurrentSnapshotNumber` |
+| `fn_8c04b8fc` | `CL_SetUserCmdValue` |
+| `fn_8c04d4a8` | `CL_FlushMemory` |
+| `fn_8c04d53a` | `CL_StartHunkUsers` |
+| `fn_8c04d660` | `CL_DemoCompleted` |
+| `fn_8c04d8f6` | `CL_ClearState` |
+| `fn_8c04daa8` | `CL_ForwardCommandToServer` |
+| `fn_8c04e8b0` | `CL_PacketEvent` |
+| `fn_8c04eacc` | `CL_MapLoading` |
+| `fn_8c04ee20` | `CL_Frame` |
+| `fn_8c04eec0` | `CL_Init` |
+| `g_8c226ce8` | `cg_weapons` |
+| `g_8c227528` | `cg_items` |
+| `g_8c228d2c` | `cg_debugEvents` |
+| `g_8c228d30` | `cg_errorDecay` |
+| `g_8c228d34` | `cg_nopredict` |
+| `g_8c228d38` | `cg_showmiss` |
+| `g_8c228d40` | `cg_synchronousClients` |
+| `g_8c228d44` | `cg_blood` |
+| `g_8c228d48` | `cg_predictItems` |
+| `g_8c228d4c` | `cg_shadows` |
+| `g_8c228d50` | `cg_addMarks` |
+| `g_8c228d54` | `cg_brassTime` |
+| `g_8c228d58` | `cg_simpleItems` |
+| `g_8c228d5c` | `cg_footsteps` |
+| `g_8c228d60` | `cg_tracerChance` |
+| `g_8c2d4688` | `cl_timedemo` |
+| `g_8c2d4690` | `cl_pinglist` |
+| `g_8c31694c` | `g_cheats` |
+| `g_8c316960` | `g_fraglimit` |
+| `g_8c316964` | `g_timelimit` |
+| `g_8c316968` | `g_capturelimit` |
+| `g_8c316998` | `g_weaponRespawn` |
+| `g_8c31699c` | `g_synchronousClients` |
+| `g_8c3169a8` | `g_blood` |
+
+### Descriptive names
+
+| Address name | Name |
+|---|---|
+| `fn_8c0336b4` | `Export_BotLibInitMemory` |
+| `fn_8c0336ba` | `Export_BotLibClearMemory` |
+| `fn_8c038a04` | `CG_DrawVmuImage` |
+| `fn_8c0392c8` | `CG_DrawPlayerIconAndName` |
+| `fn_8c039baa` | `CG_DrawStatusMessages` |
+| `fn_8c03ac8c` | `CG_DrawStatusBar2Player` |
+| `fn_8c03b234` | `CG_DrawStatusBar4Player` |
+| `fn_8c03fc14` | `CG_LoadWorldMap` |
+| `fn_8c040e78` | `CG_PrimeLocalClient` |
+| `fn_8c043764` | `CG_RumbleClient` |
+| `fn_8c044f0c` | `CG_CollectTeamScores` |
+| `fn_8c044f6a` | `CG_DrawPingBar` |
+| `fn_8c04504c` | `CG_DrawScoreboard1Player` |
+| `fn_8c0457a8` | `CG_DrawScoreboard2Player` |
+| `fn_8c045c46` | `CG_DrawScoreboard4Player` |
+| `fn_8c046634` | `CG_ShowScoreboard` |
+| `fn_8c04b910` | `CL_BindCGameClient` |
+| `fn_8c04d5cc` | `CL_AllocLocalClient` |
+| `fn_8c04d9e2` | `CL_DisconnectAll` |
+| `fn_8c053224` | `DC_StartVibration` |
+| `fn_8c053b86` | `DC_ClearVmuImages` |
+| `fn_8c066bd8` | `SV_GetEntityToken` |
+| `fn_8c06cb44` | `Cbuf_IsEmpty` |
+| `fn_8c07525c` | `Cvar_UserinfoForPlayer` |
+| `g_8c1003c8` | `statusBarHealthVerts` |
+| `g_8c100530` | `rumbleEffects` |
+| `g_8c100cb0` | `keyBindingFuncs` |
+| `g_8c17d7a4` | `cgsGametype` |
+| `g_8c17d914` | `cgsScores1` |
+| `g_8c17d918` | `cgsScores2` |
+| `g_8c180a64` | `cgsRedFlagModel` |
+| `g_8c180a68` | `cgsBlueFlagModel` |
+| `g_8c180a6c` | `cgsArmorModel` |
+| `g_8c180a70` | `cgsArmorIcon` |
+| `g_8c180ac8` | `cgsCrosshairShader` |
+| `g_8c180afc` | `cgsPlasmaBallShader` |
+| `g_8c180b84` | `cgsHudStatShader` |
+| `g_8c180b8c` | `cgsRedFlagShader` |
+| `g_8c180b90` | `cgsBlueFlagShader` |
+| `g_8c226d30` | `cgWeaponsAmmoIcon` |
+| `g_8c22753c` | `cgItemsIcon` |
+| `g_8c228d64` | `cgScoreboard` |
+| `g_8c232bdc` | `cgLastSnapshotStamp` |
+| `g_8c2334ac` | `clsDemoPlayback` |
+| `g_8c2d1370` | `clsLocalClients` |
+| `g_8c3169cc` | `g_warmupStarted` |
+| `g_8c4d30dc` | `svsNumLocalClients` |
+| `g_8c51e4fc` | `svEntityParsePoint` |
+
+## Names in the renderer, botlib and qcommon code, 2027-01-02
+
+The last 28 address names that could be named in botlib and qcommon have a better name now. Functions of other files that this code uses are included. The renderer had no name left to give. The text above keeps the old names, so use these tables to translate. Only names changed.
+
+Terse proposed most names, and each one was compared with the code or the GPL source. The descriptive names are ours and not original.
+
+No code uses `time_game`, `time_frontend` and `time_backend`. Their names come from their place: id's source has the same three ints between `cl_paused` and `com_frameTime`.
+
+Still unnamed: five variables that no code uses (`g_8c3e8f8c`, `g_8c3eefe8`, `g_8c3eefec`, `g_8c4a82e8`, `g_8c4a8338`) and five C runtime functions. These compute acos (`fn_8c0b7148`), atan2 (`fn_8c0b7198`), floor (`fn_8c0b72a0`), pow (`fn_8c0b74b4`) and tan (`fn_8c0b7930`), but their names in the library are unknown.
+
+### From a string in the function
+
+| Address name | Name |
+|---|---|
+| `g_8c159044` | `botzone` |
+| `g_8c159048` | `botroute` |
+
+### From the GPL source
+
+| Address name | Name |
+|---|---|
+| `fn_8c02459c` | `AAS_AlternativeRouteGoals` |
+| `g_8c15800c` | `portalmaxtraveltimes` |
+| `g_8c3e9e30` | `time_game` |
+| `g_8c3e9e34` | `time_frontend` |
+| `g_8c3e9e38` | `time_backend` |
+
+### Descriptive names
+
+| Address name | Name |
+|---|---|
+| `fn_8c033524` | `Export_BotLibDefine` |
+| `fn_8c03396c` | `BotLib_InitMemory` |
+| `fn_8c033988` | `BotLib_ClearMemory` |
+| `fn_8c033994` | `BotLib_GetRouteMemory` |
+| `fn_8c0339dc` | `BotLib_FreeRouteMemory` |
+| `fn_8c05497c` | `DC_OpenMemFile` |
+| `fn_8c0549c0` | `DC_IsGDFile` |
+| `fn_8c0549da` | `DC_GDFileSize` |
+| `fn_8c054db8` | `DC_fopen` |
+| `fn_8c054e70` | `DC_fclose` |
+| `fn_8c054e82` | `DC_fflush` |
+| `fn_8c054e86` | `DC_fprintf` |
+| `fn_8c054ed6` | `DC_fread` |
+| `fn_8c054f06` | `DC_fseek` |
+| `fn_8c054f18` | `DC_ftell` |
+| `fn_8c054f26` | `DC_fwrite` |
+| `fn_8c055780` | `DC_PollPeripherals` |
+| `fn_8c06c1f0` | `Com_sprintfLen` |
+| `fn_8c06c78a` | `Zone_PrintStats` |
+| `fn_8c0711d8` | `CM_InitWindingZone` |
+| `fn_8c07444e` | `Z_FreeBlock` |
+
+## Names in the SDK libraries and the rest of the DC code, 2027-01-02
+
+398 address names in Kamui2, Shinobi, the C runtime, `src/dc`, `src/misc` and `src/intro` have a better name now. The text above keeps the old names, so use these tables to translate. Names changed, and the comments that called a name unknown.
+
+The first table has the original names. They come from the symbol tables of the GNU libraries of the Katana R11b SDK (`Libraries/Mwerks/*.elf.lib`). A library function has the same bytes as the disc, with the relocated words masked, and matches at only one place. This proves its own name and the names of what it refers to. Three cases need more than that:
+
+* The four stubs at 0xbb5ec to 0xbb5f8 have the same bytes as two groups of the library. They have the names of the `km2api` object, because its next function, `kmQueryFinishLastTextureDMA`, follows them on the disc.
+* `_stf` and `_calcfpow` have the same bytes as `_stx` and `_calcxpow`. The disc uses the float ones, because `_fmtin` calls `_stf`.
+* `kmyQueryFinishDMA` was also declared as `fn_8c0da8f8` in one file.
+
+In the second table, the declaration in `mathf.h` or `km2vtxapi.h` agrees with the arguments and the use. All the math wrappers have the same bytes, so the kernel that each one calls decides.
+
+The descriptive names are ours and not original, also those with a `kmy`, `kmdk` or `pd` prefix. The library has no names for static functions and variables. Terse proposed most of them.
+
+`libRand` is `rand` of the C runtime. The game has its own `rand` at 0x8c06ad24. `randSeed` is the seed of that one; `q_math.c` calls it `next`.
+
+The libraries also correct 12 Audio64 names of the section "Names in the UI, sound and network code", and that table has the new ones: `acCmdQueueShutdown` is now `acCmdShutdown`, `acDspClearProgram` is now `acG2ClearDspRegisters`, `acG2WaitFifo` is now `acG2FifoCheck`, `acIsAicaAddress` is now `acSystemIsSoundMemory`, `acSystemIsDriverInstalled` is now `acSystemGetSystemFlag`, `acg` is now `gAcSystem`, `acg_cmdQueueCallback` is now `gAcCmdArmCallbackHandler`, `acg_installed` is now `gAcSystemFlag`, `acg_sendCommand` is now `gAcCmdQueueHandler`, `amg` is now `gAmSystem`, `amg_callback` is now `gAmCallbackHandler`, `amg_sampleCountOverflow` is now `gInternalError`.
+
+Still unnamed: the variables that no code uses or reads, `fn_8c056274` (empty), `fn_8c08b006` and `fn_8c09f4f4` (only declared), `g_8c526c08` (used by `longjmp`) and `g_8c527fb0` (copied by a Kamui2 callback).
+
+### From the SDK libraries
+
+| Address name | Name |
+|---|---|
+| `fn_8c0b72a0` | `floorf` |
+| `fn_8c0b74b4` | `powf` |
+| `fn_8c0c5374` | `_fmtin` |
+| `fn_8c0c61f4` | `_fmtout` |
+| `fn_8c0c6bc0` | `_in_acoss` |
+| `fn_8c0c6bdc` | `_in_atan2s` |
+| `fn_8c0c6c34` | `_in_ceils` |
+| `fn_8c0c6c94` | `_in_floors` |
+| `fn_8c0c6dfc` | `_in_pows` |
+| `fn_8c0c707c` | `_in_tans` |
+| `fn_8c0c7298` | `log10f` |
+| `fn_8c0c76f0` | `strtol` |
+| `fn_8c0c79b4` | `kmyAdjustDisplayCenter` |
+| `fn_8c0c7e28` | `kmyBlankScreen` |
+| `fn_8c0c7e80` | `kmyConnectInterrupt` |
+| `fn_8c0c80ca` | `kmyGenerateRegionArray` |
+| `fn_8c0c83f4` | `kmyCreateRegionArray` |
+| `fn_8c0c85a4` | `kmyEnableHolizontalScaler` |
+| `fn_8c0c8628` | `kmiInitFBControl` |
+| `fn_8c0c863e` | `kmyGetFrameBufferHandle` |
+| `fn_8c0c86ca` | `kmyGetFrameBufferAddress` |
+| `fn_8c0c870a` | `kmyReleaseFrameBufferHandle` |
+| `fn_8c0c875a` | `kmySetDisplayFrameBuffer` |
+| `fn_8c0c87f2` | `kmyGetFrameBufferSize` |
+| `fn_8c0c8860` | `kmyFreeArea` |
+| `fn_8c0c89d8` | `kmyFreeSmallVQArea` |
+| `fn_8c0c8b1c` | `kmyGarbageCollection` |
+| `fn_8c0c8ebc` | `kmyGetDefaultFilterMode` |
+| `fn_8c0c912c` | `kmyGetPassInfo` |
+| `fn_8c0c918c` | `kmyInitAllocator` |
+| `fn_8c0c9328` | `kmyInitDMADevice` |
+| `fn_8c0c9400` | `kmyiDefaultCallback` |
+| `fn_8c0c9404` | `kmyiUnloadCallback` |
+| `fn_8c0c9428` | `kmyiInitializeCallback` |
+| `fn_8c0c9458` | `kmyInitializeCallback` |
+| `fn_8c0c9642` | `kmyiUnloadInterrupt` |
+| `fn_8c0c9670` | `kmyiInitializeInterrupt` |
+| `fn_8c0c96ee` | `kmyInitializeInterrupt` |
+| `fn_8c0c9844` | `kmyInitializeJAMMA15KHz` |
+| `fn_8c0c9a5c` | `kmyInitializeJAMMA31KHz` |
+| `fn_8c0c9b74` | `kmyInitializeNTSC` |
+| `fn_8c0c9d6c` | `kmyInitializePAL` |
+| `fn_8c0ca014` | `kmyRegisterPALEXTCallback` |
+| `fn_8c0ca068` | `kmyiGetPALExtRatio` |
+| `fn_8c0ca094` | `kmyInitializeVGA` |
+| `fn_8c0ca19c` | `kmyRegisterCallback` |
+| `fn_8c0ca1c4` | `kmyRequestCallback` |
+| `fn_8c0ca260` | `kmySetBorderColor` |
+| `fn_8c0ca34c` | `kmySetStripBuffer` |
+| `fn_8c0ca394` | `kmySetVirticalFilterMode` |
+| `fn_8c0ca518` | `_kmyiDefaultPALEXTCallbackFunc` |
+| `fn_8c0ca51e` | `kmiInitializeDisplayModule` |
+| `fn_8c0cae14` | `kmyiSetScreenSize` |
+| `fn_8c0cae60` | `kmySetDisplayBpp` |
+| `fn_8c0caec4` | `kmyInitializeFogTable` |
+| `fn_8c0caefc` | `kmyInitializeFog` |
+| `fn_8c0caf12` | `kmyWriteFogTable` |
+| `fn_8c0caf52` | `kmyUpdateFogParameter` |
+| `fn_8c0cafb2` | `kmyWriteFogDMA` |
+| `fn_8c0cb018` | `kmyiUnloadPVR2Hardware` |
+| `fn_8c0cb02a` | `kmyiInitializePVR2Hardware` |
+| `fn_8c0cb03c` | `kmyInitializeDriver` |
+| `fn_8c0cb076` | `kmyUnloadDevice` |
+| `fn_8c0cb154` | `kmyInitializeHardware` |
+| `fn_8c0cb33e` | `kmyGetDeviceType` |
+| `fn_8c0cb344` | `kmyGetPVRCoreType` |
+| `fn_8c0cb34a` | `kmyGetPVRCoreRevision` |
+| `fn_8c0cb45a` | `kmyInitializeTA` |
+| `fn_8c0cb474` | `kmyiInitializeNativeBuffer` |
+| `fn_8c0cb4dc` | `kmyRegisterNativeBuffer` |
+| `fn_8c0cb578` | `kmyDeleteNativeBuffer` |
+| `fn_8c0cb5ec` | `kmDiscardVertexBuffer` |
+| `fn_8c0cb5f0` | `kmStopDisplayFrameBuffer` |
+| `fn_8c0cb5f4` | `kmChangeLatencyModel` |
+| `fn_8c0cb5f8` | `kmQueryFinishFlushVertexBuffer` |
+| `fn_8c0cb5fc` | `kmQueryFinishLastTextureDMA` |
+| `fn_8c0cb6d8` | `kmiFLWCTRLOBJOverflowCallback` |
+| `fn_8c0cb724` | `kmiFLWCTRLITPOverflowCallback` |
+| `fn_8c0cb770` | `kmiQueryFinishAllPacket` |
+| `fn_8c0cb7d8` | `kmiFLWCTRLInitFLWControl` |
+| `fn_8c0cb922` | `kmiFLWCTRLFindVacantQueue` |
+| `fn_8c0cb9ac` | `kmiFLWCTRLFindTopQueue` |
+| `fn_8c0cb9d8` | `kmiFLWCTRLFindTailQueue` |
+| `fn_8c0cba04` | `kmiFLWCTRLGetVBufLockStatus` |
+| `fn_8c0cba32` | `kmiFLWCTRLGetNBufLockStatus` |
+| `fn_8c0cba60` | `kmiFLWCTRLGetFBLockStatus` |
+| `fn_8c0cba8e` | `kmiFLWCTRLLockVBuf` |
+| `fn_8c0cbaa6` | `kmiFLWCTRLLockFB` |
+| `fn_8c0cbaf4` | `kmiFLWCTRLLockNBuf` |
+| `fn_8c0cbb22` | `kmiFLWCTRLUnLockVBuf` |
+| `fn_8c0cbb50` | `kmiFLWCTRLUnLockNBuf` |
+| `fn_8c0cbb7e` | `kmiFLWCTRLUnLockFB` |
+| `fn_8c0cbbac` | `kmiFLWCTRLFindFreeNBuf` |
+| `fn_8c0cbc48` | `kmiFLWCTRLCheckTimeOut` |
+| `fn_8c0cbcae` | `kmiFLWCTRLVsyncCallBackFunc` |
+| `fn_8c0cbd70` | `kmiFLWCTRLEORCallBackFunc` |
+| `fn_8c0cbe5c` | `kmiFLWCTRLEOVCallBackFunc` |
+| `fn_8c0cbef2` | `kmiFLWCTRLGetRenderPacket` |
+| `fn_8c0cc0e2` | `kmiFLWCTRLStartPass` |
+| `fn_8c0cc152` | `kmiFLWCTRLCheckVBufOverflow` |
+| `fn_8c0cc222` | `kmiFLWCTRLEoDMACallBackFunc` |
+| `fn_8c0cc24c` | `kmiFLWCTRLFinalizePass` |
+| `fn_8c0cc538` | `kmiFLWCTRLCheckFreeNBuf` |
+| `fn_8c0cc558` | `kmiFLWCTRLLaunchPacket` |
+| `fn_8c0cc7d0` | `kmiFLWCTRLCheckFinishPacket` |
+| `fn_8c0cc89a` | `kmiFLWCTRLStartDMAEntry` |
+| `fn_8c0cca90` | `kmiFLWCTRLStartRenderEntry` |
+| `fn_8c0ccda4` | `kmiFLWCTRLStartDisplayEntry` |
+| `fn_8c0cce10` | `kmiGuaranteeFFModeProcessOver` |
+| `fn_8c0ccf6c` | `kmiFLWCTRLRotateReadyQueue` |
+| `fn_8c0cd030` | `kmiSetNativeBufferInfo` |
+| `fn_8c0cd326` | `kmiSetVertexBufferBase` |
+| `fn_8c0cd844` | `kmiSetDisplayClipSize` |
+| `fn_8c0cd882` | `kmiCalculateWorkSize` |
+| `fn_8c0cd930` | `kmiAllocateFB` |
+| `fn_8c0cda0e` | `kmiInitVertexBufferDesc` |
+| `fn_8c0cda5a` | `kmiSetFBSurfaceDesc` |
+| `fn_8c0cdb1c` | `kmiCheckSysConfigSetting` |
+| `fn_8c0cdb54` | `kmtex_Align` |
+| `fn_8c0cdb64` | `kmtex_CheckTextureFormat` |
+| `fn_8c0cde4a` | `kmtex_GetTextureLevel` |
+| `fn_8c0cded8` | `kmtex_ConfirmSmallVQ` |
+| `fn_8c0d8ea4` | `_app_coss` |
+| `fn_8c0d9374` | `_in_log10s` |
+| `fn_8c0d9508` | `_in_logs` |
+| `fn_8c0d9634` | `_stf` |
+| `fn_8c0d96c0` | `_strchek` |
+| `fn_8c0d96e8` | `_xtostr` |
+| `fn_8c0d9e50` | `kmiWriteRegister` |
+| `fn_8c0d9e5a` | `kmiReadRegister` |
+| `fn_8c0d9f28` | `kmiCallbackEndOf` |
+| `fn_8c0da164` | `kmiCallbackError` |
+| `fn_8c0da238` | `kmyContinueTA` |
+| `fn_8c0da2f4` | `kmyDisablePassInfoPreSort` |
+| `fn_8c0da304` | `kmyDisablePassInfoZClear` |
+| `fn_8c0da314` | `kmyEnablePassInfoPreSort` |
+| `fn_8c0da324` | `kmyEnablePassInfoZClear` |
+| `fn_8c0da368` | `kmySetSkipCount` |
+| `fn_8c0da3c0` | `kmyGetBGPlaneBase` |
+| `fn_8c0da538` | `kmyGetDisplayParametersInfo` |
+| `fn_8c0da69c` | `kmyGetInterruptLevel` |
+| `fn_8c0da6a8` | `kmyGetLastTextureDMAID` |
+| `fn_8c0da700` | `kmyInitializeBGPlane` |
+| `fn_8c0da7a8` | `kmyIsEnabledASyncCopy` |
+| `fn_8c0da8c0` | `kmyiInitializeDriverObject` |
+| `fn_8c0da8f8` | `kmyQueryFinishDMA` |
+| `fn_8c0da9dc` | `kmyRegisterBGPlane` |
+| `fn_8c0dadcc` | `kmiLaunchQ` |
+| `fn_8c0daf00` | `kmiStartupDMA` |
+| `fn_8c0db00e` | `kmyRequestDMA` |
+| `fn_8c0db090` | `kmyIsDisplayOddField` |
+| `fn_8c0db0a6` | `kmySetHSyncInterruptLine` |
+| `fn_8c0db132` | `kmSetHSyncLine` |
+| `fn_8c0db1e8` | `kmGetCurrentScanline` |
+| `fn_8c0db2d8` | `kmySetDMACallback` |
+| `fn_8c0db308` | `kmySetDMAValue` |
+| `fn_8c0db30c` | `kmyGetDMAValue` |
+| `fn_8c0db370` | `kmiSetFogDMA` |
+| `fn_8c0db3a4` | `kmySetPassInfo` |
+| `fn_8c0db40c` | `kmySetRegionArrayCallback` |
+| `fn_8c0db448` | `kmySetTADMA` |
+| `fn_8c0db474` | `kmySetTextureDMA` |
+| `fn_8c0db49c` | `kmySetupTA` |
+| `fn_8c0db538` | `kmyStartRender` |
+| `fn_8c0db60c` | `kmyStartRenderTexture` |
+| `fn_8c0db710` | `kmyUseAnotherList` |
+| `fn_8c0db7b4` | `kmySetPaletteMode` |
+| `fn_8c0db7cc` | `kmyUpdatePalette` |
+| `fn_8c0db8e0` | `kmyCopyPaletteData` |
+| `fn_8c0db940` | `kmyWritePaletteDMA` |
+| `fn_8c0db954` | `kmytex_ABSalloc` |
+| `fn_8c0dbb78` | `kmytex_TXalloc` |
+| `fn_8c0dbc8a` | `kmytex_TXalloc2` |
+| `fn_8c0dbe12` | `kmytex_FBAllocEntry` |
+| `fn_8c0dbe4c` | `kmytex_FBFreeEntry` |
+| `fn_8c0dbe7a` | `kmytex_FBEnQueueTop` |
+| `fn_8c0dbe9e` | `kmytex_FBEnQueueEntry` |
+| `fn_8c0dbeba` | `kmytex_FBDeQueueEntry` |
+| `fn_8c0dbef8` | `kmytex_GetSmallVQprofile` |
+| `fn_8c0dbfb4` | `kmytex_VQFreeEntry` |
+| `fn_8c0dc018` | `kmytex_GetfreememEx` |
+| `fn_8c0dc058` | `kmiSetupRender` |
+| `fn_8c0dc19c` | `kmResetRenderer` |
+| `fn_8c0dc228` | `kmiVRightArray` |
+| `fn_8c0de9a8` | `_calcfpow` |
+| `fn_8c0deb68` | `_calcint` |
+| `fn_8c0dec14` | `_its` |
+| `fn_8c0ded44` | `_xti` |
+| `fn_8c0df088` | `kmyAllocateAreaWithAddress` |
+| `fn_8c0df0a8` | `kmyConvertAddress64to32` |
+| `fn_8c0df0d4` | `kmySetAlphaThreshold` |
+| `fn_8c0df1b4` | `kmySetPunchThroughThreshold` |
+| `fn_8c0df1d4` | `kmySetStrideWidth` |
+| `fn_8c0e0fa0` | `_allzero` |
+| `fn_8c0e0fc0` | `_calcnpw` |
+| `fn_8c0e1254` | `_log10` |
+| `fn_8c0e15d0` | `_mult64` |
+| `fn_8c0e1640` | `_packf` |
+| `fn_8c0e16ac` | `_pow5` |
+| `fn_8c0e16d0` | `_power` |
+| `fn_8c0e187c` | `_setsbit` |
+| `fn_8c0e1978` | `_umemcmp` |
+| `fn_8c0e2afc` | `_duchek` |
+| `fn_8c0e2b40` | `_mult` |
+| `fn_8c0e2c28` | `_pow10` |
+| `fn_8c0e2cc0` | `_rnd` |
+| `fn_8c0e333c` | `_mvsto2b` |
+| `fn_8c11d59c` | `pdTmrAlarm` |
+| `fn_8c11e0e8` | `pdMouseInit` |
+| `fn_8c11e12c` | `pdMouseExit` |
+| `fn_8c11e164` | `pdMouseGetButton` |
+| `fn_8c11e198` | `pdMouseGetAxis` |
+| `fn_8c11e1ae` | `pdMouseGetInfo` |
+| `fn_8c11e1cc` | `pdMouseEnableAllCaps` |
+| `fn_8c126692` | `pdVibSetStopTime` |
+| `fn_8c126842` | `pdVibGetInfo` |
+| `fn_8c126890` | `pdVibSetUnitInfo` |
+| `fn_8c126972` | `pdVibGetUnitInfoCallback` |
+| `fn_8c1269a6` | `pdVibEnumUnitCallback` |
+| `fn_8c126a14` | `pdVibEnumerateUnit` |
+| `fn_8c126a80` | `pdVibGetDirection` |
+| `fn_8c127124` | `pdPntInit` |
+| `fn_8c1271aa` | `pdPntExit` |
+| `fn_8c127230` | `pdPntGetButton` |
+| `fn_8c1272a0` | `pdPntGetAxis` |
+| `fn_8c1272d4` | `pdPntGetInfo` |
+| `fn_8c1272f8` | `pdPntEntryServerFunc` |
+| `fn_8c127304` | `pdPntEntryIntFunc` |
+| `fn_8c127410` | `pdPntExecServer` |
+| `fn_8c134998` | `syIntAdrChk_init` |
+| `fn_8c134a64` | `syIntAdrChk_putchar` |
+| `fn_8c134b16` | `syIntAdrChk_getchar` |
+| `fn_8c134b50` | `syIntAdrChk_finish` |
+| `fn_8c134ba6` | `syIntAdrChk_prints` |
+| `fn_8c134bdc` | `syIntAdrChk_printh` |
+| `g_8c10f960` | `kmiFlowCTRLObject` |
+| `g_8c527368` | `kmyCallbackExtension` |
+| `g_8c5273f0` | `kmyInterruptExtension` |
+| `g_8c527644` | `kmiExtension` |
+| `g_8c527fb8` | `kmiFlowCTRLExtension` |
+| `g_8c52aa98` | `kmyDisplayDevice` |
+| `g_8c52aab0` | `kmyDisplayExtension` |
+| `g_8c52ab78` | `kmyFBAttrib` |
+| `g_8c52ac48` | `kmyDarknessObject` |
+| `g_8c52ac60` | `kmyDarknessExtension` |
+| `g_8c52ac6c` | `kmyPVR2Device` |
+| `g_8c52ac84` | `kmyPVR2Extension` |
+| `g_8c52aca0` | `kmyBGPlaneExtension` |
+| `g_8c52ad68` | `kmyTAExtension` |
+| `g_8c52b120` | `kmyTADevice` |
+| `g_8c52b150` | `kmyFogExtension` |
+| `g_8c52b360` | `kmiMiscParam` |
+| `g_8c52d0e8` | `kmyPaletteExtension` |
+| `g_8c549460` | `kmyDMAGlobal` |
+
+### From the SDK headers
+
+| Address name | Name |
+|---|---|
+| `fn_8c0b7148` | `acosf` |
+| `fn_8c0b7198` | `atan2f` |
+| `fn_8c0b7930` | `tanf` |
+| `fn_8c0b8ac8` | `kmEndStrip` |
+| `fn_8c0c72e8` | `strtod` |
+
+### Descriptive names
+
+| Address name | Name |
+|---|---|
+| `fn_8c052b00` | `IMF_FlashMount` |
+| `fn_8c052b52` | `IMF_FlashWrite` |
+| `fn_8c052bf6` | `IMF_FlashRead` |
+| `fn_8c052c90` | `IMF_FlashInit` |
+| `fn_8c052cf2` | `IMF_FlashShutdown` |
+| `fn_8c052d20` | `IMF_FlashGetDial` |
+| `fn_8c052ddc` | `IMF_FlashSetDial` |
+| `fn_8c052eb4` | `IMF_FlashFlush` |
+| `fn_8c053322` | `DC_VmuCompleteCallback` |
+| `fn_8c053432` | `DC_VmuProgressCallback` |
+| `fn_8c053470` | `DC_VmuInitCallback` |
+| `fn_8c054600` | `DC_GDErrorCallback` |
+| `fn_8c0547cc` | `DC_GDLookupFile` |
+| `fn_8c055278` | `DC_PadEvents` |
+| `fn_8c0554ca` | `DC_KeyboardEvents` |
+| `fn_8c05565c` | `DC_MouseEvents` |
+| `fn_8c057964` | `DC_RelocateStack` |
+| `fn_8c0b7c24` | `kmyIntHandler30` |
+| `fn_8c0b7c32` | `kmyIntHandler26` |
+| `fn_8c0b7c40` | `kmyDefaultCallback8` |
+| `fn_8c0b7c44` | `kmyDefaultCallback11` |
+| `fn_8c0b7c4a` | `kmyStoredValueCallback` |
+| `fn_8c0b88fe` | `kmyCopySmallVQFromTexture` |
+| `fn_8c0b8a2e` | `kmyCopySmallVQToTexture` |
+| `fn_8c0c5808` | `Scanf_ReadInteger` |
+| `fn_8c0c5c44` | `Scanf_ReadFloat` |
+| `fn_8c0c60c0` | `Scanf_ReadSet` |
+| `fn_8c0c6190` | `Scanf_GetChar` |
+| `fn_8c0c61d2` | `Scanf_UngetChar` |
+| `fn_8c0c6934` | `Printf_FormatInteger` |
+| `fn_8c0c6b3e` | `Printf_Write` |
+| `fn_8c0c6b96` | `Printf_Terminate` |
+| `fn_8c0c6ba6` | `Printf_StreamError` |
+| `fn_8c0c7c70` | `kmyAllocateSmallVQSlot` |
+| `fn_8c0c7dba` | `kmyGetFreeVQPage` |
+| `fn_8c0c7df4` | `kmyLinkVQPage` |
+| `fn_8c0c80a0` | `kmyWriteDummyRegion` |
+| `fn_8c0c8884` | `kmyFindUsedBlock` |
+| `fn_8c0c88bc` | `kmyReleaseBlock` |
+| `fn_8c0c8a04` | `kmyFreeSmallVQSlot` |
+| `fn_8c0c8ad2` | `kmyUnlinkVQPage` |
+| `fn_8c0c8b96` | `kmyMoveTextureData` |
+| `fn_8c0c8c48` | `kmySortBlockList` |
+| `fn_8c0c8cfc` | `kmyFindPageByOffset` |
+| `fn_8c0c8d1c` | `kmyCompactBank` |
+| `fn_8c0c92cc` | `kmyResetTextureLists` |
+| `fn_8c0c9490` | `kmyInterruptHandler` |
+| `fn_8c0c9570` | `kmyInterruptHandlerEx` |
+| `fn_8c0c963e` | `kmyDefaultIntHandler` |
+| `fn_8c0c9702` | `kmyInstallIntVector` |
+| `fn_8c0c97c0` | `kmyRemoveIntVector` |
+| `fn_8c0ca534` | `kmyWriteFrameRegs` |
+| `fn_8c0ca590` | `kmyPackFrameRegs` |
+| `fn_8c0ca734` | `kmySetupFrameFormat` |
+| `fn_8c0cabec` | `kmySetSyncRegs` |
+| `fn_8c0cb09a` | `kmyWaitScanlineZero` |
+| `fn_8c0cb3ac` | `kmyCheckPoolHandle` |
+| `fn_8c0cb3b6` | `kmyTileIndexToXYColumns` |
+| `fn_8c0cb3d0` | `kmyTileIndexToXYRows` |
+| `fn_8c0cb3ea` | `kmyResetRenderPool` |
+| `fn_8c0cb420` | `kmyInitRenderPool` |
+| `fn_8c0cca44` | `kmyTileIndexToXYInRect` |
+| `fn_8c0cdf2a` | `kmyCalcTextureSize` |
+| `fn_8c0cdf6e` | `kmyCalcDirectTextureSize` |
+| `fn_8c0cdfc0` | `kmyCalcVQTextureSize` |
+| `fn_8c0ce046` | `kmyCalcPaletteTextureSize` |
+| `fn_8c0ce0b2` | `kmyCalcSmallVQTextureSize` |
+| `fn_8c0d9de6` | `Printf_RoundDigits` |
+| `fn_8c0da828` | `kmdkWalkList` |
+| `fn_8c0da83a` | `kmdkUpdateList` |
+| `fn_8c0da85c` | `kmdkIsNodeListed` |
+| `fn_8c0da87e` | `kmdkAddNode` |
+| `fn_8c0dace0` | `kmyIsRenderPacket` |
+| `fn_8c0e129e` | `Printf_Frexp` |
+| `fn_8c0e141c` | `Printf_Modf` |
+| `fn_8c0e1ab4` | `libRand` |
+| `g_8c1010c0` | `maplePorts` |
+| `g_8c1010d0` | `padKeyMap` |
+| `g_8c101150` | `mouseKeyMap` |
+| `g_8c101168` | `kbdModifierMap` |
+| `g_8c101190` | `kbdKeyMap` |
+| `g_8c102154` | `randSeed` |
+| `g_8c14e394` | `pdMouseVersion` |
+| `g_8c14e9dc` | `pdVibVersion` |
+| `g_8c14ea94` | `pdPntVersion` |
+| `g_8c14eac0` | `pdPntHandlerId` |
+| `g_8c14eac4` | `pdPntRootDevices` |
+| `g_8c14eac8` | `pdPntDeviceToPort` |
+| `g_8c2e24e8` | `imfSettings` |
+| `g_8c2e24ec` | `imfFlashWork` |
+| `g_8c2e24f0` | `imfAlloc` |
+| `g_8c2e24f4` | `imfFree` |
+| `g_8c2e24f8` | `imfSettingsDirty` |
+| `g_8c2e24fc` | `imfZoneBuffer` |
+| `g_8c2e2500` | `imfZone` |
+| `g_8c2e2510` | `vmuWork` |
+| `g_8c2e2514` | `vmuFileImage` |
+| `g_8c2e2518` | `vmuImages` |
+| `g_8c2e2ba8` | `vmuIcon` |
+| `g_8c2e2bc8` | `fileHandles` |
+| `g_8c2e4c38` | `dirCache` |
+| `g_8c2e5278` | `dirCacheCount` |
+| `g_8c2e527c` | `dirCacheCurrent` |
+| `g_8c3013a4` | `portStates` |
+| `g_8c312d40` | `gdfsWork` |
+| `g_8c313f80` | `gdfsDirBuffer` |
+| `g_8c52734c` | `kmyDMAStatePtr` |
+| `g_8c527350` | `kmyCallbackRegistration` |
+| `g_8c527370` | `kmyCallbackTable` |
+| `g_8c527628` | `kmyIntRegistration` |
+| `g_8c527640` | `kmyIntEvent` |
+| `g_8c527f9c` | `kmySkipEndSceneVBlankWait` |
+| `g_8c527fa4` | `kmyTextureAllocFlag` |
+| `g_8c527fa8` | `kmyCallback11Arg` |
+| `g_8c52aad0` | `kmyDisplayReadCtrl` |
+| `g_8c52ab04` | `kmyDisplayYCoeff` |
+| `g_8c52ab0c` | `kmyDisplayVideoCtrl` |
+| `g_8c52ab20` | `kmyDisplayWidth` |
+| `g_8c52ab24` | `kmyDisplayHeight` |
+| `g_8c52ab68` | `kmyDisplayStripBufferOn` |
+| `g_8c52ab6c` | `kmyDisplayStripBufferLines` |
+| `g_8c52ac5c` | `kmyDeviceRegisterFunc` |
+| `g_8c52ac88` | `kmyDeviceFlags` |
+| `g_8c52ac94` | `kmyIntHandlerMode` |
+| `g_8c52ac98` | `kmyASyncCopyOn` |
+| `g_8c52ac9c` | `kmyTextureCopyHandle` |
+| `g_8c53025c` | `pdMouseState` |
+| `g_8c5302a4` | `pdMouseExtendedOn` |
+| `g_8c539098` | `pdVibPorts` |
+| `g_8c539440` | `pdPntButtons` |
+| `g_8c5394a0` | `pdPntAxes` |
+| `g_8c5394e8` | `pdPntIdents` |
+| `g_8c5394f4` | `pdPntButtonHooks` |
+| `g_8c539534` | `pdPntIdentHooks` |
+| `g_8c539574` | `pdPntNoButtons` |
+| `g_8c53958c` | `pdPntNoAxes` |
+| `g_8c53959e` | `pdPntNoIdent` |
+| `g_8c549440` | `kmyCallbackStackTop` |
+| `g_8c549444` | `kmyCallbackSavedSP` |
+
+## Intro names and file names, 2027-01-02
+
+The 37 address names in `src/intro` have a name now, and the 144 source files with an address name have a new file name. The text above keeps the old names. The tables below translate them.
+
+- The intro names are ours. INTRO.BIN has no string or symbol that gives an original name, so each one describes what the code does.
+- An SDK file has the name of its library member when a symbol table proves the member. Our spelling restores the capitals, because the object names have none.
+- Where no member is proven, and for the small files where the member and the function agree, the file has the name of its function.
+- `imf.c`, `stereo.c` and the offsets in `kmyPalette_cb8e0.c`, `texsubs_cbef8.c` and `texsubs_cc018.c` are ours. Those three are later parts of a member that another file starts.
+- `kmSetEORCallback.c` and `kmSetPALEXTCallback.c` are Kamui2 functions. They stay in `src/sdk/runtime`.
+- `km2api.c` and `kmTextureSubroutine.c` also hold functions of a second member.
+
+| Old name | New name |
+|---|---|
+| `intro_8c0669c0` | `introPlayer` |
+| `intro_8c0669c4` | `introPlayerParams` |
+| `intro_8c0669e8` | `introMovieDone` |
+| `intro_8c0669ec` | `introFadeStart` |
+| `intro_8c0669f0` | `introTicks` |
+| `intro_8c0669f4` | `introMovieIndex` |
+| `intro_8c0669f8` | `introQuit` |
+| `intro_8c0669fc` | `introPadRecvBuffer` |
+| `intro_8c072a1c` | `introPadSendBuffer` |
+| `intro_8c07ea3c` | `introGdfsWork` |
+| `intro_8c07fdd0` | `introGdfsDirBuffer` |
+| `intro_8c082a00` | `introFrameSurface0` |
+| `intro_8c082a20` | `introFrameSurface1` |
+| `intro_8c082a40` | `introVertexBufferDesc` |
+| `intro_8c082b30` | `introFadeStripHead` |
+| `intro_8c082b70` | `introSurfaces` |
+| `intro_8c082b78` | `introVideoConfig` |
+| `intro_8c082d70` | `introTextureWork` |
+| `intro_8c082d74` | `introFrameIds` |
+| `intro_8c082d80` | `introVertexBuffer` |
+| `intro_8c010080` | `Intro_ExitToBoot` |
+| `intro_8c010090` | `Intro_MovieErrorCallback` |
+| `intro_8c0100a0` | `Intro_GDErrorCallback` |
+| `intro_8c0100c4` | `Intro_VBlankHandler` |
+| `intro_8c0100ee` | `Intro_SkipPressed` |
+| `intro_8c0104a8` | `Intro_InitSystem` |
+| `intro_8c0105ec` | `Intro_ShutdownSystem` |
+| `intro_8c01063c` | `Intro_PALExtCallback` |
+| `intro_8c010642` | `Intro_InitVideo` |
+| `intro_8c01075c` | `Intro_ShutdownVideo` |
+| `intro_8c010760` | `Intro_SetVBlankHandler` |
+| `intro_8c01078c` | `Intro_BeginFrame` |
+| `intro_8c010820` | `Intro_EndFrame` |
+| `intro_8c0109f8` | `Intro_WaitRender` |
+| `intro_8c010a22` | `Intro_InitAudio` |
+| `intro_8c010ae4` | `Intro_ShutdownAudio` |
+| `intro_8c010b44` | `Intro_ShowScreen` |
+
+| Old file | New file |
+|---|---|
+| `misc/fn_8c052ef8.c` | `misc/imf.c` |
+| `misc/fn_8c0531d8.c` | `misc/stereo.c` |
+| `sdk/audio64/fn_8c0ce14c.c` | `sdk/audio64/a64chain.c` |
+| `sdk/kamui/fn_8c0b7acc.c` | `sdk/kamui/kmChangeStripCullingMode.c` |
+| `sdk/kamui/fn_8c0b7b1c.c` | `sdk/kamui/kmChangeStripListType.c` |
+| `sdk/kamui/fn_8c0b7bcc.c` | `sdk/kamui/kmChangeStripZWriteDisable.c` |
+| `sdk/kamui/fn_8c0b7c00.c` | `sdk/kamui/kmAdjustDisplayCenter.c` |
+| `sdk/kamui/fn_8c0b7c24.c` | `sdk/kamui/kmInitDevice.c` |
+| `sdk/kamui/fn_8c0b7f3c.c` | `sdk/kamui/kmBeginPass.c` |
+| `sdk/kamui/fn_8c0b8094.c` | `sdk/kamui/kmBeginScene.c` |
+| `sdk/kamui/fn_8c0b8260.c` | `sdk/kamui/kmEndPass.c` |
+| `sdk/kamui/fn_8c0b8420.c` | `sdk/kamui/kmSetWaitVsyncCount.c` |
+| `sdk/kamui/fn_8c0b8448.c` | `sdk/kamui/kmSetBorderColor.c` |
+| `sdk/kamui/fn_8c0b845c.c` | `sdk/kamui/kmSetRegionClipping.c` |
+| `sdk/kamui/fn_8c0b8478.c` | `sdk/kamui/kmRender.c` |
+| `sdk/kamui/fn_8c0b84f0.c` | `sdk/kamui/kmRenderRect.c` |
+| `sdk/kamui/fn_8c0b8568.c` | `sdk/kamui/kmSetSystemConfiguration.c` |
+| `sdk/kamui/fn_8c0b8764.c` | `sdk/kamui/kmCreateTextureSurface.c` |
+| `sdk/kamui/fn_8c0b8838.c` | `sdk/kamui/kmGarbageCollectTexture.c` |
+| `sdk/kamui/fn_8c0b884c.c` | `sdk/kamui/kmGetFreeTextureMem.c` |
+| `sdk/kamui/fn_8c0b8860.c` | `sdk/kamui/kmGetTexture.c` |
+| `sdk/kamui/fn_8c0b899c.c` | `sdk/kamui/kmLoadTexture.c` |
+| `sdk/kamui/fn_8c0b8acc.c` | `sdk/kamui/kmSetVertex.c` |
+| `sdk/kamui/fn_8c0c79b4.c` | `sdk/kamui/kmyAdjustDisplayCenter.c` |
+| `sdk/kamui/fn_8c0c7e28.c` | `sdk/kamui/kmyBlankScreen.c` |
+| `sdk/kamui/fn_8c0c7e80.c` | `sdk/kamui/kmyConnectInterrupt.c` |
+| `sdk/kamui/fn_8c0c80a0.c` | `sdk/kamui/kmyCreateRegionArray.c` |
+| `sdk/kamui/fn_8c0c85a4.c` | `sdk/kamui/kmyEnableHolizontalScaler.c` |
+| `sdk/kamui/fn_8c0c8628.c` | `sdk/kamui/kmyFrameBuffer.c` |
+| `sdk/kamui/fn_8c0c8860.c` | `sdk/kamui/kmyFreeArea.c` |
+| `sdk/kamui/fn_8c0c89d8.c` | `sdk/kamui/kmyFreeSmallVQArea.c` |
+| `sdk/kamui/fn_8c0c8b1c.c` | `sdk/kamui/kmyGarbageCollection.c` |
+| `sdk/kamui/fn_8c0c8ebc.c` | `sdk/kamui/kmyGetDefaultFilterMode.c` |
+| `sdk/kamui/fn_8c0c912c.c` | `sdk/kamui/kmyGetPassInfo.c` |
+| `sdk/kamui/fn_8c0c918c.c` | `sdk/kamui/kmyInitAllocator.c` |
+| `sdk/kamui/fn_8c0c9328.c` | `sdk/kamui/kmyInitDMADevice.c` |
+| `sdk/kamui/fn_8c0c9400.c` | `sdk/kamui/kmyInitializeCallback.c` |
+| `sdk/kamui/fn_8c0c9490.c` | `sdk/kamui/kmyInitializeInterrupt.c` |
+| `sdk/kamui/fn_8c0c9844.c` | `sdk/kamui/kmyInitializeJAMMA15KHz.c` |
+| `sdk/kamui/fn_8c0c9a5c.c` | `sdk/kamui/kmyInitializeJAMMA31KHz.c` |
+| `sdk/kamui/fn_8c0c9b74.c` | `sdk/kamui/kmyInitializeNTSC.c` |
+| `sdk/kamui/fn_8c0c9d6c.c` | `sdk/kamui/kmyInitializePAL.c` |
+| `sdk/kamui/fn_8c0ca094.c` | `sdk/kamui/kmyInitializeVGA.c` |
+| `sdk/kamui/fn_8c0ca19c.c` | `sdk/kamui/kmyRegisterCallback.c` |
+| `sdk/kamui/fn_8c0ca1c4.c` | `sdk/kamui/kmyRequestCallback.c` |
+| `sdk/kamui/fn_8c0ca260.c` | `sdk/kamui/kmySetBorderColor.c` |
+| `sdk/kamui/fn_8c0ca34c.c` | `sdk/kamui/kmySetStripBuffer.c` |
+| `sdk/kamui/fn_8c0ca394.c` | `sdk/kamui/kmySetVirticalFilterMode.c` |
+| `sdk/kamui/fn_8c0ca518.c` | `sdk/kamui/kmyDisp.c` |
+| `sdk/kamui/fn_8c0caec4.c` | `sdk/kamui/kmyFog.c` |
+| `sdk/kamui/fn_8c0cb018.c` | `sdk/kamui/kmyInit.c` |
+| `sdk/kamui/fn_8c0cb3ac.c` | `sdk/kamui/kmyTA.c` |
+| `sdk/kamui/fn_8c0cb5ec.c` | `sdk/kamui/km2api.c` |
+| `sdk/kamui/fn_8c0cb6d8.c` | `sdk/kamui/kmFlowControl.c` |
+| `sdk/kamui/fn_8c0cd030.c` | `sdk/kamui/kmiCfgUtil.c` |
+| `sdk/kamui/fn_8c0cdb54.c` | `sdk/kamui/kmTextureSubroutine.c` |
+| `sdk/kamui/fn_8c0d9e50.c` | `sdk/kamui/kmiReg.c` |
+| `sdk/kamui/fn_8c0d9f28.c` | `sdk/kamui/kmyCallbackEndOf.c` |
+| `sdk/kamui/fn_8c0da238.c` | `sdk/kamui/kmyContinueTA.c` |
+| `sdk/kamui/fn_8c0da2f4.c` | `sdk/kamui/kmyDisablePassInfoPreSort.c` |
+| `sdk/kamui/fn_8c0da304.c` | `sdk/kamui/kmyDisablePassInfoZClear.c` |
+| `sdk/kamui/fn_8c0da314.c` | `sdk/kamui/kmyEnablePassInfoPreSort.c` |
+| `sdk/kamui/fn_8c0da324.c` | `sdk/kamui/kmyEnablePassInfoZClear.c` |
+| `sdk/kamui/fn_8c0da368.c` | `sdk/kamui/kmyGetBGPlaneBase.c` |
+| `sdk/kamui/fn_8c0da538.c` | `sdk/kamui/kmyGetDisplayParametersInfo.c` |
+| `sdk/kamui/fn_8c0da69c.c` | `sdk/kamui/kmyGetInterruptLevel.c` |
+| `sdk/kamui/fn_8c0da6a8.c` | `sdk/kamui/kmyGetLastTextureDMAID.c` |
+| `sdk/kamui/fn_8c0da700.c` | `sdk/kamui/kmyInitializeBGPlane.c` |
+| `sdk/kamui/fn_8c0da7a8.c` | `sdk/kamui/kmyIsEnabledASyncCopy.c` |
+| `sdk/kamui/fn_8c0da828.c` | `sdk/kamui/kmyObject.c` |
+| `sdk/kamui/fn_8c0da9dc.c` | `sdk/kamui/kmyRegisterBGPlane.c` |
+| `sdk/kamui/fn_8c0dace0.c` | `sdk/kamui/kmyRenderPacket.c` |
+| `sdk/kamui/fn_8c0dadcc.c` | `sdk/kamui/kmyRequestDMA.c` |
+| `sdk/kamui/fn_8c0db090.c` | `sdk/kamui/kmyScanline.c` |
+| `sdk/kamui/fn_8c0db2d8.c` | `sdk/kamui/kmySetDMACallback.c` |
+| `sdk/kamui/fn_8c0db308.c` | `sdk/kamui/kmySetDMAValue.c` |
+| `sdk/kamui/fn_8c0db30c.c` | `sdk/kamui/kmyGetDMAValue.c` |
+| `sdk/kamui/fn_8c0db370.c` | `sdk/kamui/kmiSetFogDMA.c` |
+| `sdk/kamui/fn_8c0db3a4.c` | `sdk/kamui/kmySetPassInfo.c` |
+| `sdk/kamui/fn_8c0db40c.c` | `sdk/kamui/kmySetRegionArrayCallback.c` |
+| `sdk/kamui/fn_8c0db448.c` | `sdk/kamui/kmySetTADMA.c` |
+| `sdk/kamui/fn_8c0db474.c` | `sdk/kamui/kmySetTextureDMA.c` |
+| `sdk/kamui/fn_8c0db49c.c` | `sdk/kamui/kmySetupTA.c` |
+| `sdk/kamui/fn_8c0db538.c` | `sdk/kamui/kmyStartRender.c` |
+| `sdk/kamui/fn_8c0db60c.c` | `sdk/kamui/kmyStartRenderTexture.c` |
+| `sdk/kamui/fn_8c0db710.c` | `sdk/kamui/kmyUseAnotherList.c` |
+| `sdk/kamui/fn_8c0db7b4.c` | `sdk/kamui/kmyPalette.c` |
+| `sdk/kamui/fn_8c0db8e0.c` | `sdk/kamui/kmyPalette_cb8e0.c` |
+| `sdk/kamui/fn_8c0db954.c` | `sdk/kamui/texsubs.c` |
+| `sdk/kamui/fn_8c0dbef8.c` | `sdk/kamui/texsubs_cbef8.c` |
+| `sdk/kamui/fn_8c0dc018.c` | `sdk/kamui/texsubs_cc018.c` |
+| `sdk/kamui/fn_8c0dc058.c` | `sdk/kamui/kmiAsyncWrite.c` |
+| `sdk/kamui/fn_8c0dc19c.c` | `sdk/kamui/kmResetRenderer.c` |
+| `sdk/kamui/fn_8c0dc228.c` | `sdk/kamui/raVRight.c` |
+| `sdk/kamui/fn_8c0df088.c` | `sdk/kamui/kmyAllocateAreaWithAddress.c` |
+| `sdk/kamui/fn_8c0df0a8.c` | `sdk/kamui/kmyConvertAddress64to32.c` |
+| `sdk/kamui/fn_8c0df0d4.c` | `sdk/kamui/kmySetAlphaThreshold.c` |
+| `sdk/kamui/fn_8c0df1b4.c` | `sdk/kamui/kmySetPunchThroughThreshold.c` |
+| `sdk/kamui/fn_8c0df1d4.c` | `sdk/kamui/kmySetStrideWidth.c` |
+| `sdk/runtime/fn_8c0b7148.c` | `sdk/runtime/acosf.c` |
+| `sdk/runtime/fn_8c0b7198.c` | `sdk/runtime/atan2f.c` |
+| `sdk/runtime/fn_8c0b72a0.c` | `sdk/runtime/floorf.c` |
+| `sdk/runtime/fn_8c0b74b4.c` | `sdk/runtime/powf.c` |
+| `sdk/runtime/fn_8c0b7930.c` | `sdk/runtime/tanf.c` |
+| `sdk/runtime/fn_8c0b79a8.c` | `sdk/runtime/kmSetEORCallback.c` |
+| `sdk/runtime/fn_8c0b79c0.c` | `sdk/runtime/kmSetPALEXTCallback.c` |
+| `sdk/runtime/fn_8c0c5374.c` | `sdk/runtime/_fmtin.c` |
+| `sdk/runtime/fn_8c0c61f4.c` | `sdk/runtime/_fmtout.c` |
+| `sdk/runtime/fn_8c0c6bc0.c` | `sdk/runtime/_i_acoss.c` |
+| `sdk/runtime/fn_8c0c6bdc.c` | `sdk/runtime/_i_atn2s.c` |
+| `sdk/runtime/fn_8c0c6c34.c` | `sdk/runtime/_i_ceils.c` |
+| `sdk/runtime/fn_8c0c6c94.c` | `sdk/runtime/_i_flors.c` |
+| `sdk/runtime/fn_8c0c6dfc.c` | `sdk/runtime/_in_pows.c` |
+| `sdk/runtime/fn_8c0c707c.c` | `sdk/runtime/_in_tans.c` |
+| `sdk/runtime/fn_8c0c7298.c` | `sdk/runtime/log10f.c` |
+| `sdk/runtime/fn_8c0c72e8.c` | `sdk/runtime/strtod.c` |
+| `sdk/runtime/fn_8c0c76f0.c` | `sdk/runtime/strtol.c` |
+| `sdk/runtime/fn_8c0d8ea4.c` | `sdk/runtime/_a_coss.c` |
+| `sdk/runtime/fn_8c0d9374.c` | `sdk/runtime/_i_log0s.c` |
+| `sdk/runtime/fn_8c0d9508.c` | `sdk/runtime/_in_logs.c` |
+| `sdk/runtime/fn_8c0d9634.c` | `sdk/runtime/_stf.c` |
+| `sdk/runtime/fn_8c0d96c0.c` | `sdk/runtime/_strchek.c` |
+| `sdk/runtime/fn_8c0d96e8.c` | `sdk/runtime/_xtostr.c` |
+| `sdk/runtime/fn_8c0de9a8.c` | `sdk/runtime/_calcfpow.c` |
+| `sdk/runtime/fn_8c0deb68.c` | `sdk/runtime/_calcint.c` |
+| `sdk/runtime/fn_8c0dec14.c` | `sdk/runtime/_its.c` |
+| `sdk/runtime/fn_8c0ded44.c` | `sdk/runtime/_xti.c` |
+| `sdk/runtime/fn_8c0e0fa0.c` | `sdk/runtime/_allzero.c` |
+| `sdk/runtime/fn_8c0e0fc0.c` | `sdk/runtime/_calcnpw.c` |
+| `sdk/runtime/fn_8c0e1254.c` | `sdk/runtime/_log10.c` |
+| `sdk/runtime/fn_8c0e15d0.c` | `sdk/runtime/_mult64.c` |
+| `sdk/runtime/fn_8c0e1640.c` | `sdk/runtime/_packf.c` |
+| `sdk/runtime/fn_8c0e16ac.c` | `sdk/runtime/_pow5.c` |
+| `sdk/runtime/fn_8c0e16d0.c` | `sdk/runtime/_power.c` |
+| `sdk/runtime/fn_8c0e187c.c` | `sdk/runtime/_setsbit.c` |
+| `sdk/runtime/fn_8c0e1978.c` | `sdk/runtime/_umemcmp.c` |
+| `sdk/runtime/fn_8c0e1ab4.c` | `sdk/runtime/rand.c` |
+| `sdk/runtime/fn_8c0e2afc.c` | `sdk/runtime/_duchek.c` |
+| `sdk/runtime/fn_8c0e2b40.c` | `sdk/runtime/_mult.c` |
+| `sdk/runtime/fn_8c0e2c28.c` | `sdk/runtime/_pow10.c` |
+| `sdk/runtime/fn_8c0e2cc0.c` | `sdk/runtime/_rnd.c` |
+| `sdk/runtime/fn_8c0e333c.c` | `sdk/runtime/_mvsto2b.c` |
+| `sdk/shinobi/fn_8c11d59c.c` | `sdk/shinobi/pdAlarm.c` |
+| `sdk/shinobi/fn_8c11e0e8.c` | `sdk/shinobi/pdMouse.c` |
+
+## Names of struct members, 2027-01-02
+
+Struct members with the name of their offset have a better name now: 697 pairs of struct and member. The text above keeps the old names. Each file has its own copy of a struct, and all copies get the same name.
+
+The last column of the tables gives the evidence:
+
+* K (273): the name of the member at this offset in the headers of the Katana SDK.
+* G (43): the name in the GPL or 1.17 source of the game.
+* D (381): ours, from the use of the member or from a copy of the struct in another file. Not original. This includes names that join two names of a nested struct in a header.
+
+`cls.localServer` replaces two wrong names, `online` in `ui_pause.c` and `connectPacketCount` in `cg_draw.c`: `CL_MapLoading` sets it for a local game, and a connection or a demo clears it.
+
+These keep an offset or number name: padding, members that no file uses, members that the code only clears or only writes (such as `cg_t.f1a72c`, `KmIntState.x230` and some modem flags), and the register bits and words of the modem pump.
+
+### Kamui2
+
+| Struct | Old member | New member | Evidence |
+|---|---|---|---|
+| `KmArg` | `a0` | `nDisplayMode` | K |
+| `KmArg` | `a0` | `size` | D |
+| `KmArg` | `a4` | `flags` | K |
+| `KmArg` | `a4` | `nPALExtMode` | K |
+| `KmBG` | `x4` | `size` | D |
+| `KmBG` | `x8` | `isp` | D |
+| `KmConfig` | `x10` | `nStripBufferHeight` | K |
+| `KmConfig` | `x14` | `nTextureMemorySize` | K |
+| `KmConfig` | `x18` | `nNumOfTextureStruct` | K |
+| `KmConfig` | `x1c` | `nNumOfSmallVQStruct` | K |
+| `KmConfig` | `x20` | `pTextureWork` | K |
+| `KmConfig` | `x24` | `desc` | D |
+| `KmConfig` | `x28` | `nNumOfVertexBank` | K |
+| `KmDesc` | `x0` | `pCurrentPtr` | K |
+| `KmDesc` | `x10` | `pFirstPassPtr` | K |
+| `KmDesc` | `x14` | `nMaxBank` | K |
+| `KmDesc` | `x18` | `pPassInfo` | K |
+| `KmDesc` | `x4` | `global` | D |
+| `KmDesc` | `x8` | `pCurrentListState` | K |
+| `KmDesc` | `xc` | `ppBuffer` | K |
+| `KmDev` | `x0` | `mode` | D |
+| `KmDev` | `x10` | `clip_y` | D |
+| `KmDev` | `x14` | `burst` | D |
+| `KmDev` | `x18` | `read_size` | D |
+| `KmDev` | `x1c` | `write_stride` | D |
+| `KmDev` | `x1d8` | `device_flags` | D |
+| `KmDev` | `x20` | `read_ctrl` | D |
+| `KmDev` | `x24` | `write_ctrl` | D |
+| `KmDev` | `x4` | `format` | D |
+| `KmDev` | `x8` | `set` | D |
+| `KmDev` | `xc` | `clip_x` | D |
+| `KmFb` | `x0` | `size` | D |
+| `KmFb` | `x10` | `nStripBufferHeight` | K |
+| `KmFb` | `x14` | `nTextureMemorySize` | K |
+| `KmFb` | `x18` | `nNumOfTextureStruct` | K |
+| `KmFb` | `x1c` | `nNumOfSmallVQStruct` | K |
+| `KmFb` | `x20` | `pTextureWork` | K |
+| `KmFb` | `x28` | `nNumOfVertexBank` | K |
+| `KmFb` | `x2c` | `pVertexBuffer` | K |
+| `KmFb` | `x30` | `nVertexBufferSize` | K |
+| `KmFb` | `x34` | `nPassDepth` | K |
+| `KmFb` | `x4` | `flags` | K |
+| `KmFb` | `xc` | `nsurfs` | D |
+| `KmFbSurf` | `x0` | `type` | D |
+| `KmFbSurf` | `x10` | `height` | D |
+| `KmFbSurf` | `x14` | `size` | D |
+| `KmFbSurf` | `x18` | `flags` | D |
+| `KmFbSurf` | `x1c` | `addr` | D |
+| `KmFbSurf` | `x4` | `depth` | D |
+| `KmFbSurf` | `x8` | `format` | D |
+| `KmFbSurf` | `xc` | `width` | D |
+| `KmGlobal` | `x0c` | `mode` | D |
+| `KmGlobal` | `x10` | `dither` | D |
+| `KmGlobal` | `x14` | `antialias` | D |
+| `KmGlobal` | `x150` | `bank_ptr` | D |
+| `KmGlobal` | `x170` | `list_base` | D |
+| `KmGlobal` | `x18` | `bpp` | D |
+| `KmGlobal` | `x1c` | `flags` | D |
+| `KmGlobal` | `x20` | `vertical_scale_mode` | D |
+| `KmGlobal` | `x24` | `vertical_filter_mode` | D |
+| `KmGlobal` | `x28` | `flicker_filter` | D |
+| `KmGlobal` | `x2c` | `strip_buffer` | D |
+| `KmGlobal` | `x30` | `max_bank` | D |
+| `KmGlobal` | `x34` | `ListType` | K |
+| `KmGlobal` | `x38` | `GlobalParamSize` | K |
+| `KmGlobal` | `x3c` | `VertexType` | K |
+| `KmGlobal` | `x40` | `VertexBank` | K |
+| `KmGlobal` | `x44` | `nCurrentPass` | K |
+| `KmGlobal` | `x48` | `nMaxPass` | K |
+| `KmGlobal` | `x4c` | `list_flags` | D |
+| `KmGlobal` | `x670` | `bank_base` | D |
+| `KmGlobal` | `x70` | `global_param` | D |
+| `KmGlobal` | `x710` | `direct_list` | D |
+| `KmGlobal` | `x730` | `VertexBufferSize` | D |
+| `KmGlobal` | `x7d0` | `separate_passes` | D |
+| `KmGlobal` | `x7d4` | `ta_pool` | D |
+| `KmGlobal` | `x7d8` | `handle` | D |
+| `KmGlobal` | `x7e0` | `fb_handle` | D |
+| `KmGlobal` | `x7f0` | `latency_2v` | D |
+| `KmGlobal` | `x7f4` | `wait_vsync_count` | D |
+| `KmGlobal` | `x7f8` | `vram_size` | D |
+| `KmGlobal` | `x7fc` | `texture_size` | D |
+| `KmGlobal` | `x800` | `native_size` | D |
+| `KmGlobal` | `x804` | `fb_size` | D |
+| `KmGlobal` | `x808` | `clip_xmin` | D |
+| `KmGlobal` | `x80c` | `clip_ymin` | D |
+| `KmGlobal` | `x810` | `clip_xmax` | D |
+| `KmGlobal` | `x814` | `clip_ymax` | D |
+| `KmGlobal` | `x818` | `region_xmin` | D |
+| `KmGlobal` | `x81c` | `region_ymin` | D |
+| `KmGlobal` | `x820` | `region_xmax` | D |
+| `KmGlobal` | `x824` | `region_ymax` | D |
+| `KmGlobal` | `x828` | `region_rect` | D |
+| `KmGlobal` | `x82c` | `nCurrentTimeOutCount` | D |
+| `KmGlobal` | `x830` | `nRenderTimeOutCount` | D |
+| `KmGlobal` | `x834` | `nOBJOverflowCount` | D |
+| `KmGlobal` | `x838` | `nParamOverflowCount` | D |
+| `KmGlobal` | `x83c` | `native_status` | D |
+| `KmGlobal` | `x854` | `MaxVertexSize` | D |
+| `KmGlobal` | `x8f4` | `nLastDMATime` | D |
+| `KmGlobal` | `x914` | `nLastRenderTime` | D |
+| `KmGlobal` | `x934` | `dma_start_time` | D |
+| `KmGlobal` | `x938` | `render_time_index` | D |
+| `KmGlobal` | `x93c` | `blanked` | D |
+| `KmGlobal` | `x940` | `vblank_count` | D |
+| `KmGlobal` | `x944` | `xmin` | D |
+| `KmGlobal` | `x948` | `ymin` | D |
+| `KmGlobal` | `x94c` | `xmax` | D |
+| `KmGlobal` | `x950` | `ymax` | D |
+| `KmGlobal` | `x954` | `wait_vsync` | D |
+| `KmGlobal` | `x958` | `no_flip` | D |
+| `KmGlobal` | `x95c` | `dwReason` | K |
+| `KmGlobal` | `x960` | `align_texture_2k` | D |
+| `KmGlobal` | `x964` | `nDisplayMode` | K |
+| `KmGlobal` | `x968` | `nPALExtMode` | K |
+| `KmGlobal` | `x96c` | `pal_ext_mode` | D |
+| `KmGlobal` | `x970` | `no_vsync_wait_at_mode_change` | D |
+| `KmGlobal` | `xb0` | `current_ptr` | D |
+| `KmGlobal` | `xc` | `mode` | D |
+| `KmIntHandler` | `x8` | `n` | D |
+| `KmIntState` | `x10` | `oldmask1` | D |
+| `KmIntState` | `xc` | `oldmask0` | D |
+| `KmList` | `x0` | `pCurrentPtr` | K |
+| `KmList` | `x18` | `pPassInfo` | K |
+| `KmList` | `x8` | `pCurrentListState` | K |
+| `KmList` | `xc` | `ppBuffer` | K |
+| `KmPass` | `x0` | `dwRegionArrayFlag` | K |
+| `KmPass` | `x10` | `index` | D |
+| `KmPass` | `x14` | `callback` | D |
+| `KmPass` | `x14` | `nMaxPass` | K |
+| `KmPass` | `x18` | `flags` | K |
+| `KmPass` | `x4` | `pVertexBuffer` | K |
+| `KmPass` | `x4` | `w` | D |
+| `KmPass` | `x8` | `h` | D |
+| `KmPass` | `x8` | `nVertexBufferSize` | K |
+| `KmPass` | `xc` | `nDirectTransferList` | K |
+| `KmPass` | `xc` | `npass` | D |
+| `KmPassBuf` | `x0` | `base` | D |
+| `KmPassBuf` | `x10` | `ol_base` | D |
+| `KmPassBuf` | `x14` | `isp_limit` | D |
+| `KmPassBuf` | `x18` | `ol_limit` | D |
+| `KmPassBuf` | `x1c` | `next_opb` | D |
+| `KmPassBuf` | `x20` | `tile_clip` | D |
+| `KmPassBuf` | `x24` | `bg_base` | D |
+| `KmPassBuf` | `x4` | `size` | D |
+| `KmPassBuf` | `x8` | `isp_base` | D |
+| `KmPassBuf` | `xc` | `table` | D |
+| `KmPassRegs` | `x0` | `id` | D |
+| `KmPassRegs` | `x10` | `write_stride` | D |
+| `KmPassRegs` | `x14` | `clip_x` | D |
+| `KmPassRegs` | `x18` | `clip_y` | D |
+| `KmPassRegs` | `x24` | `scaler` | D |
+| `KmPassRegs` | `x4` | `write_ctrl` | D |
+| `KmPassRegs` | `x8` | `bg_tag` | D |
+| `KmPassRegs` | `xc` | `bg_depth` | D |
+| `KmPool` | `x0` | `size` | D |
+| `KmQue` | `res0` | `vbuf` | D |
+| `KmQue` | `res1` | `nbuf` | D |
+| `KmQue` | `res2` | `fb` | D |
+| `KmQue` | `x18` | `last_state` | D |
+| `KmQue` | `x184` | `list_mask` | D |
+| `KmQue` | `x1a4` | `clip_xmin` | D |
+| `KmQue` | `x1a8` | `clip_ymin` | D |
+| `KmQue` | `x1ac` | `clip_xmax` | D |
+| `KmQue` | `x1b0` | `clip_ymax` | D |
+| `KmQue` | `x1b4` | `region` | D |
+| `KmQue` | `x1c4` | `bpp` | D |
+| `KmQue` | `x1c8` | `bg_changed` | D |
+| `KmQue` | `x1cc` | `bg_plane` | D |
+| `KmQue` | `x28` | `target_fb` | D |
+| `KmQue` | `x2c` | `wait_vsync_count` | D |
+| `KmQue` | `x30` | `dither` | D |
+| `KmQue` | `x34` | `odd_field` | D |
+| `KmQue` | `x38` | `wait_vsync` | D |
+| `KmQue` | `x4` | `id` | D |
+| `KmQue` | `x40` | `surface` | D |
+| `KmQue` | `x44` | `list_addr` | D |
+| `KmQue` | `x8` | `render_kind` | D |
+| `KmQue` | `xe4` | `list_size` | D |
+| `KmQueue` | `x00` | `vbuf_count` | D |
+| `KmQueue` | `x04` | `nbuf_count` | D |
+| `KmQueue` | `x08` | `fb_count` | D |
+| `KmQueue` | `x11b0` | `latency_2v` | D |
+| `KmQueue` | `x11b4` | `handle` | D |
+| `KmQueue` | `x11bc` | `fb_handle` | D |
+| `KmQueue` | `x11fc` | `max_pass` | D |
+| `KmRect` | `x0` | `xmin` | D |
+| `KmRect` | `x4` | `ymin` | D |
+| `KmRect` | `x8` | `xmax` | D |
+| `KmRect` | `xc` | `ymax` | D |
+| `KmReg` | `x0` | `mask` | D |
+| `KmReg` | `x10` | `depth` | D |
+| `KmReg` | `x14` | `bg_plane` | D |
+| `KmReg` | `x4` | `dirty` | D |
+| `KmReg` | `x78` | `stride` | D |
+| `KmReg` | `x8` | `flags` | D |
+| `KmRegs` | `x18` | `depth` | D |
+| `KmRes` | `x0` | `latency_2v` | D |
+| `KmRes` | `x1c` | `odd_field` | D |
+| `KmRes` | `x30` | `rendering` | D |
+| `KmRes` | `x34` | `render_entry` | D |
+| `KmRes` | `x38` | `finished_entry` | D |
+| `KmRes` | `x3c` | `display_busy` | D |
+| `KmRes` | `x4` | `handle` | D |
+| `KmRes` | `x40` | `display_fb` | D |
+| `KmRes` | `x44` | `display_entry` | D |
+| `KmRes` | `x48` | `display_wait` | D |
+| `KmRes` | `x4c` | `max_pass` | D |
+| `KmRes` | `x50` | `next_fb` | D |
+| `KmRes` | `x54` | `dma_id` | D |
+| `KmRes` | `x58` | `timeout` | D |
+| `KmRes` | `x5c` | `next_id` | D |
+| `KmRes` | `x60` | `next_nbuf` | D |
+| `KmRes` | `x64` | `ff_mode` | D |
+| `KmRes` | `xc` | `fb_handle` | D |
+| `KmScene` | `x00` | `size` | D |
+| `KmScene` | `x04` | `flags` | K |
+| `KmScene` | `x04` | `global` | D |
+| `KmScene` | `x18` | `pPassInfo` | K |
+| `KmScene` | `x24` | `desc` | D |
+| `KmScene` | `x34` | `nPassDepth` | K |
+| `KmScene` | `x44` | `nDirectTransferList` | K |
+| `KmShadow` | `xb0` | `table_color` | D |
+| `KmShadow` | `xb4` | `vertex_color` | D |
+| `KmShadow` | `xb8` | `density` | D |
+| `KmSlot` | `x18` | `base` | D |
+| `KmSlot` | `x1c` | `size` | D |
+| `KmSlot` | `x20` | `isp_base` | D |
+| `KmSlotInfo` | `x0` | `id` | D |
+| `KmSlotInfo` | `x10` | `write_stride` | D |
+| `KmSlotInfo` | `x14` | `clip_x` | D |
+| `KmSlotInfo` | `x18` | `clip_y` | D |
+| `KmSlotInfo` | `x1c` | `antialias` | D |
+| `KmSlotInfo` | `x24` | `scaler` | D |
+| `KmSlotInfo` | `x28` | `y_coeff` | D |
+| `KmSlotInfo` | `x4` | `write_ctrl` | D |
+| `KmSlotInfo` | `x8` | `bg_tag` | D |
+| `KmSlotInfo` | `xc` | `bg_depth` | D |
+| `KmState` | `x14` | `async_copy` | D |
+| `KmState` | `x18` | `copy_handle` | D |
+| `KmStripContext` | `x0c` | `nShadowMode` | K |
+| `KmSurf` | `x0` | `type` | D |
+| `KmSurf` | `x04` | `depth` | D |
+| `KmSurf` | `x08` | `format` | D |
+| `KmSurf` | `x10` | `height` | D |
+| `KmSurf` | `x14` | `size` | D |
+| `KmSurf` | `x18` | `flags` | D |
+| `KmSurf` | `x1c` | `addr` | D |
+| `KmSurf` | `x4` | `depth` | D |
+| `KmSurf` | `x8` | `format` | D |
+| `KmSurf` | `xc` | `width` | D |
+| `KmSurface` | `a0` | `type` | D |
+| `KmSurface` | `a12` | `width` | D |
+| `KmSurface` | `a16` | `height` | D |
+| `KmSurface` | `a20` | `size` | D |
+| `KmSurface` | `a4` | `depth` | D |
+| `KmSurface` | `x04` | `depth` | D |
+| `KmSurface` | `x08` | `format` | D |
+| `KmSurface` | `x10` | `height` | D |
+| `KmSurface` | `x1c` | `addr` | D |
+| `KmTex` | `x0` | `type` | D |
+| `KmTex` | `x10` | `height` | D |
+| `KmTex` | `x14` | `size` | D |
+| `KmTex` | `x18` | `flags` | D |
+| `KmTex` | `x1c` | `addr` | D |
+| `KmTex` | `x4` | `depth` | D |
+| `KmTex` | `x8` | `format` | D |
+| `KmTex` | `xc` | `width` | D |
+| `KmTexture` | `a12` | `width` | D |
+| `KmTexture` | `a16` | `height` | D |
+| `KmTexture` | `a20` | `size` | D |
+| `KmTexture` | `a24` | `flags` | D |
+| `KmTexture` | `a4` | `depth` | D |
+| `KmTexture` | `a8` | `format` | D |
+| `KmVQDesc` | `xc` | `page_size` | D |
+| `KmVtx` | `x08` | `pCurrentListState` | K |
+| `KmVtx` | `x18` | `pPassInfo` | K |
+| `KmyBlock` | `f24` | `cb` | D |
+| `KmyBlock` | `f44` | `value` | D |
+| `KmyDMAQueue` | `x0` | `size` | D |
+| `KmyDMAQueue` | `x4` | `serial` | D |
+| `KmyDev` | `f24` | `write_ctrl` | D |
+| `KmyDev` | `x4` | `format` | D |
+| `KmyDev` | `xb8` | `strip_buffer` | D |
+| `KmyDev` | `xbc` | `strip_lines` | D |
+| `KmyFb` | `f04` | `bits` | D |
+| `KmyFb` | `f08` | `format` | D |
+| `KmyFb` | `f0c` | `width` | D |
+| `KmyFb` | `f10` | `height` | D |
+| `KmyFb` | `f1c` | `addr` | D |
+| `KmyFb` | `f2c` | `stride` | D |
+| `KmyHandle` | `f20` | `callback` | D |
+| `KmyHandle` | `x10` | `index` | D |
+| `KmyHook` | `x4` | `nPALExtMode` | K |
+| `KmyPending` | `aad4` | `alpha_threshold` | D |
+| `KmyPending` | `reg11c` | `punch_through` | D |
+| `KmyRegs` | `x0` | `id` | D |
+| `KmyRegs` | `x4` | `write_ctrl` | D |
+| `KmyRegs` | `x8` | `bg_tag` | D |
+| `KmySub` | `a0` | `base` | D |
+| `KmySub` | `a20` | `isp_limit` | D |
+| `KmySub` | `a24` | `ol_limit` | D |
+| `KmySub` | `a4` | `size` | D |
+| `KmySub` | `a40` | `itp_current` | D |
+| `KmySub` | `a44` | `opb_current` | D |
+| `KmySub` | `f36` | `bg_base` | D |
+| `KmySub` | `x10` | `ol_base` | D |
+| `KmySub` | `x14` | `isp_limit` | D |
+| `KmySub` | `x18` | `ol_limit` | D |
+| `KmySub` | `x1c` | `next_opb` | D |
+| `KmySub` | `x20` | `tile_clip` | D |
+| `KmySub` | `x24` | `bg_base` | D |
+| `KmySub` | `x8` | `isp_base` | D |
+| `KmySync` | `w0` | `hblank_end` | D |
+| `KmySync` | `w1` | `hblank_start` | D |
+| `KmySync` | `w10` | `ntsc` | D |
+| `KmySync` | `w11` | `pal` | D |
+| `KmySync` | `w12` | `interlace` | D |
+| `KmySync` | `w13` | `hsync_pol` | D |
+| `KmySync` | `w14` | `vsync_pol` | D |
+| `KmySync` | `w15` | `blank_pol` | D |
+| `KmySync` | `w16` | `blank_out` | D |
+| `KmySync` | `w17` | `field_source` | D |
+| `KmySync` | `w18` | `drive_sync` | D |
+| `KmySync` | `w19` | `csync_on_hsync` | D |
+| `KmySync` | `w2` | `line_clocks` | D |
+| `KmySync` | `w20` | `master_hsync` | D |
+| `KmySync` | `w21` | `master_vsync` | D |
+| `KmySync` | `w22` | `master_blank` | D |
+| `KmySync` | `w23` | `master_csync` | D |
+| `KmySync` | `w24` | `second_field` | D |
+| `KmySync` | `w25` | `compare_lines` | D |
+| `KmySync` | `w26` | `sync_lock` | D |
+| `KmySync` | `w27` | `repeat_pixels` | D |
+| `KmySync` | `w28` | `pixel_delay` | D |
+| `KmySync` | `w29` | `vint_start` | D |
+| `KmySync` | `w3` | `vblank_end` | D |
+| `KmySync` | `w30` | `vint_end` | D |
+| `KmySync` | `w4` | `vblank_start` | D |
+| `KmySync` | `w5` | `lines` | D |
+| `KmySync` | `w6` | `hsync_width` | D |
+| `KmySync` | `w60` | `origin_y1` | D |
+| `KmySync` | `w61` | `origin_y2` | D |
+| `KmySync` | `w62` | `origin_x` | D |
+| `KmySync` | `w7` | `vsync_width` | D |
+| `KmySync` | `w8` | `broad_width` | D |
+| `KmySync` | `w9` | `equalize_width` | D |
+| `L38` | `x18` | `flags` | K |
+
+### NexGen
+
+| Struct | Old member | New member | Evidence |
+|---|---|---|---|
+| `DialCfg` | `f0` | `user` | D |
+| `DialCfg` | `f1` | `pass` | D |
+| `DialCfg` | `f10` | `email` | D |
+| `DialCfg` | `f11` | `area` | D |
+| `DialCfg` | `f12` | `phone` | D |
+| `DialCfg` | `f13` | `birth` | D |
+| `DialCfg` | `f14` | `callwait` | D |
+| `DialCfg` | `f15` | `longdist` | D |
+| `DialCfg` | `f16` | `outside` | D |
+| `DialCfg` | `f2` | `first` | D |
+| `DialCfg` | `f3` | `last` | D |
+| `DialCfg` | `f4` | `addr` | D |
+| `DialCfg` | `f5` | `addr2` | D |
+| `DialCfg` | `f6` | `city` | D |
+| `DialCfg` | `f7` | `state` | D |
+| `DialCfg` | `f9` | `zip` | D |
+| `EtdCfg` | `f20` | `mode` | D |
+| `EtdWork` | `misc80` | `rxmissed` | D |
+| `L107` | `w0` | `ti_zero1` | K |
+| `L145` | `w0` | `ui_zero1` | K |
+| `L83` | `w0` | `ui_zero1` | K |
+| `NGarpent` | `f16` | `ae_expire` | K |
+| `NGarpent` | `f20` | `ae_asked` | K |
+| `NGarpent` | `f24` | `ae_holdmsg` | K |
+| `NGboot` | `f12` | `ciaddr` | K |
+| `NGboot` | `f16` | `yiaddr` | K |
+| `NGboot` | `f20` | `siaddr` | K |
+| `NGboot` | `f24` | `giaddr` | K |
+| `NGbuf` | `buf_f8` | `buf_chain` | D |
+| `NGbuf` | `f12` | `buf_ifnetp` | K |
+| `NGbuf` | `f8` | `chain` | D |
+| `NGdev` | `f100` | `dev_ibuffer_f` | K |
+| `NGdev` | `f104` | `dev_obuffer_f` | K |
+| `NGdev` | `f12` | `dev_flags` | K |
+| `NGdev` | `f16` | `dcb_flags` | K |
+| `NGdev` | `f20` | `dev_iflags` | K |
+| `NGdev` | `f24` | `dcb_vmin` | K |
+| `NGdev` | `f24` | `dev_oflags` | K |
+| `NGdev` | `f28` | `dcb_vtimeo` | K |
+| `NGdev` | `f32` | `dev_bps` | K |
+| `NGdev` | `f36` | `dev_devname` | K |
+| `NGdev` | `f72` | `dev_close_f` | K |
+| `NGdev` | `f8` | `dev_type` | K |
+| `NGdev` | `f80` | `dev_updown_f` | K |
+| `NGdev` | `f84` | `dev_sbaud_f` | K |
+| `NGdev` | `f88` | `dev_sdata_f` | K |
+| `NGdev` | `f92` | `dev_smodem_f` | K |
+| `NGdev` | `f96` | `dev_gmodem_f` | K |
+| `NGdevcb` | `f16` | `dcb_flags` | K |
+| `NGdevcb` | `f20` | `dcb_sleep` | K |
+| `NGdevcb` | `f24` | `dcb_vmin` | K |
+| `NGdevcb` | `f28` | `dcb_vtimeo` | K |
+| `NGdevcb` | `f32` | `dcb_upcall_func` | K |
+| `NGdevcb` | `f36` | `dcb_upcall_data` | K |
+| `NGdevdesc` | `f0` | `devd_name` | K |
+| `NGdevdesc` | `f16` | `devd_open_f` | K |
+| `NGdevdesc` | `f20` | `devd_close_f` | K |
+| `NGdevdesc` | `f24` | `devd_cntl_f` | K |
+| `NGdevdesc` | `f28` | `devd_updown_f` | K |
+| `NGdevdesc` | `f32` | `devd_sbaud_f` | K |
+| `NGdevdesc` | `f36` | `devd_sdata_f` | K |
+| `NGdevdesc` | `f4` | `devd_type` | K |
+| `NGdevdesc` | `f40` | `devd_smodem_f` | K |
+| `NGdevdesc` | `f44` | `devd_gmodem_f` | K |
+| `NGdevdesc` | `f48` | `devd_ibuffer_f` | K |
+| `NGdevdesc` | `f52` | `devd_obuffer_f` | K |
+| `NGdevdesc` | `f8` | `devd_flags` | K |
+| `NGdhcp` | `f24` | `dc_saddr` | K |
+| `NGdhcp` | `f28` | `dc_caddr` | K |
+| `NGdhcp` | `f44` | `dc_app_saddr` | K |
+| `NGdhcp` | `f48` | `dc_app_T1` | K |
+| `NGdhcp` | `f52` | `dc_app_T2` | K |
+| `NGdhcp` | `f56` | `dc_app_lease` | K |
+| `NGdhcp` | `f60` | `dc_app_cid` | K |
+| `NGdhcp` | `f64` | `dc_app_cidlen` | K |
+| `NGdhcp` | `f76` | `dc_optcount` | K |
+| `NGdhcp` | `f80` | `dc_optflags` | K |
+| `NGdhcpent` | `f12` | `dc_xid` | K |
+| `NGdnscfg` | `f0` | `sc_family` | K |
+| `NGdnscfg` | `f4` | `sc_type` | K |
+| `NGdrv` | `f120` | `dev_ibuf_cc` | D |
+| `NGdrv` | `f136` | `dev_obuf_len` | D |
+| `NGdrv` | `f140` | `dev_obuf_cc` | D |
+| `NGifdesc` | `f0` | `netd_name` | K |
+| `NGifdesc` | `f12` | `netd_mtu` | K |
+| `NGifdesc` | `f16` | `netd_bps` | K |
+| `NGifdesc` | `f24` | `netd_open_f` | K |
+| `NGifdesc` | `f28` | `netd_close_f` | K |
+| `NGifdesc` | `f32` | `netd_output_f` | K |
+| `NGifdesc` | `f36` | `netd_start_f` | K |
+| `NGifdesc` | `f4` | `netd_type` | K |
+| `NGifdesc` | `f40` | `netd_cntl_f` | K |
+| `NGifdesc` | `f8` | `netd_flags` | K |
+| `NGifnet` | `f112` | `dev_ibuf_ptr` | D |
+| `NGifnet` | `f116` | `dev_ibuf_len` | D |
+| `NGifnet` | `f12` | `if_flags` | K |
+| `NGifnet` | `f120` | `dev_ibuf_cc` | D |
+| `NGifnet` | `f124` | `dev_ibuf_ptr_r` | D |
+| `NGifnet` | `f128` | `dev_ibuf_ptr_w` | D |
+| `NGifnet` | `f132` | `dev_obuf_ptr` | D |
+| `NGifnet` | `f136` | `dev_obuf_len` | D |
+| `NGifnet` | `f140` | `dev_obuf_cc` | D |
+| `NGifnet` | `f144` | `dev_obuf_ptr_r` | D |
+| `NGifnet` | `f148` | `dev_obuf_ptr_w` | D |
+| `NGifnet` | `f152` | `dev_ibuflo` | K |
+| `NGifnet` | `f156` | `dev_ibufhi` | K |
+| `NGifnet` | `f16` | `dev_cflags` | K |
+| `NGifnet` | `f172` | `eif_irq` | K |
+| `NGifnet` | `f176` | `eif_iobase` | K |
+| `NGifnet` | `f180` | `eif_base` | K |
+| `NGifnet` | `f184` | `eif_physbase` | K |
+| `NGifnet` | `f20` | `dev_iflags` | K |
+| `NGifnet` | `f20` | `if_dstaddr` | K |
+| `NGifnet` | `f24` | `dev_oflags` | K |
+| `NGifnet` | `f28` | `if_netmask` | K |
+| `NGifnet` | `f32` | `dev_bps` | K |
+| `NGifnet` | `f4` | `dev_name` | K |
+| `NGifnet` | `f40` | `dev_devirno` | K |
+| `NGifnet` | `f44` | `dev_devport` | K |
+| `NGifnet` | `f48` | `dev_devbase` | K |
+| `NGifnet` | `f48` | `if_drvname` | K |
+| `NGifnet` | `f52` | `dev_devclk` | K |
+| `NGifnet` | `f52` | `if_mtu` | K |
+| `NGifnet` | `f56` | `dev_spec1` | K |
+| `NGifnet` | `f56` | `if_bps` | K |
+| `NGifnet` | `f60` | `dev_spec2` | K |
+| `NGifnet` | `f60` | `if_outq_head` | D |
+| `NGifnet` | `f64` | `if_outq_tail` | D |
+| `NGifnet` | `f68` | `if_outq_count` | D |
+| `NGifnet` | `f72` | `if_outq_max` | D |
+| `NGifnet` | `f80` | `if_close_f` | K |
+| `NGifnet` | `f84` | `if_output_f` | K |
+| `NGifnet` | `f88` | `if_start_f` | K |
+| `NGifnet` | `fn100` | `dev_ibuffer_f` | K |
+| `NGifnet` | `fn104` | `dev_obuffer_f` | K |
+| `NGifnet` | `fn80` | `dev_updown_f` | K |
+| `NGifnet` | `fn84` | `dev_sbaud_f` | K |
+| `NGifnet` | `fn88` | `dev_sdata_f` | K |
+| `NGifnet` | `fn92` | `dev_smodem_f` | K |
+| `NGifnet` | `fn96` | `dev_gmodem_f` | K |
+| `NGmdmst` | `f0` | `dns_domain` | K |
+| `NGmdmst` | `f24` | `dns_curserv` | K |
+| `NGmdmst` | `f8` | `dns_addr2` | K |
+| `NGpoe` | `f476` | `poeif_servnamereq` | K |
+| `NGppp` | `f172` | `pif_options` | K |
+| `NGppp` | `f188` | `pif_ona_flags` | D |
+| `NGppp` | `f220` | `pif_termmax` | K |
+| `NGppp` | `f224` | `pif_confmax` | K |
+| `NGppp` | `f228` | `pif_failmax` | K |
+| `NGppp` | `f232` | `pif_restartmax` | K |
+| `NGppp` | `f240` | `pif_auth_user` | K |
+| `NGppp` | `f244` | `pif_auth_secret` | K |
+| `NGppp` | `f260` | `pif_chap_chperiod` | K |
+| `NGppp` | `f380` | `pif_init_dns1_addr` | K |
+| `NGppp` | `f384` | `pif_init_dns2_addr` | K |
+| `NGppp` | `f388` | `pif_ipcp_dns1_addr` | K |
+| `NGppp` | `f392` | `pif_ipcp_dns2_addr` | K |
+| `NGppp` | `f416` | `pif_ipcp_vj_table` | D |
+| `NGppp` | `f420` | `pif_ipcp_vj_tablemax` | D |
+| `NGppp` | `f428` | `pif_cb_connect_f` | K |
+| `NGppp` | `f432` | `pif_cb_disc_f` | K |
+| `NGppp` | `f436` | `pif_cb_auth_f` | K |
+| `NGpppdev` | `f456` | `apif_iflags` | K |
+| `NGpppdev` | `f464` | `apif_icrc` | K |
+| `NGpppif` | `f164` | `pif_state` | K |
+| `NGpppif` | `f168` | `pif_event` | K |
+| `NGpppif` | `f172` | `pif_options` | K |
+| `NGpppif` | `f184` | `pif_ona_state` | D |
+| `NGpppif` | `f188` | `pif_ona_flags` | D |
+| `NGpppif` | `f220` | `pif_termmax` | K |
+| `NGpppif` | `f224` | `pif_confmax` | K |
+| `NGpppif` | `f228` | `pif_failmax` | K |
+| `NGpppif` | `f232` | `pif_restartmax` | K |
+| `NGpppif` | `f240` | `pif_auth_user` | K |
+| `NGpppif` | `f244` | `pif_auth_secret` | K |
+| `NGpppif` | `f248` | `pif_pap_reqtimeo` | K |
+| `NGpppif` | `f252` | `pif_chap_chtimeo` | K |
+| `NGpppif` | `f260` | `pif_chap_chperiod` | K |
+| `NGpppif` | `f264` | `pif_chap_retimeo` | K |
+| `NGpppif` | `f316` | `pif_lcp_wopt_flags` | D |
+| `NGpppif` | `f324` | `pif_lcp_wopt_accm` | D |
+| `NGpppif` | `f356` | `pif_lcp_peeropt_mru` | D |
+| `NGpppif` | `f364` | `pif_init_addr` | K |
+| `NGpppif` | `f368` | `pif_init_dstaddr` | K |
+| `NGpppif` | `f380` | `pif_init_dns1_addr` | K |
+| `NGpppif` | `f384` | `pif_init_dns2_addr` | K |
+| `NGpppif` | `f396` | `pif_ipcp_wopt` | K |
+| `NGpppif` | `f400` | `pif_ipcp_opt` | K |
+| `NGpppif` | `f416` | `pif_ipcp_vj_table` | D |
+| `NGpppif` | `f420` | `pif_ipcp_vj_tablemax` | D |
+| `NGprotosw` | `f0` | `pr_next` | K |
+| `NGprotosw` | `f36` | `pr_useropt_f` | K |
+| `NGrand` | `f12` | `timerSelecting` | K |
+| `NGrand` | `f4` | `clients` | K |
+| `NGrand` | `f8` | `clientCur` | K |
+| `NGrawcb` | `f100` | `so_snd_cc` | K |
+| `NGrawcb` | `f104` | `so_snd_hiwat` | K |
+| `NGrawcb` | `f108` | `so_snd_lowat` | K |
+| `NGrawcb` | `f76` | `so_rcv_lowat` | K |
+| `NGrawcb` | `f80` | `so_rcv_timeo` | K |
+| `NGroute` | `f0` | `rt_ifnetp` | K |
+| `NGroute` | `f12` | `rt_subnetmask` | K |
+| `NGserdrv` | `f12` | `devd_init_f` | K |
+| `NGserdrv` | `f8` | `devd_flags` | K |
+| `NGsock` | `f100` | `so_snd_cc` | K |
+| `NGsock` | `f104` | `so_snd_hiwat` | K |
+| `NGsock` | `f108` | `so_snd_lowat` | K |
+| `NGsock` | `f112` | `so_snd_timeo` | K |
+| `NGsock` | `f116` | `so_proto` | K |
+| `NGsock` | `f12` | `so_options` | K |
+| `NGsock` | `f124` | `so_faddr` | K |
+| `NGsock` | `f128` | `so_laddr` | K |
+| `NGsock` | `f132` | `so_fport` | K |
+| `NGsock` | `f134` | `so_lport` | K |
+| `NGsock` | `f137` | `so_ttl` | K |
+| `NGsock` | `f138` | `so_tos` | K |
+| `NGsock` | `f139` | `so_mcast_ttl` | K |
+| `NGsock` | `f140` | `so_mcast_ifnetp` | K |
+| `NGsock` | `f144` | `so_data` | K |
+| `NGsock` | `f16` | `so_state` | K |
+| `NGsock` | `f28` | `so_linger` | K |
+| `NGsock` | `f36` | `so_acceptq0` | K |
+| `NGsock` | `f40` | `so_aq0len` | K |
+| `NGsock` | `f44` | `so_acceptq` | K |
+| `NGsock` | `f48` | `so_aqlen` | K |
+| `NGsock` | `f52` | `so_aqmax` | K |
+| `NGsock` | `f56` | `so_timeo` | K |
+| `NGsock` | `f60` | `so_error` | K |
+| `NGsock` | `f68` | `so_rcv_cc` | K |
+| `NGsock` | `f72` | `so_rcv_hiwat` | K |
+| `NGsock` | `f76` | `so_rcv_lowat` | K |
+| `NGsock` | `f80` | `so_rcv_timeo` | K |
+| `NGsock` | `f96` | `so_rcv_qmax` | D |
+| `NGsock` | `x104` | `so_snd_hiwat` | K |
+| `NGsock` | `x108` | `so_snd_lowat` | K |
+| `NGsock` | `x68` | `so_rcv_cc` | K |
+| `NGsock` | `x72` | `so_rcv_hiwat` | K |
+| `NGsock` | `x76` | `so_rcv_lowat` | K |
+| `NGsockbuf` | `f12` | `buf_ifnetp` | K |
+| `NGsockbuf` | `f16` | `buf_flags` | K |
+| `NGsockbuf` | `f8` | `chain` | D |
+| `NGsreq` | `f36` | `sc_timeo` | K |
+| `NGsreq` | `f40` | `sc_backlog` | K |
+| `NGsreq` | `f44` | `sc_linger` | K |
+| `NGsreq` | `f48` | `sc_rcv_buf` | K |
+| `NGsreq` | `f52` | `sc_snd_buf` | K |
+| `NGsreq` | `f56` | `sc_rcv_lowat` | K |
+| `NGsreq` | `f60` | `sc_snd_lowat` | K |
+| `NGsreq` | `f64` | `sc_rcv_timeo_ms` | K |
+| `NGsreq` | `f68` | `sc_snd_timeo_ms` | K |
+| `NGtcpcb` | `f124` | `tcb_rtseq` | K |
+| `NGtcpcb` | `f164` | `tcb_buf_ackcc` | K |
+| `NGti` | `f4` | `ti_zero2` | K |
+| `NGtimers` | `f0` | `head` | D |
+| `NGtimers` | `f4` | `tail` | D |
+| `NGtimers` | `f8` | `count` | D |
+| `NGtx` | `f20` | `noopts` | D |
+| `NGtx` | `f21` | `op` | D |
+| `NGudpcb` | `f100` | `so_snd_cc` | K |
+| `NGudpcb` | `f112` | `so_snd_timeo` | K |
+| `NGudpcb` | `f120` | `so_ipproto` | K |
+| `NGudpcb` | `f44` | `so_acceptq` | K |
+| `NGudpcb` | `f48` | `so_aqlen` | K |
+| `NGudpcb` | `f56` | `so_timeo` | K |
+| `NGudpcb` | `f68` | `so_rcv_cc` | K |
+| `NGudpcb` | `f80` | `so_rcv_timeo` | K |
+| `NGudpcb` | `f84` | `so_rcv_head` | D |
+| `NGudpcb` | `f88` | `so_rcv_tail` | D |
+| `NGudpcb` | `f92` | `so_rcv_count` | D |
+| `NGudpip` | `f4` | `ui_zero2` | K |
+| `NGudpout` | `f20` | `noopts` | D |
+
+### Game code, Audio64 and modem
+
+| Struct | Old member | New member | Evidence |
+|---|---|---|---|
+| `AC_SYSTEM_GLOBALS` | `unknown1b4` | `volumeConvert` | K |
+| `AM_SEQUENCE` | `f0` | `voiceChannel` | K |
+| `AM_SEQUENCE` | `f18` | `loop` | K |
+| `AM_SEQUENCE` | `f28` | `callbackOffset` | K |
+| `AM_SOUND` | `f20` | `loop` | D |
+| `AM_SOUND` | `f2c` | `voiceChannel` | K |
+| `AM_SOUND` | `f38` | `playing` | D |
+| `AM_STREAM` | `f3cc` | `isrCounter` | K |
+| `AM_STREAM` | `f3d0` | `interruptsTillEnd` | K |
+| `K56Flags` | `f00` | `startedK56` | D |
+| `K56Flags` | `f10` | `autoConfTaken` | D |
+| `K56Flags` | `f17` | `startedV90` | D |
+| `aas_world_t` | `unknown10c` | `numreachabilityareas` | G |
+| `cg_t` | `f19c3c` | `timelimitWarnings` | G |
+| `cg_t` | `f19c40` | `fraglimitWarnings` | G |
+| `cg_t` | `f1a0b8` | `stepTime` | G |
+| `cg_t` | `f1a0c0` | `duckTime` | G |
+| `cg_t` | `f1a0c8` | `landTime` | G |
+| `cg_t` | `f1a2b0` | `zoomTime` | G |
+| `cg_t` | `f1a718` | `centerPrintLines` | D |
+| `cg_t` | `f1a71c` | `centerPrintFlags` | D |
+| `cg_t` | `f1a720` | `centerPrintColor` | D |
+| `cg_t` | `f1a724` | `centerPrintColor2` | D |
+| `cg_t` | `f1a728` | `lowAmmoWarning` | G |
+| `cg_t` | `f1a734` | `crosshairClientTime` | G |
+| `cg_t` | `f1a73c` | `powerupTime` | G |
+| `cg_t` | `f1a740` | `attackerTime` | G |
+| `cg_t` | `f1a744` | `rewardTime` | G |
+| `cg_t` | `f1a75c` | `warmupStartTime` | D |
+| `cg_t` | `f1a764` | `itemPickupTime` | G |
+| `cg_t` | `f1a768` | `itemPickupBlendTime` | G |
+| `cg_t` | `f1a76c` | `weaponSelectTime` | G |
+| `cg_t` | `f1a774` | `weaponAnimationTime` | G |
+| `cg_t` | `f1a778` | `damageTime` | G |
+| `cg_t` | `f1a794` | `headEndTime` | G |
+| `cg_t` | `f1a7a0` | `headStartTime` | G |
+| `cg_t` | `f1a7a4` | `v_dmg_time` | G |
+| `cgs_t` | `f0` | `loading` | D |
+| `clientActive_t` | `unknown556` | `clientNum` | D |
+| `clientConnection_t` | `unknown0` | `lastPacketSentTime` | G |
+| `clientConnection_t` | `unknown4` | `lastPacketTime` | G |
+| `clientStatic_t` | `connectPacketCount` | `localServer` | D |
+| `clientStatic_t` | `f8f0` | `serverId` | G |
+| `clientStatic_t` | `f9e78c` | `splitscreen` | D |
+| `clientStatic_t` | `field_8` | `pausetime` | D |
+| `clientStatic_t` | `field_8cc` | `demoplaying` | G |
+| `clientStatic_t` | `field_98` | `framecount` | G |
+| `clientStatic_t` | `field_a0` | `realtime` | G |
+| `clientStatic_t` | `online` | `localServer` | D |
+| `clientStatic_t` | `unknown148` | `cgameStarted` | G |
+| `clientStatic_t` | `unknown2248` | `localServer` | D |
+| `clientStatic_t` | `unknown2260` | `firstDemoFrameSkipped` | G |
+| `clientStatic_t` | `unknown4` | `activeLocal` | D |
+| `clientStatic_t` | `unknown8` | `pausetime` | D |
+| `console_t` | `unknown0` | `enabled` | D |
+| `field_t` | `unknown44` | `blink` | D |
+| `field_t` | `unknown8` | `flags` | D |
+| `gclient_t` | `unknown304` | `team` | G |
+| `gclient_t` | `unknown48` | `pm_type` | G |
+| `localClient_t` | `unknown0` | `localNum` | D |
+| `localClient_t` | `unknown12` | `lastView` | D |
+| `localClient_t` | `unknown3100` | `in_left` | G |
+| `localClient_t` | `unknown3104` | `in_right` | G |
+| `localClient_t` | `unknown3108` | `in_forward` | G |
+| `localClient_t` | `unknown3112` | `in_back` | G |
+| `localClient_t` | `unknown3116` | `in_lookup` | G |
+| `localClient_t` | `unknown3120` | `in_lookdown` | G |
+| `localClient_t` | `unknown3124` | `in_moveleft` | G |
+| `localClient_t` | `unknown3128` | `in_moveright` | G |
+| `localClient_t` | `unknown3132` | `in_strafe` | G |
+| `localClient_t` | `unknown3136` | `in_speed` | G |
+| `localClient_t` | `unknown3140` | `in_up` | G |
+| `localClient_t` | `unknown3144` | `in_down` | G |
+| `localClient_t` | `unknown3148` | `in_attack` | D |
+| `localClient_t` | `unknown3152` | `in_use` | D |
+| `localClient_t` | `unknown3156` | `in_gesture` | D |
+| `mfield_t` | `unknown44` | `blink` | D |
+| `trGlobals_t` | `unknown20` | `frameSceneNum` | G |
+
+### Corrected older names
+
+These 42 older member names did not agree with the SDK headers, with other copies of the struct or with the code. Some were swapped pairs.
+
+| File | Struct | Old member | New member |
+|---|---|---|---|
+| `ngip_so_opt.c` | `NGsock` | `laddr` | `faddr` |
+| `ngip_so_opt.c` | `NGsock` | `faddr` | `laddr` |
+| `ngip_so_opt.c` | `NGsock` | `lport` | `fport` |
+| `ngip_so_opt.c` | `NGsock` | `fport` | `lport` |
+| `ngip_so_opt.c` | `NGsock` | `ip_tos` | `ttl` |
+| `ngip_so_opt.c` | `NGsock` | `ip_ttl` | `tos` |
+| `ngip_so_opt.c` | `NGsock` | `so_flags` | `so_state` |
+| `ngip_if_input.c` | `NGifnet` | `if_obytes` | `if_ibytes` |
+| `ngip_if_input.c` | `NGifnet` | `if_omcasts` | `if_imcasts` |
+| `ngip_if_input.c` | `NGifnet` | `if_opackets` | `if_ipackets` |
+| `ngip_if_input.c` | `NGifnet` | `if_odrops` | `if_iqdrops` |
+| `ngip_if_cntl.c` | `NGifnet` | `if_mtu` | `if_outq_max` |
+| `ngip_sb_selec.c` | `NGsock` | `so_oobmark` | `so_aqlen` |
+| `ngip_sb_selec.c` | `NGsock` | `so_rcv_cnt` | `so_oobmark` |
+| `ngip_sb_selec.c` | `NGsock` | `so_snd_head` | `so_snd_cc` |
+| `ngip_sb_selec.c` | `NGsock` | `so_snd_tail` | `so_snd_hiwat` |
+| `ngpppoe_pppoe*.c` | `NGpoe` | `svcname` | `poeif_acnamereq` |
+| `ngpppoe_pppoe*.c` | `NGpoe` | `svc` | `ac` |
+| `ngpppoe_pppoe*.c` | `NGpoe` | `ac` | `svc` |
+| `ngpppoe_pppoe.c` | `NGtags` | `ac` | `service` |
+| `ngpppoe_pppoe.c` | `NGtags` | `svc` | `ac` |
+| `ngutils_dc_rel.c` | `NGudpout` | `ttl` | `op` |
+| `kmyMoveParameterBoundary.c` | `KmySub` | `limit` | `ol_base` |
+| `kmyMoveParameterBoundary.c` | `KmySub` | `start` | `isp_limit` |
+| `kmyMoveParameterBoundary.c` | `KmySub` | `boundary` | `ol_limit` |
+| `kmyMoveParameterBoundary.c` | `KmySub` | `base` | `itp_current` |
+| `kmyRender.c` | `KmyContext` | `mode` | `write_ctrl` |
+| `kmyFrameBuffer.c` | `KmyDev` | `direct` | `strip_buffer` |
+| `kmiAsyncWrite.c` | `KmyPending` | `ycoef` | `stride` |
+| `raVRight.c` | `KmyClipState` | `ymin` | `xmin` |
+| `raVRight.c` | `KmyClipState` | `xmin` | `ymin` |
+| `raVRight.c` | `KmyClipState` | `ymax` | `xmax` |
+| `raVRight.c` | `KmyClipState` | `xmax` | `ymax` |
+| `raVRight.c` | `KmyPoint` | `y` | `x` |
+| `raVRight.c` | `KmyPoint` | `x` | `y` |
+| `ngos_ngdclan*.c` | `NGifnet` | `ocoll` | `omcasts` |
+| `ngos_init.c` | `NGifnet` | `flags` | `if_type` |
+| `kmInitDevice.c` | `KmGlobal` | `mode` | `type` |
+| `kmEndScene.c` | `KmGlobal` | `mode` | `type` |
+| `kmRender*.c` | `KmGlobal` | `mode` | `type` |
+| `raVRight.c` | `KmyPoint` | `w` | `h` |
+| `raVRight.c` | `KmyPoint` | `h` | `w` |

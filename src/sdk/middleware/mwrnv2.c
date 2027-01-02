@@ -243,14 +243,14 @@ Uint32 syTmrDiffCount(Uint32 first, Uint32 second);
 Sint32 kmSetPaletteMode(Sint32 mode);
 Sint32 kmSetPaletteBankData(Sint32 first, Sint32 count, Palette *palette);
 Sint32 kmSetStrideWidth(Sint32 width);
-Sint32 fn_8c0b8764(Surface *surface, Sint32 width, Sint32 height, Sint32 type);
-Sint32 fn_8c0b899c(Surface *surface, Uint32 *image);
+Sint32 kmCreateTextureSurface(Surface *surface, Sint32 width, Sint32 height, Sint32 type);
+Sint32 kmLoadTexture(Surface *surface, Uint32 *image);
 Sint32 kmFreeTexture(Surface *surface);
 Sint32 kmLoadYUVTexture(Surface *surface, Uint32 *image, Sint32 width, Sint32 height, Sint32 format, Bool wait);
 Sint32 kmProcessVertexRenderState(Context *context);
 Sint32 kmSetVertexRenderState(void *buffer, Context *context);
 Sint32 kmStartVertexStrip(void *buffer);
-Sint32 fn_8c0b8acc(void *buffer, Vertex *vertex, Sint32 type, Sint32 bytes);
+Sint32 kmSetVertex(void *buffer, Vertex *vertex, Sint32 type, Sint32 bytes);
 
 void mwRnv2Destroy(Render *rnv);
 void mwRnv2Stop(Render *rnv);
@@ -1068,7 +1068,7 @@ Surface *mwRnv2AllocTex(Sint32 format, Sint32 width, Sint32 height, Sint32 count
         }
     }
     for (i = 0; i < count; i++) {
-        status = fn_8c0b8764(&surfaces[i], padded_width, padded_height, type);
+        status = kmCreateTextureSurface(&surfaces[i], padded_width, padded_height, type);
         if (status != 0) {
             mwMngError(NO_TEXTURE_MSG);
             return NULL;
@@ -1105,7 +1105,7 @@ void mwRnv2ChangeTex(Render *rnv, Sint32 format, Sint32 width, Sint32 height)
         }
     }
     for (i = 0; i < count; i++) {
-        status = fn_8c0b8764(&surfaces[i], padded_width, padded_height, type);
+        status = kmCreateTextureSurface(&surfaces[i], padded_width, padded_height, type);
         if (status != 0) {
             mwMngError(NO_TEXTURE_MSG);
             return;
@@ -1165,7 +1165,7 @@ void mwRnv2LoadTexYuv422(Render *rnv, Sint32 texture, Uint8 *image)
     surface->width = rnv->width;
     surface->height = rnv->height;
     start = syTmrGetCount();
-    status = fn_8c0b899c(surface, UNCACHED(source));
+    status = kmLoadTexture(surface, UNCACHED(source));
     end = syTmrGetCount();
     mwrnv2_yuv422_time = syTmrDiffCount(start, end);
     start = syTmrGetCount();
@@ -1187,7 +1187,7 @@ void mwRnv2LoadTex(Render *rnv, Sint32 texture, Uint8 *image)
     source = image;
     surface = &rnv->surfaces[texture];
     start = syTmrGetCount();
-    status = fn_8c0b899c(surface, UNCACHED(source));
+    status = kmLoadTexture(surface, UNCACHED(source));
     end = syTmrGetCount();
     mwrnv2_palette_time = syTmrDiffCount(start, end);
     mwrnv2_palette_timer_time = syTmrDiffCount(end, syTmrGetCount());
@@ -1434,7 +1434,7 @@ void mwRnv2DispTex(Render *rnv, Sint32 texture)
     kmSetVertexRenderState(rnv->vertex_buffer, &rnv->context);
     kmStartVertexStrip(rnv->vertex_buffer);
     for (i = 0; i < rnv->vertex_count; i++)
-        fn_8c0b8acc(rnv->vertex_buffer, &rnv->vertices[i], 3, sizeof(Vertex));
+        kmSetVertex(rnv->vertex_buffer, &rnv->vertices[i], 3, sizeof(Vertex));
 }
 
 Sint32 mwMvfCalcImgSize(Sint32 format, Sint32 width, Sint32 height)

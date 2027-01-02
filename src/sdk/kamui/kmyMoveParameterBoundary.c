@@ -4,11 +4,11 @@ typedef unsigned long KMDWORD;
 
 typedef struct {
     KMDWORD pad0[4];
-    KMDWORD limit;
-    KMDWORD start;
-    KMDWORD boundary;
+    KMDWORD ol_base;
+    KMDWORD isp_limit;
+    KMDWORD ol_limit;
     KMDWORD pad28[3];
-    KMDWORD base;
+    KMDWORD itp_current;
 } KmySub;
 
 typedef struct {
@@ -32,16 +32,16 @@ int kmyMoveParameterBoundary(KmyHandle *h, int up, KMDWORD size)
         return 0xeeee;
     }
     s = &h->sub;
-    b = s->boundary;
+    b = s->ol_limit;
     t = size + b - 256;
     a = size & ~31;
     if (up) {
-        if (t < s->limit) {
+        if (t < s->ol_base) {
             d = a;
             goto move;
         }
     } else {
-        if (t > s->base) {
+        if (t > s->itp_current) {
             d = -a;
             goto move;
         }
@@ -50,7 +50,7 @@ int kmyMoveParameterBoundary(KmyHandle *h, int up, KMDWORD size)
     d = 0;
 move:
     b += d;
-    s->boundary = b;
-    s->start = s->boundary - 256;
+    s->ol_limit = b;
+    s->isp_limit = s->ol_limit - 256;
     return ret;
 }

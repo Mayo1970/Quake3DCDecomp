@@ -137,7 +137,7 @@ void Com_sprintf(char *dest, int size, const char *fmt, ...);
 char *va(char *format, ...);
 int VectorCompare(const vec3_t v1, const vec3_t v2);
 void AngleVectors(const vec3_t angles, vec3_t forward, vec3_t right, vec3_t up);
-float fn_8c0b7198(float y, float x);
+float atan2f(float y, float x);
 void G_Error(const char *fmt, ...);
 void Com_DPrintf(const char *fmt, ...);
 void SV_GetConfigstring(int num, char *buffer, int bufferSize);
@@ -343,7 +343,7 @@ float vectoyaw(const vec3_t vec)
         yaw = 0;
     } else {
         if (vec[PITCH]) {
-            yaw = (fn_8c0b7198(vec[YAW], vec[PITCH]) * 180 / M_PI);
+            yaw = (atan2f(vec[YAW], vec[PITCH]) * 180 / M_PI);
         } else if (vec[YAW] > 0) {
             yaw = 90;
         } else {

@@ -35,8 +35,8 @@
                  shz_vec3_scale(PORT_VEC3((axis)[2]), (v)[2]))
 
 /* 1 while XMTRX holds the product of the GL matrices. Code that changes XMTRX clears it. */
-extern int g_8c301490;
-#define PORT_XMTRX_CHANGED() (g_8c301490 = 0)
+extern int dcgl_xmtrxValid;
+#define PORT_XMTRX_CHANGED() (dcgl_xmtrxValid = 0)
 
 /* sh4zam's apply, ortho and frustum routines leave FPSCR.FR inverted. longjmp and the fiber server need it clear,
    so use this after the last use of XMTRX, or prefer the apply_reverse routines, which restore it. */

@@ -3,6 +3,15 @@
 
 #define FUNCTABLE_SIZE 1024
 
+#define GL_LEQUAL 0x0203
+#define GL_FRONT 0x0404
+#define GL_CULL_FACE 0x0B44
+#define GL_DEPTH_TEST 0x0B71
+#define GL_BLEND 0x0BE2
+#define GL_TEXTURE_2D 0x0DE1
+#define GL_MODULATE 0x2100
+#define GL_VERTEX_ARRAY 0x8074
+
 typedef struct cvar_s cvar_t;
 typedef struct memzone_s memzone_t;
 
@@ -34,7 +43,7 @@ typedef struct {
     char pad4[2372];
     int viewCluster;
     char pad2380[88];
-    int unknown2468;
+    int tag;
     memzone_t *zone;
     model_t *models[1024];
     int numModels;
@@ -49,29 +58,28 @@ typedef struct {
     char pad47548[1024];
 } trGlobals_t;
 
-extern trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
-extern char g_8c3ef03c[1296];
-extern char g_8c3ef54c[0xb7840];
-extern char g_8c4b49e0[0x186c0];
+extern trGlobals_t tr;
+extern char backEnd[1296];
+extern char backEndData[0xb7840];
+extern char tess[0x186c0];
 
 void *memset(void *dest, int c, unsigned long count);
 cvar_t *Cvar_Get(const char *name, const char *value, int flags);
 void Cvar_SetValue(const char *name, float value);
 void Com_DPrintf(const char *fmt, ...);
-void fn_8c06c86c(memzone_t *zone, void *ptr);
+void Zone_Free(memzone_t *zone, void *ptr);
 void _builtin_fsca(long angle, float *sinv, float *cosv);
 
-void fn_8c0563b8(int mode);
-void fn_8c0563be(image_t *image);
-void fn_8c0563de(int func);
-void fn_8c0563e4(int flag);
-void fn_8c056440(int cap);
-void fn_8c0566b4(int cap);
-void fn_8c056722(int array);
-void fn_8c0576f8(void);
-void fn_8c07bd6c(void);
-void fn_8c07bf4c(int env);
+void qglCullFace(int mode);
+void qglDeleteTextures(image_t *image);
+void qglDepthFunc(int func);
+void qglDepthMask(int flag);
+void qglDisable(int cap);
+void qglEnable(int cap);
+void qglEnableClientState(int array);
+void DC_InitGL(void);
+void R_SyncRenderThread(void);
+void GL_TexEnv(int env);
 void R_InitFogTable(void);
 void R_InitImages(void);
 void R_DeleteTextures(void);
@@ -153,9 +161,9 @@ cvar_t *r_debugSurface;
 cvar_t *r_showImages;
 cvar_t *r_debugSort;
 cvar_t *r_printShaders;
-int g_8c4a83c8;
-int g_8c4a83cc;
-int g_8c4a83d0;
+int qglMultiTexCoord2fARB;
+int qglActiveTextureARB;
+int qglClientActiveTextureARB;
 cvar_t *r_customwidth;
 cvar_t *r_customheight;
 cvar_t *r_customaspect;
@@ -167,22 +175,22 @@ void GL_SetDefaultState(void);
 
 void InitOpenGL(void)
 {
-    fn_8c0576f8();
+    DC_InitGL();
     GL_SetDefaultState();
 }
 
 void GL_SetDefaultState(void)
 {
-    fn_8c0563b8(0x404);
-    fn_8c0566b4(0xde1);
-    fn_8c07bf4c(0x2100);
-    fn_8c0563de(0x203);
-    fn_8c056722(0x8074);
+    qglCullFace(GL_FRONT);
+    qglEnable(GL_TEXTURE_2D);
+    GL_TexEnv(GL_MODULATE);
+    qglDepthFunc(GL_LEQUAL);
+    qglEnableClientState(GL_VERTEX_ARRAY);
     glState.glStateBits = 0x10100;
-    fn_8c0563e4(1);
-    fn_8c056440(0xb71);
-    fn_8c056440(0xb44);
-    fn_8c056440(0xbe2);
+    qglDepthMask(1);
+    qglDisable(GL_DEPTH_TEST);
+    qglDisable(GL_CULL_FACE);
+    qglDisable(GL_BLEND);
     glState.glStateBits = 0x10112;
     glState.faceCulling = 2;
 }
@@ -269,9 +277,9 @@ void R_Init(void)
     float s, c;
 
     memset(&tr, 0, sizeof(tr));
-    memset(g_8c3ef03c, 0, sizeof(g_8c3ef03c));
-    memset(g_8c3ef54c, 0, sizeof(g_8c3ef54c));
-    memset(g_8c4b49e0, 0, sizeof(g_8c4b49e0));
+    memset(backEnd, 0, sizeof(backEnd));
+    memset(backEndData, 0, sizeof(backEndData));
+    memset(tess, 0, sizeof(tess));
 
     for (i = 0; i < FUNCTABLE_SIZE; i++) {
         _builtin_fsca((long)(i * 65536.0f / (float)(FUNCTABLE_SIZE - 1)), &s, &c);
@@ -295,7 +303,7 @@ void R_Init(void)
     R_NoiseInit();
     R_Register();
     R_ToggleSmpFrame();
-    fn_8c0576f8();
+    DC_InitGL();
     GL_SetDefaultState();
     R_InitImages();
     R_InitShaders();
@@ -303,9 +311,9 @@ void R_Init(void)
     R_ModelInit();
 }
 
-void fn_8c081c58(int high)
+void RE_SetLowCurveDetail(int low)
 {
-    if (high) {
+    if (low) {
         Cvar_SetValue("r_lodCurveError", 999);
         Cvar_SetValue("r_subdivisions", 64);
     } else {
@@ -317,13 +325,13 @@ void fn_8c081c58(int high)
 void RE_Shutdown(void)
 {
     if (tr.registered) {
-        fn_8c07bd6c();
+        R_SyncRenderThread();
         R_DeleteTextures();
     }
     tr.registered = 0;
 }
 
-void fn_8c081cac(memzone_t *zone)
+void RE_SetModelZone(memzone_t *zone)
 {
     tr.zone = zone;
 }
@@ -331,22 +339,22 @@ void fn_8c081cac(memzone_t *zone)
 void RE_BeginRegistration(void)
 {
     R_Init();
-    fn_8c07bd6c();
+    R_SyncRenderThread();
     tr.viewCluster = -1;
     RE_ClearScene();
     tr.registered = 1;
 }
 
-int fn_8c081cd2(int value)
+int RE_SetResourceTag(int tag)
 {
     int old;
 
-    old = tr.unknown2468;
-    tr.unknown2468 = value;
+    old = tr.tag;
+    tr.tag = tag;
     return old;
 }
 
-void fn_8c081d34(int tag)
+void RE_FreeTaggedResources(int tag)
 {
     int i, j;
     model_t *mod;
@@ -358,7 +366,7 @@ void fn_8c081d34(int tag)
             if (mod->data[0] && mod->tag == tag) {
                 Com_DPrintf("Discarding: %s\n", mod);
                 for (j = 0; j < mod->numData; j++) {
-                    fn_8c06c86c(tr.zone, mod->data[j]);
+                    Zone_Free(tr.zone, mod->data[j]);
                     mod->data[j] = 0;
                 }
             }
@@ -368,12 +376,12 @@ void fn_8c081d34(int tag)
         image = tr.images[i];
         if (image->texnum && image->tag == tag) {
             Com_DPrintf("Discarding: %s\n", image);
-            fn_8c0563be(image);
+            qglDeleteTextures(image);
         }
     }
 }
 
-void fn_8c081e1c(void)
+void RE_LoadShaderFiles(void)
 {
     ScanAndLoadShaderFiles();
 }

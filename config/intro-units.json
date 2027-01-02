@@ -11,35 +11,35 @@
     "offset": "0x80",
     "size": 1064,
     "exports": {
-      "intro_8c0669c0": "B+0x0",
-      "intro_8c0669c4": "B+0x4",
-      "intro_8c0669e8": "B+0x28",
-      "intro_8c0669ec": "B+0x2c",
-      "intro_8c0669f0": "B+0x30",
-      "intro_8c0669f4": "B+0x34",
-      "intro_8c0669f8": "B+0x38",
-      "intro_8c010080": 0,
-      "intro_8c010090": 16,
-      "intro_8c0100a0": 32,
-      "intro_8c0100c4": 68,
-      "intro_8c0100ee": 110,
+      "introPlayer": "B+0x0",
+      "introPlayerParams": "B+0x4",
+      "introMovieDone": "B+0x28",
+      "introFadeStart": "B+0x2c",
+      "introTicks": "B+0x30",
+      "introMovieIndex": "B+0x34",
+      "introQuit": "B+0x38",
+      "Intro_ExitToBoot": 0,
+      "Intro_MovieErrorCallback": 16,
+      "Intro_GDErrorCallback": 32,
+      "Intro_VBlankHandler": 68,
+      "Intro_SkipPressed": 110,
       "main": 342
     },
     "sha256": "2a75b2f8b64761818feac653bf4b898eaf0a9ded3789a1b6942ac734567ec17f",
     "imports": {
-      "_intro_8c0105ec": "0x8c0105ec",
+      "_Intro_ShutdownSystem": "0x8c0105ec",
       "_syBtExit": "0x8c033884",
       "_gdFsGetDrvStat": "0x8c031e1c",
       "_gdFsReqDrvStat": "0x8c031e34",
       "_pdKbdGetData": "0x8c031fbc",
-      "_fn_8c11e164": "0x8c02f8cc",
+      "_pdMouseGetButton": "0x8c02f8cc",
       "_pdGetPeripheral": "0x8c0325d8",
       "_gsInit": "0x8c01222c",
       "_mwPlyPreInitSofdec": "0x8c02ef70",
-      "_intro_8c010642": "0x8c010642",
-      "_intro_8c010a22": "0x8c010a22",
-      "_intro_8c010760": "0x8c010760",
-      "_intro_8c010b44": "0x8c010b44",
+      "_Intro_InitVideo": "0x8c010642",
+      "_Intro_InitAudio": "0x8c010a22",
+      "_Intro_SetVBlankHandler": "0x8c010760",
+      "_Intro_ShowScreen": "0x8c010b44",
       "_memset": "0x8c013a90",
       "_gdFsEntryErrFuncAll": "0x8c031dee",
       "_mwPlyInitSfdFx": "0x8c02ec96",
@@ -49,14 +49,14 @@
       "_syMalloc": "0x8c032d32",
       "_mwPlyCreateSofdec": "0x8c02d24c",
       "_mwPlyExecTexSvr": "0x8c02e67c",
-      "_intro_8c01078c": "0x8c01078c",
+      "_Intro_BeginFrame": "0x8c01078c",
       "_mwPlyExecDrawSvr": "0x8c02e6d8",
-      "_intro_8c010820": "0x8c010820",
-      "_intro_8c0109f8": "0x8c0109f8",
+      "_Intro_EndFrame": "0x8c010820",
+      "_Intro_WaitRender": "0x8c0109f8",
       "_syFree": "0x8c032e00",
       "_mwPlyFinishSfdFx": "0x8c02ee26",
-      "_intro_8c010ae4": "0x8c010ae4",
-      "_intro_8c01075c": "0x8c01075c",
+      "_Intro_ShutdownAudio": "0x8c010ae4",
+      "_Intro_ShutdownVideo": "0x8c01075c",
       "_gsExitTo": "0x8c01234a"
     },
     "sections": {
@@ -70,12 +70,12 @@
     "offset": "0x4a8",
     "size": 404,
     "exports": {
-      "intro_8c0669fc": "B+0x0",
-      "intro_8c072a1c": "B+0xc020",
-      "intro_8c07ea3c": "B+0x18040",
-      "intro_8c07fdd0": "B+0x193d4",
-      "intro_8c0104a8": 0,
-      "intro_8c0105ec": 324
+      "introPadRecvBuffer": "B+0x0",
+      "introPadSendBuffer": "B+0xc020",
+      "introGdfsWork": "B+0x18040",
+      "introGdfsDirBuffer": "B+0x193d4",
+      "Intro_InitSystem": 0,
+      "Intro_ShutdownSystem": 324
     },
     "sha256": "a417ac666e1a47a1857dbc801ba2ea03da1f6287abbc043c61a2578f3e5a5ec9",
     "imports": {
@@ -83,16 +83,16 @@
       "__BSG_END": "0x8c059314",
       "_syMallocInit": "0x8c032c64",
       "_syStartGlobalConstructor": "0x8c02cdba",
-      "_fn_8c0b7c52": "0x8c012846",
+      "_kmInitDevice": "0x8c012846",
       "_kmSetDisplayMode": "0x8c012974",
-      "_fn_8c0b8420": "0x8c012ff4",
+      "_kmSetWaitVsyncCount": "0x8c012ff4",
       "_syHwInit2": "0x8c033776",
       "_pdInitPeripheral": "0x8c0320dc",
       "_syRtcInit": "0x8c033108",
       "_pdKbdInit": "0x8c031f04",
-      "_fn_8c11e0e8": "0x8c02f850",
+      "_pdMouseInit": "0x8c02f850",
       "_gdFsInit": "0x8c030404",
-      "_intro_8c010080": "0x8c010080",
+      "_Intro_ExitToBoot": "0x8c010080",
       "_gdFsFinish": "0x8c031cda",
       "_syRtcFinish": "0x8c033132",
       "_pdExitPeripheral": "0x8c0325fc",
@@ -109,59 +109,59 @@
     "offset": "0x63c",
     "size": 2072,
     "exports": {
-      "intro_8c082a00": "B+0x0",
-      "intro_8c082a20": "B+0x20",
-      "intro_8c082a40": "B+0x40",
-      "intro_8c082b30": "B+0x130",
-      "intro_8c082b70": "B+0x170",
-      "intro_8c082b78": "B+0x178",
-      "intro_8c082d70": "B+0x370",
-      "intro_8c082d74": "B+0x374",
-      "intro_8c082d80": "B+0x380",
-      "intro_8c0109f8": 956,
-      "intro_8c01063c": 0,
-      "intro_8c010642": 6,
-      "intro_8c01075c": 288,
-      "intro_8c010760": 292,
-      "intro_8c01078c": 336,
-      "intro_8c010820": 484,
-      "intro_8c010a22": 998,
-      "intro_8c010ae4": 1192,
-      "intro_8c010b44": 1288
+      "introFrameSurface0": "B+0x0",
+      "introFrameSurface1": "B+0x20",
+      "introVertexBufferDesc": "B+0x40",
+      "introFadeStripHead": "B+0x130",
+      "introSurfaces": "B+0x170",
+      "introVideoConfig": "B+0x178",
+      "introTextureWork": "B+0x370",
+      "introFrameIds": "B+0x374",
+      "introVertexBuffer": "B+0x380",
+      "Intro_WaitRender": 956,
+      "Intro_PALExtCallback": 0,
+      "Intro_InitVideo": 6,
+      "Intro_ShutdownVideo": 288,
+      "Intro_SetVBlankHandler": 292,
+      "Intro_BeginFrame": 336,
+      "Intro_EndFrame": 484,
+      "Intro_InitAudio": 998,
+      "Intro_ShutdownAudio": 1192,
+      "Intro_ShowScreen": 1288
     },
     "sha256": "063c4467c49b813e82b4cb3ccddc017c27775d92f038cd3f095e83eabaed8d95",
     "imports": {
       "_syCblCheck": "0x8c01397e",
       "_syBtExit": "0x8c033884",
-      "_intro_8c0104a8": "0x8c0104a8",
-      "_fn_8c0b79c0": "0x8c012800",
+      "_Intro_InitSystem": "0x8c0104a8",
+      "_kmSetPALEXTCallback": "0x8c012800",
       "_kmSetDisplayMode": "0x8c012974",
       "_syMalloc": "0x8c032d32",
-      "_fn_8c0b8568": "0x8c01310c",
-      "_fn_8c0b8448": "0x8c01301c",
+      "_kmSetSystemConfiguration": "0x8c01310c",
+      "_kmSetBorderColor": "0x8c01301c",
       "_kmGenerateStripHead01": "0x8c013618",
       "_gdFsChangeDir": "0x8c0311ac",
       "_syChainDeleteHandler": "0x8c032af8",
       "_syChainAddHandler": "0x8c0327f0",
-      "_fn_8c0b8094": "0x8c012c68",
-      "_fn_8c0b7f3c": "0x8c012b10",
-      "_intro_8c0669ec": "0x8c0669ec",
-      "_intro_8c0669f0": "0x8c0669f0",
-      "_intro_8c0669e8": "0x8c0669e8",
+      "_kmBeginScene": "0x8c012c68",
+      "_kmBeginPass": "0x8c012b10",
+      "_introFadeStart": "0x8c0669ec",
+      "_introTicks": "0x8c0669f0",
+      "_introMovieDone": "0x8c0669e8",
       "_kmStartStrip": "0x8c013584",
-      "_fn_8c0b8acc": "0x8c013510",
-      "_fn_8c0b8ac8": "0x8c01350c",
-      "_intro_8c0669c0": "0x8c0669c0",
-      "_fn_8c0b8260": "0x8c012e34",
-      "_fn_8c0b8478": "0x8c013094",
+      "_kmSetVertex": "0x8c013510",
+      "_kmEndStrip": "0x8c01350c",
+      "_introPlayer": "0x8c0669c0",
+      "_kmEndPass": "0x8c012e34",
+      "_kmRender": "0x8c013094",
       "_kmEndScene": "0x8c012fa8",
       "_pdExecPeripheralServer": "0x8c0324d2",
-      "_fn_8c11e1d2": "0x8c02f93a",
+      "_pdMouseExecServer": "0x8c02f93a",
       "_kmWaitVBlank": "0x8c012a90",
       "_kmGetRenderStatus": "0x8c013030",
-      "_fn_8c0e2df8": "0x8c010e54",
+      "_a64FileInit": "0x8c010e54",
       "_acIntInstallCallbackHandler": "0x8c0113c6",
-      "_intro_8c010080": "0x8c010080",
+      "_Intro_ExitToBoot": "0x8c010080",
       "_acIntInit": "0x8c01148c",
       "_a64FileGetSize": "0x8c011124",
       "_a64FileLoad": "0x8c011224",
@@ -170,9 +170,9 @@
       "_acSystemGetFirstFreeSoundMemory": "0x8c011a6e",
       "_mwSetupAudio64": "0x8c02f784",
       "_acSetTransferMode": "0x8c011c9c",
-      "_fn_8c0bb340": "0x8c0116e4",
-      "_fn_8c0b8764": "0x8c013308",
-      "_fn_8c0b899c": "0x8c0133dc",
+      "_acSystemShutdown": "0x8c0116e4",
+      "_kmCreateTextureSurface": "0x8c013308",
+      "_kmLoadTexture": "0x8c0133dc",
       "_memcpy": "0x8c0139d0",
       "_memset": "0x8c013a90",
       "_kmGenerateStripHead03": "0x8c01373c",
@@ -189,11 +189,11 @@
     "offset": "0xe54",
     "imports": {
       "_memset": "0x8c013a90",
-      "_fn_8c0ce14c": "0x8c013aa8",
-      "_fn_8c0ce704": "0x8c014060",
+      "_a64ChainAddHandler": "0x8c013aa8",
+      "_acErrorSet": "0x8c014060",
       "_gdFsOpen": "0x8c031d66",
       "_gdFsClose": "0x8c0311c4",
-      "_fn_8c0bb32a": "0x8c0116ce",
+      "_acSystemIsSoundMemory": "0x8c0116ce",
       "_amErrorSet": "0x8c0145cc",
       "_gdFsRead": "0x8c0314a6",
       "_gdFsReqRd32": "0x8c03160e",
@@ -211,16 +211,16 @@
     "source": "src/sdk/audio64/acint.c",
     "offset": "0x1398",
     "imports": {
-      "_fn_8c0ce704": "0x8c014060",
+      "_acErrorSet": "0x8c014060",
       "_amErrorSet": "0x8c0145cc",
       "_acSystemResetArmInterrupt": "0x8c011ab6",
-      "_g_8c526c0c": "0x8c0846a8",
-      "_fn_8c0ce152": "0x8c013aae",
-      "_fn_8c0ce14c": "0x8c013aa8",
+      "_gAcSystem": "0x8c0846a8",
+      "_a64ChainDeleteHandler": "0x8c013aae",
+      "_a64ChainAddHandler": "0x8c013aa8",
       "_acG2WriteLong": "0x8c0143a0",
       "_acG2ReadLong": "0x8c01432c",
       "_acG2Read": "0x8c014282",
-      "_g_8c10f9ec": "0x8c02cc24"
+      "_gAcCmdArmCallbackHandler": "0x8c02cc24"
     },
     "sections": {
       "D": "0x8c02aa74",
@@ -231,17 +231,17 @@
     "source": "src/sdk/audio64/acsystem.c",
     "offset": "0x16b0",
     "imports": {
-      "_g_8c526dc0": "0x8c08485c",
-      "_fn_8c0ce9ac": "0x8c011ea4",
-      "_fn_8c0ce320": "0x8c013c7c",
+      "_acg_volumeTableEnabled": "0x8c08485c",
+      "_acTransferShutdown": "0x8c011ea4",
+      "_acCmdShutdown": "0x8c013c7c",
       "_acIntShutdown": "0x8c011446",
-      "_fn_8c0babf8": "0x8c014100",
-      "_fn_8c0ce704": "0x8c014060",
-      "_g_8c526c0c": "0x8c0846a8",
-      "_g_8c10f390": "0x8c02cc2c",
-      "_g_8c526ecc": "0x8c084968",
+      "_acG2ClearDspRegisters": "0x8c014100",
+      "_acErrorSet": "0x8c014060",
+      "_gAcSystem": "0x8c0846a8",
+      "_acg_fifoWaitCount": "0x8c02cc2c",
+      "_acg_delayCounter": "0x8c084968",
       "_acG2WriteLong": "0x8c0143a0",
-      "_fn_8c0ce76a": "0x8c0140c6",
+      "_acErrorClear": "0x8c0140c6",
       "_memset": "0x8c013a90",
       "__slow_strcpy": "0x8c01adc8",
       "_acIntSetMessagingMode": "0x8c0113a0",
@@ -257,18 +257,18 @@
     "source": "src/sdk/audio64/actransfer.c",
     "offset": "0x1c9c",
     "imports": {
-      "_g_8c526c0c": "0x8c0846a8",
-      "_fn_8c0ce704": "0x8c014060",
-      "_fn_8c0ce76a": "0x8c0140c6",
-      "_fn_8c0bb32a": "0x8c0116ce",
+      "_gAcSystem": "0x8c0846a8",
+      "_acErrorSet": "0x8c014060",
+      "_acErrorClear": "0x8c0140c6",
+      "_acSystemIsSoundMemory": "0x8c0116ce",
       "_acOCBWB": "0x8c0145ac",
       "_acOCBI": "0x8c014560",
       "_acG2Write": "0x8c014402",
       "_acG2Read": "0x8c014282",
       "_a64DmaSuspendAll": "0x8c013acc",
       "_acCkset_imask": "0x8c014534",
-      "_fn_8c0ce14c": "0x8c013aa8",
-      "_fn_8c0ce152": "0x8c013aae"
+      "_a64ChainAddHandler": "0x8c013aa8",
+      "_a64ChainDeleteHandler": "0x8c013aae"
     },
     "sections": {
       "C": "0x8c026428"
@@ -322,31 +322,31 @@
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0b79c0.c",
+    "source": "src/sdk/runtime/kmSetPALEXTCallback.c",
     "offset": "0x2800",
     "imports": {
-      "_g_8c527fa8": "0x8c0855c8",
-      "_fn_8c0ca19c": "0x8c016748"
+      "_kmyCallback11Arg": "0x8c0855c8",
+      "_kmyRegisterCallback": "0x8c016748"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0b7c24.c",
+    "source": "src/sdk/kamui/kmInitDevice.c",
     "offset": "0x2818",
     "imports": {
-      "_fn_8c0ca1c4": "0x8c016770",
+      "_kmyRequestCallback": "0x8c016770",
       "_g_8c527fb0": "0x8c0855d0",
-      "_g_8c527644": "0x8c084c64",
-      "_fn_8c0cb03c": "0x8c0175e8",
-      "_fn_8c0c9458": "0x8c015a04",
-      "_fn_8c0ca19c": "0x8c016748",
-      "_fn_8c0ca014": "0x8c0165c0",
-      "_fn_8c0cb154": "0x8c017700",
-      "_fn_8c0caefc": "0x8c0174a8",
-      "_fn_8c0c96ee": "0x8c015c9a",
-      "_fn_8c0c7e80": "0x8c01496c",
-      "_fn_8c0c9328": "0x8c0158d4",
+      "_kmiExtension": "0x8c084c64",
+      "_kmyInitializeDriver": "0x8c0175e8",
+      "_kmyInitializeCallback": "0x8c015a04",
+      "_kmyRegisterCallback": "0x8c016748",
+      "_kmyRegisterPALEXTCallback": "0x8c0165c0",
+      "_kmyInitializeHardware": "0x8c017700",
+      "_kmyInitializeFog": "0x8c0174a8",
+      "_kmyInitializeInterrupt": "0x8c015c9a",
+      "_kmyConnectInterrupt": "0x8c01496c",
+      "_kmyInitDMADevice": "0x8c0158d4",
       "_kmyEnableInterrupt": "0x8c015080",
-      "_fn_8c0cb45a": "0x8c017a06"
+      "_kmyInitializeTA": "0x8c017a06"
     },
     "sections": {
       "C": "0x8c0265d0"
@@ -356,63 +356,63 @@
     "source": "src/sdk/kamui/kmSetDisplayMode.c",
     "offset": "0x2974",
     "imports": {
-      "_g_8c527644": "0x8c084c64",
-      "_fn_8c0c9b74": "0x8c016120",
-      "_fn_8c0ca094": "0x8c016640",
-      "_fn_8c0c9d6c": "0x8c016318",
-      "_fn_8c0ca1c4": "0x8c016770",
-      "_fn_8c0c9844": "0x8c015df0",
-      "_fn_8c0c9a5c": "0x8c016008",
-      "_fn_8c0c8ebc": "0x8c0155a0",
+      "_kmiExtension": "0x8c084c64",
+      "_kmyInitializeNTSC": "0x8c016120",
+      "_kmyInitializeVGA": "0x8c016640",
+      "_kmyInitializePAL": "0x8c016318",
+      "_kmyRequestCallback": "0x8c016770",
+      "_kmyInitializeJAMMA15KHz": "0x8c015df0",
+      "_kmyInitializeJAMMA31KHz": "0x8c016008",
+      "_kmyGetDefaultFilterMode": "0x8c0155a0",
       "_kmyWaitVBlank": "0x8c016a44",
-      "_fn_8c0cae60": "0x8c01740c",
-      "_fn_8c0c7e28": "0x8c014914"
+      "_kmySetDisplayBpp": "0x8c01740c",
+      "_kmyBlankScreen": "0x8c014914"
     }
   },
   {
     "source": "src/sdk/kamui/kmWaitVBlank.c",
     "offset": "0x2a90",
     "imports": {
-      "_fn_8c0da69c": "0x8c0156cc",
-      "_g_8c527644": "0x8c084c64",
-      "_fn_8c0ca1c4": "0x8c016770"
+      "_kmyGetInterruptLevel": "0x8c0156cc",
+      "_kmiExtension": "0x8c084c64",
+      "_kmyRequestCallback": "0x8c016770"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0b7f3c.c",
+    "source": "src/sdk/kamui/kmBeginPass.c",
     "offset": "0x2b10",
     "imports": {
-      "_g_8c527644": "0x8c084c64",
-      "_fn_8c0cb5fc": "0x8c017ba8",
+      "_kmiExtension": "0x8c084c64",
+      "_kmQueryFinishLastTextureDMA": "0x8c017ba8",
       "_kmyEnableASyncCopy": "0x8c014fec",
-      "_fn_8c0cc0e2": "0x8c01860e",
-      "_fn_8c0c912c": "0x8c0156d8",
+      "_kmiFLWCTRLStartPass": "0x8c01860e",
+      "_kmyGetPassInfo": "0x8c0156d8",
       "_kmySeparatePassInfo": "0x8c016798"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0b8094.c",
+    "source": "src/sdk/kamui/kmBeginScene.c",
     "offset": "0x2c68",
     "imports": {
-      "_g_8c527644": "0x8c084c64",
-      "_fn_8c0cb5fc": "0x8c017ba8",
-      "_fn_8c0cb770": "0x8c017c9c",
-      "_fn_8c0c83f4": "0x8c014e78",
+      "_kmiExtension": "0x8c084c64",
+      "_kmQueryFinishLastTextureDMA": "0x8c017ba8",
+      "_kmiQueryFinishAllPacket": "0x8c017c9c",
+      "_kmyCreateRegionArray": "0x8c014e78",
       "_kmyGetDisplayRegionSize": "0x8c015690",
       "_kmySetPassDepth": "0x8c016830",
       "_kmySetBGPlane": "0x8c0167d0",
-      "_fn_8c0c85a4": "0x8c015028",
-      "_fn_8c0ca394": "0x8c016940",
-      "_fn_8c0cbef2": "0x8c01841e"
+      "_kmyEnableHolizontalScaler": "0x8c015028",
+      "_kmySetVirticalFilterMode": "0x8c016940",
+      "_kmiFLWCTRLGetRenderPacket": "0x8c01841e"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0b8260.c",
+    "source": "src/sdk/kamui/kmEndPass.c",
     "offset": "0x2e34",
     "imports": {
-      "_fn_8c0cc24c": "0x8c018778",
-      "_g_8c527644": "0x8c084c64",
-      "_g_8c527fb8": "0x8c0855d8",
+      "_kmiExtension": "0x8c084c64",
+      "_kmiFLWCTRLFinalizePass": "0x8c018778",
+      "_kmiFlowCTRLExtension": "0x8c0855d8",
       "_kmyEnableASyncCopy": "0x8c014fec"
     }
   },
@@ -420,29 +420,29 @@
     "source": "src/sdk/kamui/kmEndScene.c",
     "offset": "0x2fa8",
     "imports": {
-      "_g_8c527644": "0x8c084c64",
-      "_g_8c527f9c": "0x8c0855bc",
+      "_kmiExtension": "0x8c084c64",
+      "_kmySkipEndSceneVBlankWait": "0x8c0855bc",
       "_kmWaitVBlank": "0x8c012a90",
-      "_fn_8c0cc538": "0x8c018a64"
+      "_kmiFLWCTRLCheckFreeNBuf": "0x8c018a64"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0b8420.c",
+    "source": "src/sdk/kamui/kmSetWaitVsyncCount.c",
     "offset": "0x2ff4",
     "imports": {
-      "_g_8c527644": "0x8c084c64"
+      "_kmiExtension": "0x8c084c64"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0b8448.c",
+    "source": "src/sdk/kamui/kmSetBorderColor.c",
     "offset": "0x301c",
     "size": 20,
     "exports": {
-      "fn_8c0b8448": 0
+      "kmSetBorderColor": 0
     },
     "sha256": "99b6effd074ebeb1ec9cdafb2f1a3b8646ee795d4935c09d823f64cead596e6c",
     "imports": {
-      "_fn_8c0ca260": "0x8c01680c"
+      "_kmySetBorderColor": "0x8c01680c"
     }
   },
   {
@@ -459,63 +459,63 @@
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0b8478.c",
+    "source": "src/sdk/kamui/kmRender.c",
     "offset": "0x3094",
     "imports": {
-      "_g_8c527644": "0x8c084c64",
-      "_fn_8c0cc558": "0x8c018a84",
+      "_kmiExtension": "0x8c084c64",
+      "_kmiFLWCTRLLaunchPacket": "0x8c018a84",
       "__modlu": "0x8c01ac6c"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0b8568.c",
+    "source": "src/sdk/kamui/kmSetSystemConfiguration.c",
     "offset": "0x310c",
     "imports": {
-      "_fn_8c0cdb1c": "0x8c01a048",
-      "_g_8c527644": "0x8c084c64",
-      "_fn_8c0c918c": "0x8c015738",
+      "_kmiCheckSysConfigSetting": "0x8c01a048",
+      "_kmiExtension": "0x8c084c64",
+      "_kmyInitAllocator": "0x8c015738",
       "_kmyEnableASyncCopy": "0x8c014fec",
-      "_fn_8c0ca34c": "0x8c0168f8",
-      "_fn_8c0cb7d8": "0x8c017d04",
-      "_fn_8c0cd882": "0x8c019dae",
-      "_fn_8c0cd030": "0x8c01955c",
-      "_fn_8c0cd930": "0x8c019e5c",
-      "_fn_8c0cd326": "0x8c019852",
-      "_fn_8c0cda0e": "0x8c019f3a",
-      "_fn_8c0cda5a": "0x8c019f86",
-      "_fn_8c0cd844": "0x8c019d70",
-      "_g_8c527fb8": "0x8c0855d8",
+      "_kmySetStripBuffer": "0x8c0168f8",
+      "_kmiFLWCTRLInitFLWControl": "0x8c017d04",
+      "_kmiCalculateWorkSize": "0x8c019dae",
+      "_kmiSetNativeBufferInfo": "0x8c01955c",
+      "_kmiAllocateFB": "0x8c019e5c",
+      "_kmiSetVertexBufferBase": "0x8c019852",
+      "_kmiInitVertexBufferDesc": "0x8c019f3a",
+      "_kmiSetFBSurfaceDesc": "0x8c019f86",
+      "_kmiSetDisplayClipSize": "0x8c019d70",
+      "_kmiFlowCTRLExtension": "0x8c0855d8",
       "_kmyZeroMemory": "0x8c0407d4",
-      "_fn_8c0c875a": "0x8c0151de"
+      "_kmySetDisplayFrameBuffer": "0x8c0151de"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0b8764.c",
+    "source": "src/sdk/kamui/kmCreateTextureSurface.c",
     "offset": "0x3308",
     "imports": {
-      "_fn_8c0cdb64": "0x8c01a090",
-      "_g_8c527fa4": "0x8c0855c4",
-      "_fn_8c0cded8": "0x8c01a404",
+      "_kmtex_CheckTextureFormat": "0x8c01a090",
+      "_kmyTextureAllocFlag": "0x8c0855c4",
+      "_kmtex_ConfirmSmallVQ": "0x8c01a404",
       "_kmyAllocateSmallVQArea": "0x8c014714",
       "_kmyAllocateArea": "0x8c014668",
-      "_fn_8c0ca1c4": "0x8c016770"
+      "_kmyRequestCallback": "0x8c016770"
     }
   },
   {
     "source": "src/sdk/kamui/kmFreeTexture.c",
     "offset": "0x33a4",
     "imports": {
-      "_fn_8c0cded8": "0x8c01a404",
-      "_fn_8c0c89d8": "0x8c01545c",
-      "_fn_8c0c8860": "0x8c0152e4"
+      "_kmtex_ConfirmSmallVQ": "0x8c01a404",
+      "_kmyFreeSmallVQArea": "0x8c01545c",
+      "_kmyFreeArea": "0x8c0152e4"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0b899c.c",
+    "source": "src/sdk/kamui/kmLoadTexture.c",
     "offset": "0x33dc",
     "imports": {
       "_kmyCopyToTexture": "0x8c0149cc",
-      "_fn_8c0cde4a": "0x8c01a376",
+      "_kmtex_GetTextureLevel": "0x8c01a376",
       "_kmtex_MapSize2": "0x8c026a90",
       "_kmtex_CodebookSizeMM": "0x8c026a74",
       "_kmtex_VQMMsize": "0x8c026ae8",
@@ -524,7 +524,7 @@
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0b8acc.c",
+    "source": "src/sdk/kamui/kmSetVertex.c",
     "offset": "0x3510",
     "imports": {
       "_kmyMemCopy": "0x8c040780"
@@ -581,7 +581,7 @@
     "offset": "0x3a90"
   },
   {
-    "source": "src/sdk/audio64/fn_8c0ce14c.c",
+    "source": "src/sdk/audio64/a64chain.c",
     "offset": "0x3aa8",
     "imports": {
       "_syChainAddHandler": "0x8c0327f0",
@@ -600,19 +600,19 @@
     "source": "src/sdk/audio64/accmdqueue.c",
     "offset": "0x3ae4",
     "imports": {
-      "_fn_8c0ce704": "0x8c014060",
-      "_g_8c526c0c": "0x8c0846a8",
+      "_acErrorSet": "0x8c014060",
+      "_gAcSystem": "0x8c0846a8",
       "_memset": "0x8c013a90",
       "__divlu": "0x8c01aafc",
       "_acG2Fill": "0x8c014198",
       "_acCkset_imask": "0x8c014534",
-      "_fn_8c0ce80c": "0x8c011d04",
+      "_acGetTransferMode": "0x8c011d04",
       "_acDebugBreak": "0x8c014500",
       "_acSetTransferMode": "0x8c011c9c",
       "_acTransfer": "0x8c011d16",
       "_acG2WriteLong": "0x8c0143a0",
       "_a64DmaSuspendAll": "0x8c013acc",
-      "_fn_8c0bac72": "0x8c01417a",
+      "_acG2FifoCheck": "0x8c01417a",
       "_a64DmaResumeAll": "0x8c013abc"
     },
     "sections": {
@@ -624,7 +624,7 @@
     "source": "src/sdk/audio64/acerror.c",
     "offset": "0x4060",
     "imports": {
-      "_g_8c526c0c": "0x8c0846a8",
+      "_gAcSystem": "0x8c0846a8",
       "_strlen": "0x8c01ae80",
       "__slow_strcpy": "0x8c01adc8",
       "_strncpy": "0x8c01e084",
@@ -641,7 +641,7 @@
       "_acCkset_imask": "0x8c014534",
       "_a64DmaSuspendAll": "0x8c013acc",
       "_a64DmaResumeAll": "0x8c013abc",
-      "_fn_8c0ce704": "0x8c014060"
+      "_acErrorSet": "0x8c014060"
     },
     "sections": {
       "D": "0x8c02cc2c",
@@ -671,61 +671,61 @@
     "offset": "0x4668",
     "imports": {
       "_kmytex_TW": "0x8c02cc9c",
-      "_fn_8c0dc018": "0x8c01d344",
-      "_fn_8c0dbc8a": "0x8c01cfb6",
-      "_fn_8c0dbb78": "0x8c01cea4"
+      "_kmytex_GetfreememEx": "0x8c01d344",
+      "_kmytex_TXalloc2": "0x8c01cfb6",
+      "_kmytex_TXalloc": "0x8c01cea4"
     }
   },
   {
     "source": "src/sdk/kamui/kmyAllocateSmallVQArea.c",
     "offset": "0x4714",
     "imports": {
-      "_fn_8c0dbef8": "0x8c01d224",
+      "_kmytex_GetSmallVQprofile": "0x8c01d224",
       "__quick_odd_mvn": "0x8c01ad30",
       "_kmytex_TW": "0x8c02cc9c",
-      "_fn_8c0dc018": "0x8c01d344",
-      "_fn_8c0dbc8a": "0x8c01cfb6",
-      "_fn_8c0dbb78": "0x8c01cea4",
-      "_fn_8c0dbfb4": "0x8c01d2e0"
+      "_kmytex_GetfreememEx": "0x8c01d344",
+      "_kmytex_TXalloc2": "0x8c01cfb6",
+      "_kmytex_TXalloc": "0x8c01cea4",
+      "_kmytex_VQFreeEntry": "0x8c01d2e0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c7e28.c",
+    "source": "src/sdk/kamui/kmyBlankScreen.c",
     "offset": "0x4914",
     "imports": {
-      "_fn_8c0d9e50": "0x8c01af7c",
-      "_g_8c52aad0": "0x8c088508",
-      "_g_8c52ab0c": "0x8c088544"
+      "_kmiWriteRegister": "0x8c01af7c",
+      "_kmyDisplayReadCtrl": "0x8c088508",
+      "_kmyDisplayVideoCtrl": "0x8c088544"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c7e80.c",
+    "source": "src/sdk/kamui/kmyConnectInterrupt.c",
     "offset": "0x496c",
     "imports": {
-      "_g_8c5273f0": "0x8c084a10"
+      "_kmyInterruptExtension": "0x8c084a10"
     }
   },
   {
     "source": "src/sdk/kamui/kmyCopyToTexture.c",
     "offset": "0x49cc",
     "imports": {
-      "_fn_8c0da7a8": "0x8c01bad4",
+      "_kmyIsEnabledASyncCopy": "0x8c01bad4",
       "_kmyGetDMAHANDLE": "0x8c01b744",
-      "_fn_8c0da69c": "0x8c0156cc",
+      "_kmyGetInterruptLevel": "0x8c0156cc",
       "_kmyMemCopy": "0x8c040780",
-      "_fn_8c0db474": "0x8c01c7a0",
-      "_fn_8c0db2d8": "0x8c01c604",
-      "_fn_8c0db00e": "0x8c01c33a",
-      "_g_8c52ac9c": "0x8c0886d4",
+      "_kmySetTextureDMA": "0x8c01c7a0",
+      "_kmySetDMACallback": "0x8c01c604",
+      "_kmyRequestDMA": "0x8c01c33a",
+      "_kmyTextureCopyHandle": "0x8c0886d4",
       "_kmyQueryFinishDMA": "0x8c01bc24"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c80a0.c",
+    "source": "src/sdk/kamui/kmyCreateRegionArray.c",
     "offset": "0x4b24",
     "imports": {
       "_kmyCopyToFrameBuffer": "0x8c01b5f8",
-      "_g_8c52ac88": "0x8c0886c0",
+      "_kmyDeviceFlags": "0x8c0886c0",
       "_kmyiCheckNativeHandle": "0x8c01cab0"
     },
     "sections": {
@@ -736,12 +736,12 @@
     "source": "src/sdk/kamui/kmyEnableASyncCopy.c",
     "offset": "0x4fec",
     "imports": {
-      "_fn_8c0da69c": "0x8c0156cc",
-      "_g_8c52ac98": "0x8c0886d0"
+      "_kmyASyncCopyOn": "0x8c0886d0",
+      "_kmyGetInterruptLevel": "0x8c0156cc"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c85a4.c",
+    "source": "src/sdk/kamui/kmyEnableHolizontalScaler.c",
     "offset": "0x5028",
     "imports": {
       "_kmyiCheckNativeHandle": "0x8c01cab0"
@@ -751,58 +751,58 @@
     "source": "src/sdk/kamui/kmyEnableInterrupt.c",
     "offset": "0x5080",
     "imports": {
-      "_g_8c5273f0": "0x8c084a10"
+      "_kmyInterruptExtension": "0x8c084a10"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c8628.c",
+    "source": "src/sdk/kamui/kmyFrameBuffer.c",
     "offset": "0x50ac",
     "imports": {
-      "_g_8c52ab78": "0x8c0885b0",
+      "_kmyFBAttrib": "0x8c0885b0",
       "__quick_evn_mvn": "0x8c01ad24",
-      "_g_8c52aab0": "0x8c0884e8",
-      "_g_8c52ab20": "0x8c088558",
-      "_g_8c52ab24": "0x8c08855c",
-      "_fn_8c0d9e50": "0x8c01af7c",
-      "_fn_8c0da538": "0x8c01b870"
+      "_kmyDisplayExtension": "0x8c0884e8",
+      "_kmyDisplayWidth": "0x8c088558",
+      "_kmyDisplayHeight": "0x8c08855c",
+      "_kmiWriteRegister": "0x8c01af7c",
+      "_kmyGetDisplayParametersInfo": "0x8c01b870"
     },
     "sections": {
       "C": "0x8c026980"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c8860.c",
+    "source": "src/sdk/kamui/kmyFreeArea.c",
     "offset": "0x52e4",
     "imports": {
       "_kmytex_TW": "0x8c02cc9c",
-      "_fn_8c0dbeba": "0x8c01d1e6",
-      "_fn_8c0dbe4c": "0x8c01d178",
-      "_fn_8c0dbe7a": "0x8c01d1a6"
+      "_kmytex_FBDeQueueEntry": "0x8c01d1e6",
+      "_kmytex_FBFreeEntry": "0x8c01d178",
+      "_kmytex_FBEnQueueTop": "0x8c01d1a6"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c89d8.c",
+    "source": "src/sdk/kamui/kmyFreeSmallVQArea.c",
     "offset": "0x545c",
     "imports": {
-      "_fn_8c0dbef8": "0x8c01d224",
+      "_kmytex_GetSmallVQprofile": "0x8c01d224",
       "__quick_odd_mvn": "0x8c01ad30",
       "_kmytex_TW": "0x8c02cc9c",
-      "_fn_8c0c8860": "0x8c0152e4",
-      "_fn_8c0dbfb4": "0x8c01d2e0"
+      "_kmyFreeArea": "0x8c0152e4",
+      "_kmytex_VQFreeEntry": "0x8c01d2e0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c8ebc.c",
+    "source": "src/sdk/kamui/kmyGetDefaultFilterMode.c",
     "offset": "0x55a0",
     "size": 240,
     "exports": {
-      "fn_8c0c8ebc": 0
+      "kmyGetDefaultFilterMode": 0
     },
     "sha256": "0fd0f0089219ddddff1cabc725a0df280281df1f22f8567c52c6e2f560783f0d",
     "strategy": "size",
     "imports": {
       "__quick_odd_mvn": "0x8c01ad30",
-      "_fn_8c0ca068": "0x8c016614"
+      "_kmyiGetPALExtRatio": "0x8c016614"
     },
     "sections": {
       "C": "0x8c0269b0"
@@ -813,126 +813,126 @@
     "offset": "0x5690"
   },
   {
-    "source": "src/sdk/kamui/fn_8c0da69c.c",
+    "source": "src/sdk/kamui/kmyGetInterruptLevel.c",
     "offset": "0x56cc",
     "imports": {
-      "_g_8c5273f0": "0x8c084a10"
+      "_kmyInterruptExtension": "0x8c084a10"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c912c.c",
+    "source": "src/sdk/kamui/kmyGetPassInfo.c",
     "offset": "0x56d8",
     "imports": {
       "_kmyiCheckNativeHandle": "0x8c01cab0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c918c.c",
+    "source": "src/sdk/kamui/kmyInitAllocator.c",
     "offset": "0x5738",
     "imports": {
-      "_fn_8c0dbe12": "0x8c01d13e",
-      "_fn_8c0d9e50": "0x8c01af7c"
+      "_kmytex_FBAllocEntry": "0x8c01d13e",
+      "_kmiWriteRegister": "0x8c01af7c"
     },
     "sections": {
       "D": "0x8c02cc9c"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c9328.c",
+    "source": "src/sdk/kamui/kmyInitDMADevice.c",
     "offset": "0x58d4",
     "imports": {
-      "_g_8c549460": "0x8c0dd680",
-      "_g_8c52734c": "0x8c08496c",
+      "_kmyDMAGlobal": "0x8c0dd680",
+      "_kmyDMAStatePtr": "0x8c08496c",
       "_kmyZeroMemory": "0x8c0407d4",
-      "_fn_8c0d9f28": "0x8c01b260",
-      "_fn_8c0c7e80": "0x8c01496c",
-      "_fn_8c0da164": "0x8c01b49c"
+      "_kmiCallbackEndOf": "0x8c01b260",
+      "_kmyConnectInterrupt": "0x8c01496c",
+      "_kmiCallbackError": "0x8c01b49c"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c9400.c",
+    "source": "src/sdk/kamui/kmyInitializeCallback.c",
     "offset": "0x59ac",
     "imports": {
-      "_g_8c527350": "0x8c084970",
-      "_g_8c52ac5c": "0x8c088694",
-      "_g_8c527368": "0x8c084988",
-      "_g_8c52ac48": "0x8c088680"
+      "_kmyCallbackRegistration": "0x8c084970",
+      "_kmyDeviceRegisterFunc": "0x8c088694",
+      "_kmyCallbackExtension": "0x8c084988",
+      "_kmyDarknessObject": "0x8c088680"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c9490.c",
+    "source": "src/sdk/kamui/kmyInitializeInterrupt.c",
     "offset": "0x5a3c",
     "imports": {
-      "_g_8c5273f0": "0x8c084a10",
-      "_g_8c527640": "0x8c084c60",
+      "_kmyInterruptExtension": "0x8c084a10",
+      "_kmyIntEvent": "0x8c084c60",
       "_kmiExCallBackFunc": "0x8c04db80",
       "_memset": "0x8c013a90",
-      "_g_8c52ac94": "0x8c0886cc",
-      "_g_8c527628": "0x8c084c48",
-      "_g_8c52ac48": "0x8c088680"
+      "_kmyIntHandlerMode": "0x8c0886cc",
+      "_kmyIntRegistration": "0x8c084c48",
+      "_kmyDarknessObject": "0x8c088680"
     },
     "sections": {
       "C": "0x8c02cc30"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c9844.c",
+    "source": "src/sdk/kamui/kmyInitializeJAMMA15KHz.c",
     "offset": "0x5df0",
     "imports": {
-      "_g_8c52aab0": "0x8c0884e8",
-      "_fn_8c0cae14": "0x8c0173c0"
+      "_kmyDisplayExtension": "0x8c0884e8",
+      "_kmyiSetScreenSize": "0x8c0173c0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c9a5c.c",
+    "source": "src/sdk/kamui/kmyInitializeJAMMA31KHz.c",
     "offset": "0x6008",
     "imports": {
-      "_g_8c52aab0": "0x8c0884e8",
-      "_fn_8c0cae14": "0x8c0173c0"
+      "_kmyDisplayExtension": "0x8c0884e8",
+      "_kmyiSetScreenSize": "0x8c0173c0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c9b74.c",
+    "source": "src/sdk/kamui/kmyInitializeNTSC.c",
     "offset": "0x6120",
     "imports": {
-      "_g_8c52aab0": "0x8c0884e8",
-      "_fn_8c0cae14": "0x8c0173c0"
+      "_kmyDisplayExtension": "0x8c0884e8",
+      "_kmyiSetScreenSize": "0x8c0173c0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0c9d6c.c",
+    "source": "src/sdk/kamui/kmyInitializePAL.c",
     "offset": "0x6318",
     "imports": {
-      "_g_8c52aab0": "0x8c0884e8",
-      "_fn_8c0cae14": "0x8c0173c0",
+      "_kmyDisplayExtension": "0x8c0884e8",
+      "_kmyiSetScreenSize": "0x8c0173c0",
       "__quick_odd_mvn": "0x8c01ad30",
-      "_fn_8c0ca518": "0x8c016ac4"
+      "__kmyiDefaultPALEXTCallbackFunc": "0x8c016ac4"
     },
     "sections": {
       "C": "0x8c0269d8"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0ca094.c",
+    "source": "src/sdk/kamui/kmyInitializeVGA.c",
     "offset": "0x6640",
     "imports": {
-      "_g_8c52aab0": "0x8c0884e8",
-      "_fn_8c0cae14": "0x8c0173c0"
+      "_kmyDisplayExtension": "0x8c0884e8",
+      "_kmyiSetScreenSize": "0x8c0173c0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0ca19c.c",
+    "source": "src/sdk/kamui/kmyRegisterCallback.c",
     "offset": "0x6748",
     "imports": {
       "_kmyUnregisterCallback": "0x8c01ca18",
-      "_g_8c527370": "0x8c084990"
+      "_kmyCallbackTable": "0x8c084990"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0ca1c4.c",
+    "source": "src/sdk/kamui/kmyRequestCallback.c",
     "offset": "0x6770",
     "imports": {
-      "_g_8c527370": "0x8c084990"
+      "_kmyCallbackTable": "0x8c084990"
     }
   },
   {
@@ -943,17 +943,17 @@
     "source": "src/sdk/kamui/kmySetBGPlane.c",
     "offset": "0x67d0",
     "imports": {
-      "_g_8c52aca0": "0x8c0886d8",
-      "_fn_8c0da3c0": "0x8c01b6f8",
+      "_kmyBGPlaneExtension": "0x8c0886d8",
+      "_kmyGetBGPlaneBase": "0x8c01b6f8",
       "_kmyCopyToFrameBuffer": "0x8c01b5f8",
-      "_fn_8c0da368": "0x8c01b6a0"
+      "_kmySetSkipCount": "0x8c01b6a0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0ca260.c",
+    "source": "src/sdk/kamui/kmySetBorderColor.c",
     "offset": "0x680c",
     "imports": {
-      "_fn_8c0d9e50": "0x8c01af7c"
+      "_kmiWriteRegister": "0x8c01af7c"
     }
   },
   {
@@ -961,21 +961,21 @@
     "offset": "0x6830",
     "imports": {
       "_kmyiCheckNativeHandle": "0x8c01cab0",
-      "_g_8c52ad68": "0x8c0887a0",
-      "_g_8c52aab0": "0x8c0884e8"
+      "_kmyTAExtension": "0x8c0887a0",
+      "_kmyDisplayExtension": "0x8c0884e8"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0ca34c.c",
+    "source": "src/sdk/kamui/kmySetStripBuffer.c",
     "offset": "0x68f8",
     "imports": {
-      "_g_8c52aad0": "0x8c088508",
-      "_g_8c52ab68": "0x8c0885a0",
-      "_g_8c52ab6c": "0x8c0885a4"
+      "_kmyDisplayReadCtrl": "0x8c088508",
+      "_kmyDisplayStripBufferLines": "0x8c0885a4",
+      "_kmyDisplayStripBufferOn": "0x8c0885a0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0ca394.c",
+    "source": "src/sdk/kamui/kmySetVirticalFilterMode.c",
     "offset": "0x6940",
     "imports": {
       "_kmyiCheckNativeHandle": "0x8c01cab0"
@@ -985,74 +985,74 @@
     "source": "src/sdk/kamui/kmyWaitVBlank.c",
     "offset": "0x6a44",
     "imports": {
-      "_fn_8c0d9e5a": "0x8c01af86"
+      "_kmiReadRegister": "0x8c01af86"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0ca518.c",
+    "source": "src/sdk/kamui/kmyDisp.c",
     "offset": "0x6ac4",
     "imports": {
-      "_fn_8c0c8628": "0x8c0150ac",
-      "_fn_8c0d9e50": "0x8c01af7c",
-      "_g_8c52aab0": "0x8c0884e8",
+      "_kmiInitFBControl": "0x8c0150ac",
+      "_kmiWriteRegister": "0x8c01af7c",
+      "_kmyDisplayExtension": "0x8c0884e8",
       "__quick_evn_mvn": "0x8c01ad24",
       "__quick_odd_mvn": "0x8c01ad30",
       "__divls": "0x8c01aa48",
       "__quick_mvn": "0x8c01df5c",
-      "_fn_8c0d9e5a": "0x8c01af86"
+      "_kmiReadRegister": "0x8c01af86"
     },
     "sections": {
       "C": "0x8c026a00"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0caec4.c",
+    "source": "src/sdk/kamui/kmyFog.c",
     "offset": "0x7470",
     "imports": {
-      "_fn_8c0d9e50": "0x8c01af7c",
-      "_g_8c52b150": "0x8c088b88",
+      "_kmiWriteRegister": "0x8c01af7c",
+      "_kmyFogExtension": "0x8c088b88",
       "_memset": "0x8c013a90",
-      "_fn_8c0db370": "0x8c01c69c"
+      "_kmiSetFogDMA": "0x8c01c69c"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0cb018.c",
+    "source": "src/sdk/kamui/kmyInit.c",
     "offset": "0x75c4",
     "imports": {
-      "_g_8c52ac60": "0x8c088698",
-      "_g_8c52ac48": "0x8c088680",
-      "_fn_8c0da8c0": "0x8c01bbec",
-      "_fn_8c0ca51e": "0x8c016aca",
-      "_g_8c52aa98": "0x8c0884d0",
-      "_g_8c52aab0": "0x8c0884e8",
-      "_g_8c52ac6c": "0x8c0886a4",
-      "_g_8c52ac84": "0x8c0886bc",
+      "_kmyDarknessExtension": "0x8c088698",
+      "_kmyDarknessObject": "0x8c088680",
+      "_kmyiInitializeDriverObject": "0x8c01bbec",
+      "_kmiInitializeDisplayModule": "0x8c016aca",
+      "_kmyDisplayDevice": "0x8c0884d0",
+      "_kmyDisplayExtension": "0x8c0884e8",
+      "_kmyPVR2Device": "0x8c0886a4",
+      "_kmyPVR2Extension": "0x8c0886bc",
       "_memset": "0x8c013a90",
-      "_fn_8c0d9e5a": "0x8c01af86",
-      "_fn_8c0d9e50": "0x8c01af7c"
+      "_kmiReadRegister": "0x8c01af86",
+      "_kmiWriteRegister": "0x8c01af7c"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0cb3ac.c",
+    "source": "src/sdk/kamui/kmyTA.c",
     "offset": "0x7958",
     "imports": {
-      "_g_8c52ad68": "0x8c0887a0",
+      "_kmyTAExtension": "0x8c0887a0",
       "__divlu": "0x8c01aafc",
       "__modlu": "0x8c01ac6c",
-      "_g_8c52b120": "0x8c088b58",
-      "_g_8c52ac5c": "0x8c088694",
-      "_g_8c52ac48": "0x8c088680",
-      "_g_8c52ab04": "0x8c08853c",
+      "_kmyTADevice": "0x8c088b58",
+      "_kmyDeviceRegisterFunc": "0x8c088694",
+      "_kmyDarknessObject": "0x8c088680",
+      "_kmyDisplayYCoeff": "0x8c08853c",
       "_kmyGetRenderPacket": "0x8c01c02e",
       "_kmyiCheckNativeHandle": "0x8c01cab0",
       "_kmyReleaseRenderPacket": "0x8c01c0a2"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0cb5ec.c",
+    "source": "src/sdk/kamui/km2api.c",
     "offset": "0x7b98",
     "imports": {
-      "_fn_8c0da6a8": "0x8c01b9d4",
+      "_kmyGetLastTextureDMAID": "0x8c01b9d4",
       "_kmyQueryFinishDMA": "0x8c01bc24"
     }
   },
@@ -1060,134 +1060,134 @@
     "source": "src/sdk/kamui/kmSetHSyncCallback.c",
     "offset": "0x7bd4",
     "imports": {
-      "_fn_8c0ca19c": "0x8c016748"
+      "_kmyRegisterCallback": "0x8c016748"
     }
   },
   {
     "source": "src/sdk/kamui/kmSetVSyncCallback.c",
     "offset": "0x7bec",
     "imports": {
-      "_fn_8c0ca19c": "0x8c016748"
+      "_kmyRegisterCallback": "0x8c016748"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0cb6d8.c",
+    "source": "src/sdk/kamui/kmFlowControl.c",
     "offset": "0x7c04",
     "size": 6488,
     "exports": {
-      "fn_8c0ccf6c": 6292,
-      "fn_8c0cbd70": 1688,
-      "fn_8c0cbcae": 1494,
-      "fn_8c0cb6d8": 0,
-      "fn_8c0cb724": 76,
-      "fn_8c0cbe5c": 1924,
-      "fn_8c0cc222": 2890,
-      "fn_8c0cca44": 4972,
-      "fn_8c0cb9ac": 724,
-      "fn_8c0cb9d8": 768,
-      "fn_8c0cb922": 586,
-      "fn_8c0cb770": 152,
-      "fn_8c0cb7d8": 256,
-      "fn_8c0cba04": 812,
-      "fn_8c0cba32": 858,
-      "fn_8c0cba60": 904,
-      "fn_8c0cba8e": 950,
-      "fn_8c0cbaa6": 974,
-      "fn_8c0cbaf4": 1052,
-      "fn_8c0cbb22": 1098,
-      "fn_8c0cbb50": 1144,
-      "fn_8c0cbb7e": 1190,
-      "fn_8c0cbbac": 1236,
-      "fn_8c0cbc48": 1392,
-      "fn_8c0cbef2": 2074,
-      "fn_8c0cc0e2": 2570,
-      "fn_8c0cc152": 2682,
-      "fn_8c0cc24c": 2932,
-      "fn_8c0cc538": 3680,
-      "fn_8c0cc558": 3712,
-      "fn_8c0cc7d0": 4344,
-      "fn_8c0cc89a": 4546,
-      "fn_8c0cca90": 5048,
-      "fn_8c0ccda4": 5836,
-      "fn_8c0cce10": 5944
+      "kmiFLWCTRLRotateReadyQueue": 6292,
+      "kmiFLWCTRLEORCallBackFunc": 1688,
+      "kmiFLWCTRLVsyncCallBackFunc": 1494,
+      "kmiFLWCTRLOBJOverflowCallback": 0,
+      "kmiFLWCTRLITPOverflowCallback": 76,
+      "kmiFLWCTRLEOVCallBackFunc": 1924,
+      "kmiFLWCTRLEoDMACallBackFunc": 2890,
+      "kmyTileIndexToXYInRect": 4972,
+      "kmiFLWCTRLFindTopQueue": 724,
+      "kmiFLWCTRLFindTailQueue": 768,
+      "kmiFLWCTRLFindVacantQueue": 586,
+      "kmiQueryFinishAllPacket": 152,
+      "kmiFLWCTRLInitFLWControl": 256,
+      "kmiFLWCTRLGetVBufLockStatus": 812,
+      "kmiFLWCTRLGetNBufLockStatus": 858,
+      "kmiFLWCTRLGetFBLockStatus": 904,
+      "kmiFLWCTRLLockVBuf": 950,
+      "kmiFLWCTRLLockFB": 974,
+      "kmiFLWCTRLLockNBuf": 1052,
+      "kmiFLWCTRLUnLockVBuf": 1098,
+      "kmiFLWCTRLUnLockNBuf": 1144,
+      "kmiFLWCTRLUnLockFB": 1190,
+      "kmiFLWCTRLFindFreeNBuf": 1236,
+      "kmiFLWCTRLCheckTimeOut": 1392,
+      "kmiFLWCTRLGetRenderPacket": 2074,
+      "kmiFLWCTRLStartPass": 2570,
+      "kmiFLWCTRLCheckVBufOverflow": 2682,
+      "kmiFLWCTRLFinalizePass": 2932,
+      "kmiFLWCTRLCheckFreeNBuf": 3680,
+      "kmiFLWCTRLLaunchPacket": 3712,
+      "kmiFLWCTRLCheckFinishPacket": 4344,
+      "kmiFLWCTRLStartDMAEntry": 4546,
+      "kmiFLWCTRLStartRenderEntry": 5048,
+      "kmiFLWCTRLStartDisplayEntry": 5836,
+      "kmiGuaranteeFFModeProcessOver": 5944
     },
     "sha256": "ce2fd4d9c5d4289214d43c20654988bfb465796371cfe74d254f34f03312617b",
     "strategy": "size",
     "imports": {
       "_kmyMoveParameterBoundary": "0x8c01bae0",
-      "_g_8c527644": "0x8c084c64",
-      "_fn_8c0ca1c4": "0x8c016770",
-      "_g_8c527fb8": "0x8c0855d8",
+      "_kmiExtension": "0x8c084c64",
+      "_kmyRequestCallback": "0x8c016770",
+      "_kmiFlowCTRLExtension": "0x8c0855d8",
       "_kmWaitVBlank": "0x8c012a90",
-      "_g_8c10f960": "0x8c02cc98",
-      "_fn_8c0dc19c": "0x8c01d4e0",
-      "_fn_8c0cb578": "0x8c017b24",
-      "_fn_8c0c870a": "0x8c01518e",
-      "_fn_8c0c7e80": "0x8c01496c",
+      "_kmiFlowCTRLObject": "0x8c02cc98",
+      "_kmResetRenderer": "0x8c01d4e0",
+      "_kmyDeleteNativeBuffer": "0x8c017b24",
+      "_kmyReleaseFrameBufferHandle": "0x8c01518e",
+      "_kmyConnectInterrupt": "0x8c01496c",
       "_kmySetDMAErrorCallback": "0x8c01c608",
       "_kmyResetRenderer": "0x8c01c390",
-      "_fn_8c0c83f4": "0x8c014e78",
+      "_kmyCreateRegionArray": "0x8c014e78",
       "_kmySetRenderBpp": "0x8c01bf50",
-      "_fn_8c0db30c": "0x8c01c638",
+      "_kmyGetDMAValue": "0x8c01c638",
       "_kmyGetNativeBufferStatus": "0x8c01b9e0",
-      "_fn_8c0db49c": "0x8c01c7c8",
+      "_kmySetupTA": "0x8c01c7c8",
       "_kmyQueryFinishDMA": "0x8c01bc24",
-      "_fn_8c0da238": "0x8c01b570",
+      "_kmyContinueTA": "0x8c01b570",
       "__modlu": "0x8c01ac6c",
       "_kmy_zero_block": "0x8c05e940",
       "_kmyGetDMAHANDLE": "0x8c01b744",
-      "_fn_8c0db448": "0x8c01c774",
-      "_fn_8c0db2d8": "0x8c01c604",
-      "_fn_8c0db308": "0x8c01c634",
-      "_fn_8c0db00e": "0x8c01c33a",
-      "_g_8c52b360": "0x8c088d98",
+      "_kmySetTADMA": "0x8c01c774",
+      "_kmySetDMACallback": "0x8c01c604",
+      "_kmySetDMAValue": "0x8c01c634",
+      "_kmyRequestDMA": "0x8c01c33a",
+      "_kmiMiscParam": "0x8c088d98",
       "__divlu": "0x8c01aafc",
-      "_fn_8c0db7cc": "0x8c01caf8",
-      "_fn_8c0caf52": "0x8c0174fe",
-      "_fn_8c0da9dc": "0x8c01bd08",
+      "_kmyUpdatePalette": "0x8c01caf8",
+      "_kmyUpdateFogParameter": "0x8c0174fe",
+      "_kmyRegisterBGPlane": "0x8c01bd08",
       "_kmySetDitherMode": "0x8c01bfc0",
       "_kmySetPixelClippingX": "0x8c01b4e8",
       "_kmySetPixelClippingY": "0x8c01b526",
-      "_fn_8c0db40c": "0x8c01c738",
-      "_fn_8c0c80ca": "0x8c014b4e",
-      "_fn_8c0c7e28": "0x8c014914",
-      "_fn_8c0dc058": "0x8c01d39c",
-      "_fn_8c0db090": "0x8c01c3bc",
+      "_kmySetRegionArrayCallback": "0x8c01c738",
+      "_kmyGenerateRegionArray": "0x8c014b4e",
+      "_kmyBlankScreen": "0x8c014914",
+      "_kmiSetupRender": "0x8c01d39c",
+      "_kmyIsDisplayOddField": "0x8c01c3bc",
       "_kmySetFlickerFilterMode": "0x8c01c63c",
-      "_fn_8c0db538": "0x8c01c864",
-      "_fn_8c0ca394": "0x8c016940",
-      "_fn_8c0db60c": "0x8c01c938",
-      "_fn_8c0c875a": "0x8c0151de"
+      "_kmyStartRender": "0x8c01c864",
+      "_kmySetVirticalFilterMode": "0x8c016940",
+      "_kmyStartRenderTexture": "0x8c01c938",
+      "_kmySetDisplayFrameBuffer": "0x8c0151de"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0cd030.c",
+    "source": "src/sdk/kamui/kmiCfgUtil.c",
     "offset": "0x955c",
     "imports": {
-      "_g_8c527644": "0x8c084c64",
+      "_kmiExtension": "0x8c084c64",
       "_kmyAllocateNativeCommandBuffer": "0x8c01b1f8",
-      "_fn_8c0cb4dc": "0x8c017a88",
-      "_fn_8c0db40c": "0x8c01c738",
-      "_fn_8c0dc228": "0x8c01d5a8",
+      "_kmyRegisterNativeBuffer": "0x8c017a88",
+      "_kmySetRegionArrayCallback": "0x8c01c738",
+      "_kmiVRightArray": "0x8c01d5a8",
       "_kmiHolizontalStripBufferArray": "0x8c01d54c",
       "_kmyGetDisplayRegionSize": "0x8c015690",
       "_kmySetPassDepth": "0x8c016830",
       "_kmyGeneratePassInfo": "0x8c01b66c",
-      "_fn_8c0da304": "0x8c01b63c",
-      "_fn_8c0da324": "0x8c01b65c",
-      "_fn_8c0da314": "0x8c01b64c",
-      "_fn_8c0da2f4": "0x8c01b62c",
-      "_fn_8c0db710": "0x8c01ca3c",
-      "_fn_8c0db3a4": "0x8c01c6d0",
-      "_fn_8c0c83f4": "0x8c014e78",
-      "_fn_8c0da700": "0x8c01ba2c",
-      "_fn_8c0ca394": "0x8c016940",
+      "_kmyDisablePassInfoZClear": "0x8c01b63c",
+      "_kmyEnablePassInfoZClear": "0x8c01b65c",
+      "_kmyEnablePassInfoPreSort": "0x8c01b64c",
+      "_kmyDisablePassInfoPreSort": "0x8c01b62c",
+      "_kmyUseAnotherList": "0x8c01ca3c",
+      "_kmySetPassInfo": "0x8c01c6d0",
+      "_kmyCreateRegionArray": "0x8c014e78",
+      "_kmyInitializeBGPlane": "0x8c01ba2c",
+      "_kmySetVirticalFilterMode": "0x8c016940",
       "__divlu": "0x8c01aafc",
-      "_fn_8c0da538": "0x8c01b870",
-      "_fn_8c0c87f2": "0x8c015276",
+      "_kmyGetDisplayParametersInfo": "0x8c01b870",
+      "_kmyGetFrameBufferSize": "0x8c015276",
       "_kmyAllocateFrameBuffer": "0x8c01b19c",
-      "_fn_8c0c870a": "0x8c01518e",
-      "_fn_8c0c863e": "0x8c0150c2",
+      "_kmyReleaseFrameBufferHandle": "0x8c01518e",
+      "_kmyGetFrameBufferHandle": "0x8c0150c2",
       "__quick_evn_mvn": "0x8c01ad24"
     },
     "sections": {
@@ -1195,7 +1195,7 @@
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0cdb54.c",
+    "source": "src/sdk/kamui/kmTextureSubroutine.c",
     "offset": "0xa080",
     "sections": {
       "C": "0x8c026a58"
@@ -1317,24 +1317,24 @@
     "offset": "0xae90",
     "imports": {
       "_amErrorSet": "0x8c0145cc",
-      "_g_8c52b400": "0x8c086800",
+      "_gAmSystem": "0x8c086800",
       "_memset": "0x8c013a90",
-      "_g_8c10f398": "0x8c02aa78",
+      "_gAmCallbackHandler": "0x8c02aa78",
       "_amErrorClear": "0x8c014632",
-      "_fn_8c0e0c7e": "0x8c0217d6",
+      "_amVoiceInit": "0x8c0217d6",
       "_amHeapGetInfo": "0x8c01fdde",
       "_amHeapInit": "0x8c020684",
-      "_fn_8c0e06b2": "0x8c02120a",
-      "_fn_8c0bb340": "0x8c0116e4",
-      "_fn_8c0df27c": "0x8c01fdd4",
-      "_g_8c526c8c": "0x8c084728"
+      "_amSoundStopAll": "0x8c02120a",
+      "_acSystemShutdown": "0x8c0116e4",
+      "_amHeapShutdown": "0x8c01fdd4",
+      "_acg_driverName": "0x8c084728"
     },
     "sections": {
       "C": "0x8c026b74"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0d9e50.c",
+    "source": "src/sdk/kamui/kmiReg.c",
     "offset": "0xaf7c"
   },
   {
@@ -1351,8 +1351,8 @@
     "sha256": "b668307b3d6b880764003e59e3cec0bf035913c104bea3d18d6172ae8d7e23d4",
     "strategy": "size",
     "imports": {
-      "_g_8c52d0e8": "0x8c088e54",
-      "_kmyMemCopy": "0x8c040780"
+      "_kmyMemCopy": "0x8c040780",
+      "_kmyPaletteExtension": "0x8c088e54"
     }
   },
   {
@@ -1360,25 +1360,25 @@
     "offset": "0xb19c",
     "imports": {
       "_kmyAllocateArea": "0x8c014668",
-      "_fn_8c0df0a8": "0x8c021ac8"
+      "_kmyConvertAddress64to32": "0x8c021ac8"
     }
   },
   {
     "source": "src/sdk/kamui/kmyAllocateNativeCommandBuffer.c",
     "offset": "0xb1f8",
     "imports": {
-      "_fn_8c0df088": "0x8c021aa8",
-      "_fn_8c0df0a8": "0x8c021ac8"
+      "_kmyAllocateAreaWithAddress": "0x8c021aa8",
+      "_kmyConvertAddress64to32": "0x8c021ac8"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0d9f28.c",
+    "source": "src/sdk/kamui/kmyCallbackEndOf.c",
     "offset": "0xb260",
     "imports": {
-      "_g_8c549460": "0x8c0dd680",
+      "_kmyDMAGlobal": "0x8c0dd680",
       "_kmiGetITPCurrent": "0x8c021a78",
       "__divlu": "0x8c01aafc",
-      "_fn_8c0daf00": "0x8c01c22c"
+      "_kmiStartupDMA": "0x8c01c22c"
     }
   },
   {
@@ -1389,12 +1389,12 @@
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0da238.c",
+    "source": "src/sdk/kamui/kmyContinueTA.c",
     "offset": "0xb570",
     "imports": {
       "_kmyiCheckNativeHandle": "0x8c01cab0",
-      "_fn_8c0d9e50": "0x8c01af7c",
-      "_fn_8c0d9e5a": "0x8c01af86"
+      "_kmiWriteRegister": "0x8c01af7c",
+      "_kmiReadRegister": "0x8c01af86"
     }
   },
   {
@@ -1405,19 +1405,19 @@
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0da2f4.c",
+    "source": "src/sdk/kamui/kmyDisablePassInfoPreSort.c",
     "offset": "0xb62c"
   },
   {
-    "source": "src/sdk/kamui/fn_8c0da304.c",
+    "source": "src/sdk/kamui/kmyDisablePassInfoZClear.c",
     "offset": "0xb63c"
   },
   {
-    "source": "src/sdk/kamui/fn_8c0da314.c",
+    "source": "src/sdk/kamui/kmyEnablePassInfoPreSort.c",
     "offset": "0xb64c"
   },
   {
-    "source": "src/sdk/kamui/fn_8c0da324.c",
+    "source": "src/sdk/kamui/kmyEnablePassInfoZClear.c",
     "offset": "0xb65c"
   },
   {
@@ -1425,7 +1425,7 @@
     "offset": "0xb66c"
   },
   {
-    "source": "src/sdk/kamui/fn_8c0da368.c",
+    "source": "src/sdk/kamui/kmyGetBGPlaneBase.c",
     "offset": "0xb6a0",
     "imports": {
       "_kmyiCheckNativeHandle": "0x8c01cab0"
@@ -1435,27 +1435,27 @@
     "source": "src/sdk/kamui/kmyGetDMAHandle.c",
     "offset": "0xb744",
     "imports": {
-      "_g_8c549460": "0x8c0dd680",
+      "_kmyDMAGlobal": "0x8c0dd680",
       "_kmyZeroMemory": "0x8c0407d4"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0da538.c",
+    "source": "src/sdk/kamui/kmyGetDisplayParametersInfo.c",
     "offset": "0xb870",
     "imports": {
       "__quick_evn_mvn": "0x8c01ad24",
       "_kmyGetDisplayRegionSize": "0x8c015690",
-      "_g_8c52aab0": "0x8c0884e8"
+      "_kmyDisplayExtension": "0x8c0884e8"
     },
     "sections": {
       "C": "0x8c026bd8"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0da6a8.c",
+    "source": "src/sdk/kamui/kmyGetLastTextureDMAID.c",
     "offset": "0xb9d4",
     "imports": {
-      "_g_8c52ac9c": "0x8c0886d4"
+      "_kmyTextureCopyHandle": "0x8c0886d4"
     }
   },
   {
@@ -1466,21 +1466,21 @@
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0da700.c",
+    "source": "src/sdk/kamui/kmyInitializeBGPlane.c",
     "offset": "0xba2c",
     "imports": {
-      "_g_8c52aca0": "0x8c0886d8",
+      "_kmyBGPlaneExtension": "0x8c0886d8",
       "_kmySetBackGroundDepth": "0x8c021b4c",
-      "_fn_8c0da3c0": "0x8c01b6f8",
+      "_kmyGetBGPlaneBase": "0x8c01b6f8",
       "_kmyCopyToFrameBuffer": "0x8c01b5f8",
-      "_fn_8c0da368": "0x8c01b6a0"
+      "_kmySetSkipCount": "0x8c01b6a0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0da7a8.c",
+    "source": "src/sdk/kamui/kmyIsEnabledASyncCopy.c",
     "offset": "0xbad4",
     "imports": {
-      "_g_8c52ac98": "0x8c0886d0"
+      "_kmyASyncCopyOn": "0x8c0886d0"
     }
   },
   {
@@ -1491,7 +1491,7 @@
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0da828.c",
+    "source": "src/sdk/kamui/kmyObject.c",
     "offset": "0xbb54",
     "sections": {
       "C": "0x8c026bf0"
@@ -1501,14 +1501,14 @@
     "source": "src/sdk/kamui/kmyQueryFinishDMA.c",
     "offset": "0xbc24",
     "imports": {
-      "_g_8c549460": "0x8c0dd680"
+      "_kmyDMAGlobal": "0x8c0dd680"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0da9dc.c",
+    "source": "src/sdk/kamui/kmyRegisterBGPlane.c",
     "offset": "0xbd08",
     "imports": {
-      "_g_8c52aca0": "0x8c0886d8"
+      "_kmyBGPlaneExtension": "0x8c0886d8"
     }
   },
   {
@@ -1519,60 +1519,60 @@
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0dace0.c",
+    "source": "src/sdk/kamui/kmyRenderPacket.c",
     "offset": "0xc00c",
     "imports": {
-      "_g_8c52ad68": "0x8c0887a0"
+      "_kmyTAExtension": "0x8c0887a0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0dadcc.c",
+    "source": "src/sdk/kamui/kmyRequestDMA.c",
     "offset": "0xc0f8",
     "imports": {
-      "_fn_8c0db49c": "0x8c01c7c8",
-      "_fn_8c0da238": "0x8c01b570",
-      "_fn_8c0d9e50": "0x8c01af7c",
-      "_g_8c549460": "0x8c0dd680"
+      "_kmySetupTA": "0x8c01c7c8",
+      "_kmyContinueTA": "0x8c01b570",
+      "_kmiWriteRegister": "0x8c01af7c",
+      "_kmyDMAGlobal": "0x8c0dd680"
     }
   },
   {
     "source": "src/sdk/kamui/kmyReset.c",
     "offset": "0xc37c",
     "imports": {
-      "_fn_8c0d9e50": "0x8c01af7c"
+      "_kmiWriteRegister": "0x8c01af7c"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db090.c",
+    "source": "src/sdk/kamui/kmyScanline.c",
     "offset": "0xc3bc",
     "imports": {
-      "_fn_8c0d9e5a": "0x8c01af86",
-      "_g_8c52aab0": "0x8c0884e8",
-      "_fn_8c0d9e50": "0x8c01af7c"
+      "_kmiReadRegister": "0x8c01af86",
+      "_kmyDisplayExtension": "0x8c0884e8",
+      "_kmiWriteRegister": "0x8c01af7c"
     }
   },
   {
     "source": "src/sdk/kamui/kmySetDMAErrorCallback.c",
     "offset": "0xc608",
     "imports": {
-      "_g_8c549460": "0x8c0dd680"
+      "_kmyDMAGlobal": "0x8c0dd680"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db308.c",
+    "source": "src/sdk/kamui/kmySetDMAValue.c",
     "offset": "0xc634",
     "size": 4,
     "exports": {
-      "fn_8c0db308": 0
+      "kmySetDMAValue": 0
     },
     "sha256": "2f3f0479275a1f9429709e2b3b42770b920fe34819a619a96dc13165ce41d933"
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db30c.c",
+    "source": "src/sdk/kamui/kmyGetDMAValue.c",
     "offset": "0xc638",
     "size": 4,
     "exports": {
-      "fn_8c0db30c": 0
+      "kmyGetDMAValue": 0
     },
     "sha256": "dd4d9d6528713b2cd5610c1be34bff545bf635fa9a2513935f66e0ace4dc381e"
   },
@@ -1584,105 +1584,105 @@
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db370.c",
+    "source": "src/sdk/kamui/kmiSetFogDMA.c",
     "offset": "0xc69c"
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db3a4.c",
+    "source": "src/sdk/kamui/kmySetPassInfo.c",
     "offset": "0xc6d0",
     "imports": {
       "_kmyiCheckNativeHandle": "0x8c01cab0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db40c.c",
+    "source": "src/sdk/kamui/kmySetRegionArrayCallback.c",
     "offset": "0xc738",
     "imports": {
       "_kmyiCheckNativeHandle": "0x8c01cab0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db448.c",
+    "source": "src/sdk/kamui/kmySetTADMA.c",
     "offset": "0xc774"
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db474.c",
+    "source": "src/sdk/kamui/kmySetTextureDMA.c",
     "offset": "0xc7a0"
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db49c.c",
+    "source": "src/sdk/kamui/kmySetupTA.c",
     "offset": "0xc7c8",
     "imports": {
       "_kmyiCheckNativeHandle": "0x8c01cab0",
-      "_fn_8c0d9e50": "0x8c01af7c",
-      "_fn_8c0d9e5a": "0x8c01af86"
+      "_kmiWriteRegister": "0x8c01af7c",
+      "_kmiReadRegister": "0x8c01af86"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db538.c",
+    "source": "src/sdk/kamui/kmyStartRender.c",
     "offset": "0xc864",
     "imports": {
       "_kmyiCheckNativeHandle": "0x8c01cab0",
-      "_g_8c52ad68": "0x8c0887a0",
+      "_kmyTAExtension": "0x8c0887a0",
       "_kmyResetRenderer": "0x8c01c390",
-      "_fn_8c0d9e50": "0x8c01af7c",
-      "_g_8c52ab68": "0x8c0885a0"
+      "_kmiWriteRegister": "0x8c01af7c",
+      "_kmyDisplayStripBufferOn": "0x8c0885a0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db60c.c",
+    "source": "src/sdk/kamui/kmyStartRenderTexture.c",
     "offset": "0xc938",
     "imports": {
       "_kmyiCheckNativeHandle": "0x8c01cab0",
-      "_g_8c52ab68": "0x8c0885a0",
-      "_g_8c52ad68": "0x8c0887a0",
+      "_kmyDisplayStripBufferOn": "0x8c0885a0",
+      "_kmyTAExtension": "0x8c0887a0",
       "_kmyResetRenderer": "0x8c01c390",
-      "_fn_8c0d9e50": "0x8c01af7c"
+      "_kmiWriteRegister": "0x8c01af7c"
     }
   },
   {
     "source": "src/sdk/kamui/kmyUnregisterCallback.c",
     "offset": "0xca18",
     "imports": {
-      "_g_8c527368": "0x8c084988"
+      "_kmyCallbackExtension": "0x8c084988"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db710.c",
+    "source": "src/sdk/kamui/kmyUseAnotherList.c",
     "offset": "0xca3c"
   },
   {
     "source": "src/sdk/kamui/kmyiCheckNativeHandle.c",
     "offset": "0xcab0",
     "imports": {
-      "_g_8c52ad68": "0x8c0887a0"
+      "_kmyTAExtension": "0x8c0887a0"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db7b4.c",
+    "source": "src/sdk/kamui/kmyPalette.c",
     "offset": "0xcae0",
     "imports": {
-      "_fn_8c0d9e50": "0x8c01af7c",
-      "_g_8c52d0e8": "0x8c088e54",
-      "_kmyMemCopy": "0x8c040780"
+      "_kmiWriteRegister": "0x8c01af7c",
+      "_kmyMemCopy": "0x8c040780",
+      "_kmyPaletteExtension": "0x8c088e54"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db8e0.c",
+    "source": "src/sdk/kamui/kmyPalette_cb8e0.c",
     "offset": "0xcc0c",
     "imports": {
-      "_fn_8c0d9e50": "0x8c01af7c"
+      "_kmiWriteRegister": "0x8c01af7c"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0db954.c",
+    "source": "src/sdk/kamui/texsubs.c",
     "offset": "0xcc80",
     "imports": {
       "_kmytex_TW": "0x8c02cc9c"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0dbef8.c",
+    "source": "src/sdk/kamui/texsubs_cbef8.c",
     "offset": "0xd224",
     "imports": {
       "__divlu": "0x8c01aafc",
@@ -1690,7 +1690,7 @@
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0dc018.c",
+    "source": "src/sdk/kamui/texsubs_cc018.c",
     "offset": "0xd344",
     "imports": {
       "_kmytex_TW": "0x8c02cc9c"
@@ -1706,32 +1706,32 @@
     "sha256": "e1e977eebdb64b1e01afbe7c979d3596eeaa1976465af634362b298ba4cbdf49",
     "strategy": "size",
     "imports": {
-      "_fn_8c0ca19c": "0x8c016748"
+      "_kmyRegisterCallback": "0x8c016748"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0dc058.c",
+    "source": "src/sdk/kamui/kmiAsyncWrite.c",
     "offset": "0xd39c",
     "imports": {
-      "_g_8c52b360": "0x8c088d98",
+      "_kmiMiscParam": "0x8c088d98",
       "_kmySetBackGroundDepth": "0x8c021b4c",
       "_kmySetBGPlane": "0x8c0167d0",
       "_kmySetCullingValue": "0x8c021bb0",
       "_kmySetCheapShadowMode": "0x8c021b8c",
-      "_fn_8c0df1d4": "0x8c021bf4",
+      "_kmySetStrideWidth": "0x8c021bf4",
       "_kmySetColorClampMAX": "0x8c021ca4",
       "_kmySetColorClampMIN": "0x8c021cbc",
-      "_fn_8c0df1b4": "0x8c021bd4",
-      "_g_8c527644": "0x8c084c64",
+      "_kmySetPunchThroughThreshold": "0x8c021bd4",
+      "_kmiExtension": "0x8c084c64",
       "_kmySetYCoefficient": "0x8c021c14",
-      "_fn_8c0df0d4": "0x8c021af4"
+      "_kmySetAlphaThreshold": "0x8c021af4"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0dc19c.c",
+    "source": "src/sdk/kamui/kmResetRenderer.c",
     "offset": "0xd4e0",
     "imports": {
-      "_fn_8c0cb770": "0x8c017c9c",
+      "_kmiQueryFinishAllPacket": "0x8c017c9c",
       "_kmyResetRenderer": "0x8c01c390",
       "_kmyResetTA": "0x8c01c37c"
     }
@@ -1746,7 +1746,7 @@
     "sha256": "a97194cccba8f5655493fda1a2f95bd35c203c9a84d9605110fe4284ebd630f7",
     "strategy": "size",
     "imports": {
-      "_g_8c52b360": "0x8c088d98"
+      "_kmiMiscParam": "0x8c088d98"
     }
   },
   {
@@ -1755,21 +1755,21 @@
     "imports": {
       "__modlu": "0x8c01ac6c",
       "__divlu": "0x8c01aafc",
-      "_g_8c527644": "0x8c084c64"
+      "_kmiExtension": "0x8c084c64"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0dc228.c",
+    "source": "src/sdk/kamui/raVRight.c",
     "offset": "0xd5a8",
     "size": 100,
     "exports": {
-      "fn_8c0dc228": 0
+      "kmiVRightArray": 0
     },
     "sha256": "264d9fa78445aa8743ff2900b9973abc851eb2695114b99d67628cefa6320148",
     "imports": {
       "__divlu": "0x8c01aafc",
       "__modlu": "0x8c01ac6c",
-      "_g_8c527644": "0x8c084c64"
+      "_kmiExtension": "0x8c084c64"
     }
   },
   {
@@ -1783,12 +1783,12 @@
     "sha256": "d324c7626cdc63516437d9dd470be5bb0c9810a66eeaa42bf4f2ef7698785771",
     "strategy": "size",
     "imports": {
-      "_fn_8c0ca1c4": "0x8c016770",
+      "_kmyRequestCallback": "0x8c016770",
       "__divls": "0x8c01aa48",
       "_kmyGetDMAHANDLE": "0x8c01b744",
-      "_fn_8c0db2d8": "0x8c01c604",
+      "_kmySetDMACallback": "0x8c01c604",
       "_kmySetYUVDMA": "0x8c021c64",
-      "_fn_8c0db00e": "0x8c01c33a",
+      "_kmyRequestDMA": "0x8c01c33a",
       "_kmyQueryFinishDMA": "0x8c01bc24"
     }
   },
@@ -1833,7 +1833,7 @@
     "sha256": "f4cd100825a5eeb887ded6e449668958fd4055bb398803779cb9ab44d39edbfb",
     "strategy": "size",
     "imports": {
-      "_g_8c52b360": "0x8c088d98"
+      "_kmiMiscParam": "0x8c088d98"
     }
   },
   {
@@ -1852,23 +1852,23 @@
     "source": "src/sdk/runtime/vsprintf.c",
     "offset": "0xe0b4",
     "imports": {
-      "_fn_8c0c61f4": "0x8c021d14"
+      "__fmtout": "0x8c021d14"
     }
   },
   {
     "source": "src/sdk/audio64/ac.c",
     "offset": "0xe0dc",
     "imports": {
-      "_fn_8c0ce704": "0x8c014060",
-      "_g_8c10f9f0": "0x8c02cc28",
-      "_g_8c10f3b8": "0x8c02aa98",
-      "_g_8c526c0c": "0x8c0846a8",
+      "_acErrorSet": "0x8c014060",
+      "_gAcCmdQueueHandler": "0x8c02cc28",
+      "_gAcSystemFlag": "0x8c02aa98",
+      "_gAcSystem": "0x8c0846a8",
       "_acG2ReadLong": "0x8c01432c",
-      "_fn_8c0b72a0": "0x8c024088",
-      "_fn_8c0b74b4": "0x8c024128",
-      "_fn_8c0c7298": "0x8c0240d8",
-      "_fn_8c0bb30c": "0x8c0116b0",
-      "_g_8c526dc0": "0x8c08485c"
+      "_floorf": "0x8c024088",
+      "_powf": "0x8c024128",
+      "_log10f": "0x8c0240d8",
+      "_acTranslateVolume": "0x8c0116b0",
+      "_acg_volumeTableEnabled": "0x8c08485c"
     },
     "sections": {
       "C": "0x8c026ea4",
@@ -1879,10 +1879,10 @@
     "source": "src/sdk/audio64/amheap.c",
     "offset": "0xfdd4",
     "imports": {
-      "_g_8c52b400": "0x8c086800",
+      "_gAmSystem": "0x8c086800",
       "_memset": "0x8c013a90",
       "_amErrorSet": "0x8c0145cc",
-      "_fn_8c0bb6c4": "0x8c011a68",
+      "_acSystemGetSystemFlag": "0x8c011a68",
       "_acSystemGetFirstFreeSoundMemory": "0x8c011a6e",
       "__slow_mvn": "0x8c021cdc",
       "__modlu": "0x8c01ac6c",
@@ -1897,10 +1897,10 @@
     "offset": "0x10998",
     "imports": {
       "_amErrorSet": "0x8c0145cc",
-      "_g_8c52b400": "0x8c086800",
+      "_gAmSystem": "0x8c086800",
       "_amVoiceFree": "0x8c021640",
       "__divlu": "0x8c01aafc",
-      "_fn_8c0e1ab4": "0x8c024178",
+      "_libRand": "0x8c024178",
       "__modlu": "0x8c01ac6c",
       "_memset": "0x8c013a90",
       "_amBankFetchWaveSampleRate": "0x8c022e00",
@@ -1915,11 +1915,11 @@
       "_acDigiSetPan": "0x8c01f448",
       "_amVoiceInstallUserCallback": "0x8c0217b0",
       "_acDigiStop": "0x8c01f526",
-      "_fn_8c0bb5ae": "0x8c011952",
+      "_acSystemDelay": "0x8c011952",
       "_acDigiMultiStop": "0x8c01ecf0",
       "_acDigiClose": "0x8c01f218",
       "_acDigiOpen": "0x8c01ed88",
-      "_g_8c1182f0": "0x8c02cd00",
+      "_gInternalError": "0x8c02cd00",
       "_acDigiPlayWithParameters": "0x8c01e856",
       "_acDspSetQSoundAngle": "0x8c01efe2"
     },
@@ -1931,11 +1931,11 @@
     "source": "src/sdk/audio64/amvoice.c",
     "offset": "0x11640",
     "imports": {
-      "_g_8c526c0c": "0x8c0846a8",
+      "_gAcSystem": "0x8c0846a8",
       "_amErrorSet": "0x8c0145cc",
       "_acCkset_imask": "0x8c014534",
-      "_g_8c52b400": "0x8c086800",
-      "_g_8c10f398": "0x8c02aa78",
+      "_gAmSystem": "0x8c086800",
+      "_gAmCallbackHandler": "0x8c02aa78",
       "_memset": "0x8c013a90",
       "_amIntInstallCallbackHandler": "0x8c0113e8",
       "_acDigiStop": "0x8c01f526",
@@ -1952,27 +1952,27 @@
     "source": "src/sdk/kamui/kmiGetITPCurrent.c",
     "offset": "0x11a78",
     "imports": {
-      "_fn_8c0d9e5a": "0x8c01af86"
+      "_kmiReadRegister": "0x8c01af86"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0df088.c",
+    "source": "src/sdk/kamui/kmyAllocateAreaWithAddress.c",
     "offset": "0x11aa8",
     "imports": {
       "_kmytex_TW": "0x8c02cc9c",
-      "_fn_8c0db954": "0x8c01cc80"
+      "_kmytex_ABSalloc": "0x8c01cc80"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0df0a8.c",
+    "source": "src/sdk/kamui/kmyConvertAddress64to32.c",
     "offset": "0x11ac8"
   },
   {
-    "source": "src/sdk/kamui/fn_8c0df0d4.c",
+    "source": "src/sdk/kamui/kmySetAlphaThreshold.c",
     "offset": "0x11af4",
     "imports": {
       "_kmyiCheckNativeHandle": "0x8c01cab0",
-      "_g_8c52aab0": "0x8c0884e8"
+      "_kmyDisplayExtension": "0x8c0884e8"
     }
   },
   {
@@ -1986,28 +1986,28 @@
     "source": "src/sdk/kamui/kmySetCheapShadowMode.c",
     "offset": "0x11b8c",
     "imports": {
-      "_fn_8c0d9e50": "0x8c01af7c"
+      "_kmiWriteRegister": "0x8c01af7c"
     }
   },
   {
     "source": "src/sdk/kamui/kmySetCullingValue.c",
     "offset": "0x11bb0",
     "imports": {
-      "_fn_8c0d9e50": "0x8c01af7c"
+      "_kmiWriteRegister": "0x8c01af7c"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0df1b4.c",
+    "source": "src/sdk/kamui/kmySetPunchThroughThreshold.c",
     "offset": "0x11bd4",
     "imports": {
-      "_fn_8c0d9e50": "0x8c01af7c"
+      "_kmiWriteRegister": "0x8c01af7c"
     }
   },
   {
-    "source": "src/sdk/kamui/fn_8c0df1d4.c",
+    "source": "src/sdk/kamui/kmySetStrideWidth.c",
     "offset": "0x11bf4",
     "imports": {
-      "_fn_8c0d9e50": "0x8c01af7c"
+      "_kmiWriteRegister": "0x8c01af7c"
     }
   },
   {
@@ -2015,7 +2015,7 @@
     "offset": "0x11c14",
     "imports": {
       "_kmyiCheckNativeHandle": "0x8c01cab0",
-      "_g_8c52ab04": "0x8c08853c"
+      "_kmyDisplayYCoeff": "0x8c08853c"
     }
   },
   {
@@ -2032,7 +2032,7 @@
     "source": "src/sdk/kamui/kmyclamp.c",
     "offset": "0x11ca4",
     "imports": {
-      "_fn_8c0d9e50": "0x8c01af7c"
+      "_kmiWriteRegister": "0x8c01af7c"
     }
   },
   {
@@ -2040,14 +2040,14 @@
     "offset": "0x11cdc"
   },
   {
-    "source": "src/sdk/runtime/fn_8c0c61f4.c",
+    "source": "src/sdk/runtime/_fmtout.c",
     "offset": "0x11d14",
     "imports": {
       "_errno": "0x8c088e38",
       "__ctype": "0x8c026da4",
       "__divls": "0x8c01aa48",
       "_strlen": "0x8c01ae80",
-      "_fn_8c0d96e8": "0x8c0238c0",
+      "__xtostr": "0x8c0238c0",
       "__modlu": "0x8c01ac6c",
       "__divlu": "0x8c01aafc",
       "_memcpy": "0x8c0139d0"
@@ -2063,7 +2063,7 @@
     "sha256": "c1dd90693dca0e6eb54f92bd437b2aa5438ef49311cd83ef04807c1ebf978d01",
     "strategy": "runtime",
     "imports": {
-      "_fn_8c0d9508": "0x8c023794",
+      "__in_logs": "0x8c023794",
       "_errno": "0x8c088e38"
     }
   },
@@ -2085,7 +2085,7 @@
     "imports": {
       "_amErrorSet": "0x8c0145cc",
       "_acG2ReadLong": "0x8c01432c",
-      "_fn_8c0bb32a": "0x8c0116ce",
+      "_acSystemIsSoundMemory": "0x8c0116ce",
       "_acG2Write": "0x8c014402",
       "_a64FileGetSize": "0x8c011124",
       "_a64FileLoad": "0x8c011224",
@@ -2109,11 +2109,11 @@
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0d9508.c",
+    "source": "src/sdk/runtime/_in_logs.c",
     "offset": "0x13794",
     "size": 300,
     "exports": {
-      "fn_8c0d9508": 0
+      "_in_logs": 0
     },
     "sha256": "2ef65a217a70fea0f12c6d2f92a8eac69ae1b967ac4d13fbd6d0acf3ef2b4ca5",
     "strategy": "runtime",
@@ -2131,11 +2131,11 @@
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0d96e8.c",
+    "source": "src/sdk/runtime/_xtostr.c",
     "offset": "0x138c0",
     "imports": {
-      "_fn_8c0ded44": "0x8c024604",
-      "_fn_8c0dec14": "0x8c0244d4",
+      "__xti": "0x8c024604",
+      "__its": "0x8c0244d4",
       "_strlen": "0x8c01ae80",
       "__modls": "0x8c01aba4",
       "__divls": "0x8c01aa48"
@@ -2166,31 +2166,31 @@
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0b72a0.c",
+    "source": "src/sdk/runtime/floorf.c",
     "offset": "0x14088",
     "imports": {
-      "_fn_8c0c6c94": "0x8c0241e4",
+      "__in_floors": "0x8c0241e4",
       "_errno": "0x8c088e38"
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0c7298.c",
+    "source": "src/sdk/runtime/log10f.c",
     "offset": "0x140d8",
     "imports": {
-      "_fn_8c0d9374": "0x8c024244",
+      "__in_log10s": "0x8c024244",
       "_errno": "0x8c088e38"
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0b74b4.c",
+    "source": "src/sdk/runtime/powf.c",
     "offset": "0x14128",
     "imports": {
-      "_fn_8c0c6dfc": "0x8c024368",
+      "__in_pows": "0x8c024368",
       "_errno": "0x8c088e38"
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e1ab4.c",
+    "source": "src/sdk/runtime/rand.c",
     "offset": "0x14178",
     "imports": {
       "__rnext": "0x8c02cd04"
@@ -2207,17 +2207,17 @@
     "strategy": "runtime"
   },
   {
-    "source": "src/sdk/runtime/fn_8c0c6c94.c",
+    "source": "src/sdk/runtime/_i_flors.c",
     "offset": "0x141e4",
     "imports": {
       "__NIFONES": "0x8c02a774"
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0d9374.c",
+    "source": "src/sdk/runtime/_i_log0s.c",
     "offset": "0x14244",
     "imports": {
-      "_fn_8c0d9508": "0x8c023794"
+      "__in_logs": "0x8c023794"
     },
     "sections": {
       "C": "0x8c02a6ac"
@@ -2232,29 +2232,29 @@
       "__in_fmods": "0x8c024a7c",
       "__IFONES": "0x8c02a744",
       "__NQUOPAIS": "0x8c02a794",
-      "_fn_8c0d8ea4": "0x8c024918",
+      "__app_coss": "0x8c024918",
       "__app_sins": "0x8c024938"
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0c6dfc.c",
+    "source": "src/sdk/runtime/_in_pows.c",
     "offset": "0x14368",
     "imports": {
       "__IFNANS": "0x8c02a738",
       "__IFZEROS": "0x8c02a73c",
       "__IFONES": "0x8c02a744",
-      "_fn_8c0d9508": "0x8c023794",
+      "__in_logs": "0x8c023794",
       "__in_exps": "0x8c024c30",
       "__in_ldexps": "0x8c024b70"
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0dec14.c",
+    "source": "src/sdk/runtime/_its.c",
     "offset": "0x144d4",
     "imports": {
       "_memcpy": "0x8c0139d0",
       "__divls": "0x8c01aa48",
-      "_fn_8c0e1978": "0x8c0251d0",
+      "__umemcmp": "0x8c0251d0",
       "__sub": "0x8c025158",
       "__rsfts": "0x8c025100"
     },
@@ -2263,26 +2263,26 @@
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0ded44.c",
+    "source": "src/sdk/runtime/_xti.c",
     "offset": "0x14604",
     "imports": {
-      "_fn_8c0e0fa0": "0x8c02495c",
+      "__allzero": "0x8c02495c",
       "__unpack": "0x8c025204",
-      "_fn_8c0e1254": "0x8c024da8",
-      "_fn_8c0e16ac": "0x8c0250dc",
+      "__log10": "0x8c024da8",
+      "__pow5": "0x8c0250dc",
       "__divls": "0x8c01aa48",
       "__lsfts": "0x8c025090",
-      "_fn_8c0e0fc0": "0x8c02497c",
+      "__calcnpw": "0x8c02497c",
       "_memcpy": "0x8c0139d0",
       "_memcmp": "0x8c01ae38"
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0d8ea4.c",
+    "source": "src/sdk/runtime/_a_coss.c",
     "offset": "0x14918",
     "size": 32,
     "exports": {
-      "fn_8c0d8ea4": 0
+      "_app_coss": 0
     },
     "sha256": "3afbd560222e0e8e5034447b469945d2375370930a6236ef125e01f786981a31",
     "strategy": "runtime",
@@ -2304,20 +2304,20 @@
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e0fa0.c",
+    "source": "src/sdk/runtime/_allzero.c",
     "offset": "0x1495c"
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e0fc0.c",
+    "source": "src/sdk/runtime/_calcnpw.c",
     "offset": "0x1497c",
     "imports": {
-      "_fn_8c0e16d0": "0x8c025608",
+      "__power": "0x8c025608",
       "__div64": "0x8c02535c",
-      "_fn_8c0e15d0": "0x8c02557c",
+      "__mult64": "0x8c02557c",
       "__divws": "0x8c02530c",
-      "_fn_8c0e187c": "0x8c025848",
+      "__setsbit": "0x8c025848",
       "__rsfts": "0x8c025100",
-      "_fn_8c0e2cc0": "0x8c02575c",
+      "__rnd": "0x8c02575c",
       "_memcpy": "0x8c0139d0"
     }
   },
@@ -2362,10 +2362,10 @@
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e1254.c",
+    "source": "src/sdk/runtime/_log10.c",
     "offset": "0x14da8",
     "imports": {
-      "_fn_8c0e2afc": "0x8c0254f0",
+      "__duchek": "0x8c0254f0",
       "_errno": "0x8c088e38",
       "__mvito4b": "0x8c0255ec",
       "__lsft": "0x8c025534"
@@ -2376,7 +2376,7 @@
     "offset": "0x15090"
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e16ac.c",
+    "source": "src/sdk/runtime/_pow5.c",
     "offset": "0x150dc",
     "imports": {
       "_memcpy": "0x8c0139d0"
@@ -2394,7 +2394,7 @@
     "offset": "0x15158"
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e1978.c",
+    "source": "src/sdk/runtime/_umemcmp.c",
     "offset": "0x151d0"
   },
   {
@@ -2426,7 +2426,7 @@
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e2afc.c",
+    "source": "src/sdk/runtime/_duchek.c",
     "offset": "0x154f0"
   },
   {
@@ -2434,12 +2434,12 @@
     "offset": "0x15534"
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e15d0.c",
+    "source": "src/sdk/runtime/_mult64.c",
     "offset": "0x1557c",
     "imports": {
-      "_fn_8c0e2b40": "0x8c025914",
+      "__mult": "0x8c025914",
       "__lsft": "0x8c025534",
-      "_fn_8c0e187c": "0x8c025848",
+      "__setsbit": "0x8c025848",
       "_memcpy": "0x8c0139d0"
     }
   },
@@ -2448,30 +2448,30 @@
     "offset": "0x155ec"
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e16d0.c",
+    "source": "src/sdk/runtime/_power.c",
     "offset": "0x15608",
     "imports": {
       "__divls": "0x8c01aa48",
       "__modls": "0x8c01aba4",
       "_memcpy": "0x8c0139d0",
       "_memset": "0x8c013a90",
-      "_fn_8c0e15d0": "0x8c02557c",
-      "_fn_8c0e2cc0": "0x8c02575c",
-      "_fn_8c0e2c28": "0x8c0259e0"
+      "__mult64": "0x8c02557c",
+      "__rnd": "0x8c02575c",
+      "__pow10": "0x8c0259e0"
     },
     "sections": {
       "C": "0x8c02a8f0"
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e2cc0.c",
+    "source": "src/sdk/runtime/_rnd.c",
     "offset": "0x1575c",
     "imports": {
       "__divls": "0x8c01aa48"
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e187c.c",
+    "source": "src/sdk/runtime/_setsbit.c",
     "offset": "0x15848",
     "imports": {
       "__divls": "0x8c01aa48"
@@ -2485,20 +2485,20 @@
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e2b40.c",
+    "source": "src/sdk/runtime/_mult.c",
     "offset": "0x15914",
     "imports": {
       "_memset": "0x8c013a90",
-      "_fn_8c0e333c": "0x8c025ac4",
+      "__mvsto2b": "0x8c025ac4",
       "_memcpy": "0x8c0139d0",
       "__add": "0x8c0258cc"
     }
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e2c28.c",
+    "source": "src/sdk/runtime/_pow10.c",
     "offset": "0x159e0",
     "imports": {
-      "_fn_8c0e16ac": "0x8c0250dc",
+      "__pow5": "0x8c0250dc",
       "_memset": "0x8c013a90",
       "__lsfts": "0x8c025090",
       "_memcpy": "0x8c0139d0"
@@ -2509,7 +2509,7 @@
     "offset": "0x15a78"
   },
   {
-    "source": "src/sdk/runtime/fn_8c0e333c.c",
+    "source": "src/sdk/runtime/_mvsto2b.c",
     "offset": "0x15ac4"
   },
   {
@@ -3170,31 +3170,31 @@
     }
   },
   {
-    "source": "src/sdk/shinobi/fn_8c11e0e8.c",
+    "source": "src/sdk/shinobi/pdMouse.c",
     "offset": "0x1f850",
     "size": 476,
     "exports": {
-      "g_8c14e394": "C+0x0",
-      "g_8c53025c": "B+0x0",
-      "g_8c5302a4": "B+0x48",
-      "fn_8c11e0e8": 0,
-      "fn_8c11e12c": 68,
-      "fn_8c11e164": 124,
-      "fn_8c11e198": 176,
-      "fn_8c11e1ae": 198,
-      "fn_8c11e1cc": 228,
-      "fn_8c11e1d2": 234
+      "pdMouseVersion": "C+0x0",
+      "pdMouseState": "B+0x0",
+      "pdMouseExtendedOn": "B+0x48",
+      "pdMouseInit": 0,
+      "pdMouseExit": 68,
+      "pdMouseGetButton": 124,
+      "pdMouseGetAxis": 176,
+      "pdMouseGetInfo": 198,
+      "pdMouseEnableAllCaps": 228,
+      "pdMouseExecServer": 234
     },
     "sha256": "b89c8e793298d4876fa23044853991f9891b028541f1d195ac2c139849a5bd46",
     "strategy": "size",
     "imports": {
-      "_fn_8c127124": "0x8c04027c",
-      "_fn_8c127304": "0x8c04045c",
-      "_fn_8c1271aa": "0x8c040302",
-      "_fn_8c127230": "0x8c040388",
-      "_fn_8c1272d4": "0x8c04042c",
-      "_fn_8c127410": "0x8c040568",
-      "_fn_8c1272a0": "0x8c0403f8"
+      "_pdPntInit": "0x8c04027c",
+      "_pdPntEntryIntFunc": "0x8c04045c",
+      "_pdPntExit": "0x8c040302",
+      "_pdPntGetButton": "0x8c040388",
+      "_pdPntGetInfo": "0x8c04042c",
+      "_pdPntExecServer": "0x8c040568",
+      "_pdPntGetAxis": "0x8c0403f8"
     },
     "sections": {
       "B": "0x8c0a97a0",
@@ -4467,17 +4467,17 @@
       "_kmProcessVertexRenderState": "0x8c01d828",
       "_mwMngError": "0x8c03ae68",
       "_kmSetStrideWidth": "0x8c01d510",
-      "_fn_8c0b8764": "0x8c013308",
+      "_kmCreateTextureSurface": "0x8c013308",
       "_kmFreeTexture": "0x8c0133a4",
       "_syTmrGetCount": "0x8c01a69e",
       "_kmLoadYUVTexture": "0x8c01d612",
       "_syTmrDiffCount": "0x8c01a6a8",
-      "_fn_8c0b899c": "0x8c0133dc",
+      "_kmLoadTexture": "0x8c0133dc",
       "_kmSetPaletteMode": "0x8c01af90",
       "_kmSetPaletteBankData": "0x8c01afe2",
       "_kmSetVertexRenderState": "0x8c01ddb4",
       "_kmStartVertexStrip": "0x8c01d7b4",
-      "_fn_8c0b8acc": "0x8c013510"
+      "_kmSetVertex": "0x8c013510"
     },
     "sections": {
       "D": "0x8c05e3c0",
@@ -4724,18 +4724,18 @@
     "offset": "0x3027c",
     "size": 1112,
     "exports": {
-      "g_8c14ea94": "C+0x0",
-      "g_8c14eac0": "C+0x2c",
-      "g_8c14eac4": "C+0x30",
-      "g_8c14eac8": "C+0x34",
-      "fn_8c127124": 0,
-      "fn_8c1271aa": 134,
-      "fn_8c127230": 268,
-      "fn_8c1272a0": 380,
-      "fn_8c1272d4": 432,
-      "fn_8c1272f8": 468,
-      "fn_8c127304": 480,
-      "fn_8c127410": 748
+      "pdPntVersion": "C+0x0",
+      "pdPntHandlerId": "C+0x2c",
+      "pdPntRootDevices": "C+0x30",
+      "pdPntDeviceToPort": "C+0x34",
+      "pdPntInit": 0,
+      "pdPntExit": 134,
+      "pdPntGetButton": 268,
+      "pdPntGetAxis": 380,
+      "pdPntGetInfo": 432,
+      "pdPntEntryServerFunc": 468,
+      "pdPntEntryIntFunc": 480,
+      "pdPntExecServer": 748
     },
     "sha256": "abf8986887015a8dfe86436f0a2bb58bc3f4faaef14c061f88b90e6cbce15562",
     "strategy": "size",
@@ -6116,7 +6116,7 @@
       "_mwSndResGetPno": "0x8c02f778",
       "_mwSndResGetBuf": "0x8c02f77c",
       "_acDigiOpen": "0x8c01ed88",
-      "_fn_8c0bb5ae": "0x8c011952",
+      "_acSystemDelay": "0x8c011952",
       "_acDigiSetLoopPoints": "0x8c01e606",
       "_acDigiClose": "0x8c01f218",
       "_acSetMultiPlayMask": "0x8c01eb9c",
@@ -6131,7 +6131,7 @@
       "_acTransfer": "0x8c011d16",
       "_acG2Read": "0x8c014282",
       "__modls": "0x8c01aba4",
-      "_fn_8c0ce80c": "0x8c011d04",
+      "_acGetTransferMode": "0x8c011d04",
       "_acSetTransferMode": "0x8c011c9c"
     },
     "sections": {
@@ -6295,19 +6295,19 @@
     "source": "src/sdk/kamui/kmiasmcallback.s",
     "offset": "0x3db80",
     "imports": {
-      "_g_8c549444": "0x8c0dd664",
-      "_g_8c549440": "0x8c0dd660"
+      "_kmyCallbackSavedSP": "0x8c0dd664",
+      "_kmyCallbackStackTop": "0x8c0dd660"
     }
   },
   {
     "source": "src/sdk/shinobi/syIntChkDump.c",
     "offset": "0x3dbfc",
     "imports": {
-      "_fn_8c134998": "0x8c056ec4",
-      "_fn_8c134ba6": "0x8c0570d2",
-      "_fn_8c134bdc": "0x8c057108",
-      "_fn_8c134b16": "0x8c057042",
-      "_fn_8c134b50": "0x8c05707c"
+      "_syIntAdrChk_init": "0x8c056ec4",
+      "_syIntAdrChk_prints": "0x8c0570d2",
+      "_syIntAdrChk_printh": "0x8c057108",
+      "_syIntAdrChk_getchar": "0x8c057042",
+      "_syIntAdrChk_finish": "0x8c05707c"
     },
     "sections": {
       "B": "0x8c0d4750",

@@ -1,4 +1,4 @@
-/* Kamui2 kmSetStrideWidth (INTRO.BIN 0xd510): leaves the stride for fn_8c0dc058, which writes it at the next vertical
+/* Kamui2 kmSetStrideWidth (INTRO.BIN 0xd510): leaves the stride for kmiSetupRender, which writes it at the next vertical
    blank. The constant conditions are inferred from the dead loop on the disc. */
 typedef unsigned long KMDWORD;
 
@@ -14,7 +14,7 @@ typedef struct {
 #define STRIDE_CHANGED 8
 #define EACH_BUFFER 0
 
-extern KmyPending g_8c52b360;
+extern KmyPending kmiMiscParam;
 
 int kmSetStrideWidth(int width)
 {
@@ -24,16 +24,16 @@ int kmSetStrideWidth(int width)
     if (0) {
         return 0;
     }
-    g_8c52b360.mask |= STRIDE_CHANGED;
-    g_8c52b360.stride = width;
+    kmiMiscParam.mask |= STRIDE_CHANGED;
+    kmiMiscParam.stride = width;
     if (EACH_BUFFER) {
         change = STRIDE_CHANGED;
         for (i = 0; i < 2; i++) {
-            g_8c52b360.flags[i] |= change;
+            kmiMiscParam.flags[i] |= change;
         }
     } else {
-        g_8c52b360.dirty |= STRIDE_CHANGED;
+        kmiMiscParam.dirty |= STRIDE_CHANGED;
     }
-    g_8c52b360.mask = g_8c52b360.mask & ~STRIDE_CHANGED;
+    kmiMiscParam.mask = kmiMiscParam.mask & ~STRIDE_CHANGED;
     return 0;
 }

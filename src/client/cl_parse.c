@@ -1,5 +1,5 @@
 /* cl_parse.c; DC split-screen client: each local player has its own cl and clc; all share the
-   gamestate, entity baselines and parsed entities in g_8c232be0. */
+   gamestate, entity baselines and parsed entities in cls. */
 #define NULL ((void *)0)
 #define qfalse 0
 #define qtrue 1
@@ -76,8 +76,8 @@ typedef struct {
 } clientActive_t;
 
 typedef struct {
-    int unknown0;
-    int unknown4;
+    int lastPacketSentTime;
+    int lastPacketTime;
     char pad8[16];
     int connectPacketCount;
     char pad28[40];
@@ -91,7 +91,7 @@ typedef struct {
 } clientConnection_t;
 
 typedef struct {
-    int unknown0;
+    int localNum;
     int state;
     char pad8[3248];
     clientActive_t *cl;
@@ -109,7 +109,7 @@ typedef struct {
     char pad4[156];
     int realtime;
     char pad164[2084];
-    int unknown2248;
+    int localServer;
     int demoplaying;
     int demowaiting;
     char pad2260[28];
@@ -123,8 +123,8 @@ typedef struct {
     localClient_t locals[4];
 } clientStatic_t;
 
-extern clientStatic_t g_8c232be0;
-extern cvar_t *g_8c2d4678;
+extern clientStatic_t cls;
+extern cvar_t *cl_shownet;
 
 char *svc_strings[] = {
     "svc_bad",
@@ -142,7 +142,7 @@ char *svc_strings[] = {
 void *memset(void *s, int c, unsigned long n);
 unsigned long strlen(const char *s);
 int atoi(const char *s);
-void *fn_8c055d78(void *dst, const void *src, int n);
+void *Com_Memcpy(void *dst, const void *src, int n);
 void Q_strncpyz(char *dest, const char *src, int destsize);
 void Com_DPrintf(const char *fmt, ...);
 void Com_Error(int code, const char *fmt, ...);
@@ -151,17 +151,17 @@ void Info_NextPair(const char **s, char *key, char *value);
 void Cvar_Set(const char *name, const char *value);
 void Cvar_SetCheatState(void);
 int MSG_ReadByte(msg_t *msg);
-int fn_8c076b54(msg_t *msg);
+int MSG_ReadShort(msg_t *msg);
 int MSG_ReadLong(msg_t *msg);
 char *MSG_ReadString(msg_t *msg);
-int fn_8c07692a(msg_t *msg, int bits);
-void fn_8c076cb4(msg_t *msg, void *data, int len);
-void fn_8c077182(msg_t *msg, entityState_t *from, entityState_t *to, int number);
-void fn_8c0779fc(msg_t *msg, playerState_t *from, playerState_t *to);
-void fn_8c04d8f6(localClient_t *lc);
+int MSG_ReadBits(msg_t *msg, int bits);
+void MSG_ReadData(msg_t *msg, void *data, int len);
+void MSG_ReadDeltaEntity(msg_t *msg, entityState_t *from, entityState_t *to, int number);
+void MSG_WriteDeltaPlayerstate(msg_t *msg, playerState_t *from, playerState_t *to);
+void CL_ClearState(localClient_t *lc);
 
 void SHOWNET(msg_t *msg, char *s) {
-    if (g_8c2d4678->integer >= 2) {
+    if (cl_shownet->integer >= 2) {
         Com_DPrintf("%3i:%s\n", msg->readcount - 1, s);
     }
 }
@@ -170,18 +170,18 @@ void CL_DeltaEntity(msg_t *msg, clSnapshot_t *frame, int newnum, entityState_t *
                     qboolean unchanged) {
     entityState_t *state;
 
-    state = &g_8c232be0.parseEntities[g_8c232be0.parseEntitiesNum & (MAX_PARSE_ENTITIES - 1)];
+    state = &cls.parseEntities[cls.parseEntitiesNum & (MAX_PARSE_ENTITIES - 1)];
 
     if (unchanged) {
         *state = *old;
     } else {
-        fn_8c077182(msg, old, state, newnum);
+        MSG_ReadDeltaEntity(msg, old, state, newnum);
     }
 
     if (state->number == (MAX_GENTITIES - 1)) {
         return;
     }
-    g_8c232be0.parseEntitiesNum++;
+    cls.parseEntitiesNum++;
     frame->numEntities++;
 }
 
@@ -192,7 +192,7 @@ void CL_ParsePacketEntities(localClient_t *lc, msg_t *msg, clSnapshot_t *oldfram
     int oldindex, oldnum;
 
     (void)lc;
-    newframe->parseEntitiesNum = g_8c232be0.parseEntitiesNum;
+    newframe->parseEntitiesNum = cls.parseEntitiesNum;
     newframe->numEntities = 0;
 
     oldindex = 0;
@@ -203,14 +203,14 @@ void CL_ParsePacketEntities(localClient_t *lc, msg_t *msg, clSnapshot_t *oldfram
         if (oldindex >= oldframe->numEntities) {
             oldnum = 99999;
         } else {
-            oldstate = &g_8c232be0.parseEntities[
+            oldstate = &cls.parseEntities[
                 (oldframe->parseEntitiesNum + oldindex) & (MAX_PARSE_ENTITIES - 1)];
             oldnum = oldstate->number;
         }
     }
 
     while (1) {
-        newnum = fn_8c07692a(msg, GENTITYNUM_BITS);
+        newnum = MSG_ReadBits(msg, GENTITYNUM_BITS);
 
         if (newnum == (MAX_GENTITIES - 1)) {
             break;
@@ -221,7 +221,7 @@ void CL_ParsePacketEntities(localClient_t *lc, msg_t *msg, clSnapshot_t *oldfram
         }
 
         while (oldnum < newnum) {
-            if (g_8c2d4678->integer == 3) {
+            if (cl_shownet->integer == 3) {
                 Com_DPrintf("%3i:  unchanged: %i\n", msg->readcount, oldnum);
             }
             CL_DeltaEntity(msg, newframe, oldnum, oldstate, qtrue);
@@ -231,13 +231,13 @@ void CL_ParsePacketEntities(localClient_t *lc, msg_t *msg, clSnapshot_t *oldfram
             if (oldindex >= oldframe->numEntities) {
                 oldnum = 99999;
             } else {
-                oldstate = &g_8c232be0.parseEntities[
+                oldstate = &cls.parseEntities[
                     (oldframe->parseEntitiesNum + oldindex) & (MAX_PARSE_ENTITIES - 1)];
                 oldnum = oldstate->number;
             }
         }
         if (oldnum == newnum) {
-            if (g_8c2d4678->integer == 3) {
+            if (cl_shownet->integer == 3) {
                 Com_DPrintf("%3i:  delta: %i\n", msg->readcount, newnum);
             }
             CL_DeltaEntity(msg, newframe, newnum, oldstate, qfalse);
@@ -247,7 +247,7 @@ void CL_ParsePacketEntities(localClient_t *lc, msg_t *msg, clSnapshot_t *oldfram
             if (oldindex >= oldframe->numEntities) {
                 oldnum = 99999;
             } else {
-                oldstate = &g_8c232be0.parseEntities[
+                oldstate = &cls.parseEntities[
                     (oldframe->parseEntitiesNum + oldindex) & (MAX_PARSE_ENTITIES - 1)];
                 oldnum = oldstate->number;
             }
@@ -255,16 +255,16 @@ void CL_ParsePacketEntities(localClient_t *lc, msg_t *msg, clSnapshot_t *oldfram
         }
 
         if (oldnum > newnum) {
-            if (g_8c2d4678->integer == 3) {
+            if (cl_shownet->integer == 3) {
                 Com_DPrintf("%3i:  baseline: %i\n", msg->readcount, newnum);
             }
-            CL_DeltaEntity(msg, newframe, newnum, &g_8c232be0.entityBaselines[newnum], qfalse);
+            CL_DeltaEntity(msg, newframe, newnum, &cls.entityBaselines[newnum], qfalse);
             continue;
         }
     }
 
     while (oldnum != 99999) {
-        if (g_8c2d4678->integer == 3) {
+        if (cl_shownet->integer == 3) {
             Com_DPrintf("%3i:  unchanged: %i\n", msg->readcount, oldnum);
         }
         CL_DeltaEntity(msg, newframe, oldnum, oldstate, qtrue);
@@ -274,7 +274,7 @@ void CL_ParsePacketEntities(localClient_t *lc, msg_t *msg, clSnapshot_t *oldfram
         if (oldindex >= oldframe->numEntities) {
             oldnum = 99999;
         } else {
-            oldstate = &g_8c232be0.parseEntities[
+            oldstate = &cls.parseEntities[
                 (oldframe->parseEntitiesNum + oldindex) & (MAX_PARSE_ENTITIES - 1)];
             oldnum = oldstate->number;
         }
@@ -315,14 +315,14 @@ void CL_ParseSnapshot(localClient_t *lc, msg_t *msg) {
     if (newSnap.deltaNum <= 0) {
         newSnap.valid = qtrue;
         old = NULL;
-        g_8c232be0.demowaiting = qfalse;
+        cls.demowaiting = qfalse;
     } else {
         old = &cl->snapshots[newSnap.deltaNum & PACKET_MASK];
         if (!old->valid) {
             Com_DPrintf("Delta from invalid frame (not supposed to happen!).\n");
         } else if (old->messageNum != newSnap.deltaNum) {
             Com_DPrintf("Delta frame too old.\n");
-        } else if (g_8c232be0.parseEntitiesNum - old->parseEntitiesNum > MAX_PARSE_ENTITIES - 128) {
+        } else if (cls.parseEntitiesNum - old->parseEntitiesNum > MAX_PARSE_ENTITIES - 128) {
             Com_DPrintf("Delta parseEntitiesNum too old.\n");
         } else {
             newSnap.valid = qtrue;
@@ -330,13 +330,13 @@ void CL_ParseSnapshot(localClient_t *lc, msg_t *msg) {
     }
 
     len = MSG_ReadByte(msg);
-    fn_8c076cb4(msg, &newSnap.areamask, len);
+    MSG_ReadData(msg, &newSnap.areamask, len);
 
     SHOWNET(msg, "playerstate");
     if (old) {
-        fn_8c0779fc(msg, &old->ps, &newSnap.ps);
+        MSG_WriteDeltaPlayerstate(msg, &old->ps, &newSnap.ps);
     } else {
-        fn_8c0779fc(msg, NULL, &newSnap.ps);
+        MSG_WriteDeltaPlayerstate(msg, NULL, &newSnap.ps);
     }
 
     SHOWNET(msg, "packet entities");
@@ -356,18 +356,18 @@ void CL_ParseSnapshot(localClient_t *lc, msg_t *msg) {
         cl->snapshots[oldMessageNum & PACKET_MASK].valid = qfalse;
     }
 
-    fn_8c055d78(&cl->snap, &newSnap, sizeof(newSnap));
+    Com_Memcpy(&cl->snap, &newSnap, sizeof(newSnap));
     cl->snap.ping = 999;
     for (i = 0; i < PACKET_BACKUP; i++) {
         packetNum = (clc->outgoingSequence - 1 - i) & PACKET_MASK;
         if (cl->snap.ps.commandTime == cl->outPackets[packetNum].p_serverTime) {
-            cl->snap.ping = g_8c232be0.realtime - cl->outPackets[packetNum].p_realtime;
+            cl->snap.ping = cls.realtime - cl->outPackets[packetNum].p_realtime;
             break;
         }
     }
-    fn_8c055d78(&cl->snapshots[cl->snap.messageNum & PACKET_MASK], &cl->snap, sizeof(cl->snap));
+    Com_Memcpy(&cl->snapshots[cl->snap.messageNum & PACKET_MASK], &cl->snap, sizeof(cl->snap));
 
-    if (g_8c2d4678->integer == 3) {
+    if (cl_shownet->integer == 3) {
         Com_DPrintf("   snapshot:%i  delta:%i  ping:%i\n", cl->snap.messageNum,
                     cl->snap.deltaNum, cl->snap.ping);
     }
@@ -394,16 +394,16 @@ void CL_ParseLocalSnapshots(localClient_t *lc, msg_t *msg) {
     serverTime = MSG_ReadLong(msg);
     snapFlags = MSG_ReadByte(msg);
     messageNum = lc->clc->serverMessageSequence;
-    unknown4 = lc->clc->unknown4;
+    unknown4 = lc->clc->lastPacketTime;
 
     len = MSG_ReadByte(msg);
-    fn_8c076cb4(msg, &newSnap.areamask, len);
+    MSG_ReadData(msg, &newSnap.areamask, len);
     CL_ParsePacketEntities(lc, msg, NULL, &newSnap);
 
     for (i = 0; i < count; i++) {
         n = MSG_ReadLong(msg);
-        clc = g_8c232be0.locals[n].clc;
-        cl = g_8c232be0.locals[n].cl;
+        clc = cls.locals[n].clc;
+        cl = cls.locals[n].cl;
         clc->reliableAcknowledge = MSG_ReadLong(msg);
         newSnap.serverCommandNum = clc->serverCommandSequence;
         newSnap.serverTime = serverTime;
@@ -412,10 +412,10 @@ void CL_ParseLocalSnapshots(localClient_t *lc, msg_t *msg) {
         newSnap.deltaNum = -1;
         newSnap.valid = qtrue;
         memset(&newSnap.ps, 0, sizeof(newSnap.ps));
-        fn_8c0779fc(msg, NULL, &newSnap.ps);
-        fn_8c055d78(&cl->snap, &newSnap, sizeof(newSnap));
+        MSG_WriteDeltaPlayerstate(msg, NULL, &newSnap.ps);
+        Com_Memcpy(&cl->snap, &newSnap, sizeof(newSnap));
         cl->newSnapshots = qtrue;
-        clc->unknown4 = unknown4;
+        clc->lastPacketTime = unknown4;
         clc->serverMessageSequence = messageNum;
     }
 }
@@ -426,10 +426,10 @@ void CL_SystemInfoChanged(void) {
     char key[1024];
     char value[1024];
 
-    systemInfo = g_8c232be0.gameState.stringData + g_8c232be0.gameState.stringOffsets[CS_SYSTEMINFO];
-    g_8c232be0.serverId = atoi(Info_ValueForKey(systemInfo, "sv_serverid"));
+    systemInfo = cls.gameState.stringData + cls.gameState.stringOffsets[CS_SYSTEMINFO];
+    cls.serverId = atoi(Info_ValueForKey(systemInfo, "sv_serverid"));
 
-    if (g_8c232be0.demoplaying) {
+    if (cls.demoplaying) {
         return;
     }
 
@@ -458,7 +458,7 @@ void CL_ParseGamestate(localClient_t *lc, msg_t *msg) {
     clientActive_t *cl;
     clientConnection_t *clc;
 
-    fn_8c04d8f6(lc);
+    CL_ClearState(lc);
 
     cl = lc->cl;
     clc = lc->clc;
@@ -466,12 +466,12 @@ void CL_ParseGamestate(localClient_t *lc, msg_t *msg) {
 
     clc->serverCommandSequence = MSG_ReadLong(msg);
 
-    memset(&g_8c232be0.gameState, 0, sizeof(g_8c232be0.gameState));
-    memset(g_8c232be0.entityBaselines, 0, sizeof(g_8c232be0.entityBaselines));
-    memset(g_8c232be0.parseEntities, 0, sizeof(g_8c232be0.parseEntities));
-    g_8c232be0.parseEntitiesNum = 0;
+    memset(&cls.gameState, 0, sizeof(cls.gameState));
+    memset(cls.entityBaselines, 0, sizeof(cls.entityBaselines));
+    memset(cls.parseEntities, 0, sizeof(cls.parseEntities));
+    cls.parseEntitiesNum = 0;
 
-    g_8c232be0.gameState.dataCount = 1;
+    cls.gameState.dataCount = 1;
     while (1) {
         cmd = MSG_ReadByte(msg);
 
@@ -482,35 +482,35 @@ void CL_ParseGamestate(localClient_t *lc, msg_t *msg) {
         if (cmd == 3) {
             int len;
 
-            i = fn_8c076b54(msg);
+            i = MSG_ReadShort(msg);
             if (i < 0 || i >= MAX_CONFIGSTRINGS) {
                 Com_Error(ERR_DROP, "configstring > MAX_CONFIGSTRINGS");
             }
             s = MSG_ReadString(msg);
             len = strlen(s);
 
-            if (len + 1 + g_8c232be0.gameState.dataCount > MAX_GAMESTATE_CHARS) {
+            if (len + 1 + cls.gameState.dataCount > MAX_GAMESTATE_CHARS) {
                 Com_Error(ERR_DROP, "MAX_GAMESTATE_CHARS exceeded");
             }
 
-            g_8c232be0.gameState.stringOffsets[i] = g_8c232be0.gameState.dataCount;
-            fn_8c055d78(g_8c232be0.gameState.stringData + g_8c232be0.gameState.dataCount, s, len + 1);
-            g_8c232be0.gameState.dataCount += len + 1;
+            cls.gameState.stringOffsets[i] = cls.gameState.dataCount;
+            Com_Memcpy(cls.gameState.stringData + cls.gameState.dataCount, s, len + 1);
+            cls.gameState.dataCount += len + 1;
         } else if (cmd == 4) {
-            newnum = fn_8c07692a(msg, GENTITYNUM_BITS);
+            newnum = MSG_ReadBits(msg, GENTITYNUM_BITS);
             if (newnum < 0 || newnum >= MAX_GENTITIES) {
                 Com_Error(ERR_DROP, "Baseline number out of range: %i", newnum);
             }
             memset(&nullstate, 0, sizeof(nullstate));
-            es = &g_8c232be0.entityBaselines[newnum];
-            fn_8c077182(msg, &nullstate, es, newnum);
+            es = &cls.entityBaselines[newnum];
+            MSG_ReadDeltaEntity(msg, &nullstate, es, newnum);
         } else {
             Com_Error(ERR_DROP, "CL_ParseGamestate: bad command byte");
         }
     }
 
     CL_SystemInfoChanged();
-    cl->serverId = g_8c232be0.serverId;
+    cl->serverId = cls.serverId;
     lc->state = 6;
 }
 
@@ -536,7 +536,7 @@ void CL_ParseLocalCommandString(localClient_t *lc, msg_t *msg) {
     localClient_t *other;
 
     (void)lc;
-    other = &g_8c232be0.locals[MSG_ReadLong(msg)];
+    other = &cls.locals[MSG_ReadLong(msg)];
     seq = MSG_ReadLong(msg);
     s = MSG_ReadString(msg);
 
@@ -551,9 +551,9 @@ void CL_ParseLocalCommandString(localClient_t *lc, msg_t *msg) {
 void CL_ParseServerMessage(localClient_t *lc, msg_t *msg) {
     int cmd;
 
-    if (g_8c2d4678->integer == 1) {
+    if (cl_shownet->integer == 1) {
         Com_DPrintf("%i ", msg->cursize);
-    } else if (g_8c2d4678->integer >= 2) {
+    } else if (cl_shownet->integer >= 2) {
         Com_DPrintf("------------------\n");
     }
 
@@ -570,7 +570,7 @@ void CL_ParseServerMessage(localClient_t *lc, msg_t *msg) {
             break;
         }
 
-        if (g_8c2d4678->integer >= 2) {
+        if (cl_shownet->integer >= 2) {
             SHOWNET(msg, svc_strings[cmd]);
         }
 

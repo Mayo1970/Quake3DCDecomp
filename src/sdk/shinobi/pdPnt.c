@@ -55,107 +55,107 @@ void kdSetHandler(Uint32 no, void (*fn)(void));
 #else
 #define BUILD "Sep 29 2000 10:25:32"
 #endif
-const char g_8c14ea94[] = "\npdPnt Ver 2.02 Build:" BUILD "\n";
-const Sint32 g_8c14eac0 = 0x10;
-const Uint8 g_8c14eac4[PORTS] = {0, 6, 12, 18};
+const char pdPntVersion[] = "\npdPnt Ver 2.02 Build:" BUILD "\n";
+const Sint32 pdPntHandlerId = 0x10;
+const Uint8 pdPntRootDevices[PORTS] = {0, 6, 12, 18};
 /* device number to root port slot; 0xff for devices behind a root, which the lookups do not check */
-const Uint8 g_8c14eac8[24] = {
+const Uint8 pdPntDeviceToPort[24] = {
     0, 0xff, 0xff, 0xff, 0xff, 0xff, 1, 0xff, 0xff, 0xff, 0xff, 0xff,
     2, 0xff, 0xff, 0xff, 0xff, 0xff, 3, 0xff, 0xff, 0xff, 0xff, 0xff,
 };
 
-static Buttons g_8c539440[PORTS];
-static Axes g_8c5394a0[PORTS];
-static Ident g_8c5394e8[PORTS];
-static void (*g_8c5394f4[HOOKS])(void);
-static void (*g_8c539534[HOOKS])(void);
-static Buttons g_8c539574;
-static Axes g_8c53958c;
-static Ident g_8c53959e;
+static Buttons pdPntButtons[PORTS];
+static Axes pdPntAxes[PORTS];
+static Ident pdPntIdents[PORTS];
+static void (*pdPntButtonHooks[HOOKS])(void);
+static void (*pdPntIdentHooks[HOOKS])(void);
+static Buttons pdPntNoButtons;
+static Axes pdPntNoAxes;
+static Ident pdPntNoIdent;
 
 static void server(void);
 
-void fn_8c127124(void)
+void pdPntInit(void)
 {
     Sint32 m;
 
     m = get_imask();
     set_imask(15);
-    memset(g_8c539440, 0, sizeof(g_8c539440));
-    memset(g_8c5394a0, 0, sizeof(g_8c5394a0));
-    memset(g_8c5394e8, 0, sizeof(g_8c5394e8));
-    memset(g_8c5394f4, 0, sizeof(g_8c5394f4));
-    memset(g_8c539534, 0, sizeof(g_8c539534));
-    memset(&g_8c539574, 0, sizeof(g_8c539574));
-    g_8c539574.off = 0xff;
-    memset(&g_8c53958c, 0, sizeof(g_8c53958c));
-    memset(&g_8c53959e, 0, sizeof(g_8c53959e));
-    kdSetHandler(g_8c14eac0, server);
+    memset(pdPntButtons, 0, sizeof(pdPntButtons));
+    memset(pdPntAxes, 0, sizeof(pdPntAxes));
+    memset(pdPntIdents, 0, sizeof(pdPntIdents));
+    memset(pdPntButtonHooks, 0, sizeof(pdPntButtonHooks));
+    memset(pdPntIdentHooks, 0, sizeof(pdPntIdentHooks));
+    memset(&pdPntNoButtons, 0, sizeof(pdPntNoButtons));
+    pdPntNoButtons.off = 0xff;
+    memset(&pdPntNoAxes, 0, sizeof(pdPntNoAxes));
+    memset(&pdPntNoIdent, 0, sizeof(pdPntNoIdent));
+    kdSetHandler(pdPntHandlerId, server);
     set_imask(m);
 }
 
-void fn_8c1271aa(void)
+void pdPntExit(void)
 {
     Sint32 m;
 
     m = get_imask();
     set_imask(15);
-    kdSetHandler(g_8c14eac0, 0);
-    memset(g_8c539440, 0, sizeof(g_8c539440));
-    memset(g_8c5394a0, 0, sizeof(g_8c5394a0));
-    memset(g_8c5394e8, 0, sizeof(g_8c5394e8));
-    memset(g_8c5394f4, 0, sizeof(g_8c5394f4));
-    memset(g_8c539534, 0, sizeof(g_8c539534));
-    memset(&g_8c539574, 0, sizeof(g_8c539574));
-    g_8c539574.off = 0xff;
-    memset(&g_8c53958c, 0, sizeof(g_8c53958c));
-    memset(&g_8c53959e, 0, sizeof(g_8c53959e));
+    kdSetHandler(pdPntHandlerId, 0);
+    memset(pdPntButtons, 0, sizeof(pdPntButtons));
+    memset(pdPntAxes, 0, sizeof(pdPntAxes));
+    memset(pdPntIdents, 0, sizeof(pdPntIdents));
+    memset(pdPntButtonHooks, 0, sizeof(pdPntButtonHooks));
+    memset(pdPntIdentHooks, 0, sizeof(pdPntIdentHooks));
+    memset(&pdPntNoButtons, 0, sizeof(pdPntNoButtons));
+    pdPntNoButtons.off = 0xff;
+    memset(&pdPntNoAxes, 0, sizeof(pdPntNoAxes));
+    memset(&pdPntNoIdent, 0, sizeof(pdPntNoIdent));
     set_imask(m);
 }
 
-Buttons *fn_8c127230(Sint32 dev, Uint32 id)
+Buttons *pdPntGetButton(Sint32 dev, Uint32 id)
 {
-    Uint32 n = g_8c14eac8[dev];
-    Ident *x = &g_8c5394e8[n];
+    Uint32 n = pdPntDeviceToPort[dev];
+    Ident *x = &pdPntIdents[n];
 
     if (x->b[0] != id) {
-        return &g_8c539574;
+        return &pdPntNoButtons;
     } else {
-        return &g_8c539440[n];
+        return &pdPntButtons[n];
     }
 }
 
-Axes *fn_8c1272a0(Sint32 dev, Uint32 id)
+Axes *pdPntGetAxis(Sint32 dev, Uint32 id)
 {
-    Uint32 n = g_8c14eac8[dev];
-    Ident *x = &g_8c5394e8[n];
+    Uint32 n = pdPntDeviceToPort[dev];
+    Ident *x = &pdPntIdents[n];
 
     if (x->b[0] != id) {
-        return &g_8c53958c;
+        return &pdPntNoAxes;
     } else {
-        return &g_8c5394a0[n];
+        return &pdPntAxes[n];
     }
 }
 
-Ident *fn_8c1272d4(Sint32 dev, Uint32 id)
+Ident *pdPntGetInfo(Sint32 dev, Uint32 id)
 {
-    Uint32 n = g_8c14eac8[dev];
-    Ident *x = &g_8c5394e8[n];
+    Uint32 n = pdPntDeviceToPort[dev];
+    Ident *x = &pdPntIdents[n];
 
     if (x->b[0] != id) {
-        return &g_8c53959e;
+        return &pdPntNoIdent;
     }
     return x;
 }
 
-void fn_8c1272f8(void (*fn)(void), Uint32 no)
+void pdPntEntryServerFunc(void (*fn)(void), Uint32 no)
 {
-    g_8c5394f4[no & (HOOKS - 1)] = fn;
+    pdPntButtonHooks[no & (HOOKS - 1)] = fn;
 }
 
-void fn_8c127304(void (*fn)(void), Uint32 no)
+void pdPntEntryIntFunc(void (*fn)(void), Uint32 no)
 {
-    g_8c539534[no & (HOOKS - 1)] = fn;
+    pdPntIdentHooks[no & (HOOKS - 1)] = fn;
 }
 
 static void read_buttons(Sint32 dev, const KDS_DEVICE *d, const KDS_DEVICEINFO *i, Buttons *b, Axes *a)
@@ -236,7 +236,7 @@ static void clear_ident(Ident *x)
     x->b[2] = 0;
 }
 
-void fn_8c127410(void)
+void pdPntExecServer(void)
 {
     Sint32 n;
     Sint32 dev;
@@ -245,10 +245,10 @@ void fn_8c127410(void)
     Buttons *b;
     Axes *a;
 
-    b = g_8c539440;
-    a = g_8c5394a0;
+    b = pdPntButtons;
+    a = pdPntAxes;
     for (n = 0; n < PORTS; n++, b++, a++) {
-        dev = g_8c14eac4[n];
+        dev = pdPntRootDevices[n];
         d = kdGetDevice(dev);
         i = kdGetDeviceInfo(dev);
         kdDevGetFD(i, FUNC_POINTER);
@@ -259,8 +259,8 @@ void fn_8c127410(void)
         }
     }
     for (n = 0; n < HOOKS; n++) {
-        if (g_8c5394f4[n]) {
-            g_8c5394f4[n]();
+        if (pdPntButtonHooks[n]) {
+            pdPntButtonHooks[n]();
         }
     }
 }
@@ -275,10 +275,10 @@ static void server(void)
     Axes *a;
     Ident *x;
 
-    a = g_8c5394a0;
-    x = g_8c5394e8;
+    a = pdPntAxes;
+    x = pdPntIdents;
     for (n = 0; n < PORTS; n++, a++, x++) {
-        dev = g_8c14eac4[n];
+        dev = pdPntRootDevices[n];
         d = kdGetDevice(dev);
         i = kdGetDeviceInfo(dev);
         fd = kdDevGetFD(i, FUNC_POINTER);
@@ -291,8 +291,8 @@ static void server(void)
         }
     }
     for (n = 0; n < HOOKS; n++) {
-        if (g_8c539534[n]) {
-            g_8c539534[n]();
+        if (pdPntIdentHooks[n]) {
+            pdPntIdentHooks[n]();
         }
     }
 }

@@ -4,7 +4,7 @@
 
 int rand(void);
 void BotImport_Print(int type, char *fmt, ...);
-void *fn_8c055d78(void *d, const void *s, unsigned long n);
+void *Com_Memcpy(void *d, const void *s, unsigned long n);
 
 int GeneticSelection(int numranks, float *rankings)
 {
@@ -52,7 +52,7 @@ int GeneticParentsAndChildSelection(int numranks, float *ranks, int *parent1, in
         *parent1 = *parent2 = *child = 0;
         return 0;
     }
-    fn_8c055d78(rankings, ranks, sizeof(float) * numranks);
+    Com_Memcpy(rankings, ranks, sizeof(float) * numranks);
     *parent1 = GeneticSelection(numranks, rankings);
     rankings[*parent1] = -1;
     *parent2 = GeneticSelection(numranks, rankings);

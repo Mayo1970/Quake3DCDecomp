@@ -403,7 +403,7 @@ char *strchr(const char *s, int c);
 char *strstr(const char *s, const char *f);
 void *memmove(void *d, const void *s, unsigned long n);
 void *memset(void *d, int c, unsigned long n);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 extern unsigned char _ctype[];
 #define toupper(c) ((_ctype[(c) & 0xff] & 2) ? (c) - 32 : (c))
 int rand(void);
@@ -423,7 +423,7 @@ float VectorLength(const vec3_t v);
 char *ClientSkin(int client, char *skin, int size);
 char *ClientName(int client, char *name, int size);
 float BotAggression(bot_state_t *bs);
-char *fn_8c06bdd4(const char *in, int size, char *out);
+char *Q_CleanStrCopy(const char *in, int size, char *out);
 #define PM_SPECTATOR 2
 #define GT_TEAM 3
 #define MAX_WAYPOINTS 128
@@ -568,8 +568,8 @@ void BotCTFSeekGoals(bot_state_t *bs) {
 	}
 	else if (rnd < 0.66 && ctf_redflag.areanum && ctf_blueflag.areanum) {
 
-		if (BotCTFTeam(bs) == CTF_TEAM_RED) fn_8c055d78(&bs->teamgoal, &ctf_redflag, sizeof(bot_goal_t));
-		else fn_8c055d78(&bs->teamgoal, &ctf_blueflag, sizeof(bot_goal_t));
+		if (BotCTFTeam(bs) == CTF_TEAM_RED) Com_Memcpy(&bs->teamgoal, &ctf_redflag, sizeof(bot_goal_t));
+		else Com_Memcpy(&bs->teamgoal, &ctf_blueflag, sizeof(bot_goal_t));
 
 		bs->ltgtype = LTG_DEFENDKEYAREA;
 
@@ -604,7 +604,7 @@ char *ClientName(int client, char *name, int size) {
 		return "[client out of range]";
 	}
 	SV_GetConfigstring(CS_PLAYERS+client, buf, sizeof(buf));
-	fn_8c06bdd4(Info_ValueForKey(buf, "n"), size-1, name);
+	Q_CleanStrCopy(Info_ValueForKey(buf, "n"), size-1, name);
 	return name;
 }
 
@@ -630,7 +630,7 @@ int ClientFromName(char *name) {
 		maxclients = Cvar_VariableIntegerValue("sv_maxclients");
 	for (i = 0; i < maxclients && i < MAX_CLIENTS; i++) {
 		SV_GetConfigstring(CS_PLAYERS+i, buf, sizeof(buf));
-		fn_8c06bdd4(buf, sizeof(buf), buf);
+		Q_CleanStrCopy(buf, sizeof(buf), buf);
 		if (!Q_stricmp(Info_ValueForKey(buf, "n"), name)) return i;
 	}
 	return -1;
@@ -1045,7 +1045,7 @@ void BotGoCamp(bot_state_t *bs, bot_goal_t *goal) {
 
 	bs->ltgtype = LTG_CAMP;
 
-	fn_8c055d78(&bs->teamgoal, goal, sizeof(bot_goal_t));
+	Com_Memcpy(&bs->teamgoal, goal, sizeof(bot_goal_t));
 
 	camper = Characteristic_BFloat(bs->character, CHARACTERISTIC_CAMPER, 0, 1);
 	if (camper > 0.99) bs->teamgoal_time = 99999;
@@ -1097,7 +1097,7 @@ int BotWantsToCamp(bot_state_t *bs) {
 		traveltime = AAS_AreaTravelTimeToGoalArea(bs->areanum, bs->origin, goal.areanum, TFL_DEFAULT);
 		if (traveltime && traveltime < besttraveltime) {
 			besttraveltime = traveltime;
-			fn_8c055d78(&bestgoal, &goal, sizeof(bot_goal_t));
+			Com_Memcpy(&bestgoal, &goal, sizeof(bot_goal_t));
 		}
 	}
 	if (besttraveltime > 150) return 0;
@@ -1752,7 +1752,7 @@ extern cvar_t *bot_grapple;
 extern cvar_t *bot_fastchat;
 extern cvar_t *bot_nochat;
 extern cvar_t *bot_testrchat;
-extern cvar_t *g_8c316948;
+extern cvar_t *g_gametype;
 
 void BotGetWeaponInfo(int weaponstate, int weapon, weaponinfo_t *weaponinfo);
 int AAS_PredictClientMovement(aas_clientmove_t *move, int entnum, vec3_t origin, int presencetype, int onground,
@@ -2704,7 +2704,7 @@ void BotDeathmatchAI(bot_state_t *bs, float thinktime) {
 		Info_SetValueForKey(userinfo, "sex", gender);
 		SV_SetUserinfo(bs->client, userinfo);
 
-		if ( g_8c316948->integer != GT_TOURNAMENT ) {
+		if ( g_gametype->integer != GT_TOURNAMENT ) {
 			Com_sprintf(buf, sizeof(buf), "team %s", bs->settings.team);
 			EA_Command(bs->client, buf);
 		}

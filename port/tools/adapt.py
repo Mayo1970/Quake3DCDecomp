@@ -22,16 +22,16 @@ EDITS = {
     'src/sdk/shinobi/rfiber.c': [
         ('setjmp(server->scheduler);', 'setjmp(server->scheduler); i = 0; fiber = server->fibers;')],
     # No return statement: the original returns the result of the last call.
-    'src/sdk/kamui/fn_8c0cb6d8.c': [
+    'src/sdk/kamui/kmFlowControl.c': [
         ('''if (t == 0) {
-        fn_8c0db49c(q->handle);
+        kmySetupTA(q->handle);
     } else {
-        fn_8c0da238(q->handle);
+        kmyContinueTA(q->handle);
     }
 }''', '''if (t == 0) {
-        return fn_8c0db49c(q->handle);
+        return kmySetupTA(q->handle);
     } else {
-        return fn_8c0da238(q->handle);
+        return kmyContinueTA(q->handle);
     }
 }''')],
     # The original leaves the last result in R0, or the state if it is none of the four.
@@ -41,35 +41,35 @@ EDITS = {
         ('} else if (ETD_Finish()) {', '} else if (ETD_Finish(), 0) {'),
         ('''    int ret;
 
-    switch (g_8c2e1304) {''', '''    int ret = g_8c2e1304;
+    switch (lanLinkStage) {''', '''    int ret = lanLinkStage;
 
-    switch (g_8c2e1304) {'''),
-        ('''        g_8c2e1304 = 1;
+    switch (lanLinkStage) {'''),
+        ('''        lanLinkStage = 1;
         return 4;
     }
-}''', '''        g_8c2e1304 = 1;
+}''', '''        lanLinkStage = 1;
         return 4;
     }
     return ret;
 }''')],
     # The original passes the entry too: it is still in R5 at the call.
     'src/ui/ui_select.c': [
-        ('void fn_8c0a4008(int slot);', 'void fn_8c0a4008(int player, void *entry);'),
-        ('        fn_8c0a4008(n);', '        fn_8c0a4008(n, m);')],
+        ('void PlayerSetup_SetLcdIcon(int slot);', 'void PlayerSetup_SetLcdIcon(int player, void *entry);'),
+        ('        PlayerSetup_SetLcdIcon(n);', '        PlayerSetup_SetLcdIcon(n, m);')],
     # Here too, the original has the argument in R4: the client's record and the PPP interface.
     'src/ui/ui_pause.c': [
-        ('void fn_8c0466a4(void);', 'void fn_8c0466a4(void *cg);'),
-        ('        fn_8c0466a4();', '        fn_8c0466a4(ent);')],
+        ('void CG_ScoresDown_f(void);', 'void CG_ScoresDown_f(void *cg);'),
+        ('        CG_ScoresDown_f();', '        CG_ScoresDown_f(ent);')],
     'src/sdk/nexgen/ng_c7604.c': [
         ('extern int ngIfOpen(void);', 'extern int ngIfOpen(void *netp);'),
-        ('ngIfOpen()', 'ngIfOpen(g_8c52983c)')],
+        ('ngIfOpen()', 'ngIfOpen(signupIface)')],
     # GCC does not extend a short result to an int, as SHC does.
     'src/qcommon/net_chan.c': [('int ShortSwap(int l);', 'short ShortSwap(short l);')],
     # For another player the original leaves R0 unset, and the caller plays it as a sound; 0 is no sound.
     'src/ui/ui_botselect.c': [
-        ('''        return fn_8c0ae092(&g_8c109860, player, key);
+        ('''        return UI2_DefaultKey(&botSelectMenu, player, key);
     }
-}''', '''        return fn_8c0ae092(&g_8c109860, player, key);
+}''', '''        return UI2_DefaultKey(&botSelectMenu, player, key);
     }
     return 0;
 }''')],
@@ -100,10 +100,10 @@ EDITS = {
         (f'Uint{n} *s{n};', f'volatile Uint{n} *s{n};') for n in (8, 16, 32)],
     'src/sdk/shinobi/syG2/sy_g2_write.c': [
         (f'Uint{n} *d{n};', f'volatile Uint{n} *d{n};') for n in (8, 16, 32)],
-    # The end-of-render interrupt clears this flag, and fn_8c056d0e waits for it.
-    'src/dc/dc_gl.c': [('extern int g_8c2e52a0;', 'extern volatile int g_8c2e52a0;')],
-    'src/dc/dc_logo.c': [('extern int g_8c2e52a0;', 'extern volatile int g_8c2e52a0;')],
-    'src/dc/dc_strip.c': [('extern int g_8c2e52a0;', 'extern volatile int g_8c2e52a0;')],
+    # The end-of-render interrupt clears this flag, and qglReadPixels waits for it.
+    'src/dc/dc_gl.c': [('extern int dc_renderBusy;', 'extern volatile int dc_renderBusy;')],
+    'src/dc/dc_logo.c': [('extern int dc_renderBusy;', 'extern volatile int dc_renderBusy;')],
+    'src/dc/dc_strip.c': [('extern int dc_renderBusy;', 'extern volatile int dc_renderBusy;')],
     # The original comes back from an exception to the same instruction, for ever. port/crash.c shows it.
     'src/sdk/shinobi/syIntCtrl.c': [
         ('extern Uint32 syIntExpISRTop, syIntExpISRBottom;', 'extern Uint32 port_crash_vector, port_crash_vector_last;'),
@@ -111,9 +111,9 @@ EDITS = {
         ('INSTALL(syIntExpISRTop, syIntExpISRBottom, 0x400)', 'INSTALL(port_crash_vector, port_crash_vector_last, 0x400)')],
     # The original drops the text of a fatal error and leaves the game.
     'src/dc/dc_main.c': [
-        ('    fn_8c057fa4("%s\\n", text);\n', '    { extern void port_fatal(const char *); port_fatal(text); }\n'),
-        ('    fn_8c054fea();\n    Com_Init();',
-         '    fn_8c054fea();\n    { extern void port_watch_start(void); port_watch_start(); }\n    Com_Init();')],
+        ('    DC_Printf("%s\\n", text);\n', '    { extern void port_fatal(const char *); port_fatal(text); }\n'),
+        ('    DC_InitSystem();\n    Com_Init();',
+         '    DC_InitSystem();\n    { extern void port_watch_start(void); port_watch_start(); }\n    Com_Init();')],
     'src/qcommon/common.c': [
         ('    com_errorEntered = 0;\n    longjmp(abortframe, code);',
          '    com_errorEntered = 0;\n    { extern void port_note_error(const char *); port_note_error(com_errorMessage); }\n'
@@ -124,21 +124,21 @@ EDITS = {
 PUBLIC = {
     'src/cgame/cg_players.c': ['CG_RegisterClientModelname', 'CG_ScanForExistingClientInfo'],
     'src/dc/dc_init.c': ['s_vblankCount'],
-    'src/dc/dc_vmu.c': ['fn_8c0532e0'],
+    'src/dc/dc_vmu.c': ['DC_VmuChecksum'],
     'src/game/g_bot.c': ['g_botInfos', 'g_arenaInfos'],
     'src/qcommon/q_math.c': ['next'],
-    'src/sdk/audio64/acint.c': ['amg_callback'],
-    'src/sdk/audio64/acsystem.c': ['acg_installed'],
+    'src/sdk/audio64/acint.c': ['gAmCallbackHandler'],
+    'src/sdk/audio64/acsystem.c': ['gAcSystemFlag'],
     'src/sdk/nexgen/ngppp_ppp_ona.c': ['ngOnaSend'],
-    'src/ui/ui_confirm.c': ['g_8c10eaac'],
+    'src/ui/ui_confirm.c': ['confirmMenu'],
     'src/ui/ui_fade.c': ['fadeMenu'],
-    'src/ui/ui_keyboard.c': ['g_8c10f0dc'],
-    'src/ui/ui_playersetup.c': ['fn_8c0a4008', 'g_8c10a348'],
-    'src/ui/ui_title.c': ['g_8c10d9d0'],
+    'src/ui/ui_keyboard.c': ['keyboardMenu'],
+    'src/ui/ui_playersetup.c': ['PlayerSetup_SetLcdIcon', 'playerFxColors'],
+    'src/ui/ui_title.c': ['titleMenu'],
 }
 # Hitachi's float printing takes a double apart as 64 bits, so it is built with a 64-bit double.
 DOUBLE64 = {'src/sdk/runtime/' + n + '.c' for n in
-            ('fn_8c0d96e8', 'fn_8c0ded44', 'fn_8c0e1254', '_unpack', 'fn_8c0e2afc')}
+            ('_xtostr', '_xti', '_log10', '_unpack', '_duchek')}
 # The host stand-ins of these units do nothing; cache.h has the real operations.
 STAND_INS = {
     'src/sdk/shinobi/syCache.c': ['#include "cache.h"', '''void syCacheMOVCAL(void *address, Uint32 data)

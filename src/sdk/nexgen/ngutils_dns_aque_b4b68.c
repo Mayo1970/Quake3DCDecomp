@@ -69,11 +69,11 @@ typedef struct NGdnsres {
     NGhostent *host;
 } NGdnsres;
 
-extern int g_8c52733c;
-extern NGdnsent *g_8c527340;
-extern int g_8c5292e0;
-extern unsigned long g_8c5292dc;
-extern unsigned long g_8c527344;
+extern int nexgenADnsMaxTickets;
+extern NGdnsent *nexgenADnsTickets;
+extern int nexgenDnsMaxTries;
+extern unsigned long nexgenDnsTimeoutSec;
+extern unsigned long nexgenADnsTicketMask;
 extern NGhostent ngDns_HostEntry;
 extern char *ngDns_HostAddrList[];
 extern unsigned long ngDns_HostAddr[];
@@ -103,10 +103,10 @@ int ngADnsQuery(signed char idx, int ptr, char *name, char *cname, int cnamelen,
     NGdnsent *e;
     int found;
     NGsin sin;
-    if (idx < 0 || idx > g_8c52733c)
+    if (idx < 0 || idx > nexgenADnsMaxTickets)
         return -26;
-    e = &g_8c527340[idx];
-    if (e->tries >= g_8c5292e0) goto fail;
+    e = &nexgenADnsTickets[idx];
+    if (e->tries >= nexgenDnsMaxTries) goto fail;
     switch (e->state) {
     case 0:
         if (!e->buf) {
@@ -131,7 +131,7 @@ int ngADnsQuery(signed char idx, int ptr, char *name, char *cname, int cnamelen,
         memcpy(p, &e->qclass, 2);
         p += 2;
         e->buf->len = p - e->pkt;
-        sin.addr = g_8c5292dc;
+        sin.addr = nexgenDnsTimeoutSec;
         sin.port = 0;
         ngSockSetOption(e->so, 0xffff, 0x1006, &sin, 8);
         n = 1;
@@ -176,7 +176,7 @@ int ngADnsQuery(signed char idx, int ptr, char *name, char *cname, int cnamelen,
             ((NGdnshdr *)e->pkt)->qdcount = ngBSwap16(((NGdnshdr *)e->pkt)->qdcount);
             ((NGdnshdr *)e->pkt)->ancount = ngBSwap16(((NGdnshdr *)e->pkt)->ancount);
             if (((NGdnshdr *)e->pkt)->tc || ((NGdnshdr *)e->pkt)->rcode != 0 || ((NGdnshdr *)e->pkt)->ancount == 0) {
-                e->tries = g_8c5292e0;
+                e->tries = nexgenDnsMaxTries;
                 e->state = 0;
                 goto done;
             }
@@ -251,9 +251,9 @@ int ngADnsPoll(NGdnsres *res)
     res->idx = -1;
     res->host = 0;
     i = 0;
-    for (mask = g_8c527344; mask; i++, mask >>= 1) {
+    for (mask = nexgenADnsTicketMask; mask; i++, mask >>= 1) {
         if (mask & 1) {
-            e = &g_8c527340[i];
+            e = &nexgenADnsTickets[i];
             cnt = 8;
             err = ngADnsQuery(i, 0, e->name, ngDns_HostName, 64, (NGaddr *)ngDns_HostAddr, &cnt);
             switch (err) {
@@ -277,7 +277,7 @@ int ngADnsPoll(NGdnsres *res)
             }
         }
     }
-    if (g_8c527344) {
+    if (nexgenADnsTicketMask) {
         return -6;
     }
     return -26;

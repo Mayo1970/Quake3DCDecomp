@@ -265,7 +265,7 @@ extern bot_goal_t ctf_blueflag;
 unsigned long strlen(const char *s);
 char *strcpy(char *d, const char *s);
 char *strncpy(char *d, const char *s, unsigned long n);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 int atoi(const char *s);
 double atof(const char *s);
 int rand(void);
@@ -321,7 +321,7 @@ int BotGetMessageTeamGoal(bot_state_t *bs, char *goalname, bot_goal_t *goal) {
 
 	cp = BotFindWayPoint(bs->checkpoints, goalname);
 	if (cp) {
-		fn_8c055d78(goal, &cp->goal, sizeof(bot_goal_t));
+		Com_Memcpy(goal, &cp->goal, sizeof(bot_goal_t));
 		return 1;
 	}
 	return 0;
@@ -1125,7 +1125,7 @@ float BotNearestVisibleItem(bot_state_t *bs, char *itemname, bot_goal_t *goal) {
 			BotAI_Trace(&trace, bs->eye, NULL, NULL, tmpgoal.origin, bs->client, CONTENTS_SOLID|CONTENTS_PLAYERCLIP);
 			if (trace.fraction >= 1.0) {
 				bestdist = dist;
-				fn_8c055d78(goal, &tmpgoal, sizeof(bot_goal_t));
+				Com_Memcpy(goal, &tmpgoal, sizeof(bot_goal_t));
 			}
 		}
 	} while(i > 0);

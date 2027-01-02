@@ -1,6 +1,6 @@
 /* The dead if (0) and if (0.0f) blocks are inferred; the match needs them. */
 #ifdef __GNUC__
-/* Host build only: g_8c1180bc stores a function pointer as void *, which -Wpedantic warns about. */
+/* Host build only: signupStackConfig stores a function pointer as void *, which -Wpedantic warns about. */
 #pragma GCC diagnostic ignored "-Wpedantic"
 #endif
 typedef struct {
@@ -9,7 +9,8 @@ typedef struct {
 } DialStr;
 
 typedef struct {
-    DialStr f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16;
+    DialStr user, pass, first, last, addr, addr2, city, state, f8, zip, email, area, phone, birth, callwait, longdist,
+        outside;
     char pad[29];
     char alt;
 } DialCfg;
@@ -135,21 +136,21 @@ extern long syCfgExit(void);
 extern int syCfgGetIndividualID(char *);
 
 extern int ngGlobalErrno;
-extern int g_8c52962c;
-extern void *g_8c5292f4;
-extern char g_8c5292f8[];
-extern DnsAns g_8c5295b8;
-extern DnsReq g_8c5295c0;
-extern unsigned int g_8c5295c4;
-extern unsigned long g_8c5295c8;
-extern char g_8c5295cc[];
-extern char g_8c529630[];
-extern int g_8c52965c;
-extern NgPpp *g_8c52983c;
-extern NgIface g_8c529840;
-extern char g_8c529660[];
-extern char g_8c5298f8[];
-extern char g_8c529998[];
+extern int signupError;
+extern void *signupStackMem;
+extern char signupDnsWork[];
+extern DnsAns signupDnsAnswer;
+extern DnsReq signupDnsTicket;
+extern unsigned int signupReplyLeft;
+extern unsigned long signupServerAddr;
+extern char signupDialString[];
+extern char signupChatState[];
+extern int signupModemFd;
+extern NgPpp *signupIface;
+extern NgIface signupSerialDev;
+extern char signupPppMem[];
+extern char signupDevTable[];
+extern char signupVjSlots[];
 extern char ngNetDrv_AHDLC[];
 extern char ngProto_IP[];
 extern char ngProto_PPP[];
@@ -157,7 +158,7 @@ extern char ngProto_RAWIP[];
 extern char ngProto_TCP[];
 extern char ngProto_UDP[];
 extern char ngSerDrv_Trisignal[];
-extern const char g_8c0fcd34[];
+extern const char signupIfaceName[];
 
 typedef struct {
     char *send;
@@ -173,36 +174,36 @@ typedef struct {
     void *buf;
 } NGbufdesc;
 
-void *fn_8c0d86e2(int size);
+void *Signup_AllocStackMem(int size);
 
-void *(*g_8c117f24)(int) = 0;
-void (*g_8c117f28)(void *) = 0;
-int g_8c117f2c = -1;
-int g_8c117f30 = 0;
-int g_8c117f34 = 0;
-int g_8c117f38 = 0;
-long *g_8c117f3c = 0;
-char *g_8c117f40 = 0;
-unsigned int g_8c117f44 = 0;
-int g_8c117f48 = 0;
-char *g_8c117f4c = 0;
-unsigned int g_8c117f50 = 0;
-int g_8c117f54 = 0;
-char *g_8c117f58 = 0;
-char *g_8c117f5c = 0;
-char *g_8c117f60 = 0;
-char g_8c117f64[] = "quakeiii.signup.regserv.com";
-short g_8c117f80 = 674;
-char g_8c117f82[] = "reg1@segareg";
-char g_8c117f8f[] = "no,can.du";
-char g_8c117f99[] = "ATDT";
-char g_8c117f9e[] = "ATDP";
-char g_8c117fa3[] = "8777007705";
-chatEnt_t g_8c117fb0[] = {
+void *(*signupAlloc)(int) = 0;
+void (*signupFree)(void *) = 0;
+int signupSocket = -1;
+int signupIfaceOpen = 0;
+int signupPppStopping = 0;
+int signupModemOpen = 0;
+long *signupReply = 0;
+char *signupReplyPos = 0;
+unsigned int signupReplyLen = 0;
+int signupReplyDone = 0;
+char *signupSendPos = 0;
+unsigned int signupSendLeft = 0;
+int signupServerError = 0;
+char *signupErrorText = 0;
+char *signupRequest = 0;
+char *signupResult = 0;
+char signupHost[] = "quakeiii.signup.regserv.com";
+short signupPort = 674;
+char signupPppUser[] = "reg1@segareg";
+char signupPppPass[] = "no,can.du";
+char signupToneDial[] = "ATDT";
+char signupPulseDial[] = "ATDP";
+char signupPhone[] = "8777007705";
+chatEnt_t signupChat[] = {
     {"ATZ", "OK", 0, 1, 0, 5},
     {"ATM1", "OK", 0, 2, 0, 5},
     {"ATH0", "OK", 0, 3, 0, 5},
-    {g_8c5295cc, "CONNECT", 0, -1, 0, 60},
+    {signupDialString, "CONNECT", 0, -1, 0, 60},
     {0, "NO CARRIER", 0, -1, -10031, 0},
     {0, "NO ANSWER", 0, -1, -10032, 0},
     {0, "NO DIALTONE", 0, -1, -10033, 0},
@@ -210,23 +211,23 @@ chatEnt_t g_8c117fb0[] = {
     {0, "BUSY", 0, -1, -10034, 0},
     {0, 0, 0, -1, -10035, 0},
 };
-int g_8c1180a0 = 1;
-int g_8c1180a4 = 7;
-int g_8c1180a8 = 0;
-void *g_8c1180ac = 0;
-void *g_8c1180b0 = 0;
-void *g_8c1180b4 = 0;
-void *g_8c1180b8 = 0;
-NGbufdesc g_8c1180bc[] = {
+int signupLinkState = 1;
+int signupState = 7;
+int signupQuitSent = 0;
+void *signupSerialRecvBuf = 0;
+void *signupSerialSendBuf = 0;
+void *signupSocketTable = 0;
+void *signupTcpTable = 0;
+NGbufdesc signupStackConfig[] = {
     {0xfe00, (void *)32},
-    {0xfe03, (void *)fn_8c0d86e2},
+    {0xfe03, (void *)Signup_AllocStackMem},
     {0xfe01, (void *)14},
     {0xfe02, (void *)1500},
     {0xfe05, (void *)8},
     {0xfe06, 0},
     {0xfe09, (void *)781250},
     {0xfe12, (void *)4},
-    {0xfe13, g_8c5298f8},
+    {0xfe13, signupDevTable},
     {0xff01, ngProto_TCP},
     {0x420, (void *)8},
     {0x421, 0},
@@ -234,7 +235,7 @@ NGbufdesc g_8c1180bc[] = {
     {0xff01, ngProto_RAWIP},
     {0xff01, ngProto_IP},
     {0xff01, ngProto_PPP},
-    {0xff03, &g_8c529840},
+    {0xff03, &signupSerialDev},
     {0xff04, ngSerDrv_Trisignal},
     {0xc, (void *)115200},
     {0xd, (void *)50000000},
@@ -242,21 +243,21 @@ NGbufdesc g_8c1180bc[] = {
     {0x11, (void *)2048},
     {0x12, 0},
     {0x13, (void *)2048},
-    {0xff05, g_8c529660},
+    {0xff05, signupPppMem},
     {0xff04, ngNetDrv_AHDLC},
-    {0x100, (void *)g_8c0fcd34},
-    {0x10e, g_8c117fb0},
-    {0x300, &g_8c529840},
+    {0x100, (void *)signupIfaceName},
+    {0x10e, signupChat},
+    {0x300, &signupSerialDev},
     {0x306, (void *)-1},
     {0x320, (void *)-1},
     {0x321, (void *)-1},
     {0x324, 0},
     {0x327, (void *)-1},
     {0x328, (void *)-1},
-    {0x338, g_8c117f82},
-    {0x339, g_8c117f8f},
+    {0x338, signupPppUser},
+    {0x339, signupPppPass},
     {0x333, (void *)-1},
-    {0x334, g_8c529998},
+    {0x334, signupVjSlots},
     {0x335, (void *)32},
     {0x331, (void *)-1},
     {0x332, (void *)-1},
@@ -268,35 +269,35 @@ NGbufdesc g_8c1180bc[] = {
     {0x102, (void *)32},
     {0xffff, 0},
 };
-char g_8c118244[12] = {0, 0, 0, 8, 'S', 'E', 'G', 'A', 0, 1, 0, 1};
+char signupHello[12] = {0, 0, 0, 8, 'S', 'E', 'G', 'A', 0, 1, 0, 1};
 /* The server reply in memory order: length 8, "GNTY", then 1, all big-endian. */
-long g_8c118250[3] = {0x08000000, 0x59544e47, 0x01000000};
-char g_8c11825c[8] = {0, 0, 0, 4, 'Q', 'U', 'I', 'T'};
-void *g_8c118264 = 0;
-char g_8c118268[16] = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
+long signupHelloReply[3] = {0x08000000, 0x59544e47, 0x01000000};
+char signupQuit[8] = {0, 0, 0, 4, 'Q', 'U', 'I', 'T'};
+void *signupSysCfgWork = 0;
+char signupHexDigits[16] = {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
                        'A', 'B', 'C', 'D', 'E', 'F'};
 
-char *fn_8c0d8af0(char *d, const char *s);
-char *fn_8c0d8b06(char *d, const char *s, int n);
-int fn_8c0d8b8c(char *out);
-int fn_8c0d8bf4(const unsigned char *s, const unsigned char *set);
-int fn_8c0d8c2a(const char *s);
-void fn_8c0d8d82(void);
-int fn_8c0d86f8(void);
-int fn_8c0d87dc(void);
-int fn_8c0d88ae(void);
-void fn_8c0d893a(void);
-int fn_8c0d8964(void);
-int fn_8c0d8a72(void);
+char *Signup_CopyStr(char *d, const char *s);
+char *Signup_CopyStrN(char *d, const char *s, int n);
+int Signup_GetConsoleId(char *out);
+int Signup_HasBadChar(const unsigned char *s, const unsigned char *set);
+int Signup_BadDate(const char *s);
+void Signup_CloseLink(void);
+int Signup_Connect(void);
+int Signup_PollConnect(void);
+int Signup_CheckHello(void);
+void Signup_SendRequest(void);
+int Signup_ParseReply(void);
+int Signup_CheckServerError(void);
 
-#pragma inline(fn_8c0d7ef6, fn_8c0d8b28, fn_8c0d8b36, fn_8c0d8b42, fn_8c0d88a0)
-void fn_8c0d7ef6(void);
-int fn_8c0d8b28(void);
-void fn_8c0d8b36(void);
-void fn_8c0d8b42(void);
-void fn_8c0d88a0(void);
+#pragma inline(Signup_SocketError, Signup_SerialRoom, Signup_ResetReply, Signup_SendQuit, Signup_SendHello)
+void Signup_SocketError(void);
+int Signup_SerialRoom(void);
+void Signup_ResetReply(void);
+void Signup_SendQuit(void);
+void Signup_SendHello(void);
 
-int fn_8c0d7604(DialCfg *c)
+int Signup_Start(DialCfg *c)
 {
     char *p;
     unsigned int size;
@@ -309,159 +310,159 @@ int fn_8c0d7604(DialCfg *c)
     int ret;
     char id[13];
 
-    p = g_8c5295cc;
+    p = signupDialString;
     if (c->alt)
-        p = fn_8c0d8af0(p, g_8c117f9e);
+        p = Signup_CopyStr(p, signupPulseDial);
     else
-        p = fn_8c0d8af0(p, g_8c117f99);
-    if (c->f14.s) {
-        if (c->f14.n == USE_STRLEN)
-            c->f14.n = strlen((char *)c->f14.s);
-        if (c->f14.n > 15)
-            c->f14.n = 15;
-        p = fn_8c0d8b06(p, (char *)c->f14.s, c->f14.n);
+        p = Signup_CopyStr(p, signupToneDial);
+    if (c->callwait.s) {
+        if (c->callwait.n == USE_STRLEN)
+            c->callwait.n = strlen((char *)c->callwait.s);
+        if (c->callwait.n > 15)
+            c->callwait.n = 15;
+        p = Signup_CopyStrN(p, (char *)c->callwait.s, c->callwait.n);
     }
-    if (c->f16.s) {
-        if (c->f16.n == USE_STRLEN)
-            c->f16.n = strlen((char *)c->f16.s);
-        if (c->f16.n > 15)
-            c->f16.n = 15;
-        p = fn_8c0d8b06(p, (char *)c->f16.s, c->f16.n);
+    if (c->outside.s) {
+        if (c->outside.n == USE_STRLEN)
+            c->outside.n = strlen((char *)c->outside.s);
+        if (c->outside.n > 15)
+            c->outside.n = 15;
+        p = Signup_CopyStrN(p, (char *)c->outside.s, c->outside.n);
     }
-    if (c->f15.s) {
-        if (c->f15.n == USE_STRLEN)
-            c->f15.n = strlen((char *)c->f15.s);
-        if (c->f15.n > 31)
-            c->f15.n = 31;
-        p = fn_8c0d8b06(p, (char *)c->f15.s, c->f15.n);
+    if (c->longdist.s) {
+        if (c->longdist.n == USE_STRLEN)
+            c->longdist.n = strlen((char *)c->longdist.s);
+        if (c->longdist.n > 31)
+            c->longdist.n = 31;
+        p = Signup_CopyStrN(p, (char *)c->longdist.s, c->longdist.n);
     }
-    fn_8c0d8af0(p, g_8c117fa3);
-    fn_8c0d8b8c(id);
+    Signup_CopyStr(p, signupPhone);
+    Signup_GetConsoleId(id);
 
     size = 0;
-    FLEN(c->f0)
-    FLEN(c->f1)
-    FLEN(c->f2)
-    FLEN(c->f3)
-    FLEN(c->f4)
-    FLEN(c->f5)
-    FLEN(c->f6)
-    FLEN(c->f7)
-    FLEN(c->f10)
-    FLEN(c->f11)
-    FLEN(c->f12)
-    FLEN(c->f13)
+    FLEN(c->user)
+    FLEN(c->pass)
+    FLEN(c->first)
+    FLEN(c->last)
+    FLEN(c->addr)
+    FLEN(c->addr2)
+    FLEN(c->city)
+    FLEN(c->state)
+    FLEN(c->email)
+    FLEN(c->area)
+    FLEN(c->phone)
+    FLEN(c->birth)
     size += 24;
     len = size - 4;
 
     do {
-        if (!c->f0.s || !c->f0.n) {
+        if (!c->user.s || !c->user.n) {
             ret = -10013;
             break;
         }
-        if (c->f0.n < 5) {
+        if (c->user.n < 5) {
             ret = -10014;
             break;
         }
-        if (fn_8c0d8bf4(c->f0.s, (const unsigned char *)"az09")) {
+        if (Signup_HasBadChar(c->user.s, (const unsigned char *)"az09")) {
             ret = -10015;
             break;
         }
-        if (!c->f1.s || !c->f1.n) {
+        if (!c->pass.s || !c->pass.n) {
             ret = -10016;
             break;
         }
-        if (c->f1.n < 6) {
+        if (c->pass.n < 6) {
             ret = -10017;
             break;
         }
-        if (!c->f2.s || !c->f2.n) {
+        if (!c->first.s || !c->first.n) {
             ret = -10018;
             break;
         }
-        if (!c->f3.s || !c->f3.n) {
+        if (!c->last.s || !c->last.n) {
             ret = -10019;
             break;
         }
-        if ((!c->f4.s || !c->f4.n) && (!c->f5.s || !c->f5.n)) {
+        if ((!c->addr.s || !c->addr.n) && (!c->addr2.s || !c->addr2.n)) {
             ret = -10020;
             break;
         }
-        if (!c->f6.s || !c->f6.n) {
+        if (!c->city.s || !c->city.n) {
             ret = -10021;
             break;
         }
-        if (!c->f7.s || !c->f7.n) {
+        if (!c->state.s || !c->state.n) {
             ret = -10022;
             break;
         }
-        if (fn_8c0d8bf4(c->f7.s, (const unsigned char *)"AZ")) {
+        if (Signup_HasBadChar(c->state.s, (const unsigned char *)"AZ")) {
             ret = -10023;
             break;
         }
-        if (!c->f11.s || !c->f11.n) {
+        if (!c->area.s || !c->area.n) {
             ret = -10024;
             break;
         }
-        if (c->f11.n != 3 || fn_8c0d8bf4(c->f11.s, (const unsigned char *)"09")) {
+        if (c->area.n != 3 || Signup_HasBadChar(c->area.s, (const unsigned char *)"09")) {
             ret = -10025;
             break;
         }
-        if (!c->f12.s || !c->f12.n) {
+        if (!c->phone.s || !c->phone.n) {
             ret = -10026;
             break;
         }
-        if (c->f12.n != 7 || fn_8c0d8bf4(c->f12.s, (const unsigned char *)"09")) {
+        if (c->phone.n != 7 || Signup_HasBadChar(c->phone.s, (const unsigned char *)"09")) {
             ret = -10027;
             break;
         }
-        if (!c->f13.s || !c->f13.n) {
+        if (!c->birth.s || !c->birth.n) {
             ret = -10028;
             break;
         }
-        if (fn_8c0d8c2a((char *)c->f13.s)) {
+        if (Signup_BadDate((char *)c->birth.s)) {
             ret = -10029;
             break;
         }
-        h = (unsigned long *)(*g_8c117f24)(size);
-        g_8c117f5c = (char *)h;
+        h = (unsigned long *)(*signupAlloc)(size);
+        signupRequest = (char *)h;
         p = (char *)h;
         tmp = len;
         ((unsigned long *)p)[0] = ngBSwap32(tmp);
         ((unsigned long *)p)[1] = 0x4157454e;
         p += 8;
-        PUTSTR(c->f0)
-        PUTSTR(c->f1)
-        PUTSTR(c->f2)
-        PUTSTR(c->f3)
-        PUTSTR(c->f4)
-        PUTSTR(c->f5)
-        PUTSTR(c->f6)
-        PUTSTR(c->f7)
-        PUTSTR(c->f10)
-        PUTSTR(c->f11)
-        PUTSTR(c->f12)
+        PUTSTR(c->user)
+        PUTSTR(c->pass)
+        PUTSTR(c->first)
+        PUTSTR(c->last)
+        PUTSTR(c->addr)
+        PUTSTR(c->addr2)
+        PUTSTR(c->city)
+        PUTSTR(c->state)
+        PUTSTR(c->email)
+        PUTSTR(c->area)
+        PUTSTR(c->phone)
         tmp = 12;
         tmp = ngBSwap32(tmp);
         PUTL(p, tmp);
-        p = fn_8c0d8af0(p, id);
-        PUTSTR(c->f13)
-        g_8c1180a4 = 7;
-        g_8c1180a8 = 0;
-        g_8c1180a0 = 2;
+        p = Signup_CopyStr(p, id);
+        PUTSTR(c->birth)
+        signupState = 7;
+        signupQuitSent = 0;
+        signupLinkState = 2;
         ret = 2;
     } while (0);
     return ret;
 }
 
-void fn_8c0d7ef6(void)
+void Signup_SocketError(void)
 {
-    g_8c52962c = ngGlobalErrno;
-    if (g_8c52962c != -24)
-        g_8c1180a0 = 18;
+    signupError = ngGlobalErrno;
+    if (signupError != -24)
+        signupLinkState = 18;
 }
 
-void fn_8c0d7f0e(void)
+void Signup_RunLink(void)
 {
     int ret;
     int a;
@@ -470,163 +471,163 @@ void fn_8c0d7f0e(void)
     TimeVal tv;
     unsigned int i;
 
-    if (g_8c1180a0 != 1) {
+    if (signupLinkState != 1) {
         ngYield();
-        switch (g_8c1180a0) {
+        switch (signupLinkState) {
         case 2:
-            ret = ngDevioOpen(&g_8c529840, 0, &g_8c52965c);
+            ret = ngDevioOpen(&signupSerialDev, 0, &signupModemFd);
             if (ret)
                 goto fail;
-            g_8c117f38 = 1;
+            signupModemOpen = 1;
             ret = 4;
-            ngDevioIoctl(g_8c52965c, 0x101, 10, &a, &ret);
+            ngDevioIoctl(signupModemFd, 0x101, 10, &a, &ret);
             a |= 6;
-            ngDevioIoctl(g_8c52965c, 0x101, 9, &a, &ret);
-            ret = ngModemInit(g_8c529630, g_8c52965c, g_8c117fb0);
-            g_8c1180a0 = 3;
+            ngDevioIoctl(signupModemFd, 0x101, 9, &a, &ret);
+            ret = ngModemInit(signupChatState, signupModemFd, signupChat);
+            signupLinkState = 3;
             break;
         case 3:
-            ret = ngModemPoll(g_8c529630);
+            ret = ngModemPoll(signupChatState);
             if (ret == 0)
-                g_8c1180a0 = 4;
+                signupLinkState = 4;
             else {
                 if (ret == -6)
                     break;
 fail:
-                g_8c1180a0 = 18;
-                if (0) a = g_8c1180a0;
-                g_8c52962c = ret;
+                signupLinkState = 18;
+                if (0) a = signupLinkState;
+                signupError = ret;
                 break;
             }
             break;
         case 4:
-            if (0) ret = g_8c1180a0;
+            if (0) ret = signupLinkState;
             ret = ngIfOpen();
-            ret = ngPppStart(g_8c52983c);
-            g_8c1180a0 = 5;
+            ret = ngPppStart(signupIface);
+            signupLinkState = 5;
             break;
         case 5:
-            if ((ret = ngPppGetState(g_8c52983c)) == 1) {
-                g_8c1180a0 = 18;
-                g_8c52962c = -10036;
+            if ((ret = ngPppGetState(signupIface)) == 1) {
+                signupLinkState = 18;
+                signupError = -10036;
                 return;
             }
             if (ret == 0x100) {
-                g_8c1180a0 = 6;
-                g_8c117f30 = 1;
-                { unsigned int x_ = g_8c52983c->a, y_ = g_8c52983c->b; ret = ngDnsInit(0, x_, y_); }
-                ret = ngADnsInit(4, g_8c5292f8);
+                signupLinkState = 6;
+                signupIfaceOpen = 1;
+                { unsigned int x_ = signupIface->a, y_ = signupIface->b; ret = ngDnsInit(0, x_, y_); }
+                ret = ngADnsInit(4, signupDnsWork);
             }
             break;
         case 6:
-            if ((ret = ngPppGetState(g_8c52983c)) == 1) {
-                g_8c1180a0 = 18;
-                g_8c52962c = -10037;
+            if ((ret = ngPppGetState(signupIface)) == 1) {
+                signupLinkState = 18;
+                signupError = -10037;
                 break;
             } else {
-                if (g_8c117f2c == -1)
+                if (signupSocket == -1)
                     break;
-                a = fn_8c0d8b28(), b = g_8c117f50;
+                a = Signup_SerialRoom(), b = signupSendLeft;
                 if (b > 0) {
                     if (a >= 16) {
                         if (0) { goto done; }
                         if (b < (unsigned int)a)
-                            a = sendto(g_8c117f2c, g_8c117f4c, b, 0, 0, 0);
+                            a = sendto(signupSocket, signupSendPos, b, 0, 0, 0);
                         else
-                            a = sendto(g_8c117f2c, g_8c117f4c, a, 0, 0, 0);
+                            a = sendto(signupSocket, signupSendPos, a, 0, 0, 0);
                         if (a < 0) {
-                            fn_8c0d7ef6();
+                            Signup_SocketError();
                             break;
                         }
-                        if ((g_8c117f50 -= a) == 0)
-                            g_8c117f4c = 0;
+                        if ((signupSendLeft -= a) == 0)
+                            signupSendPos = 0;
                     }
                 }
-                if (!g_8c117f48) {
+                if (!signupReplyDone) {
                     for (i = 0; i < sizeof(FdSet); i += 4)
                         *(unsigned long *)((char *)&fds + i) = 0;
-                    FD_SET(g_8c117f2c, &fds);
+                    FD_SET(signupSocket, &fds);
                     memset(&tv, 0, sizeof(tv));
-                    ret = selectsocket(g_8c117f2c + 1, &fds, 0, 0, &tv);
+                    ret = selectsocket(signupSocket + 1, &fds, 0, 0, &tv);
                     if (ret) {
-                        if (FD_ISSET(g_8c117f2c, &fds)) {
-                            if (ioctlsocket(g_8c117f2c, 0x4004667f, &ret) < 0) {
-                                fn_8c0d7ef6();
+                        if (FD_ISSET(signupSocket, &fds)) {
+                            if (ioctlsocket(signupSocket, 0x4004667f, &ret) < 0) {
+                                Signup_SocketError();
                                 break;
                             } else {
                                 if (ret == 0) {
-                                    if (g_8c1180a8)
-                                        g_8c52962c = 10004;
+                                    if (signupQuitSent)
+                                        signupError = 10004;
                                     else
-                                        g_8c52962c = -10012;
-                                    g_8c1180a0 = 18;
+                                        signupError = -10012;
+                                    signupLinkState = 18;
                                     return;
                                 }
-                                if (g_8c117f40 == 0) {
-                                    b = (unsigned int)(unsigned long)g_8c117f3c;
+                                if (signupReplyPos == 0) {
+                                    b = (unsigned int)(unsigned long)signupReply;
                                     if ((unsigned int)ret > 8)
                                         ret = 8;
-                                    ret = recvfrom(g_8c117f2c, g_8c117f3c, ret, 0, 0, 0);
+                                    ret = recvfrom(signupSocket, signupReply, ret, 0, 0, 0);
                                     if (ret < 0) {
-                                        fn_8c0d7ef6();
+                                        Signup_SocketError();
                                         break;
                                     }
-                                    g_8c117f44 = ret;
+                                    signupReplyLen = ret;
                                     a = *(long *)(unsigned long)b;
-                                    g_8c5295c4 = ngBSwap32(a) - g_8c117f44 + 4;
-                                    if (g_8c5295c4 == 0) {
-                                        g_8c117f48 = 1;
+                                    signupReplyLeft = ngBSwap32(a) - signupReplyLen + 4;
+                                    if (signupReplyLeft == 0) {
+                                        signupReplyDone = 1;
                                         goto done;
                                     } else
-                                        g_8c117f40 = (char *)g_8c117f3c + g_8c117f44;
+                                        signupReplyPos = (char *)signupReply + signupReplyLen;
                                 } else {
-                                    b = g_8c5295c4;
+                                    b = signupReplyLeft;
                                     if ((unsigned int)ret < b) {
-                                        ret = recvfrom(g_8c117f2c, g_8c117f40, ret, 0, 0, 0);
+                                        ret = recvfrom(signupSocket, signupReplyPos, ret, 0, 0, 0);
                                         if (ret < 0) {
-                                            fn_8c0d7ef6();
+                                            Signup_SocketError();
                                             return;
                                         }
-                                        g_8c117f40 += ret;
-                                        g_8c117f44 += ret;
-                                        g_8c5295c4 -= ret;
+                                        signupReplyPos += ret;
+                                        signupReplyLen += ret;
+                                        signupReplyLeft -= ret;
                                     } else {
-                                        ret = recvfrom(g_8c117f2c, g_8c117f40, b, 0, 0, 0);
+                                        ret = recvfrom(signupSocket, signupReplyPos, b, 0, 0, 0);
                                         if (ret < 0) {
-                                            fn_8c0d7ef6();
+                                            Signup_SocketError();
                                         } else {
-                                            g_8c117f44 += ret;
-                                            g_8c117f40 = 0;
-                                            g_8c5295c4 = 0;
-                                            g_8c117f48 = 1;
+                                            signupReplyLen += ret;
+                                            signupReplyPos = 0;
+                                            signupReplyLeft = 0;
+                                            signupReplyDone = 1;
                                         }
                                     }
                                 }
                             }
                         } else {
-                            g_8c52962c = -10010;
-                            g_8c1180a0 = 18;
+                            signupError = -10010;
+                            signupLinkState = 18;
                         }
                     }
                 }
             }
             goto done;
         case 18:
-            if (g_8c117f30) {
-                if (!g_8c117f34) {
-                    ngPppStop(g_8c52983c);
+            if (signupIfaceOpen) {
+                if (!signupPppStopping) {
+                    ngPppStop(signupIface);
                     /* volatile is only for the match: it gives the original's register order. */
-                *(volatile int *)&g_8c117f34 = 1;
+                *(volatile int *)&signupPppStopping = 1;
                     return;
                 }
-                ret = ngPppGetState(g_8c52983c);
+                ret = ngPppGetState(signupIface);
                 if (ret >= 0) {
                     if (ret != 1)
                         break;
                 }
             }
-            fn_8c0d8d82();
-            g_8c1180a0 = 19;
+            Signup_CloseLink();
+            signupLinkState = 19;
             break;
         case 19:
             return;
@@ -635,114 +636,114 @@ fail:
 done:;
 }
 
-int fn_8c0d83da(void)
+int Signup_Run(void)
 {
     int ret;
 
-    fn_8c0d7f0e();
-    if ((ret = g_8c1180a0) == 19)
-        return g_8c52962c;
+    Signup_RunLink();
+    if ((ret = signupLinkState) == 19)
+        return signupError;
     if (ret != 6)
         return ret;
-    switch (g_8c1180a4) {
+    switch (signupState) {
     case 1:
-        g_8c117f4c = 0;
-        g_8c117f50 = 0;
-        g_8c117f48 = 0;
+        signupSendPos = 0;
+        signupSendLeft = 0;
+        signupReplyDone = 0;
         break;
     case 7:
-        ret = ngADnsGetTicket(&g_8c5295c0, g_8c117f64);
+        ret = ngADnsGetTicket(&signupDnsTicket, signupHost);
         if (ret == 0) {
-            g_8c1180a4 = 8;
+            signupState = 8;
             break;
         }
         goto dnsfail;
     case 8:
-        if ((ret = ngADnsPoll(&g_8c5295b8)) != -6) {
-            if (g_8c5295b8.id == g_8c5295c0.id) {
-                if (ret == 0 && g_8c5295b8.h && g_8c5295b8.h->h_addr_list[0]) {
-                    g_8c5295c8 = *(unsigned long *)g_8c5295b8.h->h_addr_list[0];
-                    g_8c1180a4 = 9;
-                    ngADnsReleaseTicket(&g_8c5295c0);
+        if ((ret = ngADnsPoll(&signupDnsAnswer)) != -6) {
+            if (signupDnsAnswer.id == signupDnsTicket.id) {
+                if (ret == 0 && signupDnsAnswer.h && signupDnsAnswer.h->h_addr_list[0]) {
+                    signupServerAddr = *(unsigned long *)signupDnsAnswer.h->h_addr_list[0];
+                    signupState = 9;
+                    ngADnsReleaseTicket(&signupDnsTicket);
                     break;
                 }
-                ngADnsReleaseTicket(&g_8c5295c0);
+                ngADnsReleaseTicket(&signupDnsTicket);
 dnsfail:
-                g_8c1180a0 = 18;
-                g_8c52962c = -10007;
+                signupLinkState = 18;
+                signupError = -10007;
                 return 18;
             }
         }
         break;
     case 9:
-        switch (g_8c52962c = fn_8c0d86f8()) {
+        switch (signupError = Signup_Connect()) {
         case 0:
-            g_8c1180a4 = 11;
+            signupState = 11;
             break;
         case -24:
-            g_8c1180a4 = 10;
+            signupState = 10;
             break;
         default:
-            return g_8c1180a0;
+            return signupLinkState;
             break;
         }
         break;
     case 10:
-        switch (g_8c52962c = fn_8c0d87dc()) {
+        switch (signupError = Signup_PollConnect()) {
         case 0:
-            g_8c1180a4 = 11;
+            signupState = 11;
             break;
         case -24:
             break;
         default:
-            return g_8c1180a0;
+            return signupLinkState;
         }
         break;
     case 11:
-        fn_8c0d88a0();
-        g_8c1180a4 = 12;
+        Signup_SendHello();
+        signupState = 12;
         break;
     case 12:
-        if (g_8c117f50 == 0)
-            g_8c1180a4 = 13;
+        if (signupSendLeft == 0)
+            signupState = 13;
         break;
     case 13:
-        switch (g_8c52962c = fn_8c0d88ae()) {
+        switch (signupError = Signup_CheckHello()) {
         case 0:
-            g_8c1180a4 = 14;
+            signupState = 14;
             break;
         case -24:
             break;
         default:
-            return g_8c1180a0 = 18;
+            return signupLinkState = 18;
         }
         break;
     case 14:
-        fn_8c0d893a();
-        g_8c1180a4 = 15;
+        Signup_SendRequest();
+        signupState = 15;
         break;
     case 15:
-        switch (g_8c52962c = fn_8c0d8964()) {
+        switch (signupError = Signup_ParseReply()) {
         case 0:
-            g_8c1180a4 = 16;
+            signupState = 16;
             break;
         case -24:
             break;
         default:
-            g_8c1180a0 = 18;
-            return g_8c1180a0;
+            signupLinkState = 18;
+            return signupLinkState;
         }
         break;
     case 16:
-        (*g_8c117f28)(g_8c117f5c);
-        g_8c117f5c = 0;
-        fn_8c0d8b42();
-        g_8c1180a4 = 17;
-        g_8c1180a8 = 1;
+        (*signupFree)(signupRequest);
+        signupRequest = 0;
+        Signup_SendQuit();
+        signupState = 17;
+        signupQuitSent = 1;
         break;
     case 17:
-        if (g_8c117f50 == 0)
-            g_8c1180a4 = 1;
+        if (signupSendLeft == 0)
+            signupState = 1;
         break;
     case 2:
     case 3:
@@ -751,46 +752,46 @@ dnsfail:
     case 6:
         break;
     }
-    return g_8c1180a4;
+    return signupState;
 }
 
-int fn_8c0d85d8(void)
+int Signup_Cancel(void)
 {
-    g_8c1180a4 = 1;
-    fn_8c0d8d82();
-    return g_8c1180a0 = 1;
+    signupState = 1;
+    Signup_CloseLink();
+    return signupLinkState = 1;
 }
 
-void fn_8c0d85ec(void)
+void Signup_Shutdown(void)
 {
-    fn_8c0d8d82();
+    Signup_CloseLink();
     ngExit(0);
-    if (g_8c5292f4) {
-        (*g_8c117f28)(g_8c5292f4);
-        g_8c5292f4 = 0;
+    if (signupStackMem) {
+        (*signupFree)(signupStackMem);
+        signupStackMem = 0;
     }
-    (*g_8c117f28)(g_8c118264);
-    (*g_8c117f28)(g_8c1180b8);
-    (*g_8c117f28)(g_8c1180b4);
-    (*g_8c117f28)(g_8c1180b0);
-    (*g_8c117f28)(g_8c1180ac);
-    (*g_8c117f28)(g_8c117f58);
-    (*g_8c117f28)(g_8c117f3c);
+    (*signupFree)(signupSysCfgWork);
+    (*signupFree)(signupTcpTable);
+    (*signupFree)(signupSocketTable);
+    (*signupFree)(signupSerialSendBuf);
+    (*signupFree)(signupSerialRecvBuf);
+    (*signupFree)(signupErrorText);
+    (*signupFree)(signupReply);
 }
 
-char *fn_8c0d864c(void)
+char *Signup_GetResult(void)
 {
-    return g_8c117f60;
+    return signupResult;
 }
 
-int fn_8c0d8694(char *dst)
+int Signup_GetErrorText(char *dst)
 {
     char *s;
     unsigned int n;
 
-    switch (g_8c52962c) {
+    switch (signupError) {
     case -10008:
-        s = g_8c117f58;
+        s = signupErrorText;
         n = strlen(s + 4) + 4;
         if (dst) {
             if (n)
@@ -806,50 +807,50 @@ int fn_8c0d8694(char *dst)
     return n;
 }
 
-void *fn_8c0d86e2(int size)
+void *Signup_AllocStackMem(int size)
 {
     void *p;
 
-    p = (*g_8c117f24)(size);
-    g_8c5292f4 = p;
+    p = (*signupAlloc)(size);
+    signupStackMem = p;
     return p;
 }
 
-int fn_8c0d86f8(void)
+int Signup_Connect(void)
 {
     SockAddrIn sa;
     int fl;
-    if (0) { sa.addr = g_8c5295c8; }
-    g_8c117f2c = socket(2, 1, 0);
+    if (0) { sa.addr = signupServerAddr; }
+    signupSocket = socket(2, 1, 0);
     if (0) { fl += fl; }
-    if (g_8c117f2c == -1)
+    if (signupSocket == -1)
         goto fail;
-    fl = fcntlsocket(g_8c117f2c, 3, 0);
+    fl = fcntlsocket(signupSocket, 3, 0);
     if (0.0f) { fl = 5; }
     if (fl < 0)
         goto fail;
     fl |= 4;
-    if (fcntlsocket(g_8c117f2c, 4, fl) < 0) {
-        if (0) { g_8c52962c = -10010; }
+    if (fcntlsocket(signupSocket, 4, fl) < 0) {
+        if (0) { signupError = -10010; }
 fail:
-        g_8c52962c = -10010;
+        signupError = -10010;
         return -10010;
     }
     memset(&sa, 0, sizeof(sa));
     sa.family = 2;
-    if (0) { g_8c52962c = -10010; }
-    sa.port = ngBSwap16(g_8c117f80);
-    sa.addr = g_8c5295c8;
-    g_8c52962c = connect(g_8c117f2c, &sa, sizeof(sa));
-    if (g_8c52962c < 0) {
-        g_8c52962c = ngGlobalErrno;
-        if (g_8c52962c != -24)
-            g_8c1180a0 = 18;
+    if (0) { signupError = -10010; }
+    sa.port = ngBSwap16(signupPort);
+    sa.addr = signupServerAddr;
+    signupError = connect(signupSocket, &sa, sizeof(sa));
+    if (signupError < 0) {
+        signupError = ngGlobalErrno;
+        if (signupError != -24)
+            signupLinkState = 18;
     }
-    return g_8c52962c;
+    return signupError;
 }
 
-int fn_8c0d87dc(void)
+int Signup_PollConnect(void)
 {
     FdSet rfds;
     FdSet wfds;
@@ -858,50 +859,50 @@ int fn_8c0d87dc(void)
     int ret;
 
     rfds.fds_bits[0] = 0;
-    FD_SET(g_8c117f2c, &rfds);
+    FD_SET(signupSocket, &rfds);
     wfds = rfds;
     memset(&tv, 0, sizeof(tv));
-    ret = selectsocket(g_8c117f2c + 1, &rfds, &wfds, 0, &tv);
+    ret = selectsocket(signupSocket + 1, &rfds, &wfds, 0, &tv);
     if (ret == 0)
         return -24;
-    if (FD_ISSET(g_8c117f2c, &rfds) || FD_ISSET(g_8c117f2c, &wfds)) {
-        so = ngFdGetPtr(g_8c117f2c, 1);
+    if (FD_ISSET(signupSocket, &rfds) || FD_ISSET(signupSocket, &wfds)) {
+        so = ngFdGetPtr(signupSocket, 1);
         if (so->err) {
-            g_8c52962c = so->err;
-            g_8c1180a0 = 18;
+            signupError = so->err;
+            signupLinkState = 18;
         } else {
-            g_8c52962c = 0;
-            fn_8c0d8b36();
+            signupError = 0;
+            Signup_ResetReply();
         }
     } else {
-        g_8c52962c = -10010;
-        g_8c1180a0 = 18;
+        signupError = -10010;
+        signupLinkState = 18;
         goto done;
     }
 done:
-    return g_8c52962c;
+    return signupError;
 }
 
-void fn_8c0d88a0(void)
+void Signup_SendHello(void)
 {
-    g_8c117f4c = g_8c118244;
-    g_8c117f50 = 12;
+    signupSendPos = signupHello;
+    signupSendLeft = 12;
 }
 
-int fn_8c0d88ae(void)
+int Signup_CheckHello(void)
 {
     long *p;
 
-    if (g_8c117f48) {
-        p = g_8c117f3c;
-        fn_8c0d8b36();
-        if (fn_8c0d8a72())
+    if (signupReplyDone) {
+        p = signupReply;
+        Signup_ResetReply();
+        if (Signup_CheckServerError())
             return -10008;
-        if (p[0] != g_8c118250[0])
+        if (p[0] != signupHelloReply[0])
             goto bad;
-        if (p[1] != g_8c118250[1])
+        if (p[1] != signupHelloReply[1])
             goto bad;
-        if (p[2] != g_8c118250[2])
+        if (p[2] != signupHelloReply[2])
             goto bad;
         return 0;
 bad:
@@ -910,17 +911,17 @@ bad:
     return -24;
 }
 
-void fn_8c0d893a(void)
+void Signup_SendRequest(void)
 {
     long n;
 
-    n = *(long *)g_8c117f5c;
+    n = *(long *)signupRequest;
     n = ngBSwap32(n);
-    g_8c117f50 = n + 4;
-    g_8c117f4c = g_8c117f5c;
+    signupSendLeft = n + 4;
+    signupSendPos = signupRequest;
 }
 
-int fn_8c0d8964(void)
+int Signup_ParseReply(void)
 {
     long *p;
     char *s;
@@ -929,15 +930,15 @@ int fn_8c0d8964(void)
     char *cp;
     int cnt;
     int n;
-    if (g_8c117f48) {
-        p = g_8c117f3c;
-        fn_8c0d8b36();
-        if (fn_8c0d8a72())
+    if (signupReplyDone) {
+        p = signupReply;
+        Signup_ResetReply();
+        if (Signup_CheckServerError())
             return -10008;
         if (p[1] == 0x444f4f47) {
-            g_8c117f60 = (char *)(*g_8c117f24)(g_8c117f44);
+            signupResult = (char *)(*signupAlloc)(signupReplyLen);
             s = (char *)p + 12;
-            d = g_8c117f60;
+            d = signupResult;
             tmp = p[2];
             cnt = ngBSwap32(tmp);
             *d++ = cnt;
@@ -965,32 +966,32 @@ int fn_8c0d8964(void)
     return -24;
 }
 
-int fn_8c0d8a72(void)
+int Signup_CheckServerError(void)
 {
     long *p;
     long tmp;
     unsigned int n;
 
-    p = g_8c117f3c;
+    p = signupReply;
     if (p[1] != 0x52524541)
         return 0;
-    if (!g_8c117f54) {
+    if (!signupServerError) {
         tmp = p[2];
-        g_8c117f54 = ngBSwap32(tmp);
+        signupServerError = ngBSwap32(tmp);
         tmp = p[3];
         n = ngBSwap32(tmp);
-        if (n > g_8c117f44)
-            n = g_8c117f44;
+        if (n > signupReplyLen)
+            n = signupReplyLen;
         if (n > 0xfb)
             n = 0xfb;
-        *(long *)g_8c117f58 = g_8c117f54;
-        memcpy(g_8c117f58 + 4, p + 4, n);
-        g_8c117f58[n + 4] = 0;
+        *(long *)signupErrorText = signupServerError;
+        memcpy(signupErrorText + 4, p + 4, n);
+        signupErrorText[n + 4] = 0;
     }
     return 1;
 }
 
-char *fn_8c0d8af0(char *d, const char *s)
+char *Signup_CopyStr(char *d, const char *s)
 {
     if (s) {
         for (;;) {
@@ -1003,7 +1004,7 @@ char *fn_8c0d8af0(char *d, const char *s)
     return d;
 }
 
-char *fn_8c0d8b06(char *d, const char *s, int n)
+char *Signup_CopyStrN(char *d, const char *s, int n)
 {
     if (s && n > 0) {
         if (n) {
@@ -1019,24 +1020,24 @@ char *fn_8c0d8b06(char *d, const char *s, int n)
     return d;
 }
 
-int fn_8c0d8b28(void)
+int Signup_SerialRoom(void)
 {
-    return g_8c529840.tail - g_8c529840.head;
+    return signupSerialDev.tail - signupSerialDev.head;
 }
 
-void fn_8c0d8b36(void)
+void Signup_ResetReply(void)
 {
-    g_8c117f48 = 0;
-    g_8c117f40 = 0;
+    signupReplyDone = 0;
+    signupReplyPos = 0;
 }
 
-void fn_8c0d8b42(void)
+void Signup_SendQuit(void)
 {
-    g_8c117f4c = g_8c11825c;
-    g_8c117f50 = 8;
+    signupSendPos = signupQuit;
+    signupSendLeft = 8;
 }
 
-int fn_8c0d8b8c(char *out)
+int Signup_GetConsoleId(char *out)
 {
     char id[8];
     int i;
@@ -1046,16 +1047,16 @@ int fn_8c0d8b8c(char *out)
     int ret;
     char lo;
 
-    syCfgInit(g_8c118264);
+    syCfgInit(signupSysCfgWork);
     ret = syCfgGetIndividualID(id);
     b = &id[5];
     i = 6;
     do {
         c = *b--;
         hi = (c & 0xf0) >> 4;
-        *out++ = g_8c118268[(int)hi];
+        *out++ = signupHexDigits[(int)hi];
         lo = c & 0x0f;
-        *out++ = g_8c118268[(int)lo];
+        *out++ = signupHexDigits[(int)lo];
         i--;
     } while (i);
     *out = 0;
@@ -1063,7 +1064,7 @@ int fn_8c0d8b8c(char *out)
     return ret;
 }
 
-int fn_8c0d8bf4(const unsigned char *s, const unsigned char *set)
+int Signup_HasBadChar(const unsigned char *s, const unsigned char *set)
 {
     const unsigned char *r;
     unsigned char c;
@@ -1085,7 +1086,7 @@ int fn_8c0d8bf4(const unsigned char *s, const unsigned char *set)
     return 0;
 }
 
-int fn_8c0d8c2a(const char *s)
+int Signup_BadDate(const char *s)
 {
     char c;
     char d;
@@ -1150,33 +1151,33 @@ int fn_8c0d8c2a(const char *s)
     return 1;
 }
 
-void fn_8c0d8d82(void)
+void Signup_CloseLink(void)
 {
     int v;
     int len;
 
-    if (g_8c117f2c != -1) {
-        closesocket(g_8c117f2c);
+    if (signupSocket != -1) {
+        closesocket(signupSocket);
         ngYield();
-        g_8c117f2c = -1;
+        signupSocket = -1;
     }
-    if (g_8c117f30) {
-        ngIfClose(g_8c52983c);
+    if (signupIfaceOpen) {
+        ngIfClose(signupIface);
         ngYield();
-        g_8c117f30 = 0;
-        g_8c117f34 = 0;
+        signupIfaceOpen = 0;
+        signupPppStopping = 0;
     }
-    if (g_8c117f38) {
+    if (signupModemOpen) {
         len = 4;
-        ngDevioIoctl(g_8c52965c, 0x101, 10, &v, &len);
+        ngDevioIoctl(signupModemFd, 0x101, 10, &v, &len);
         v &= ~2;
-        ngDevioIoctl(g_8c52965c, 0x101, 9, &v, &len);
-        ngDevioClose(g_8c52965c);
+        ngDevioIoctl(signupModemFd, 0x101, 9, &v, &len);
+        ngDevioClose(signupModemFd);
         ngYield();
-        g_8c117f38 = 0;
+        signupModemOpen = 0;
     }
-    if (g_8c117f5c) {
-        (*g_8c117f28)(g_8c117f5c);
-        g_8c117f5c = 0;
+    if (signupRequest) {
+        (*signupFree)(signupRequest);
+        signupRequest = 0;
     }
 }

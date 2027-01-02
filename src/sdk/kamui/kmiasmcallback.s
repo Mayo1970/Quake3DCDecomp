@@ -63,5 +63,5 @@ _kmiExCallBackFunc:
         rts
         nop
         .p2align 2,0
-.Lsaved_sp:  .long  _g_8c549444
-.Lstack_top: .long  _g_8c549440
+.Lsaved_sp:  .long  _kmyCallbackSavedSP
+.Lstack_top: .long  _kmyCallbackStackTop

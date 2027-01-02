@@ -41,17 +41,17 @@ typedef struct NGdrv {
 } NGdrv;
 
 typedef struct NGifdesc {
-    int f0;
-    int f4;
-    int f8;
-    int f12;
-    int f16;
+    int netd_name;
+    int netd_type;
+    int netd_flags;
+    int netd_mtu;
+    int netd_bps;
     void (*init)(void *);
-    long f24;
-    int f28;
-    int f32;
-    int f36;
-    long f40;
+    long netd_open_f;
+    int netd_close_f;
+    int netd_output_f;
+    int netd_start_f;
+    long netd_cntl_f;
 } NGifdesc;
 
 typedef struct NGlist {
@@ -62,20 +62,20 @@ typedef struct NGlist {
 typedef struct NGifnet {
     struct NGifnet *next;
     int pad0;
-    unsigned long flags;
-    int f12;
+    unsigned long if_type;
+    int if_flags;
     int pad1[8];
-    int f48;
-    int f52;
-    int f56;
-    int f60;
-    int f64;
-    int f68;
-    int f72;
+    int if_drvname;
+    int if_mtu;
+    int if_bps;
+    int if_outq_head;
+    int if_outq_tail;
+    int if_outq_count;
+    int if_outq_max;
     int (*start)(struct NGifnet *);
-    int f80;
-    int f84;
-    int f88;
+    int if_close_f;
+    int if_output_f;
+    int if_start_f;
     void (*cntl)(struct NGifnet *, int, int, int *);
     int pad2[11];
     NGlist list;
@@ -83,44 +83,44 @@ typedef struct NGifnet {
 } NGifnet;
 
 typedef struct NGdevdesc {
-    int f0;
-    int f4;
-    int f8;
+    int devd_name;
+    int devd_type;
+    int devd_flags;
     void (*init)(void *);
-    long f16;
-    int f20;
-    long f24;
-    int f28;
-    int f32;
-    int f36;
-    int f40;
-    int f44;
-    int f48;
-    int f52;
+    long devd_open_f;
+    int devd_close_f;
+    long devd_cntl_f;
+    int devd_updown_f;
+    int devd_sbaud_f;
+    int devd_sdata_f;
+    int devd_smodem_f;
+    int devd_gmodem_f;
+    int devd_ibuffer_f;
+    int devd_obuffer_f;
 } NGdevdesc;
 
 typedef struct NGdev {
     struct NGdev *next;
     int pad0;
-    int f8;
-    int f12;
+    int dev_type;
+    int dev_flags;
     int pad1;
-    int f20;
-    int f24;
+    int dev_iflags;
+    int dev_oflags;
     int pad2;
-    int f32;
-    int f36;
+    int dev_bps;
+    int dev_devname;
     int pad3[7];
     int (*start)(struct NGdev *);
-    int f72;
+    int dev_close_f;
     void (*cntl)(struct NGdev *, int, int, int *);
-    int f80;
-    int f84;
-    int f88;
-    int f92;
-    int f96;
-    int f100;
-    int f104;
+    int dev_updown_f;
+    int dev_sbaud_f;
+    int dev_sdata_f;
+    int dev_smodem_f;
+    int dev_gmodem_f;
+    int dev_ibuffer_f;
+    int dev_obuffer_f;
     int pad4[17];
     NGlist list;
 } NGdev;
@@ -134,14 +134,14 @@ typedef struct NGdevtab {
 } NGdevtab;
 
 typedef struct NGtimers {
-    int f0;
-    int f4;
-    int f8;
+    int head;
+    int tail;
+    int count;
     int max;
 } NGtimers;
 
 extern char ngVer_str[];
-const char g_8c0fc62c[] = "\nNexGenOS Ver.1.2 Build:Oct 12 2000 18:33:18\n";
+const char nexgenVerOsBuild[] = "\nNexGenOS Ver.1.2 Build:Oct 12 2000 18:33:18\n";
 char *ngVer_copyright = "Copyright (c) 2000 WWW.NexGen-Software.fr";
 char *ngVer_NGOS = "NexGenOS v1.2";
 unsigned long ngOS_clock_freq = 0;
@@ -156,9 +156,9 @@ extern int ngBuf_free_buf_f;
 extern unsigned long ngBufDataOffset;
 extern unsigned long ngBufDataMax;
 extern void *ngBuf_pool;
-extern int g_8c527108;
+extern int nexgenBufPoolAllocArg;
 extern NGqueue ngSock_freeq;
-extern unsigned long g_8c5270f4;
+extern unsigned long nexgenTimerInterval;
 extern NGtimers ngBuf_inputq;
 
 int ngInit(NGcfg *cfg)
@@ -301,20 +301,20 @@ int ngInit(NGcfg *cfg)
             }
             ifd = (NGifdesc *)cfg->val;
             memset(ifp, 0, sizeof(NGifnet));
-            ifp->flags = ifd->f4;
-            ifp->f12 = ifd->f8;
-            ifp->f52 = ifd->f12;
-            ifp->f56 = ifd->f16;
-            ifp->f48 = ifd->f0;
-            ifp->start = (int (*)(NGifnet *))ifd->f24;
-            ifp->f80 = ifd->f28;
-            ifp->f84 = ifd->f32;
-            ifp->f88 = ifd->f36;
-            ifp->cntl = (void (*)(NGifnet *, int, int, int *))ifd->f40;
-            ifp->f60 = 0;
-            ifp->f64 = 0;
-            ifp->f68 = 0;
-            ifp->f72 = 4;
+            ifp->if_type = ifd->netd_type;
+            ifp->if_flags = ifd->netd_flags;
+            ifp->if_mtu = ifd->netd_mtu;
+            ifp->if_bps = ifd->netd_bps;
+            ifp->if_drvname = ifd->netd_name;
+            ifp->start = (int (*)(NGifnet *))ifd->netd_open_f;
+            ifp->if_close_f = ifd->netd_close_f;
+            ifp->if_output_f = ifd->netd_output_f;
+            ifp->if_start_f = ifd->netd_start_f;
+            ifp->cntl = (void (*)(NGifnet *, int, int, int *))ifd->netd_cntl_f;
+            ifp->if_outq_head = 0;
+            ifp->if_outq_tail = 0;
+            ifp->if_outq_count = 0;
+            ifp->if_outq_max = 4;
             ifp->list.head = &ifp->list;
             ifp->list.tail = &ifp->list;
             if (ifd->init) {
@@ -327,7 +327,7 @@ int ngInit(NGcfg *cfg)
             }
             lastif = ifp;
             if (cfg[-1].tag == 0xff02) {
-                ifp->flags |= 0x8000;
+                ifp->if_type |= 0x8000;
             }
             break;
         case 0xff03:
@@ -342,22 +342,22 @@ int ngInit(NGcfg *cfg)
             }
             dd = (NGdevdesc *)cfg->val;
             memset(dev, 0, sizeof(NGdev));
-            dev->f8 = dd->f4;
-            dev->f12 = dd->f8;
-            dev->f36 = dd->f0;
-            dev->start = (int (*)(NGdev *))dd->f16;
-            dev->f72 = dd->f20;
-            dev->cntl = (void (*)(NGdev *, int, int, int *))dd->f24;
-            dev->f80 = dd->f28;
-            dev->f84 = dd->f32;
-            dev->f88 = dd->f36;
-            dev->f92 = dd->f40;
-            dev->f96 = dd->f44;
-            dev->f100 = dd->f48;
-            dev->f104 = dd->f52;
-            dev->f20 = 2;
-            dev->f24 = 2;
-            dev->f32 = 9600;
+            dev->dev_type = dd->devd_type;
+            dev->dev_flags = dd->devd_flags;
+            dev->dev_devname = dd->devd_name;
+            dev->start = (int (*)(NGdev *))dd->devd_open_f;
+            dev->dev_close_f = dd->devd_close_f;
+            dev->cntl = (void (*)(NGdev *, int, int, int *))dd->devd_cntl_f;
+            dev->dev_updown_f = dd->devd_updown_f;
+            dev->dev_sbaud_f = dd->devd_sbaud_f;
+            dev->dev_sdata_f = dd->devd_sdata_f;
+            dev->dev_smodem_f = dd->devd_smodem_f;
+            dev->dev_gmodem_f = dd->devd_gmodem_f;
+            dev->dev_ibuffer_f = dd->devd_ibuffer_f;
+            dev->dev_obuffer_f = dd->devd_obuffer_f;
+            dev->dev_iflags = 2;
+            dev->dev_oflags = 2;
+            dev->dev_bps = 9600;
             dev->list.head = &dev->list;
             dev->list.tail = &dev->list;
             if (dd->init) {
@@ -389,7 +389,7 @@ int ngInit(NGcfg *cfg)
             ngBuf_freeq.count = 0;
             ngBuf_freeq.max = nbufs;
             if (balloc) {
-                b = ngBuf_pool = balloc(nbufs * bufsize, &g_8c527108);
+                b = ngBuf_pool = balloc(nbufs * bufsize, &nexgenBufPoolAllocArg);
                 if (b) {
                     for (i = 0; i < nbufs; i++) {
                         ((NGqent *)b)->prev = (NGqent *)b;
@@ -504,13 +504,13 @@ int ngInit(NGcfg *cfg)
     if (err) {
         return err;
     }
-    g_8c5270f4 = tick / 5;
+    nexgenTimerInterval = tick / 5;
     for (i = 0; i < 32; i++) {
         ngFd_table[i] = 0;
     }
-    ngBuf_inputq.f0 = 0;
-    ngBuf_inputq.f4 = 0;
-    ngBuf_inputq.f8 = 0;
+    ngBuf_inputq.head = 0;
+    ngBuf_inputq.tail = 0;
+    ngBuf_inputq.count = 0;
     ngBuf_inputq.max = ntimers;
     for (dev = ngDevioData.devs; dev; dev = dev->next) {
         if (dev->start(dev)) {
@@ -518,8 +518,8 @@ int ngInit(NGcfg *cfg)
         }
     }
     for (ifp = ngIfList; ifp; ifp = ifp->next) {
-        if (ifp->flags & 0x8000) {
-            ifp->flags &= ~0x8000;
+        if (ifp->if_type & 0x8000) {
+            ifp->if_type &= ~0x8000;
             if (ifp->start(ifp)) {
                 return 512;
             }

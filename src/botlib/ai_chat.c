@@ -208,7 +208,7 @@ int strcmp(const char *a, const char *b);
 char *strcpy(char *d, const char *s);
 char *strncpy(char *d, const char *s, unsigned long n);
 void *memmove(void *d, const void *s, unsigned long n);
-void *fn_8c055d78(void *d, const void *s, unsigned long n);
+void *Com_Memcpy(void *d, const void *s, unsigned long n);
 
 extern bot_chatstate_t *botchatstates[MAX_CLIENTS + 1];
 bot_consolemessage_t *consolemessageheap = 0;
@@ -326,7 +326,7 @@ int BotNextConsoleMessage(int chatstate, bot_consolemessage_t *cm)
     cs = BotChatStateFromHandle(chatstate);
     if (!cs) return 0;
     if (cs->firstmessage) {
-        fn_8c055d78(cm, cs->firstmessage, sizeof(bot_consolemessage_t));
+        Com_Memcpy(cm, cs->firstmessage, sizeof(bot_consolemessage_t));
         cm->next = cm->prev = 0;
         return cm->handle;
     }
@@ -433,7 +433,7 @@ void StringReplaceWords(char *string, char *synonym, char *replacement)
         }
         if (!str2) {
             memmove(str + strlen(replacement), str + strlen(synonym), strlen(str + strlen(synonym)) + 1);
-            fn_8c055d78(str, replacement, strlen(replacement));
+            Com_Memcpy(str, replacement, strlen(replacement));
         }
         str = StringContainsWord(str + strlen(replacement), synonym, 0);
     }
@@ -628,7 +628,7 @@ void BotReplaceReplySynonyms(char *string, unsigned long context)
                 if (str2 && str2 == str1) continue;
                 memmove(str1 + strlen(replacement), str1 + strlen(synonym->string),
                         strlen(str1 + strlen(synonym->string)) + 1);
-                fn_8c055d78(str1, replacement, strlen(replacement));
+                Com_Memcpy(str1, replacement, strlen(replacement));
                 break;
             }
             if (synonym) break;
@@ -1747,7 +1747,7 @@ int BotReplyChat(int chatstate, char *message, int mcontext, int vcontext, char 
                     if (m->time > AAS_Time()) continue;
                 }
                 if (m) {
-                    fn_8c055d78(&bestmatch, &match, sizeof(bot_match_t));
+                    Com_Memcpy(&bestmatch, &match, sizeof(bot_match_t));
                     bestchatmessage = m;
                     bestrchat = rchat;
                     bestpriority = rchat->priority;

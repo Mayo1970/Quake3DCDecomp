@@ -5,13 +5,13 @@ typedef struct {
     unsigned long imask;
 } KmIntState;
 
-extern KmIntState g_8c5273f0;
+extern KmIntState kmyInterruptExtension;
 
 
 int kmyEnableInterrupt(void)
 {
     int r = 0xeeee;
-    KmIntState *s = &g_8c5273f0;
+    KmIntState *s = &kmyInterruptExtension;
 
     if (s->held == 0) {
         r = 0;

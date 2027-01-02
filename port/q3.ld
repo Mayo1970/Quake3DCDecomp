@@ -70,15 +70,8 @@ SECTIONS
     /DISCARD/ : { *(.eh_frame) }
 }
 
-/* Names that another unit gives to an object. The addresses in the names are the original ones. */
-_fn_8c041a58 = _CG_RegisterClientModelname;
-_fn_8c0420c2 = _CG_ScanForExistingClientInfo;
-_g_8c101af4 = _g_botInfos;
-_g_8c101b74 = _g_arenaInfos;
-_g_8c102154 = _next;
-_g_8c109f5c = _g_8c109f54 + 8;
-_g_8c10bf94 = _fadeMenu;
-_g_8c10d8f0 = _g_8c10d8e8 + 8;
-_g_8c10f398 = _amg_callback;
-_g_8c10f3b8 = _acg_installed;
+/* Names that another unit gives to an object. */
+_randSeed = _next;
+_playerModelInfoScale = _playerModelInfo + 8;
+_speedFontScaleX = _fontScoreboard + 8;
 _S49_options = _Sregisters + 49;

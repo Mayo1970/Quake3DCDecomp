@@ -55,45 +55,45 @@ typedef struct {
     int pad2[3];
 } spawnSlot_t;
 
-extern int g_8c525c4c;
-extern int g_8c525c50;
-extern int g_8c525ba8;
-extern int g_8c525b84;
-extern int g_8c525b88;
-extern int g_8c525c54;
-extern int g_8c525c58;
-extern int g_8c525c5c;
-extern int g_8c525bf4;
-extern int g_8c525bf8;
-extern int g_8c525bfc;
-extern int g_8c525bec;
-extern int g_8c525c00[6];
-extern int g_8c525aa0;
-extern int g_8c525c70;
-extern int g_8c525c74;
-extern int g_8c525c7c;
+extern int uiShader_frame01;
+extern int uiShader_frame02;
+extern int uiShader_select;
+extern int uiShader_setup_arrow_left;
+extern int uiShader_setup_arrow_right;
+extern int uiShader_navbar;
+extern int uiShader_navbar_left;
+extern int uiShader_navbar_center;
+extern int uiShader_dc_locked;
+extern int uiShader_dc_played;
+extern int uiShader_dc_boss;
+extern int uiShader_dc_end;
+extern int uiShader_medals[6];
+extern int uiShader_white;
+extern int uiSound_in;
+extern int uiSound_move;
+extern int uiSound_buzz;
 typedef struct {
     char pad0[156];
     int frametime;
     int realtime;
 } clientStatic_t;
-extern clientStatic_t g_8c232be0;
-extern cvar_t *g_8c3169b0;
-extern int g_8c5219d8;
-extern spawnSlot_t g_8c5209a8[4];
-extern character_t g_8c109f54[];
-extern char *g_8c101b74[];
+extern clientStatic_t cls;
+extern cvar_t *g_spSkill;
+extern int uiGameType;
+extern spawnSlot_t playerSlots[4];
+extern character_t playerModelInfo[];
+extern char *g_arenaInfos[];
 extern char *ui_medalNames[6];
 typedef struct {
     int unknown;
 } font_t;
 
-extern font_t g_8c10d0a0;
-extern font_t g_8c10d0f0;
-extern font_t g_8c10d118;
-extern font_t g_8c10d1e0;
-extern font_t g_8c10d6e0;
-extern font_t g_8c10d8c0;
+extern font_t fontProp_59x44;
+extern font_t fontProp_67x50;
+extern font_t fontProp_81x60;
+extern font_t fontProp_67x70;
+extern font_t fontFixed_100x100;
+extern font_t fontFixed_50x120;
 
 void *memset(void *s, int c, unsigned long n);
 char *strchr(const char *s, int c);
@@ -109,28 +109,28 @@ void Cvar_VariableStringBuffer(const char *var_name, char *buffer, int bufsize);
 void Cvar_SetValue(const char *var_name, float value);
 void Cbuf_ExecuteText(int exec_when, const char *text);
 int UI_GetAwardLevel(int award);
-char *fn_8c06bdd4(const char *in, int size, char *out);
+char *Q_CleanStrCopy(const char *in, int size, char *out);
 int RE_RegisterShaderNoMip(const char *name);
-void fn_8c09952a(void);
+void Lords_Open(void);
 char *G_GetBotInfoByName(const char *name);
-int fn_8c0a521a(const char *model, int *character, int *skin);
-void fn_8c0a8732(int a, void (*func)(void), int b);
-void fn_8c0a5722(int a, int b);
-void fn_8c09bfdc(int a, int b);
-void fn_8c0ae612(int sound);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0af84c(const char *in, int size, int maxchars, char *out);
-void fn_8c0b6728(void);
-void fn_8c0af2bc(int x, int y, int w, int h, int a, int b);
-void fn_8c0af296(int x, int y, int w, int h, unsigned int color, int shader);
-void fn_8c0af64c(int x, int y, int w, int h);
-unsigned int fn_8c0aed34(int a, unsigned int color, float alpha);
-void fn_8c0aef24(int x, int y, void *font, unsigned int color, int style, const char *s);
-void fn_8c07c7ec(float x, float y, float w, float h, float s1, float t1, float s2, float t2, unsigned int color, int shader);
-void fn_8c0adee0(const char *title);
-void fn_8c0adf18(menu_t *menu);
-void fn_8c0ae940(shaderDef_t *defs);
-void fn_8c0ae7a0(menu_t *menu, int a);
+int PlayerSetup_FindModelSkin(const char *model, int *character, int *skin);
+void Fade_Start(int a, void (*func)(void), int b);
+void PlayerSetup_Open(int a, int b);
+void Vmu_OpenPorts(int a, int b);
+void UI2_PlaySound(int sound);
+void UI2_PopMenu(int a, int b);
+void UI2_CopyVisibleChars(const char *in, int size, int maxchars, char *out);
+void UI2_DrawCircuitBackdrop(void);
+void UI2_DrawPicNoClip(int x, int y, int w, int h, int a, int b);
+void UI2_DrawPic(int x, int y, int w, int h, unsigned int color, int shader);
+void UI2_SetClipRect(int x, int y, int w, int h);
+unsigned int UI2_LerpColor(int a, unsigned int color, float alpha);
+void UI2_DrawString(int x, int y, void *font, unsigned int color, int style, const char *s);
+void RE_StretchPic(float x, float y, float w, float h, float s1, float t1, float s2, float t2, unsigned int color, int shader);
+void UI2_DrawTitle(const char *title);
+void UI2_DrawMenu(menu_t *menu);
+void UI2_RegisterShaders(shaderDef_t *defs);
+void UI2_PushMenu(menu_t *menu, int a);
 
 static void UI_SPLevelMenu_DrawLevels(void *ptr, int focus);
 static void UI_SPLevelMenu_DrawPlayer(void *ptr, int focus);
@@ -154,24 +154,24 @@ static int playerIcon;
 static int awardLevels[6];
 
 static shaderDef_t levelShaders[] = {
-    { &g_8c525c4c, "ui/frame01" },
-    { &g_8c525c50, "ui/frame02" },
-    { &g_8c525ba8, "select" },
-    { &g_8c525b84, "ui/setup/arrow_left" },
-    { &g_8c525b88, "ui/setup/arrow_right" },
-    { &g_8c525c54, "ui/sp/navbar" },
-    { &g_8c525c58, "ui/sp/navbar_left" },
-    { &g_8c525c5c, "ui/sp/navbar_center" },
-    { &g_8c525bf4, "ui/mappix/dc_locked" },
-    { &g_8c525bf8, "ui/mappix/dc_played" },
-    { &g_8c525bfc, "ui/mappix/dc_boss" },
-    { &g_8c525bec, "ui/mappix/dc_end" },
-    { &g_8c525c00[0], "menu/medals/medal_accuracy" },
-    { &g_8c525c00[1], "menu/medals/medal_impressive" },
-    { &g_8c525c00[2], "menu/medals/medal_excellent" },
-    { &g_8c525c00[3], "menu/medals/medal_gauntlet" },
-    { &g_8c525c00[4], "menu/medals/medal_frags" },
-    { &g_8c525c00[5], "menu/medals/medal_victory" },
+    { &uiShader_frame01, "ui/frame01" },
+    { &uiShader_frame02, "ui/frame02" },
+    { &uiShader_select, "select" },
+    { &uiShader_setup_arrow_left, "ui/setup/arrow_left" },
+    { &uiShader_setup_arrow_right, "ui/setup/arrow_right" },
+    { &uiShader_navbar, "ui/sp/navbar" },
+    { &uiShader_navbar_left, "ui/sp/navbar_left" },
+    { &uiShader_navbar_center, "ui/sp/navbar_center" },
+    { &uiShader_dc_locked, "ui/mappix/dc_locked" },
+    { &uiShader_dc_played, "ui/mappix/dc_played" },
+    { &uiShader_dc_boss, "ui/mappix/dc_boss" },
+    { &uiShader_dc_end, "ui/mappix/dc_end" },
+    { &uiShader_medals[0], "menu/medals/medal_accuracy" },
+    { &uiShader_medals[1], "menu/medals/medal_impressive" },
+    { &uiShader_medals[2], "menu/medals/medal_excellent" },
+    { &uiShader_medals[3], "menu/medals/medal_gauntlet" },
+    { &uiShader_medals[4], "menu/medals/medal_frags" },
+    { &uiShader_medals[5], "menu/medals/medal_victory" },
     { NULL, NULL }
 };
 
@@ -187,7 +187,7 @@ static menuItem_t *levelItemList[6] = {
 
 static menu_t levelMenu = { 1, 5, levelItemList, UI_SPLevelMenu_Init, UI_SPLevelMenu_Draw, NULL, 0, 0, { 0, 0, 0 } };
 
-int g_8c109370[6] = {2, 1, 4, 0, 3, 5};
+int awardDrawOrder[6] = {2, 1, 4, 0, 3, 5};
 
 static void UI_SPLevelMenu_StartServer(void)
 {
@@ -205,18 +205,18 @@ static void UI_SPLevelMenu_StartServer(void)
     (void)pad;
     (void)unused;
     if (selectedLevel == 20) {
-        fn_8c09952a();
+        Lords_Open();
         return;
     }
 
-    g_8c5219d8 = 2;
-    memset(g_8c5209a8, 0, sizeof(g_8c5209a8));
+    uiGameType = 2;
+    memset(playerSlots, 0, sizeof(playerSlots));
 
-    if (!fn_8c0a521a(Cvar_VariableString("model0"), &character, &skin)) {
-        fn_8c0a521a("sarge/default", &character, &skin);
+    if (!PlayerSetup_FindModelSkin(Cvar_VariableString("model0"), &character, &skin)) {
+        PlayerSetup_FindModelSkin("sarge/default", &character, &skin);
     }
-    g_8c5209a8[0].model = g_8c109f54[character].model;
-    g_8c5209a8[0].skin = g_8c109f54[character].skins[skin];
+    playerSlots[0].model = playerModelInfo[character].model;
+    playerSlots[0].skin = playerModelInfo[character].skins[skin];
 
     count = 1;
     Q_strncpyz(bots, Info_ValueForKey(levels[selectedLevel].info, "bots"), sizeof(bots));
@@ -241,20 +241,20 @@ static void UI_SPLevelMenu_StartServer(void)
         if (!botinfo) {
             continue;
         }
-        if (!fn_8c0a521a(Info_ValueForKey(botinfo, "model"), &character, &skin)) {
+        if (!PlayerSetup_FindModelSkin(Info_ValueForKey(botinfo, "model"), &character, &skin)) {
             continue;
         }
         Q_strncpyz(botNames[count], botName, 16);
-        g_8c5209a8[count].type = 1;
-        g_8c5209a8[count].name = botNames[count];
-        g_8c5209a8[count].model = g_8c109f54[character].model;
-        g_8c5209a8[count].skin = g_8c109f54[character].skins[skin];
+        playerSlots[count].type = 1;
+        playerSlots[count].name = botNames[count];
+        playerSlots[count].model = playerModelInfo[character].model;
+        playerSlots[count].skin = playerModelInfo[character].skins[skin];
         count++;
     }
 
     for (i = count; i < 4; i++) {
-        g_8c5209a8[i].type = 1;
-        g_8c5209a8[i].name = "OFF";
+        playerSlots[i].type = 1;
+        playerSlots[i].name = "OFF";
     }
 
     map = Info_ValueForKey(levels[selectedLevel].info, "map");
@@ -265,7 +265,7 @@ static void UI_SPLevelMenu_StartServer(void)
     Cbuf_ExecuteText(2, va("spmap %s\n", map));
 }
 
-void fn_8c09d310(void)
+void UI_SPLevelMenu_UpdateLocked(void)
 {
     levelLocked = levels[selectedLevel].state == 1;
 }
@@ -297,24 +297,24 @@ static void UI_SPLevelMenu_DrawLevels(void *ptr, int focus)
     }
 
     if (scrollX > 0) {
-        scrollX -= g_8c232be0.frametime * 0.65;
+        scrollX -= cls.frametime * 0.65;
         if (scrollX < 0) {
             scrollX = 0;
         }
     } else if (scrollX < 0) {
-        scrollX += g_8c232be0.frametime * 0.65;
+        scrollX += cls.frametime * 0.65;
         if (scrollX > 0) {
             scrollX = 0;
         }
     }
 
     if (scrollY > 0) {
-        scrollY -= g_8c232be0.frametime * 0.65 / 2;
+        scrollY -= cls.frametime * 0.65 / 2;
         if (scrollY < 0) {
             scrollY = 0;
         }
     } else if (scrollY < 0) {
-        scrollY += g_8c232be0.frametime * 0.65 / 2;
+        scrollY += cls.frametime * 0.65 / 2;
         if (scrollY > 0) {
             scrollY = 0;
         }
@@ -331,7 +331,7 @@ static void UI_SPLevelMenu_DrawLevels(void *ptr, int focus)
             n /= 4;
             s = va("TIER %d", n + 1);
         }
-        fn_8c0aef24(320, y - 32, &g_8c10d0f0, 0x7080d0ff, 9, s);
+        UI2_DrawString(320, y - 32, &fontProp_67x50, 0x7080d0ff, 9, s);
 
         if (levels[selectedLevel].state == 1) {
             s = "ACCESS DENIED";
@@ -351,9 +351,9 @@ static void UI_SPLevelMenu_DrawLevels(void *ptr, int focus)
                 style = 9;
             }
         }
-        fn_8c0aef24(320, y + 135, &g_8c10d1e0, color, style, s);
+        UI2_DrawString(320, y + 135, &fontProp_67x70, color, style, s);
     } else {
-        fn_8c0af64c(x, y - 4, 464, 116);
+        UI2_SetClipRect(x, y - 4, 464, 116);
     }
 
     py = scrollY + y - 116;
@@ -382,31 +382,31 @@ static void UI_SPLevelMenu_DrawLevels(void *ptr, int focus)
                 color = 0x666666ff;
             }
             if (lv->state != 1) {
-                fn_8c0af296(px, py, 144, 108, color, lv->shader);
+                UI2_DrawPic(px, py, 144, 108, color, lv->shader);
             }
             if (lv->state == 1) {
                 if (n % 4 == 3) {
-                    shader = g_8c525bfc;
+                    shader = uiShader_dc_boss;
                 } else {
-                    shader = g_8c525bf4;
+                    shader = uiShader_dc_locked;
                 }
-                fn_8c0af296(px, py, 144, 108, color, shader);
+                UI2_DrawPic(px, py, 144, 108, color, shader);
             } else if (lv->state == 2) {
-                fn_8c0af296(px, py, 144, 108, 0xffffffc0, g_8c525bf8);
+                UI2_DrawPic(px, py, 144, 108, 0xffffffc0, uiShader_dc_played);
             }
         }
     }
 
     if (scrollX || scrollY) {
-        fn_8c0af64c(0, 0, 0, 0);
+        UI2_SetClipRect(0, 0, 0, 0);
     }
 
     if (focus && !scrollX && !scrollY) {
-        pulse = fn_8c0aed34(0, 0x6666ddc0, 0.85 + 0.15 * sin(g_8c232be0.realtime * 0.013333333));
-        fn_8c0af296(52, y + 13, 35, 80, pulse, g_8c525b84);
-        fn_8c0af296(553, y + 13, 35, 80, pulse, g_8c525b88);
+        pulse = UI2_LerpColor(0, 0x6666ddc0, 0.85 + 0.15 * sin(cls.realtime * 0.013333333));
+        UI2_DrawPic(52, y + 13, 35, 80, pulse, uiShader_setup_arrow_left);
+        UI2_DrawPic(553, y + 13, 35, 80, pulse, uiShader_setup_arrow_right);
         px = (selectedLevel - firstLevel) * 156 + x - 22;
-        fn_8c0af296(px, y - 15, 188, 137, pulse, g_8c525ba8);
+        UI2_DrawPic(px, y - 15, 188, 137, pulse, uiShader_select);
     }
 }
 
@@ -422,12 +422,12 @@ static void UI_SPLevelMenu_DrawPlayer(void *ptr, int focus)
     char buf[16];
 
     y = ((menuItem_t *)ptr)->y;
-    fn_8c0af296(288, y, 64, 64, focus ? 0xffffffff : 0x666666ff, playerIcon);
+    UI2_DrawPic(288, y, 64, 64, focus ? 0xffffffff : 0x666666ff, playerIcon);
     if (focus) {
-        pulse = fn_8c0aed34(0, 0x6666ddff, 0.85 + 0.15 * sin(g_8c232be0.realtime * 0.013333333));
-        fn_8c0af296(276, y - 12, 88, 88, pulse, g_8c525ba8);
+        pulse = UI2_LerpColor(0, 0x6666ddff, 0.85 + 0.15 * sin(cls.realtime * 0.013333333));
+        UI2_DrawPic(276, y - 12, 88, 88, pulse, uiShader_select);
     }
-    fn_8c0aef24(320, y + 68, &g_8c10d6e0, 0xa0a0a0ff, 520, playerName);
+    UI2_DrawString(320, y + 68, &fontFixed_100x100, 0xa0a0a0ff, 520, playerName);
 
     y -= 30;
     x = 46;
@@ -439,15 +439,15 @@ static void UI_SPLevelMenu_DrawPlayer(void *ptr, int focus)
         } else {
             x += 80;
         }
-        award = g_8c109370[i];
+        award = awardDrawOrder[i];
         value = awardLevels[award];
         if (value) {
             color = 0xffffffff;
         } else {
             color = 0xffffff50;
         }
-        fn_8c0af296(x, y, 48, 48, color, g_8c525c00[award]);
-        fn_8c0aef24(x + 24, y - 18, &g_8c10d8c0, 0x7080d0ff, 8, ui_medalNames[award]);
+        UI2_DrawPic(x, y, 48, 48, color, uiShader_medals[award]);
+        UI2_DrawString(x + 24, y - 18, &fontFixed_50x120, 0x7080d0ff, 8, ui_medalNames[award]);
         if (value >= 1000000) {
             sprintf(buf, "%dM", value / 1000000);
         } else if (value >= 1000) {
@@ -456,7 +456,7 @@ static void UI_SPLevelMenu_DrawPlayer(void *ptr, int focus)
             sprintf(buf, "%d", value);
         }
         if (value) {
-            fn_8c0aef24(x + 24, y + 48, &g_8c10d6e0, 0x7080d0ff, 8, buf);
+            UI2_DrawString(x + 24, y + 48, &fontFixed_100x100, 0x7080d0ff, 8, buf);
         }
     }
 }
@@ -478,22 +478,22 @@ static void UI_SPLevelMenu_DrawButton(void *ptr, int focus)
 
     if (item == &levelBack) {
         if (focus) {
-            fn_8c07c7ec(64, 422, 256, 32, 0, 0, 1, 1, 0xff7700ff, g_8c525c58);
+            RE_StretchPic(64, 422, 256, 32, 0, 0, 1, 1, 0xff7700ff, uiShader_navbar_left);
         }
-        fn_8c0aef24(item->x, item->y, &g_8c10d0a0, color, style, "BACK");
+        UI2_DrawString(item->x, item->y, &fontProp_59x44, color, style, "BACK");
     } else if (item == &levelFight) {
         if (focus) {
-            fn_8c07c7ec(243, 417, 256, 32, 0, 0, 1, 1, 0xff7700ff, g_8c525c5c);
+            RE_StretchPic(243, 417, 256, 32, 0, 0, 1, 1, 0xff7700ff, uiShader_navbar_center);
         }
         if (levelLocked) {
             color = 0x7080d060;
         }
-        fn_8c0aef24(item->x, item->y, &g_8c10d118, color, style, "FIGHT");
+        UI2_DrawString(item->x, item->y, &fontProp_81x60, color, style, "FIGHT");
     } else {
         if (focus) {
-            fn_8c07c7ec(320, 422, 256, 32, 1, 0, 0, 1, 0xff7700ff, g_8c525c58);
+            RE_StretchPic(320, 422, 256, 32, 1, 0, 0, 1, 0xff7700ff, uiShader_navbar_left);
         }
-        fn_8c0aef24(item->x, item->y, &g_8c10d0a0, color, style, "SAVE");
+        UI2_DrawString(item->x, item->y, &fontProp_59x44, color, style, "SAVE");
     }
 }
 
@@ -521,9 +521,9 @@ static int UI_SPLevelMenu_LevelKey(void *ptr, int a, int b, int key)
                 firstLevel = selectedLevel - 2;
                 scrollY = 116;
             }
-            fn_8c0ae612(g_8c525c74);
+            UI2_PlaySound(uiSound_move);
         } else {
-            fn_8c0ae612(g_8c525c7c);
+            UI2_PlaySound(uiSound_buzz);
         }
         if (firstLevel > selectedLevel) {
             firstLevel = selectedLevel;
@@ -543,9 +543,9 @@ static int UI_SPLevelMenu_LevelKey(void *ptr, int a, int b, int key)
                 firstLevel = selectedLevel;
                 scrollY = -116;
             }
-            fn_8c0ae612(g_8c525c74);
+            UI2_PlaySound(uiSound_move);
         } else {
-            fn_8c0ae612(g_8c525c7c);
+            UI2_PlaySound(uiSound_buzz);
         }
         if (firstLevel < selectedLevel - 2) {
             firstLevel = selectedLevel - 2;
@@ -576,10 +576,10 @@ static int UI_SPLevelMenu_Event(void *ptr, int event)
             next = 102;
         } else if (event == 100) {
             if (levelLocked) {
-                fn_8c0ae612(g_8c525c7c);
+                UI2_PlaySound(uiSound_buzz);
             } else {
-                fn_8c0ae612(g_8c525c70);
-                fn_8c0a8732(3, UI_SPLevelMenu_StartServer, 0);
+                UI2_PlaySound(uiSound_in);
+                Fade_Start(3, UI_SPLevelMenu_StartServer, 0);
             }
         }
         break;
@@ -593,7 +593,7 @@ static int UI_SPLevelMenu_Event(void *ptr, int event)
                 next = 104;
             }
         } else if (event == 100) {
-            fn_8c0a5722(0, 0);
+            PlayerSetup_Open(0, 0);
         }
         break;
     case 103:
@@ -606,8 +606,8 @@ static int UI_SPLevelMenu_Event(void *ptr, int event)
         } else if (event == 104) {
             next = 105;
         } else if (event == 100) {
-            fn_8c0ae612(g_8c525c70);
-            fn_8c0a8732(3, UI_SPLevelMenu_StartServer, 0);
+            UI2_PlaySound(uiSound_in);
+            Fade_Start(3, UI_SPLevelMenu_StartServer, 0);
         }
         break;
     case 104:
@@ -624,7 +624,7 @@ static int UI_SPLevelMenu_Event(void *ptr, int event)
                 next = 105;
             }
         } else if (event == 100) {
-            fn_8c0ae69c(0, -1);
+            UI2_PopMenu(0, -1);
         }
         break;
     case 105:
@@ -641,7 +641,7 @@ static int UI_SPLevelMenu_Event(void *ptr, int event)
         } else if (event == 104) {
             next = 104;
         } else if (event == 100) {
-            fn_8c09bfdc(0, 34);
+            Vmu_OpenPorts(0, 34);
         }
         break;
     }
@@ -653,23 +653,23 @@ static void UI_SPLevelMenu_Draw(void)
     int i;
     int y;
 
-    fn_8c0b6728();
-    fn_8c0af2bc(40, 110, 560, 140, 0xaf38, g_8c525aa0);
+    UI2_DrawCircuitBackdrop();
+    UI2_DrawPicNoClip(40, 110, 560, 140, 0xaf38, uiShader_white);
 
-    fn_8c07c7ec(20, 88, 128, 64, 0, 0, 1, 1, -1, g_8c525c4c);
-    fn_8c07c7ec(492, 88, 128, 64, 1, 0, 0, 1, -1, g_8c525c4c);
+    RE_StretchPic(20, 88, 128, 64, 0, 0, 1, 1, -1, uiShader_frame01);
+    RE_StretchPic(492, 88, 128, 64, 1, 0, 0, 1, -1, uiShader_frame01);
     y = 152;
     for (i = 0; i < 2; i++) {
-        fn_8c07c7ec(20, y, 32, 32, 0, 0, 1, 1, -1, g_8c525c50);
-        fn_8c07c7ec(588, y, 32, 32, 1, 0, 0, 1, -1, g_8c525c50);
+        RE_StretchPic(20, y, 32, 32, 0, 0, 1, 1, -1, uiShader_frame02);
+        RE_StretchPic(588, y, 32, 32, 1, 0, 0, 1, -1, uiShader_frame02);
         y += 27;
     }
-    fn_8c07c7ec(20, y, 128, 64, 0, 1, 1, 0, -1, g_8c525c4c);
-    fn_8c07c7ec(492, y, 128, 64, 1, 1, 0, 0, -1, g_8c525c4c);
+    RE_StretchPic(20, y, 128, 64, 0, 1, 1, 0, -1, uiShader_frame01);
+    RE_StretchPic(492, y, 128, 64, 1, 1, 0, 0, -1, uiShader_frame01);
 
-    fn_8c0af2bc(64, 410, 512, 64, -1, g_8c525c54);
-    fn_8c0adee0("SELECT ARENA");
-    fn_8c0adf18(&levelMenu);
+    UI2_DrawPicNoClip(64, 410, 512, 64, -1, uiShader_navbar);
+    UI2_DrawTitle("SELECT ARENA");
+    UI2_DrawMenu(&levelMenu);
 }
 
 static void UI_SPLevelMenu_SetupLevels(void)
@@ -687,7 +687,7 @@ static void UI_SPLevelMenu_SetupLevels(void)
     char key[16];
     char name[64];
 
-    fn_8c06bdd4(playerName, 64, name);
+    Q_CleanStrCopy(playerName, 64, name);
     cheat = !Q_stricmp(name, "iamacheat");
 
     memset(levels, 0, 20 * sizeof(level_t));
@@ -696,7 +696,7 @@ static void UI_SPLevelMenu_SetupLevels(void)
     }
     levels[0].state = 0;
 
-    scores = Cvar_VariableString(va("g_spScores%d", g_8c3169b0->integer));
+    scores = Cvar_VariableString(va("g_spScores%d", g_spSkill->integer));
     played = 0;
     last = 0;
     level = 0;
@@ -740,8 +740,8 @@ static void UI_SPLevelMenu_SetupLevels(void)
         numLevels = 20;
     }
     for (last = 0; last < numLevels; last++) {
-        levels[last].info = g_8c101b74[last];
-        map = Info_ValueForKey(g_8c101b74[last], "map");
+        levels[last].info = g_arenaInfos[last];
+        map = Info_ValueForKey(g_arenaInfos[last], "map");
         levels[last].shader = RE_RegisterShaderNoMip(va("ui/mappix/%s", map));
     }
 
@@ -754,7 +754,7 @@ static void UI_SPLevelMenu_SetupLevels(void)
         levelLocked = 0;
         levels[20].info = NULL;
         levels[20].state = 0;
-        levels[20].shader = g_8c525bec;
+        levels[20].shader = uiShader_dc_end;
     }
 }
 
@@ -763,7 +763,7 @@ static void UI_SPLevelMenu_Init(void)
     char *skin;
     char model[64];
 
-    fn_8c0af84c(Cvar_VariableString("name0"), 32, 11, playerName);
+    UI2_CopyVisibleChars(Cvar_VariableString("name0"), 32, 11, playerName);
     Cvar_VariableStringBuffer("model0", model, sizeof(model));
     skin = strchr(model, '/');
     if (skin) {
@@ -775,14 +775,14 @@ static void UI_SPLevelMenu_Init(void)
     UI_SPLevelMenu_SetupLevels();
 }
 
-void fn_8c09e6f2(void)
+void UI_SPLevelMenu(void)
 {
     int i;
 
-    fn_8c0ae940(levelShaders);
+    UI2_RegisterShaders(levelShaders);
     for (i = 0; i < 6; i++) {
         awardLevels[i] = UI_GetAwardLevel(i);
     }
     awardLevels[4] = awardLevels[4] / 100 * 100;
-    fn_8c0ae7a0(&levelMenu, 0);
+    UI2_PushMenu(&levelMenu, 0);
 }

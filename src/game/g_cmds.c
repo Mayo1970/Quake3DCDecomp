@@ -292,17 +292,17 @@ typedef struct {
 
 extern level_locals_t level;
 extern gentity_t g_entities[];
-extern cvar_t *g_8c316948;
-extern cvar_t *g_8c31694c;
+extern cvar_t *g_gametype;
+extern cvar_t *g_cheats;
 extern cvar_t *g_maxGameClients;
-extern int g_8c4d30dc;
+extern int svsNumLocalClients;
 extern unsigned char _ctype[];
 
 int strcmp(const char *s1, const char *s2);
 char *strcpy(char *dest, const char *src);
 unsigned long strlen(const char *s);
 int atoi(const char *s);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 void Com_sprintf(char *dest, int size, const char *fmt, ...);
 char *va(char *format, ...);
 int Q_stricmp(const char *s1, const char *s2);
@@ -359,7 +359,7 @@ void Cmd_Score_f(gentity_t *ent) {
 }
 
 qboolean CheatsOk(gentity_t *ent) {
-    if (!g_8c31694c->integer) {
+    if (!g_cheats->integer) {
         SV_GameSendServerCommand(ent - g_entities, va("print \"Cheats are not enabled on this server.\n\""));
         return qfalse;
     }
@@ -384,7 +384,7 @@ char *ConcatArgs(int start) {
         if (len + tlen >= MAX_STRING_CHARS - 1) {
             break;
         }
-        fn_8c055d78(line + len, arg, tlen);
+        Com_Memcpy(line + len, arg, tlen);
         len += tlen;
         if (i != c - 1) {
             line[len] = ' ';
@@ -521,7 +521,7 @@ void SetTeam(gentity_t *ent, char *s) {
         team = TEAM_SPECTATOR;
         specState = SPECTATOR_FREE;
         specClient = clientNum;
-    } else if (g_8c316948->integer >= GT_TEAM) {
+    } else if (g_gametype->integer >= GT_TEAM) {
         specState = SPECTATOR_NOT;
         if (!Q_stricmp(s, "red") || !Q_stricmp(s, "r")) {
             team = TEAM_RED;
@@ -533,7 +533,7 @@ void SetTeam(gentity_t *ent, char *s) {
     } else {
         team = TEAM_FREE;
     }
-    if (g_8c316948->integer == GT_TOURNAMENT && level.numNonSpectatorClients >= 2) {
+    if (g_gametype->integer == GT_TOURNAMENT && level.numNonSpectatorClients >= 2) {
         team = TEAM_SPECTATOR;
     } else if (g_maxGameClients->integer > 0 && level.numNonSpectatorClients >= g_maxGameClients->integer) {
         team = TEAM_SPECTATOR;
@@ -597,7 +597,7 @@ void Cmd_Team_f(gentity_t *ent) {
         }
         return;
     }
-    if (g_8c316948->integer == GT_TOURNAMENT && ent->client->sess.sessionTeam == TEAM_FREE) {
+    if (g_gametype->integer == GT_TOURNAMENT && ent->client->sess.sessionTeam == TEAM_FREE) {
         ent->client->sess.losses++;
     }
     Cmd_ArgvBuffer(1, s, sizeof(s));
@@ -625,7 +625,7 @@ void Cmd_Follow_f(gentity_t *ent) {
     if (level.clients[i].sess.sessionTeam == TEAM_SPECTATOR) {
         return;
     }
-    if (g_8c316948->integer == GT_TOURNAMENT && ent->client->sess.sessionTeam == TEAM_FREE) {
+    if (g_gametype->integer == GT_TOURNAMENT && ent->client->sess.sessionTeam == TEAM_FREE) {
         ent->client->sess.losses++;
     }
     if (ent->client->sess.sessionTeam != TEAM_SPECTATOR) {
@@ -639,14 +639,14 @@ void Cmd_FollowCycle_f(gentity_t *ent, int dir) {
     int clientnum;
     int original;
 
-    if (g_8c4d30dc > 1) {
+    if (svsNumLocalClients > 1) {
         SetTeam(ent, "s");
         return;
     }
     if (dir != 1 && dir != -1) {
         dir = 1;
     }
-    if (g_8c316948->integer == GT_TOURNAMENT && ent->client->sess.sessionTeam == TEAM_FREE) {
+    if (g_gametype->integer == GT_TOURNAMENT && ent->client->sess.sessionTeam == TEAM_FREE) {
         ent->client->sess.losses++;
     }
     if (ent->client->sess.spectatorState == SPECTATOR_NOT) {
@@ -691,7 +691,7 @@ void G_SayTo(gentity_t *ent, gentity_t *other, int mode, int color, const char *
     if (mode == SAY_TEAM && !OnSameTeam(ent, other)) {
         return;
     }
-    if (g_8c316948->integer == GT_TOURNAMENT && other->client->sess.sessionTeam == TEAM_FREE && ent->client->sess.sessionTeam != TEAM_FREE) {
+    if (g_gametype->integer == GT_TOURNAMENT && other->client->sess.sessionTeam == TEAM_FREE && ent->client->sess.sessionTeam != TEAM_FREE) {
         return;
     }
     SV_GameSendServerCommand(other - g_entities, va("%s \"%s^%c%s\"", mode == SAY_TEAM ? "tchat" : "chat", name, color, message));
@@ -705,7 +705,7 @@ void G_Say(gentity_t *ent, gentity_t *target, int mode, const char *chatText) {
     char text[MAX_SAY_TEXT];
     char location[64];
 
-    if (g_8c316948->integer < GT_TEAM && mode == SAY_TEAM) {
+    if (g_gametype->integer < GT_TEAM && mode == SAY_TEAM) {
         mode = SAY_ALL;
     }
     switch (mode) {
@@ -722,7 +722,7 @@ void G_Say(gentity_t *ent, gentity_t *target, int mode, const char *chatText) {
         color = '5';
         break;
     case SAY_TELL:
-        if (target && g_8c316948->integer >= GT_TEAM && target->client->sess.sessionTeam == ent->client->sess.sessionTeam &&
+        if (target && g_gametype->integer >= GT_TEAM && target->client->sess.sessionTeam == ent->client->sess.sessionTeam &&
             Team_GetLocationMsg(ent, location, sizeof(location)))
             Com_sprintf(name, sizeof(name), "^7[%s^7] (%s): ", ent->client->pers.netname, location);
         else

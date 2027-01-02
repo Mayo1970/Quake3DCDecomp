@@ -4,11 +4,11 @@ typedef unsigned short Uint16;
 typedef unsigned long Uint32;
 typedef long Sint32;
 
-Sint32 fn_8c134998(void);
-void fn_8c134ba6(const char *s);
-void fn_8c134bdc(Uint32 v);
-Sint32 fn_8c134b16(void);
-void fn_8c134b50(void);
+Sint32 syIntAdrChk_init(void);
+void syIntAdrChk_prints(const char *s);
+void syIntAdrChk_printh(Uint32 v);
+Sint32 syIntAdrChk_getchar(void);
+void syIntAdrChk_finish(void);
 
 static const Uint32 *const reg_tbl[69] = {
     (Uint32 *)0xff000010, (Uint32 *)0xff00001c, (Uint32 *)0xff000038, (Uint32 *)0xff00003c,
@@ -51,70 +51,70 @@ void syIntChkDump(Uint16 code, Uint32 *regs)
         return;
     }
     ctx_regs = regs;
-    mode = fn_8c134998();
-    fn_8c134ba6("\r\n --- ADDRESS CHECKER TRAP --- \r\n");
+    mode = syIntAdrChk_init();
+    syIntAdrChk_prints("\r\n --- ADDRESS CHECKER TRAP --- \r\n");
     syIntAdrChk_dumpline("FR0-7:    ", 10, 8);
     syIntAdrChk_dumpline("FR8-15:   ", 18, 8);
     syIntAdrChk_dumpline("FR0-7(B): ", 26, 8);
     syIntAdrChk_dumpline("FR8-15(B):", 34, 8);
-    fn_8c134ba6("FPUL: ");
-    fn_8c134bdc(ctx_regs[42]);
-    fn_8c134ba6(" FPSCR: ");
-    fn_8c134bdc(ctx_regs[43]);
+    syIntAdrChk_prints("FPUL: ");
+    syIntAdrChk_printh(ctx_regs[42]);
+    syIntAdrChk_prints(" FPSCR: ");
+    syIntAdrChk_printh(ctx_regs[43]);
     syIntAdrChk_dumpline("\r\nR0-7:     ", 45, 8);
     sp = ctx_regs[60];
     ctx_regs[60] = ctx_regs[1];
     syIntAdrChk_dumpline("R8-15:    ", 53, 8);
     ctx_regs[60] = sp;
     syIntAdrChk_dumpline("\r\nR0-7(B):  ", 2, 8);
-    fn_8c134ba6("MACL: ");
-    fn_8c134bdc(ctx_regs[60]);
-    fn_8c134ba6(" MACH: ");
-    fn_8c134bdc(ctx_regs[61]);
-    fn_8c134ba6("\r\nVBR: ");
-    fn_8c134bdc(ctx_regs[62]);
-    fn_8c134ba6(" GBR: ");
-    fn_8c134bdc(ctx_regs[63]);
-    fn_8c134ba6(" DBR: ");
-    fn_8c134bdc(ctx_regs[0]);
-    fn_8c134ba6("\r\nPR: ");
-    fn_8c134bdc(ctx_regs[64]);
-    fn_8c134ba6(" PC: ");
-    fn_8c134bdc(ctx_regs[65]);
-    fn_8c134ba6(" SR: ");
-    fn_8c134bdc(ctx_regs[66]);
+    syIntAdrChk_prints("MACL: ");
+    syIntAdrChk_printh(ctx_regs[60]);
+    syIntAdrChk_prints(" MACH: ");
+    syIntAdrChk_printh(ctx_regs[61]);
+    syIntAdrChk_prints("\r\nVBR: ");
+    syIntAdrChk_printh(ctx_regs[62]);
+    syIntAdrChk_prints(" GBR: ");
+    syIntAdrChk_printh(ctx_regs[63]);
+    syIntAdrChk_prints(" DBR: ");
+    syIntAdrChk_printh(ctx_regs[0]);
+    syIntAdrChk_prints("\r\nPR: ");
+    syIntAdrChk_printh(ctx_regs[64]);
+    syIntAdrChk_prints(" PC: ");
+    syIntAdrChk_printh(ctx_regs[65]);
+    syIntAdrChk_prints(" SR: ");
+    syIntAdrChk_printh(ctx_regs[66]);
     for (i = 0; i < 69; i++) {
         if (i % 4 == 0)
-            fn_8c134ba6("\r\n");
-        fn_8c134bdc((Uint32)reg_tbl[i]);
-        fn_8c134ba6(":");
-        fn_8c134bdc(*reg_tbl[i]);
-        fn_8c134ba6(" ");
+            syIntAdrChk_prints("\r\n");
+        syIntAdrChk_printh((Uint32)reg_tbl[i]);
+        syIntAdrChk_prints(":");
+        syIntAdrChk_printh(*reg_tbl[i]);
+        syIntAdrChk_prints(" ");
     }
-    fn_8c134ba6("\r\n");
+    syIntAdrChk_prints("\r\n");
     switch (mode) {
     case 0:
-        fn_8c134ba6("Please, cancel the interrupt from ADRESS CHECKER,\r\n then hit RETURN key.");
+        syIntAdrChk_prints("Please, cancel the interrupt from ADRESS CHECKER,\r\n then hit RETURN key.");
         break;
     case 1:
     default:
-        fn_8c134ba6("Please, cancel the interrupt from ADRESS CHECKER.");
+        syIntAdrChk_prints("Please, cancel the interrupt from ADRESS CHECKER.");
         break;
     }
-    while ((char)fn_8c134b16() != 13)
+    while ((char)syIntAdrChk_getchar() != 13)
         ;
     *(volatile Uint32 *)0xff000024 = code;
-    fn_8c134b50();
+    syIntAdrChk_finish();
 }
 
 void syIntAdrChk_dumpline(const char *label, Sint32 start, Sint32 count)
 {
     Sint32 i;
 
-    fn_8c134ba6(label);
+    syIntAdrChk_prints(label);
     for (i = start; i < start + count; i++) {
-        fn_8c134bdc(ctx_regs[i]);
-        fn_8c134ba6(" ");
+        syIntAdrChk_printh(ctx_regs[i]);
+        syIntAdrChk_prints(" ");
     }
-    fn_8c134ba6("\r\n");
+    syIntAdrChk_prints("\r\n");
 }

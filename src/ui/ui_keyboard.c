@@ -27,7 +27,7 @@ typedef struct {
     int width;
     int unknown32[2];
     int cursor;
-    int unknown44;
+    int blink;
     short buffer[64];
 } mfield_t;
 
@@ -64,59 +64,60 @@ typedef struct {
     short key;
 } kbkey_t;
 
-extern clientStatic_t g_8c232be0;
-extern menu_t *g_8c525b44[];
-extern unsigned int g_8c10d910[];
-extern int g_8c525aa0;
-extern int g_8c525af0;
-extern int g_8c525af4;
-extern int g_8c525af8;
-extern int g_8c525c74;
-extern int g_8c525c78;
-extern font_t g_8c10d708;
+extern clientStatic_t cls;
+extern menu_t *menuStack[];
+extern unsigned int textColorTable[];
+extern int uiShader_white;
+extern int uiShader_keyboard01;
+extern int uiShader_keyboardsel;
+extern int uiShader_keyboardsel_2;
+extern int uiSound_move;
+extern int uiSound_out;
+extern font_t fontFixed_120x120;
 
 double sin(double x);
 void Com_sprintf(char *dest, int size, const char *fmt, ...);
-void fn_8c0ab086(mfield_t *f, int mode, short *text);
-int fn_8c0adcbc(field_t *f, void *m, int key);
-void fn_8c0adcc8(field_t *f, int focus);
-void fn_8c0adf18(menu_t *m);
-void fn_8c0ae4ec(int x, int y, int size, unsigned int color, int focus, char *text);
-void fn_8c0ae612(int sound);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0ae7a0(menu_t *m, int a);
-void fn_8c0ae940(shaderinfo_t *shaders);
-unsigned int fn_8c0aed34(unsigned int from, unsigned int to, float frac);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *text);
-void fn_8c0af296(int x, int y, int w, int h, unsigned int color, int shader);
+void MField_SetText(mfield_t *f, int mode, short *text);
+int UI2_FieldItemKey(field_t *f, void *m, int key);
+void UI2_DrawFieldItem(field_t *f, int focus);
+void UI2_DrawMenu(menu_t *m);
+void UI2_DrawTextButton(int x, int y, int size, unsigned int color, int focus, char *text);
+void UI2_PlaySound(int sound);
+void UI2_PopMenu(int a, int b);
+void UI2_PushMenu(menu_t *m, int a);
+void UI2_RegisterShaders(shaderinfo_t *shaders);
+unsigned int UI2_LerpColor(unsigned int from, unsigned int to, float frac);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *text);
+void UI2_DrawPic(int x, int y, int w, int h, unsigned int color, int shader);
 
-static int fn_8c0b553a(void *m, void *item, int down, int key);
-static void fn_8c0b5568(void *item, int focus);
-static int fn_8c0b5dd2(void *item, int key);
-static int fn_8c0b5dd6(void *m, int key);
-static void fn_8c0b616c(void);
+static int Keyboard_GridKey(void *m, void *item, int down, int key);
+static void Keyboard_GridDraw(void *item, int focus);
+static int Keyboard_FieldCallback(void *item, int key);
+static int Keyboard_Key(void *m, int key);
+static void Keyboard_Draw(void);
 
-static int g_8c526afc;
-static mfield_t *g_8c526b00;
-static int g_8c526b04;
-static int g_8c526b08;
-static int g_8c526b0c;
-static int g_8c526b10;
-static kbkey_t *g_8c526b14;
-static int g_8c526b18;
-static char g_8c526b1c[128];
-static void (*g_8c526b9c)(int key);
-static int g_8c526ba0;
+static int keyboardActive;
+static mfield_t *keyboardTarget;
+static int keyboardSlideY;
+static int keyboardCapsLock;
+static int keyboardShift;
+static int keyboardCursor;
+static kbkey_t *keyboardCurrentKeys;
+static int keyboardSlideTime;
+static char keyboardTitle[128];
+static void (*keyboardCallback)(int key);
+static int keyboardResult;
 
-static shaderinfo_t g_8c10ed68[] = {
-    { &g_8c525af0, "ui/keyboard01" },
-    { &g_8c525af4, "ui/keyboardsel" },
-    { &g_8c525af8, "ui/keyboardsel_2" },
+static shaderinfo_t keyboardShaders[] = {
+    { &uiShader_keyboard01, "ui/keyboard01" },
+    { &uiShader_keyboardsel, "ui/keyboardsel" },
+    { &uiShader_keyboardsel_2, "ui/keyboardsel_2" },
     { NULL, NULL }
 };
-static item_t g_8c10ed88 = { 105, 100, 0, 0, 0, NULL, fn_8c0b553a, fn_8c0b5568 };
-static field_t g_8c10eda8 = { { 103, 101, 88, 0, 1, fn_8c0b5dd2, NULL, fn_8c0b5568 }, { NULL, g_8c526b1c, 2, &g_8c10d708, 0, 0, 64, 24, { 0, 0 }, 0, 0, { 0 } } };
-static kbkey_t g_8c10ee78[75] = {
+static item_t keyboardGridItem = { 105, 100, 0, 0, 0, NULL, Keyboard_GridKey, Keyboard_GridDraw };
+static field_t keyboardField = { { 103, 101, 88, 0, 1, Keyboard_FieldCallback, NULL, Keyboard_GridDraw }, { NULL,
+    keyboardTitle, 2, &fontFixed_120x120, 0, 0, 64, 24, { 0, 0 }, 0, 0, { 0 } } };
+static kbkey_t keyboardKeys[75] = {
     { 153, 149 }, { 154, 150 }, { 155, 151 }, { 156, 152 }, { 157, 153 },
     { 158, 154 }, { 159, 155 }, { 160, 156 }, { 161, 157 }, { 21, 138 },
     { 22, 139 }, { 29, 127 }, { 96, 96 }, { 49, 49 }, { 50, 50 },
@@ -133,7 +134,7 @@ static kbkey_t g_8c10ee78[75] = {
     { 32, 27 }, { 2, 133 }, { 3, 134 }, { 32, 32 }, { 11, 131 },
     { 12, 132 }, { 32, 13 }, { 32, 13 }, { 32, 13 }, { 32, 13 }
 };
-static kbkey_t g_8c10efa4[75] = {
+static kbkey_t keyboardShiftKeys[75] = {
     { 153, 149 }, { 154, 150 }, { 155, 151 }, { 156, 152 }, { 157, 153 },
     { 158, 154 }, { 159, 155 }, { 160, 156 }, { 161, 157 }, { 21, 138 },
     { 22, 139 }, { 29, 127 }, { 126, 126 }, { 33, 33 }, { 64, 64 },
@@ -150,25 +151,25 @@ static kbkey_t g_8c10efa4[75] = {
     { 32, 27 }, { 2, 133 }, { 3, 134 }, { 32, 32 }, { 11, 131 },
     { 12, 132 }, { 32, 13 }, { 32, 13 }, { 32, 13 }, { 32, 13 }
 };
-static kbkey_t *g_8c10f0d0[2] = { g_8c10ee78, g_8c10efa4 };
-static void *g_8c10f0d8[] = { &g_8c10ed88 };
-static menu_t g_8c10f0dc = { 1, 1, g_8c10f0d8, NULL, fn_8c0b616c, fn_8c0b5dd6, NULL, 0, { 0, 0 }, 0 };
+static kbkey_t *keyboardLayouts[2] = { keyboardKeys, keyboardShiftKeys };
+static void *keyboardItems[] = { &keyboardGridItem };
+static menu_t keyboardMenu = { 1, 1, keyboardItems, NULL, Keyboard_Draw, Keyboard_Key, NULL, 0, { 0, 0 }, 0 };
 
-static void fn_8c0b54ec(int key)
+static void Keyboard_Close(int key)
 {
     if (key == 13) {
-        fn_8c0ab086(g_8c526b00, 1, g_8c10eda8.field.buffer);
-        g_8c526b00->cursor = g_8c10eda8.field.cursor;
+        MField_SetText(keyboardTarget, 1, keyboardField.field.buffer);
+        keyboardTarget->cursor = keyboardField.field.cursor;
     } else {
-        fn_8c0ab086(g_8c526b00, 0, NULL);
+        MField_SetText(keyboardTarget, 0, NULL);
     }
-    g_8c526afc = 0;
-    g_8c526b18 = -g_8c232be0.realtime;
-    g_8c526ba0 = key;
-    fn_8c0ae612(g_8c525c78);
+    keyboardActive = 0;
+    keyboardSlideTime = -cls.realtime;
+    keyboardResult = key;
+    UI2_PlaySound(uiSound_out);
 }
 
-static int fn_8c0b553a(void *m, void *item, int down, int key)
+static int Keyboard_GridKey(void *m, void *item, int down, int key)
 {
     (void)m;
     (void)item;
@@ -177,7 +178,7 @@ static int fn_8c0b553a(void *m, void *item, int down, int key)
     return 0;
 }
 
-static void fn_8c0b5568(void *item, int focus)
+static void Keyboard_GridDraw(void *item, int focus)
 {
     char buf[2];
     int row;
@@ -191,291 +192,293 @@ static void fn_8c0b5568(void *item, int focus)
     unsigned int c;
 
     (void)item;
-    fn_8c0af296(62, g_8c526b04 + 102, 516, 276, -1, g_8c525af0);
-    g_8c10eda8.generic.y = g_8c526b04 + 115;
-    fn_8c0adcc8(&g_8c10eda8, focus);
+    UI2_DrawPic(62, keyboardSlideY + 102, 516, 276, -1, uiShader_keyboard01);
+    keyboardField.generic.y = keyboardSlideY + 115;
+    UI2_DrawFieldItem(&keyboardField, focus);
     buf[1] = 0;
-    e = g_8c526b14;
+    e = keyboardCurrentKeys;
     x = 106;
     left = x;
-    y = g_8c526b04 + 179;
+    y = keyboardSlideY + 179;
     for (row = 0; row < 3; row++) {
         for (i = 0; i < 12; i++, e++, x += 37) {
             if (row == 0 && i <= 8) {
                 buf[0] = e->ch;
-                color = g_8c10d910[i & 7] & 0xffffff00;
-                if (focus && e == &g_8c526b14[g_8c526b10]) {
-                    c = fn_8c0aed34(color, color | 255, sin(g_8c232be0.realtime * 0.013333333f) * 0.25f + 0.75f);
-                    fn_8c0af296(x - 7, y - 5, 33, 33, c, g_8c525af8);
+                color = textColorTable[i & 7] & 0xffffff00;
+                if (focus && e == &keyboardCurrentKeys[keyboardCursor]) {
+                    c = UI2_LerpColor(color, color | 255, sin(cls.realtime * 0.013333333f) * 0.25f + 0.75f);
+                    UI2_DrawPic(x - 7, y - 5, 33, 33, c, uiShader_keyboardsel_2);
                 } else {
-                    fn_8c0af296(x - 7, y - 5, 33, 33, color | 255, g_8c525af8);
+                    UI2_DrawPic(x - 7, y - 5, 33, 33, color | 255, uiShader_keyboardsel_2);
                 }
-                fn_8c0af296(x - 7, y - 5, 33, 33, 0xa0a0a0ff, g_8c525af4);
-                fn_8c0aef24(x, y, &g_8c10d708, 255, 2, buf);
+                UI2_DrawPic(x - 7, y - 5, 33, 33, 0xa0a0a0ff, uiShader_keyboardsel);
+                UI2_DrawString(x, y, &fontFixed_120x120, 255, 2, buf);
             } else {
                 buf[0] = e->ch;
-                if (focus && e == &g_8c526b14[g_8c526b10]) {
-                    c = fn_8c0aed34(0xc0590000, 0xc05900ff, sin(g_8c232be0.realtime * 0.013333333f) * 0.25f + 0.75f);
-                    fn_8c0af296(x - 7, y - 5, 33, 33, c, g_8c525af8);
+                if (focus && e == &keyboardCurrentKeys[keyboardCursor]) {
+                    c = UI2_LerpColor(0xc0590000, 0xc05900ff, sin(cls.realtime * 0.013333333f) * 0.25f + 0.75f);
+                    UI2_DrawPic(x - 7, y - 5, 33, 33, c, uiShader_keyboardsel_2);
                 } else {
-                    fn_8c0af296(x - 7, y - 5, 33, 33, 80, g_8c525af8);
+                    UI2_DrawPic(x - 7, y - 5, 33, 33, 80, uiShader_keyboardsel_2);
                 }
-                fn_8c0af296(x - 7, y - 5, 33, 33, 0xa0a0a0ff, g_8c525af4);
-                fn_8c0aef24(x, y, &g_8c10d708, 0xa0a0a0ff, 2, buf);
+                UI2_DrawPic(x - 7, y - 5, 33, 33, 0xa0a0a0ff, uiShader_keyboardsel);
+                UI2_DrawString(x, y, &fontFixed_120x120, 0xa0a0a0ff, 2, buf);
             }
         }
         x = left;
         y += 60;
         e += 13;
     }
-    e = g_8c526b14 + 12;
+    e = keyboardCurrentKeys + 12;
     x = 88;
     left = x;
-    y = g_8c526b04 + 209;
+    y = keyboardSlideY + 209;
     for (row = 0; row < 3; row++) {
         for (i = 0; i < 13; i++, e++, x += 37) {
             if (row == 2 && (i < 4 || i > 8)) {
                 continue;
             }
             buf[0] = e->ch;
-            if (focus && e == &g_8c526b14[g_8c526b10]) {
-                c = fn_8c0aed34(0xc0590000, 0xc05900ff, sin(g_8c232be0.realtime * 0.013333333f) * 0.25f + 0.75f);
-                fn_8c0af296(x - 7, y - 5, 33, 33, c, g_8c525af8);
+            if (focus && e == &keyboardCurrentKeys[keyboardCursor]) {
+                c = UI2_LerpColor(0xc0590000, 0xc05900ff, sin(cls.realtime * 0.013333333f) * 0.25f + 0.75f);
+                UI2_DrawPic(x - 7, y - 5, 33, 33, c, uiShader_keyboardsel_2);
             } else {
-                fn_8c0af296(x - 7, y - 5, 33, 33, 80, g_8c525af8);
+                UI2_DrawPic(x - 7, y - 5, 33, 33, 80, uiShader_keyboardsel_2);
             }
-            fn_8c0af296(x - 7, y - 5, 33, 33, 0xa0a0a0ff, g_8c525af4);
-            fn_8c0aef24(x, y, &g_8c10d708, 0xa0a0a0ff, 2, buf);
+            UI2_DrawPic(x - 7, y - 5, 33, 33, 0xa0a0a0ff, uiShader_keyboardsel);
+            UI2_DrawString(x, y, &fontFixed_120x120, 0xa0a0a0ff, 2, buf);
         }
         x = left;
         y = y + 60;
         e += 12;
     }
-    sel = focus && g_8c526b10 >= 62 && g_8c526b10 <= 65;
-    fn_8c0ae4ec(154, g_8c526b04 + 335, 6, 0x202020ff, sel, "CANCEL");
-    sel = focus && g_8c526b10 >= 71 && g_8c526b10 <= 74;
-    fn_8c0ae4ec(485, g_8c526b04 + 335, 6, 0x202020ff, sel, "ENTER\x1e");
+    sel = focus && keyboardCursor >= 62 && keyboardCursor <= 65;
+    UI2_DrawTextButton(154, keyboardSlideY + 335, 6, 0x202020ff, sel, "CANCEL");
+    sel = focus && keyboardCursor >= 71 && keyboardCursor <= 74;
+    UI2_DrawTextButton(485, keyboardSlideY + 335, 6, 0x202020ff, sel, "ENTER\x1e");
 }
 
-static int fn_8c0b5dd2(void *item, int key)
+static int Keyboard_FieldCallback(void *item, int key)
 {
     (void)item;
     (void)key;
-    (void)sizeof(g_8c10f0d0);
+    (void)sizeof(keyboardLayouts);
     return -1;
 }
 
-static int fn_8c0b5dd6(void *m, int key)
+static int Keyboard_Key(void *m, int key)
 {
     int sound;
     int k;
 
-    if (g_8c526b18) {
+    if (keyboardSlideTime) {
         return 0;
     }
     sound = 0;
     switch (key) {
     case 195:
-        fn_8c0adcbc(&g_8c10eda8, m, 127);
-        sound = g_8c525c74;
+        UI2_FieldItemKey(&keyboardField, m, 127);
+        sound = uiSound_move;
         break;
     case 207:
     case 27:
     case 192:
     case 204:
-        fn_8c0b54ec(27);
+        Keyboard_Close(27);
         break;
     case 13:
     case 174:
-        fn_8c0b54ec(13);
+        Keyboard_Close(13);
         break;
     case 208:
     case 200:
     case 183:
-        if (g_8c526b10 >= 62 && g_8c526b10 <= 65) {
-            g_8c526b10 = 50;
-        } else if (g_8c526b10 >= 71 && g_8c526b10 <= 74) {
-            g_8c526b10 = 61;
+        if (keyboardCursor >= 62 && keyboardCursor <= 65) {
+            keyboardCursor = 50;
+        } else if (keyboardCursor >= 71 && keyboardCursor <= 74) {
+            keyboardCursor = 61;
         } else {
-            if (!(g_8c526b10 >= 12 && g_8c526b10 <= 23) && !(g_8c526b10 >= 37 && g_8c526b10 <= 48) && !(g_8c526b10 >= 62 && g_8c526b10 <= 73)) {
-                g_8c526b10--;
+            if (!(keyboardCursor >= 12 && keyboardCursor <= 23) && !(keyboardCursor >= 37 && keyboardCursor <= 48)
+                && !(keyboardCursor >= 62 && keyboardCursor <= 73)) {
+                keyboardCursor--;
             }
-            g_8c526b10 = (g_8c526b10 + 63) % 75;
+            keyboardCursor = (keyboardCursor + 63) % 75;
         }
-        sound = g_8c525c74;
+        sound = uiSound_move;
         break;
     case 209:
     case 201:
     case 184:
-        if (g_8c526b10 >= 62 && g_8c526b10 <= 65) {
-            g_8c526b10 = 0;
-        } else if (g_8c526b10 >= 71 && g_8c526b10 <= 74) {
-            g_8c526b10 = 11;
+        if (keyboardCursor >= 62 && keyboardCursor <= 65) {
+            keyboardCursor = 0;
+        } else if (keyboardCursor >= 71 && keyboardCursor <= 74) {
+            keyboardCursor = 11;
         } else {
-            if ((g_8c526b10 >= 12 && g_8c526b10 <= 23) || (g_8c526b10 >= 37 && g_8c526b10 <= 48) || (g_8c526b10 >= 62 && g_8c526b10 <= 73)) {
-                g_8c526b10++;
+            if ((keyboardCursor >= 12 && keyboardCursor <= 23) || (keyboardCursor >= 37 && keyboardCursor <= 48)
+                || (keyboardCursor >= 62 && keyboardCursor <= 73)) {
+                keyboardCursor++;
             }
-            g_8c526b10 = (g_8c526b10 + 12) % 75;
+            keyboardCursor = (keyboardCursor + 12) % 75;
         }
-        sound = g_8c525c74;
+        sound = uiSound_move;
         break;
     case 210:
     case 202:
     case 185:
-        if (g_8c526b10 == 0) {
-            g_8c526b10 = 11;
-        } else if (g_8c526b10 == 12) {
-            g_8c526b10 = 24;
-        } else if (g_8c526b10 == 25) {
-            g_8c526b10 = 36;
-        } else if (g_8c526b10 == 37) {
-            g_8c526b10 = 49;
-        } else if (g_8c526b10 == 50) {
-            g_8c526b10 = 61;
-        } else if (g_8c526b10 >= 62 && g_8c526b10 <= 65) {
-            g_8c526b10 = 71;
-        } else if (g_8c526b10 >= 71 && g_8c526b10 <= 74) {
-            g_8c526b10 = 70;
+        if (keyboardCursor == 0) {
+            keyboardCursor = 11;
+        } else if (keyboardCursor == 12) {
+            keyboardCursor = 24;
+        } else if (keyboardCursor == 25) {
+            keyboardCursor = 36;
+        } else if (keyboardCursor == 37) {
+            keyboardCursor = 49;
+        } else if (keyboardCursor == 50) {
+            keyboardCursor = 61;
+        } else if (keyboardCursor >= 62 && keyboardCursor <= 65) {
+            keyboardCursor = 71;
+        } else if (keyboardCursor >= 71 && keyboardCursor <= 74) {
+            keyboardCursor = 70;
         } else {
-            g_8c526b10--;
+            keyboardCursor--;
         }
-        sound = g_8c525c74;
+        sound = uiSound_move;
         break;
     case 211:
     case 203:
     case 186:
-        if (g_8c526b10 == 11) {
-            g_8c526b10 = 0;
-        } else if (g_8c526b10 == 24) {
-            g_8c526b10 = 12;
-        } else if (g_8c526b10 == 36) {
-            g_8c526b10 = 25;
-        } else if (g_8c526b10 == 49) {
-            g_8c526b10 = 37;
-        } else if (g_8c526b10 == 61) {
-            g_8c526b10 = 50;
-        } else if (g_8c526b10 >= 62 && g_8c526b10 <= 65) {
-            g_8c526b10 = 66;
-        } else if (g_8c526b10 >= 71 && g_8c526b10 <= 74) {
-            g_8c526b10 = 65;
+        if (keyboardCursor == 11) {
+            keyboardCursor = 0;
+        } else if (keyboardCursor == 24) {
+            keyboardCursor = 12;
+        } else if (keyboardCursor == 36) {
+            keyboardCursor = 25;
+        } else if (keyboardCursor == 49) {
+            keyboardCursor = 37;
+        } else if (keyboardCursor == 61) {
+            keyboardCursor = 50;
+        } else if (keyboardCursor >= 62 && keyboardCursor <= 65) {
+            keyboardCursor = 66;
+        } else if (keyboardCursor >= 71 && keyboardCursor <= 74) {
+            keyboardCursor = 65;
         } else {
-            g_8c526b10++;
+            keyboardCursor++;
         }
-        sound = g_8c525c74;
+        sound = uiSound_move;
         break;
     case 205:
     case 191:
-        k = g_8c526b14[g_8c526b10].key;
+        k = keyboardCurrentKeys[keyboardCursor].key;
         key = k;
         switch (key) {
         case 128:
-            g_8c526b08 ^= 1;
-            if (!g_8c526b08) {
-                g_8c526b14 = g_8c10ee78;
+            keyboardCapsLock ^= 1;
+            if (!keyboardCapsLock) {
+                keyboardCurrentKeys = keyboardKeys;
             } else {
-                g_8c526b14 = g_8c10efa4;
+                keyboardCurrentKeys = keyboardShiftKeys;
             }
-            sound = g_8c525c74;
+            sound = uiSound_move;
             break;
         case 137:
-            g_8c526b0c = 1;
-            g_8c526b14 = g_8c10efa4;
-            sound = g_8c525c74;
+            keyboardShift = 1;
+            keyboardCurrentKeys = keyboardShiftKeys;
+            sound = uiSound_move;
             break;
         case 27:
         case 13:
-            fn_8c0b54ec(key);
+            Keyboard_Close(key);
             break;
         case 131:
         case 132:
-            g_8c526b0c = 0;
-            g_8c526b08 = 0;
-            if (g_8c526b14 == g_8c10ee78) {
-                g_8c526b14 = g_8c10efa4;
-            } else if (g_8c526b14 == g_8c10efa4) {
-                g_8c526b14 = g_8c10ee78;
+            keyboardShift = 0;
+            keyboardCapsLock = 0;
+            if (keyboardCurrentKeys == keyboardKeys) {
+                keyboardCurrentKeys = keyboardShiftKeys;
+            } else if (keyboardCurrentKeys == keyboardShiftKeys) {
+                keyboardCurrentKeys = keyboardKeys;
             }
-            sound = g_8c525c74;
+            sound = uiSound_move;
             break;
         default:
-            fn_8c0adcbc(&g_8c10eda8, m, key);
-            if (g_8c526b0c) {
-                g_8c526b0c = 0;
-                g_8c526b14 = g_8c10ee78;
+            UI2_FieldItemKey(&keyboardField, m, key);
+            if (keyboardShift) {
+                keyboardShift = 0;
+                keyboardCurrentKeys = keyboardKeys;
             }
-            sound = g_8c525c74;
+            sound = uiSound_move;
             break;
         }
         break;
     default:
-        fn_8c0adcbc(&g_8c10eda8, m, key);
+        UI2_FieldItemKey(&keyboardField, m, key);
         break;
     }
-    g_8c10eda8.field.unknown44 = 0;
+    keyboardField.field.blink = 0;
     return sound;
 }
 
-static void fn_8c0b616c(void)
+static void Keyboard_Draw(void)
 {
     float f;
 
-    if (g_8c10f0dc.depth > 0) {
-        g_8c525b44[g_8c10f0dc.depth - 1]->draw();
+    if (keyboardMenu.depth > 0) {
+        menuStack[keyboardMenu.depth - 1]->draw();
     }
-    if (g_8c526b18 > 0) {
-        f = (g_8c232be0.realtime - g_8c526b18) * 0.0015f;
+    if (keyboardSlideTime > 0) {
+        f = (cls.realtime - keyboardSlideTime) * 0.0015f;
         if (f > 1) {
             f = 1;
-            g_8c526b18 = 0;
+            keyboardSlideTime = 0;
         }
-    } else if (g_8c526b18 < 0) {
-        f = 1 - (g_8c232be0.realtime + g_8c526b18) * 0.0015f;
+    } else if (keyboardSlideTime < 0) {
+        f = 1 - (cls.realtime + keyboardSlideTime) * 0.0015f;
         if (f < 0) {
             f = 0;
-            g_8c526b18 = 0;
-            fn_8c0ae69c(1, -1);
-            if (g_8c526b9c) {
-                g_8c526b9c(g_8c526ba0);
+            keyboardSlideTime = 0;
+            UI2_PopMenu(1, -1);
+            if (keyboardCallback) {
+                keyboardCallback(keyboardResult);
             }
         }
     } else {
         f = 1;
     }
-    g_8c526b04 = 378 - f * 378;
-    fn_8c0af296(0, 0, 640, 480, (int)(f * 160) | 0x2000, g_8c525aa0);
-    fn_8c0adf18(&g_8c10f0dc);
+    keyboardSlideY = 378 - f * 378;
+    UI2_DrawPic(0, 0, 640, 480, (int)(f * 160) | 0x2000, uiShader_white);
+    UI2_DrawMenu(&keyboardMenu);
 }
 
-void fn_8c0b6270(mfield_t *src, void (*callback)(int key))
+void Keyboard_Open(mfield_t *src, void (*callback)(int key))
 {
     unsigned int color;
 
-    fn_8c0ae940(g_8c10ed68);
+    UI2_RegisterShaders(keyboardShaders);
     if (src->name) {
-        Com_sprintf(g_8c526b1c, 128, "^5ENTER CHARACTERS FOR \"%s\"", src->name);
+        Com_sprintf(keyboardTitle, 128, "^5ENTER CHARACTERS FOR \"%s\"", src->name);
     }
-    g_8c10eda8.field.flags = src->flags & 0x7f240;
-    g_8c10eda8.field.maxchars = src->maxchars;
-    if (g_8c10eda8.field.maxchars > 64) {
-        g_8c10eda8.field.maxchars = 64;
+    keyboardField.field.flags = src->flags & 0x7f240;
+    keyboardField.field.maxchars = src->maxchars;
+    if (keyboardField.field.maxchars > 64) {
+        keyboardField.field.maxchars = 64;
     }
-    if (g_8c10eda8.field.flags & 512) {
+    if (keyboardField.field.flags & 512) {
         color = 0xa0a0a0ff;
     } else {
-        g_8c10eda8.field.flags |= 1024;
+        keyboardField.field.flags |= 1024;
         color = 0xa5c1ffff;
     }
-    g_8c10eda8.field.color = color;
-    g_8c10eda8.field.focuscolor = color;
-    fn_8c0ab086(&g_8c10eda8.field, 1, src->buffer);
-    g_8c10eda8.field.cursor = src->cursor;
-    g_8c526b00 = src;
-    g_8c526afc = 1;
-    g_8c526b14 = g_8c10ee78;
-    g_8c526b10 = 0;
-    g_8c526b18 = g_8c232be0.realtime;
-    g_8c526b08 = 0;
-    g_8c526b0c = 0;
-    g_8c526b9c = callback;
-    fn_8c0ae7a0(&g_8c10f0dc, 0);
+    keyboardField.field.color = color;
+    keyboardField.field.focuscolor = color;
+    MField_SetText(&keyboardField.field, 1, src->buffer);
+    keyboardField.field.cursor = src->cursor;
+    keyboardTarget = src;
+    keyboardActive = 1;
+    keyboardCurrentKeys = keyboardKeys;
+    keyboardCursor = 0;
+    keyboardSlideTime = cls.realtime;
+    keyboardCapsLock = 0;
+    keyboardShift = 0;
+    keyboardCallback = callback;
+    UI2_PushMenu(&keyboardMenu, 0);
 }

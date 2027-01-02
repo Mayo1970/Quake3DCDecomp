@@ -2,8 +2,8 @@
 typedef struct NGbuf {
     struct NGbuf *prev;
     struct NGbuf *next;
-    int f8;
-    int f12;
+    int chain;
+    int buf_ifnetp;
     unsigned int flags;
     char *data;
     unsigned int len;
@@ -27,7 +27,7 @@ typedef struct NGifnet {
     int f116;
     unsigned int obytes;
     int oerrors;
-    int ocoll;
+    int omcasts;
     int opackets;
     int odrops;
     int f140[2];
@@ -91,15 +91,15 @@ extern int ngBufDataOffset;
     if ((q).tail) (q).tail->next = (b); else (q).head = (b); \
     (q).tail = (b); (q).count++; }
 
-int fn_8c0bd0c0(NGifnet *netp);
-int fn_8c0bd1e6(NGifnet *netp);
-void fn_8c0bd274(NGifnet *netp);
-void fn_8c0bd37c(NGifnet *netp, unsigned int len, char *data);
-void fn_8c0bd4c0(NGifnet *netp, char *data);
-void fn_8c0bd612(NGifnet *netp, int state);
-void fn_8c0bd63e(void);
+int DcLan_Open(NGifnet *netp);
+int DcLan_Close(NGifnet *netp);
+void DcLan_Start(NGifnet *netp);
+void DcLan_RecvCallback(NGifnet *netp, unsigned int len, char *data);
+void DcLan_SendCallback(NGifnet *netp, char *data);
+void DcLan_LinkCallback(NGifnet *netp, int state);
+void DcLan_ErrCallback(void);
 
-int fn_8c0bd0c0(NGifnet *netp)
+int DcLan_Open(NGifnet *netp)
 {
     int mask;
     int err;
@@ -137,10 +137,10 @@ int fn_8c0bd0c0(NGifnet *netp)
     }
     if (ETD_SetCtlPrm(&prm))
         goto close;
-    ETD_EntryRecvFunc((void (*)())fn_8c0bd37c, netp);
-    ETD_EntrySendFunc((void (*)())fn_8c0bd4c0, netp);
-    ETD_EntryLinkFunc((void (*)())fn_8c0bd612, netp);
-    ETD_EntryErrFunc((void (*)())fn_8c0bd63e, netp);
+    ETD_EntryRecvFunc((void (*)())DcLan_RecvCallback, netp);
+    ETD_EntrySendFunc((void (*)())DcLan_SendCallback, netp);
+    ETD_EntryLinkFunc((void (*)())DcLan_LinkCallback, netp);
+    ETD_EntryErrFunc((void (*)())DcLan_ErrCallback, netp);
     if (ETD_GetEthAddr(netp->addr))
         goto close;
     for (i = 5; i >= 0; i--)
@@ -164,7 +164,7 @@ unflag:
     return err;
 }
 
-int fn_8c0bd1e6(NGifnet *netp)
+int DcLan_Close(NGifnet *netp)
 {
     int mask;
 
@@ -180,9 +180,9 @@ int fn_8c0bd1e6(NGifnet *netp)
     return 0;
 }
 
-const char g_8c0fc5bc[] = "\nNexGenDcLan Ver.1.2 Build:Oct 12 2000 18:33:03\n";
+const char nexgenVerDcLanBuild[] = "\nNexGenDcLan Ver.1.2 Build:Oct 12 2000 18:33:03\n";
 
 NGnetdrv ngNetDrv_DCLAN = {
     "DCLAN", 1, 0x8802, 1500, 10000000, 0,
-    fn_8c0bd0c0, fn_8c0bd1e6, ngEtherOutput, fn_8c0bd274, ngEtherCntl
+    DcLan_Open, DcLan_Close, ngEtherOutput, DcLan_Start, ngEtherCntl
 };

@@ -45,108 +45,108 @@ typedef struct {
     int realtime;
 } clientStatic_t;
 
-extern clientStatic_t g_8c232be0;
-extern int g_8c525aa0;
-extern int g_8c525ccc;
+extern clientStatic_t cls;
+extern int uiShader_white;
+extern int uiShader_splash1;
 
 float sin(float x);
 float cos(float x);
 int rand(void);
 void *memset(void *s, int c, unsigned int n);
 void AxisClear(float axis[3][3]);
-int fn_8c0507cc(char *name);
-void fn_8c050a88(int sfx, int channel);
+int S_RegisterSound(char *name);
+void S_StartLocalSound(int sfx, int channel);
 int FS_LoadZipFile(char *name);
 void FS_UnloadZipFile(char *name);
 int RE_RegisterShader(char *name);
 void RE_ClearScene(void);
 void RE_AddPolyToScene(int shader, int numVerts, polyVert_t *verts);
 void RE_RenderScene(refdef_t *fd);
-void fn_8c0ae940(shaderinfo_t *shaders);
-unsigned int fn_8c0aed34(unsigned int from, unsigned int to, float frac);
-void fn_8c0af296(int x, int y, int w, int h, unsigned int color, int shader);
+void UI2_RegisterShaders(shaderinfo_t *shaders);
+unsigned int UI2_LerpColor(unsigned int from, unsigned int to, float frac);
+void UI2_DrawPic(int x, int y, int w, int h, unsigned int color, int shader);
 
-static int g_8c526ba4;
-static int g_8c526ba8;
-static int g_8c526bac;
-static int g_8c526bb0;
-static int g_8c526bb4;
-static int g_8c526bb8;
-static int g_8c526bbc;
-static int g_8c526bc0;
-static int g_8c526bc4;
-static int g_8c526bc8;
-static int g_8c526bcc;
-static int g_8c526bd0;
-static int g_8c526bd4;
-static int g_8c526bd8;
-static int g_8c526bdc;
-static int g_8c526be0;
-static int g_8c526be4;
-static int g_8c526be8;
-static int g_8c526bec[2];
-static int g_8c526bf4;
+static int uiShader_uimajor;
+static int uiShader_uisarge01;
+static int uiShader_uisarge02;
+static int uiShader_uistripe01;
+static int uiShader_uislash03;
+static int uiShader_uivisor01;
+static int uiShader_uivisor02;
+static int uiShader_uipatriot;
+static int uiShader_uianarki;
+static int uiShader_uiwrack;
+static int uiShader_uitankjr;
+static int uiShader_uiklesk;
+static int uiShader_uicrash;
+static int uiShader_uibfg;
+static int uiShader_uirail;
+static int uiShader_uirocket;
+static int uiShader_uimachine;
+static int uiShader_circuit;
+static int uiSound_electric[2];
+static int circuitNextSoundTime;
 
-static layer_t g_8c10f108[] = {
-    { 0, 29, 602, 422, &g_8c526ba4 },
-    { -30, 24, 418, 456, &g_8c526bb0 },
-    { 0, 40, 399, 440, &g_8c526bc0 },
-    { 0, 43, 402, 433, &g_8c526bc4 },
-    { 0, 54, 494, 432, &g_8c526bc8 }
+static layer_t backdropCharLayers0[] = {
+    { 0, 29, 602, 422, &uiShader_uimajor },
+    { -30, 24, 418, 456, &uiShader_uistripe01 },
+    { 0, 40, 399, 440, &uiShader_uipatriot },
+    { 0, 43, 402, 433, &uiShader_uianarki },
+    { 0, 54, 494, 432, &uiShader_uiwrack }
 };
-static layer_t g_8c10f16c[] = {
-    { 13, 11, 184, 457, &g_8c526bb4 },
-    { 17, 25, 206, 429, &g_8c526bd4 }
+static layer_t backdropCharLayers1[] = {
+    { 13, 11, 184, 457, &uiShader_uislash03 },
+    { 17, 25, 206, 429, &uiShader_uicrash }
 };
-static layer_t g_8c10f194[] = {
-    { 181, 18, 459, 443, &g_8c526bb8 },
-    { 260, 43, 403, 434, &g_8c526bac },
-    { 78, 35, 562, 409, &g_8c526bcc },
-    { 0, 9, 640, 462, &g_8c526bbc },
-    { 224, 40, 427, 440, &g_8c526bd0 }
+static layer_t backdropCharLayers2[] = {
+    { 181, 18, 459, 443, &uiShader_uivisor01 },
+    { 260, 43, 403, 434, &uiShader_uisarge02 },
+    { 78, 35, 562, 409, &uiShader_uitankjr },
+    { 0, 9, 640, 462, &uiShader_uivisor02 },
+    { 224, 40, 427, 440, &uiShader_uiklesk }
 };
-static layer_t g_8c10f1f8[] = {
-    { 317, 90, 324, 391, &g_8c526ba8 }
+static layer_t backdropCharLayers3[] = {
+    { 317, 90, 324, 391, &uiShader_uisarge01 }
 };
-static shaderinfo_t g_8c10f20c[] = {
-    { &g_8c526ba4, "uimajor" },
-    { &g_8c526ba8, "uisarge01" },
-    { &g_8c526bac, "uisarge02" },
-    { &g_8c526bb0, "uistripe01" },
-    { &g_8c526bb4, "uislash03" },
-    { &g_8c526bb8, "uivisor01" },
-    { &g_8c526bbc, "uivisor02" },
-    { &g_8c526bc0, "uipatriot" },
-    { &g_8c526bc4, "uianarki" },
-    { &g_8c526bc8, "uiwrack" },
-    { &g_8c526bcc, "uitankjr" },
-    { &g_8c526bd0, "uiklesk" },
-    { &g_8c526bd4, "uicrash" },
+static shaderinfo_t backdropCharShaders[] = {
+    { &uiShader_uimajor, "uimajor" },
+    { &uiShader_uisarge01, "uisarge01" },
+    { &uiShader_uisarge02, "uisarge02" },
+    { &uiShader_uistripe01, "uistripe01" },
+    { &uiShader_uislash03, "uislash03" },
+    { &uiShader_uivisor01, "uivisor01" },
+    { &uiShader_uivisor02, "uivisor02" },
+    { &uiShader_uipatriot, "uipatriot" },
+    { &uiShader_uianarki, "uianarki" },
+    { &uiShader_uiwrack, "uiwrack" },
+    { &uiShader_uitankjr, "uitankjr" },
+    { &uiShader_uiklesk, "uiklesk" },
+    { &uiShader_uicrash, "uicrash" },
     { NULL, NULL }
 };
-static shaderinfo_t g_8c10f27c[] = {
-    { &g_8c526bd8, "uibfg" },
-    { &g_8c526be4, "uimachine" },
-    { &g_8c526be0, "uirocket" },
-    { &g_8c526bdc, "uirail" },
+static shaderinfo_t backdropWeaponShaders[] = {
+    { &uiShader_uibfg, "uibfg" },
+    { &uiShader_uimachine, "uimachine" },
+    { &uiShader_uirocket, "uirocket" },
+    { &uiShader_uirail, "uirail" },
     { NULL, NULL }
 };
-static float g_8c10f2a4[] = { 1.5708f, 4.7123895f, 3.1415899f, 0 };
-static int g_8c10f2b4[] = { 1, 1, 1, 1 };
-static polyVert_t g_8c10f2c4[] = {
+static float backdropPhases[] = { 1.5708f, 4.7123895f, 3.1415899f, 0 };
+static int backdropLayerIndex[] = { 1, 1, 1, 1 };
+static polyVert_t circuitCeilingVerts[] = {
     { { 1024, 1024, 175 }, { 0, 1 }, 0xff000000 },
     { { 8, 1024, 175 }, { 0, 0 }, 0xffff8888 },
     { { 8, -1024, 175 }, { 1, 0 }, 0xffff8888 },
     { { 1024, -1024, 175 }, { 1, 1 }, 0xff000000 }
 };
-static polyVert_t g_8c10f324[] = {
+static polyVert_t circuitFloorVerts[] = {
     { { 8, 1024, -175 }, { 0, 0 }, 0xffff8888 },
     { { 1024, 1024, -175 }, { 0, 1 }, 0xff000000 },
     { { 1024, -1024, -175 }, { 1, 1 }, 0xff000000 },
     { { 8, -1024, -175 }, { 1, 0 }, 0xffff8888 }
 };
 
-void fn_8c0b637c(void)
+void UI2_DrawCharacterBackdrop(void)
 {
     int i;
     int n;
@@ -159,50 +159,50 @@ void fn_8c0b637c(void)
     float c;
     float w;
 
-    fn_8c0af296(0, 0, 640, 480, 0xffffffff, g_8c525ccc);
+    UI2_DrawPic(0, 0, 640, 480, 0xffffffff, uiShader_splash1);
     for (i = 0; i < 4; i++) {
-        a = g_8c232be0.realtime * 0.0005f + g_8c10f2a4[i];
+        a = cls.realtime * 0.0005f + backdropPhases[i];
         f = sin(a) * 3;
         if (f <= -1) {
-            if (g_8c10f2b4[i] > 0) {
-                g_8c10f2b4[i] = -g_8c10f2b4[i];
+            if (backdropLayerIndex[i] > 0) {
+                backdropLayerIndex[i] = -backdropLayerIndex[i];
             }
             continue;
         }
         if (f > 1) {
             f = 1;
         }
-        if (g_8c10f2b4[i] < 0) {
-            n = 1 - g_8c10f2b4[i];
+        if (backdropLayerIndex[i] < 0) {
+            n = 1 - backdropLayerIndex[i];
             switch (i) {
             case 0:
-                n = n % (sizeof(g_8c10f108) / sizeof(g_8c10f108[0]));
+                n = n % (sizeof(backdropCharLayers0) / sizeof(backdropCharLayers0[0]));
                 break;
             case 1:
-                n = n % (sizeof(g_8c10f16c) / sizeof(g_8c10f16c[0]));
+                n = n % (sizeof(backdropCharLayers1) / sizeof(backdropCharLayers1[0]));
                 break;
             case 2:
-                n = n % (sizeof(g_8c10f194) / sizeof(g_8c10f194[0]));
+                n = n % (sizeof(backdropCharLayers2) / sizeof(backdropCharLayers2[0]));
                 break;
             case 3:
-                n = n % (sizeof(g_8c10f1f8) / sizeof(g_8c10f1f8[0]));
+                n = n % (sizeof(backdropCharLayers3) / sizeof(backdropCharLayers3[0]));
                 break;
             }
-            g_8c10f2b4[i] = n + 1;
+            backdropLayerIndex[i] = n + 1;
         }
-        n = g_8c10f2b4[i] - 1;
+        n = backdropLayerIndex[i] - 1;
         switch (i) {
         case 0:
-            l = &g_8c10f108[n];
+            l = &backdropCharLayers0[n];
             break;
         case 1:
-            l = &g_8c10f16c[n];
+            l = &backdropCharLayers1[n];
             break;
         case 2:
-            l = &g_8c10f194[n];
+            l = &backdropCharLayers2[n];
             break;
         case 3:
-            l = &g_8c10f1f8[n];
+            l = &backdropCharLayers3[n];
             break;
         }
         k = f * 64 + 64;
@@ -223,20 +223,20 @@ void fn_8c0b637c(void)
             w = l->w * f;
             x = l->x + l->w - w;
         }
-        fn_8c0af296(x, l->y, w, l->h * f, color, *l->shader);
+        UI2_DrawPic(x, l->y, w, l->h * f, color, *l->shader);
     }
 }
 
-void fn_8c0b65a4(void)
+void UI2_DrawWeaponBackdrop(void)
 {
     int i;
     unsigned int c;
     unsigned int color;
     float f;
 
-    fn_8c0af296(0, 0, 640, 480, 0x181830ff, g_8c525aa0);
+    UI2_DrawPic(0, 0, 640, 480, 0x181830ff, uiShader_white);
     for (i = 0; i < 4; i++) {
-        if ((f = sin(g_8c10f2a4[i] + g_8c232be0.realtime * 0.0005f) * 2 + 0.5f) <= 0) {
+        if ((f = sin(backdropPhases[i] + cls.realtime * 0.0005f) * 2 + 0.5f) <= 0) {
             continue;
         }
         if (i & 2) {
@@ -244,24 +244,24 @@ void fn_8c0b65a4(void)
         } else {
             c = 0x101010ff;
         }
-        color = fn_8c0aed34(0, c, f);
-        fn_8c0af296(0, 0, 640, 480, color, *g_8c10f27c[i].handle);
+        color = UI2_LerpColor(0, c, f);
+        UI2_DrawPic(0, 0, 640, 480, color, *backdropWeaponShaders[i].handle);
     }
 }
 
-void fn_8c0b6666(void)
+void UI2_RegisterBackdrops(void)
 {
-    fn_8c0ae940(g_8c10f20c);
-    fn_8c0ae940(g_8c10f27c);
-    g_8c526be8 = RE_RegisterShader("ui/circuit");
-    g_8c525ccc = RE_RegisterShader("splash1");
+    UI2_RegisterShaders(backdropCharShaders);
+    UI2_RegisterShaders(backdropWeaponShaders);
+    uiShader_circuit = RE_RegisterShader("ui/circuit");
+    uiShader_splash1 = RE_RegisterShader("splash1");
     FS_LoadZipFile("sound/intro.zip");
-    g_8c526bec[0] = fn_8c0507cc("sound/misc/electric_01.adp");
-    g_8c526bec[1] = fn_8c0507cc("sound/misc/electric_02.adp");
+    uiSound_electric[0] = S_RegisterSound("sound/misc/electric_01.adp");
+    uiSound_electric[1] = S_RegisterSound("sound/misc/electric_02.adp");
     FS_UnloadZipFile("sound/intro.zip");
 }
 
-void fn_8c0b6728(void)
+void UI2_DrawCircuitBackdrop(void)
 {
     refdef_t refdef;
     polyVert_t verts[4];
@@ -270,17 +270,17 @@ void fn_8c0b6728(void)
     memset(&refdef, 0, sizeof(refdef));
     AxisClear(refdef.viewaxis);
     refdef.rdflags = 1;
-    refdef.time = g_8c232be0.realtime;
+    refdef.time = cls.realtime;
     refdef.width = 640;
     refdef.height = 480;
     refdef.fov_x = 90;
     refdef.fov_y = 73.74f;
     RE_ClearScene();
-    RE_AddPolyToScene(g_8c526be8, 4, g_8c10f2c4);
-    RE_AddPolyToScene(g_8c526be8, 4, g_8c10f324);
+    RE_AddPolyToScene(uiShader_circuit, 4, circuitCeilingVerts);
+    RE_AddPolyToScene(uiShader_circuit, 4, circuitFloorVerts);
     RE_RenderScene(&refdef);
-    if (g_8c232be0.realtime > g_8c526bf4) {
-        fn_8c050a88(g_8c526bec[rand() & 1], 0);
-        g_8c526bf4 = g_8c232be0.realtime + rand() % 2500 + 1000;
+    if (cls.realtime > circuitNextSoundTime) {
+        S_StartLocalSound(uiSound_electric[rand() & 1], 0);
+        circuitNextSoundTime = cls.realtime + rand() % 2500 + 1000;
     }
 }

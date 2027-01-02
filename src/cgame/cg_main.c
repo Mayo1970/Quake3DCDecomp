@@ -259,25 +259,25 @@ typedef struct {
     char data[112];
 } scores_t;
 
-extern cgs_t g_8c17d7a0;
-extern clientState_t g_8c232be0;
+extern cgs_t cgs;
+extern clientState_t cls;
 extern centity_t cg_entities[1024];
-extern weaponInfo_t g_8c226ce8[16];
-extern itemInfo_t g_8c227528[MAX_ITEMS];
-extern scores_t g_8c228d64;
-extern int g_8c228d4c;
-extern int g_8c228d50;
-extern int g_8c228d54;
-extern int g_8c228d58;
-extern int g_8c228d5c;
-extern int g_8c228d60;
-extern int g_8c2334ac;
-extern int g_8c2d136c;
+extern weaponInfo_t cg_weapons[16];
+extern itemInfo_t cg_items[MAX_ITEMS];
+extern scores_t cgScoreboard;
+extern int cg_shadows;
+extern int cg_addMarks;
+extern int cg_brassTime;
+extern int cg_simpleItems;
+extern int cg_footsteps;
+extern int cg_tracerChance;
+extern int clsDemoPlayback;
+extern int numLocalViews;
 extern gitem_t bg_itemlist[];
 extern int bg_numItems;
 
 void *memset(void *s, int c, unsigned long n);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 char *strcat(char *dest, const char *src);
 int atoi(const char *s);
 int Q_stricmp(const char *a, const char *b);
@@ -290,30 +290,30 @@ void *Hunk_Alloc(int size, const char *name);
 void COM_StripExtension(const char *in, char *out);
 int FS_LoadZipFile(const char *name);
 void FS_UnloadZipFile(const char *name);
-void fn_8c0ad838(void);
-void fn_8c0ad8a4(void);
+void UI_UpdateLoadingScreen(void);
+void Loading_FadeInLevelshot(void);
 void CM_LoadMap(const char *name, int clientload, int *checksum);
 int CM_NumInlineModels(void);
 void RE_ClearScene(void);
 void RE_LoadWorldMap(const char *name);
-void fn_8c07ebc0(void);
-sfxHandle_t fn_8c0507cc(const char *sample);
+void RE_FinishWorldShaders(void);
+sfxHandle_t S_RegisterSound(const char *sample);
 qhandle_t RE_RegisterModel(const char *name, int lod);
 qhandle_t RE_RegisterShader(const char *name);
 qhandle_t RE_RegisterShaderNoMip(const char *name);
-qhandle_t fn_8c053a68(const char *name, int flags);
+qhandle_t DC_RegisterVmuImage(const char *name, int flags);
 void R_ModelBounds(qhandle_t model, vec3_t mins, vec3_t maxs);
 void CG_RegisterWeapon(int weaponNum);
-void fn_8c04b910(int port, int clientNum, cg_t *cg);
+void CL_BindCGameClient(int port, int clientNum, cg_t *cg);
 void CG_NewClientInfo(int clientNum);
-void fn_8c053e7c(int track);
+void DC_PlayCDTrack(int track);
 void CG_InitConsoleCommands(void);
 void CG_ParseServerinfo(void);
 void CG_InitLocalEntities(void);
 void CG_InitMarkPolys(void);
-void fn_8c0ae972(void);
+void UI2_LoadIngameAssets(void);
 
-const char *fn_8c040c34(int index);
+const char *CG_ConfigString(int index);
 
 typedef struct {
     int **var;
@@ -322,26 +322,26 @@ typedef struct {
     int flags;
 } cvartable_t;
 
-extern int *g_8c228d28;
-extern int *g_8c228d2c;
-extern int *g_8c228d30;
-extern int *g_8c228d34;
-extern int *g_8c228d38;
-extern int *g_8c228d3c;
-extern int *g_8c228d40;
-extern int *g_8c228d44;
-extern int *g_8c228d48;
+extern int *cg_debug;
+extern int *cg_debugEvents;
+extern int *cg_errorDecay;
+extern int *cg_nopredict;
+extern int *cg_showmiss;
+extern int *cg_overlay;
+extern int *cg_synchronousClients;
+extern int *cg_blood;
+extern int *cg_predictItems;
 
 cvartable_t cvarTable[] = {
-    {&g_8c228d3c, "cg_overlay", "1", 0},
-    {&g_8c228d28, "cg_debug", "0", 0},
-    {&g_8c228d2c, "cg_debugevents", "0", 0},
-    {&g_8c228d30, "cg_errordecay", "100", 0},
-    {&g_8c228d34, "cg_nopredict", "0", 0},
-    {&g_8c228d38, "cg_showmiss", "0", 0},
-    {&g_8c228d48, "cg_predictItems", "1", 0},
-    {&g_8c228d44, "com_blood", "1", 0},
-    {&g_8c228d40, "g_syncronousClients", "0", 0},
+    {&cg_overlay, "cg_overlay", "1", 0},
+    {&cg_debug, "cg_debug", "0", 0},
+    {&cg_debugEvents, "cg_debugevents", "0", 0},
+    {&cg_errorDecay, "cg_errordecay", "100", 0},
+    {&cg_nopredict, "cg_nopredict", "0", 0},
+    {&cg_showmiss, "cg_showmiss", "0", 0},
+    {&cg_predictItems, "cg_predictItems", "1", 0},
+    {&cg_blood, "com_blood", "1", 0},
+    {&cg_synchronousClients, "g_syncronousClients", "0", 0},
 };
 int cvarTableSize = sizeof(cvarTable) / sizeof(cvarTable[0]);
 
@@ -364,14 +364,14 @@ void RegisterCvars(void)
         *cv->var = Cvar_Get(cv->name, cv->def, cv->flags);
 }
 
-int fn_8c03fb5a(void)
+int CG_CrosshairPlayer(void)
 {
     if (!g_client->valid)
         return -1;
     return g_client->value;
 }
 
-int fn_8c03fb72(void)
+int CG_LastAttacker(void)
 {
     if (!g_client->infovalid)
         return -1;
@@ -397,33 +397,33 @@ char *GetArg(int n)
 }
 
 
-void fn_8c03fc14(void)
+void CG_LoadWorldMap(void)
 {
     int checksum;
     char name[MAX_QPATH];
 
-    COM_StripExtension(g_8c17d7a0.mapname, name);
+    COM_StripExtension(cgs.mapname, name);
     strcat(name, "/aas.zip");
     FS_UnloadZipFile("botfiles/botfiles.zip");
     FS_UnloadZipFile(name);
-    COM_StripExtension(g_8c17d7a0.mapname, name);
+    COM_StripExtension(cgs.mapname, name);
     strcat(name, "/bsp.zip");
     FS_LoadZipFile(name);
-    fn_8c0ad838();
-    CM_LoadMap(g_8c17d7a0.mapname, 1, &checksum);
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
+    CM_LoadMap(cgs.mapname, 1, &checksum);
+    UI_UpdateLoadingScreen();
     RE_ClearScene();
-    RE_LoadWorldMap(g_8c17d7a0.mapname);
-    fn_8c0ad838();
+    RE_LoadWorldMap(cgs.mapname);
+    UI_UpdateLoadingScreen();
     FS_UnloadZipFile(name);
-    COM_StripExtension(g_8c17d7a0.mapname, name);
+    COM_StripExtension(cgs.mapname, name);
     strcat(name, "/textures.zip");
     FS_LoadZipFile(name);
-    fn_8c0ad838();
-    fn_8c07ebc0();
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
+    RE_FinishWorldShaders();
+    UI_UpdateLoadingScreen();
     FS_UnloadZipFile(name);
-    fn_8c0ad8a4();
+    Loading_FadeInLevelshot();
 }
 
 void CG_RegisterItemSounds(int itemNum)
@@ -435,7 +435,7 @@ void CG_RegisterItemSounds(int itemNum)
 
     item = &bg_itemlist[itemNum];
 
-    fn_8c0507cc(item->pickup_sound);
+    S_RegisterSound(item->pickup_sound);
 
     s = item->sounds;
     if (!s || !s[0])
@@ -452,28 +452,28 @@ void CG_RegisterItemSounds(int itemNum)
             ErrorDrop("PrecacheItem: %s has bad precache string", item->classname);
             return;
         }
-        fn_8c055d78(data, start, len);
+        Com_Memcpy(data, start, len);
         data[len] = 0;
         if (*s) {
             s++;
         }
 
         if (!Q_stricmp(data + len - 3, "adp")) {
-            fn_8c0507cc(data);
+            S_RegisterSound(data);
         }
     }
 
     if (item->giType == IT_POWERUP) {
         switch (item->giTag) {
         case PW_FLIGHT:
-            g_8c17d7a0.flightSound = fn_8c0507cc("sound/items/flight.adp");
+            cgs.flightSound = S_RegisterSound("sound/items/flight.adp");
             break;
         case PW_QUAD:
-            g_8c17d7a0.quadSound = fn_8c0507cc("sound/items/damage3.adp");
+            cgs.quadSound = S_RegisterSound("sound/items/damage3.adp");
             break;
         }
     } else if (item->giType == IT_HOLDABLE && item->giTag == HI_MEDKIT) {
-        g_8c17d7a0.medkitSound = fn_8c0507cc("sound/items/use_medkit.adp");
+        cgs.medkitSound = S_RegisterSound("sound/items/use_medkit.adp");
     }
 }
 
@@ -482,11 +482,11 @@ void CG_RegisterItemVisuals(int itemNum)
     itemInfo_t *itemInfo;
     gitem_t *item;
 
-    if (!g_8c17d7a0.loading) {
+    if (!cgs.loading) {
         return;
     }
 
-    itemInfo = &g_8c227528[itemNum];
+    itemInfo = &cg_items[itemNum];
     if (itemInfo->registered) {
         return;
     }
@@ -511,21 +511,21 @@ void CG_RegisterItemVisuals(int itemNum)
     if (item->giType == IT_POWERUP) {
         switch (item->giTag) {
         case PW_QUAD:
-            g_8c17d7a0.quadShader = RE_RegisterShader("powerups/quad");
-            g_8c17d7a0.quadWeaponShader = RE_RegisterShader("powerups/quadWeapon");
+            cgs.quadShader = RE_RegisterShader("powerups/quad");
+            cgs.quadWeaponShader = RE_RegisterShader("powerups/quadWeapon");
             break;
         case PW_BATTLESUIT:
-            g_8c17d7a0.battleSuitShader = RE_RegisterShader("powerups/battleSuit");
-            g_8c17d7a0.battleWeaponShader = RE_RegisterShader("powerups/battleWeapon");
+            cgs.battleSuitShader = RE_RegisterShader("powerups/battleSuit");
+            cgs.battleWeaponShader = RE_RegisterShader("powerups/battleWeapon");
             break;
         case PW_INVIS:
-            g_8c17d7a0.invisShader = RE_RegisterShader("powerups/invisibility");
+            cgs.invisShader = RE_RegisterShader("powerups/invisibility");
             break;
         case PW_REGEN:
-            g_8c17d7a0.regenShader = RE_RegisterShader("powerups/regen");
+            cgs.regenShader = RE_RegisterShader("powerups/regen");
             break;
         case PW_HASTE:
-            g_8c17d7a0.hastePuffShader = RE_RegisterShader("hasteSmokePuff");
+            cgs.hastePuffShader = RE_RegisterShader("hasteSmokePuff");
             break;
         }
     }
@@ -539,134 +539,134 @@ void CG_RegisterSounds(void)
     char name[MAX_QPATH];
 
     FS_LoadZipFile("cgame/sound_main.zip");
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
-    if (g_8c17d7a0.timelimit) {
-        g_8c17d7a0.oneMinuteSound = fn_8c0507cc("sound/feedback/1_minute.adp");
-        g_8c17d7a0.fiveMinuteSound = fn_8c0507cc("sound/feedback/5_minute.adp");
-        g_8c17d7a0.suddenDeathSound = fn_8c0507cc("sound/feedback/sudden_death.adp");
+    if (cgs.timelimit) {
+        cgs.oneMinuteSound = S_RegisterSound("sound/feedback/1_minute.adp");
+        cgs.fiveMinuteSound = S_RegisterSound("sound/feedback/5_minute.adp");
+        cgs.suddenDeathSound = S_RegisterSound("sound/feedback/sudden_death.adp");
     }
 
-    if (g_8c17d7a0.fraglimit) {
-        g_8c17d7a0.oneFragSound = fn_8c0507cc("sound/feedback/1_frag.adp");
-        g_8c17d7a0.twoFragSound = fn_8c0507cc("sound/feedback/2_frags.adp");
-        g_8c17d7a0.threeFragSound = fn_8c0507cc("sound/feedback/3_frags.adp");
+    if (cgs.fraglimit) {
+        cgs.oneFragSound = S_RegisterSound("sound/feedback/1_frag.adp");
+        cgs.twoFragSound = S_RegisterSound("sound/feedback/2_frags.adp");
+        cgs.threeFragSound = S_RegisterSound("sound/feedback/3_frags.adp");
     }
 
-    if (g_8c17d7a0.gametype == GT_SINGLE_PLAYER) {
-        g_8c17d7a0.youWinSound = fn_8c0507cc("sound/player/announce/youwin.adp");
-        g_8c17d7a0.accuracySound = fn_8c0507cc("sound/feedback/accuracy.adp");
-        g_8c17d7a0.impressiveSound2 = fn_8c0507cc("sound/feedback/impressive_a.adp");
-        g_8c17d7a0.excellentSound2 = fn_8c0507cc("sound/feedback/excellent_a.adp");
-        g_8c17d7a0.gauntletSound = fn_8c0507cc("sound/feedback/gauntlet.adp");
-        g_8c17d7a0.fragsSound = fn_8c0507cc("sound/feedback/frags.adp");
-        g_8c17d7a0.perfectSound = fn_8c0507cc("sound/feedback/perfect.adp");
-    } else if (g_8c17d7a0.gametype == GT_TOURNAMENT) {
-        g_8c17d7a0.count3Sound = fn_8c0507cc("sound/feedback/three.adp");
-        g_8c17d7a0.count2Sound = fn_8c0507cc("sound/feedback/two.adp");
-        g_8c17d7a0.count1Sound = fn_8c0507cc("sound/feedback/one.adp");
-        g_8c17d7a0.countFightSound = fn_8c0507cc("sound/feedback/fight.adp");
-        g_8c17d7a0.countPrepareSound = fn_8c0507cc("sound/feedback/prepare.adp");
-    } else if (g_8c17d7a0.gametype >= GT_TEAM) {
-        g_8c17d7a0.redLeadsSound = fn_8c0507cc("sound/feedback/redleads.adp");
-        g_8c17d7a0.blueLeadsSound = fn_8c0507cc("sound/feedback/blueleads.adp");
-        g_8c17d7a0.teamsTiedSound = fn_8c0507cc("sound/feedback/teamstied.adp");
-        g_8c17d7a0.hitTeamSound = fn_8c0507cc("sound/feedback/hit_teammate.adp");
+    if (cgs.gametype == GT_SINGLE_PLAYER) {
+        cgs.youWinSound = S_RegisterSound("sound/player/announce/youwin.adp");
+        cgs.accuracySound = S_RegisterSound("sound/feedback/accuracy.adp");
+        cgs.impressiveSound2 = S_RegisterSound("sound/feedback/impressive_a.adp");
+        cgs.excellentSound2 = S_RegisterSound("sound/feedback/excellent_a.adp");
+        cgs.gauntletSound = S_RegisterSound("sound/feedback/gauntlet.adp");
+        cgs.fragsSound = S_RegisterSound("sound/feedback/frags.adp");
+        cgs.perfectSound = S_RegisterSound("sound/feedback/perfect.adp");
+    } else if (cgs.gametype == GT_TOURNAMENT) {
+        cgs.count3Sound = S_RegisterSound("sound/feedback/three.adp");
+        cgs.count2Sound = S_RegisterSound("sound/feedback/two.adp");
+        cgs.count1Sound = S_RegisterSound("sound/feedback/one.adp");
+        cgs.countFightSound = S_RegisterSound("sound/feedback/fight.adp");
+        cgs.countPrepareSound = S_RegisterSound("sound/feedback/prepare.adp");
+    } else if (cgs.gametype >= GT_TEAM) {
+        cgs.redLeadsSound = S_RegisterSound("sound/feedback/redleads.adp");
+        cgs.blueLeadsSound = S_RegisterSound("sound/feedback/blueleads.adp");
+        cgs.teamsTiedSound = S_RegisterSound("sound/feedback/teamstied.adp");
+        cgs.hitTeamSound = S_RegisterSound("sound/feedback/hit_teammate.adp");
     }
 
-    g_8c17d7a0.tracerSound = fn_8c0507cc("sound/weapons/machinegun/buletby1.adp");
-    g_8c17d7a0.selectSound = fn_8c0507cc("sound/weapons/change.adp");
-    g_8c17d7a0.wearOffSound = fn_8c0507cc("sound/items/wearoff.adp");
-    g_8c17d7a0.useNothingSound = fn_8c0507cc("sound/items/use_nothing.adp");
-    g_8c17d7a0.gibSound = fn_8c0507cc("sound/player/gibsplt1.adp");
-    g_8c17d7a0.gibBounce1Sound = fn_8c0507cc("sound/player/gibimp1.adp");
-    g_8c17d7a0.gibBounce2Sound = fn_8c0507cc("sound/player/gibimp2.adp");
-    g_8c17d7a0.gibBounce3Sound = fn_8c0507cc("sound/player/gibimp3.adp");
+    cgs.tracerSound = S_RegisterSound("sound/weapons/machinegun/buletby1.adp");
+    cgs.selectSound = S_RegisterSound("sound/weapons/change.adp");
+    cgs.wearOffSound = S_RegisterSound("sound/items/wearoff.adp");
+    cgs.useNothingSound = S_RegisterSound("sound/items/use_nothing.adp");
+    cgs.gibSound = S_RegisterSound("sound/player/gibsplt1.adp");
+    cgs.gibBounce1Sound = S_RegisterSound("sound/player/gibimp1.adp");
+    cgs.gibBounce2Sound = S_RegisterSound("sound/player/gibimp2.adp");
+    cgs.gibBounce3Sound = S_RegisterSound("sound/player/gibimp3.adp");
 
-    g_8c17d7a0.teleInSound = fn_8c0507cc("sound/world/telein.adp");
-    g_8c17d7a0.teleOutSound = fn_8c0507cc("sound/world/teleout.adp");
-    g_8c17d7a0.respawnSound = fn_8c0507cc("sound/items/respawn1.adp");
+    cgs.teleInSound = S_RegisterSound("sound/world/telein.adp");
+    cgs.teleOutSound = S_RegisterSound("sound/world/teleout.adp");
+    cgs.respawnSound = S_RegisterSound("sound/items/respawn1.adp");
 
-    g_8c17d7a0.noAmmoSound = fn_8c0507cc("sound/weapons/noammo.adp");
+    cgs.noAmmoSound = S_RegisterSound("sound/weapons/noammo.adp");
 
-    g_8c17d7a0.talkSound = fn_8c0507cc("sound/player/talk.adp");
-    g_8c17d7a0.landSound = fn_8c0507cc("sound/player/land1.adp");
+    cgs.talkSound = S_RegisterSound("sound/player/talk.adp");
+    cgs.landSound = S_RegisterSound("sound/player/land1.adp");
 
-    g_8c17d7a0.hitSound = fn_8c0507cc("sound/feedback/hit.adp");
+    cgs.hitSound = S_RegisterSound("sound/feedback/hit.adp");
 
-    g_8c17d7a0.impressiveSound = fn_8c0507cc("sound/feedback/impressive_a.adp");
-    g_8c17d7a0.excellentSound = fn_8c0507cc("sound/feedback/excellent_a.adp");
-    g_8c17d7a0.deniedSound = fn_8c0507cc("sound/feedback/denied.adp");
-    g_8c17d7a0.humiliationSound = fn_8c0507cc("sound/feedback/humiliation.adp");
+    cgs.impressiveSound = S_RegisterSound("sound/feedback/impressive_a.adp");
+    cgs.excellentSound = S_RegisterSound("sound/feedback/excellent_a.adp");
+    cgs.deniedSound = S_RegisterSound("sound/feedback/denied.adp");
+    cgs.humiliationSound = S_RegisterSound("sound/feedback/humiliation.adp");
 
-    g_8c17d7a0.takenLeadSound = fn_8c0507cc("sound/feedback/takenlead.adp");
-    g_8c17d7a0.tiedLeadSound = fn_8c0507cc("sound/feedback/tiedlead.adp");
-    g_8c17d7a0.lostLeadSound = fn_8c0507cc("sound/feedback/lostlead.adp");
+    cgs.takenLeadSound = S_RegisterSound("sound/feedback/takenlead.adp");
+    cgs.tiedLeadSound = S_RegisterSound("sound/feedback/tiedlead.adp");
+    cgs.lostLeadSound = S_RegisterSound("sound/feedback/lostlead.adp");
 
-    g_8c17d7a0.watrInSound = fn_8c0507cc("sound/player/watr_in.adp");
-    g_8c17d7a0.watrOutSound = fn_8c0507cc("sound/player/watr_out.adp");
-    g_8c17d7a0.watrUnSound = fn_8c0507cc("sound/player/watr_un.adp");
+    cgs.watrInSound = S_RegisterSound("sound/player/watr_in.adp");
+    cgs.watrOutSound = S_RegisterSound("sound/player/watr_out.adp");
+    cgs.watrUnSound = S_RegisterSound("sound/player/watr_un.adp");
 
-    g_8c17d7a0.jumpPadSound = fn_8c0507cc("sound/world/jumppad.adp");
+    cgs.jumpPadSound = S_RegisterSound("sound/world/jumppad.adp");
 
     for (i = 0; i < 2; i++) {
         Com_sprintf(name, sizeof(name), "sound/player/footsteps/step%i.adp", i + 1);
-        g_8c17d7a0.footsteps[FOOTSTEP_NORMAL][i] = fn_8c0507cc(name);
+        cgs.footsteps[FOOTSTEP_NORMAL][i] = S_RegisterSound(name);
 
         Com_sprintf(name, sizeof(name), "sound/player/footsteps/boot%i.adp", i + 1);
-        g_8c17d7a0.footsteps[FOOTSTEP_BOOT][i] = fn_8c0507cc(name);
+        cgs.footsteps[FOOTSTEP_BOOT][i] = S_RegisterSound(name);
 
         Com_sprintf(name, sizeof(name), "sound/player/footsteps/flesh%i.adp", i + 1);
-        g_8c17d7a0.footsteps[FOOTSTEP_FLESH][i] = fn_8c0507cc(name);
+        cgs.footsteps[FOOTSTEP_FLESH][i] = S_RegisterSound(name);
 
         Com_sprintf(name, sizeof(name), "sound/player/footsteps/mech%i.adp", i + 1);
-        g_8c17d7a0.footsteps[FOOTSTEP_MECH][i] = fn_8c0507cc(name);
+        cgs.footsteps[FOOTSTEP_MECH][i] = S_RegisterSound(name);
 
         Com_sprintf(name, sizeof(name), "sound/player/footsteps/energy%i.adp", i + 1);
-        g_8c17d7a0.footsteps[FOOTSTEP_ENERGY][i] = fn_8c0507cc(name);
+        cgs.footsteps[FOOTSTEP_ENERGY][i] = S_RegisterSound(name);
 
         Com_sprintf(name, sizeof(name), "sound/player/footsteps/splash%i.adp", i + 1);
-        g_8c17d7a0.footsteps[FOOTSTEP_SPLASH][i] = fn_8c0507cc(name);
+        cgs.footsteps[FOOTSTEP_SPLASH][i] = S_RegisterSound(name);
 
         Com_sprintf(name, sizeof(name), "sound/player/footsteps/clank%i.adp", i + 1);
-        g_8c17d7a0.footsteps[FOOTSTEP_METAL][i] = fn_8c0507cc(name);
+        cgs.footsteps[FOOTSTEP_METAL][i] = S_RegisterSound(name);
     }
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     FS_UnloadZipFile("cgame/sound_main.zip");
 }
 
 void CG_RegisterModels(void)
 {
     FS_LoadZipFile("cgame/model_main.zip");
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
-    g_8c17d7a0.armorModel = RE_RegisterModel("models/powerups/armor/armor_yel.md3", 2);
+    cgs.armorModel = RE_RegisterModel("models/powerups/armor/armor_yel.md3", 2);
 
-    g_8c17d7a0.machinegunBrassModel = RE_RegisterModel("models/weapons2/shells/m_shell.md3", 2);
-    g_8c17d7a0.shotgunBrassModel = RE_RegisterModel("models/weapons2/shells/s_shell.md3", 2);
+    cgs.machinegunBrassModel = RE_RegisterModel("models/weapons2/shells/m_shell.md3", 2);
+    cgs.shotgunBrassModel = RE_RegisterModel("models/weapons2/shells/s_shell.md3", 2);
 
-    g_8c17d7a0.gibAbdomen = RE_RegisterModel("models/gibs/abdomen.md3", 2);
-    g_8c17d7a0.gibArm = RE_RegisterModel("models/gibs/arm.md3", 2);
-    g_8c17d7a0.gibChest = RE_RegisterModel("models/gibs/chest.md3", 2);
-    g_8c17d7a0.gibFist = RE_RegisterModel("models/gibs/fist.md3", 2);
-    g_8c17d7a0.gibFoot = RE_RegisterModel("models/gibs/foot.md3", 2);
-    g_8c17d7a0.gibForearm = RE_RegisterModel("models/gibs/forearm.md3", 2);
-    g_8c17d7a0.gibIntestine = RE_RegisterModel("models/gibs/intestine.md3", 2);
-    g_8c17d7a0.gibLeg = RE_RegisterModel("models/gibs/leg.md3", 2);
-    g_8c17d7a0.gibSkull = RE_RegisterModel("models/gibs/skull.md3", 2);
-    g_8c17d7a0.gibBrain = RE_RegisterModel("models/gibs/brain.md3", 2);
+    cgs.gibAbdomen = RE_RegisterModel("models/gibs/abdomen.md3", 2);
+    cgs.gibArm = RE_RegisterModel("models/gibs/arm.md3", 2);
+    cgs.gibChest = RE_RegisterModel("models/gibs/chest.md3", 2);
+    cgs.gibFist = RE_RegisterModel("models/gibs/fist.md3", 2);
+    cgs.gibFoot = RE_RegisterModel("models/gibs/foot.md3", 2);
+    cgs.gibForearm = RE_RegisterModel("models/gibs/forearm.md3", 2);
+    cgs.gibIntestine = RE_RegisterModel("models/gibs/intestine.md3", 2);
+    cgs.gibLeg = RE_RegisterModel("models/gibs/leg.md3", 2);
+    cgs.gibSkull = RE_RegisterModel("models/gibs/skull.md3", 2);
+    cgs.gibBrain = RE_RegisterModel("models/gibs/brain.md3", 2);
 
-    g_8c17d7a0.bulletFlashModel = RE_RegisterModel("models/weaphits/bullet.md3", 2);
-    g_8c17d7a0.ringFlashModel = RE_RegisterModel("models/weaphits/ring02.md3", 2);
-    g_8c17d7a0.dishFlashModel = RE_RegisterModel("models/weaphits/boom01.md3", 2);
-    g_8c17d7a0.teleportEffectModel = RE_RegisterModel("models/misc/telep.md3", 2);
+    cgs.bulletFlashModel = RE_RegisterModel("models/weaphits/bullet.md3", 2);
+    cgs.ringFlashModel = RE_RegisterModel("models/weaphits/ring02.md3", 2);
+    cgs.dishFlashModel = RE_RegisterModel("models/weaphits/boom01.md3", 2);
+    cgs.teleportEffectModel = RE_RegisterModel("models/misc/telep.md3", 2);
 
-    if (g_8c17d7a0.gametype == GT_SINGLE_PLAYER) {
-        g_8c17d7a0.podiumModel = RE_RegisterModel("models/mapobjects/podium/podium4.md3", 2);
+    if (cgs.gametype == GT_SINGLE_PLAYER) {
+        cgs.podiumModel = RE_RegisterModel("models/mapobjects/podium/podium4.md3", 2);
     }
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     FS_UnloadZipFile("cgame/model_main.zip");
 }
 
@@ -675,72 +675,72 @@ void CG_RegisterGraphics(void)
     int i;
 
     FS_LoadZipFile("cgame/gfx_main.zip");
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
-    g_8c17d7a0.viewBloodShader = RE_RegisterShader("viewBloodBlend");
+    cgs.viewBloodShader = RE_RegisterShader("viewBloodBlend");
 
-    g_8c17d7a0.smokePuffShader = RE_RegisterShader("smokePuff");
-    g_8c17d7a0.shotgunSmokePuffShader = RE_RegisterShader("shotgunSmokePuff");
-    g_8c17d7a0.plasmaBallShader = RE_RegisterShader("sprites/plasma1");
-    g_8c17d7a0.bloodTrailShader = RE_RegisterShader("bloodTrail");
-    g_8c17d7a0.connectionShader = RE_RegisterShader("disconnected");
+    cgs.smokePuffShader = RE_RegisterShader("smokePuff");
+    cgs.shotgunSmokePuffShader = RE_RegisterShader("shotgunSmokePuff");
+    cgs.plasmaBallShader = RE_RegisterShader("sprites/plasma1");
+    cgs.bloodTrailShader = RE_RegisterShader("bloodTrail");
+    cgs.connectionShader = RE_RegisterShader("disconnected");
 
-    g_8c17d7a0.waterBubbleShader = RE_RegisterShader("waterBubble");
+    cgs.waterBubbleShader = RE_RegisterShader("waterBubble");
 
-    g_8c17d7a0.tracerShader = RE_RegisterShader("gfx/misc/tracer");
-    g_8c17d7a0.selectShader = RE_RegisterShader("gfx/2d/select");
+    cgs.tracerShader = RE_RegisterShader("gfx/misc/tracer");
+    cgs.selectShader = RE_RegisterShader("gfx/2d/select");
 
-    g_8c17d7a0.noammoShader = RE_RegisterShader("icons/noammo");
+    cgs.noammoShader = RE_RegisterShader("icons/noammo");
 
-    g_8c17d7a0.balloonShader = RE_RegisterShader("sprites/balloon3");
+    cgs.balloonShader = RE_RegisterShader("sprites/balloon3");
 
-    g_8c17d7a0.bloodExplosionShader = RE_RegisterShader("bloodExplosion");
+    cgs.bloodExplosionShader = RE_RegisterShader("bloodExplosion");
 
-    g_8c17d7a0.teleportEffectShader = RE_RegisterShader("teleportEffect");
+    cgs.teleportEffectShader = RE_RegisterShader("teleportEffect");
 
-    g_8c17d7a0.medalImpressive = RE_RegisterShaderNoMip("medal_impressive");
-    g_8c17d7a0.medalExcellent = RE_RegisterShaderNoMip("medal_excellent");
-    g_8c17d7a0.medalGauntlet = RE_RegisterShaderNoMip("medal_gauntlet");
+    cgs.medalImpressive = RE_RegisterShaderNoMip("medal_impressive");
+    cgs.medalExcellent = RE_RegisterShaderNoMip("medal_excellent");
+    cgs.medalGauntlet = RE_RegisterShaderNoMip("medal_gauntlet");
 
-    g_8c17d7a0.bulletMarkShader = RE_RegisterShader("gfx/damage/bullet_mrk");
-    g_8c17d7a0.burnMarkShader = RE_RegisterShader("gfx/damage/burn_med_mrk");
-    g_8c17d7a0.holeMarkShader = RE_RegisterShader("gfx/damage/hole_lg_mrk");
-    g_8c17d7a0.energyMarkShader = RE_RegisterShader("gfx/damage/plasma_mrk");
-    g_8c17d7a0.shadowMarkShader = RE_RegisterShader("markShadow");
-    g_8c17d7a0.wakeMarkShader = RE_RegisterShader("wake");
-    g_8c17d7a0.bloodMarkShader = RE_RegisterShader("bloodMark");
+    cgs.bulletMarkShader = RE_RegisterShader("gfx/damage/bullet_mrk");
+    cgs.burnMarkShader = RE_RegisterShader("gfx/damage/burn_med_mrk");
+    cgs.holeMarkShader = RE_RegisterShader("gfx/damage/hole_lg_mrk");
+    cgs.energyMarkShader = RE_RegisterShader("gfx/damage/plasma_mrk");
+    cgs.shadowMarkShader = RE_RegisterShader("markShadow");
+    cgs.wakeMarkShader = RE_RegisterShader("wake");
+    cgs.bloodMarkShader = RE_RegisterShader("bloodMark");
 
-    g_8c17d7a0.armorIcon = RE_RegisterShader("icons/iconr_yellow");
+    cgs.armorIcon = RE_RegisterShader("icons/iconr_yellow");
 
-    g_8c17d7a0.lcdImpressive = fn_8c053a68("ui/lcd/impressive.lcd", 0);
-    g_8c17d7a0.lcdExcellent = fn_8c053a68("ui/lcd/excellent.lcd", 0);
-    g_8c17d7a0.lcdGauntlet = fn_8c053a68("ui/lcd/gauntlet.lcd", 0);
+    cgs.lcdImpressive = DC_RegisterVmuImage("ui/lcd/impressive.lcd", 0);
+    cgs.lcdExcellent = DC_RegisterVmuImage("ui/lcd/excellent.lcd", 0);
+    cgs.lcdGauntlet = DC_RegisterVmuImage("ui/lcd/gauntlet.lcd", 0);
 
     for (i = 0; i < NUM_CROSSHAIRS; i++) {
-        g_8c17d7a0.crosshairShader[i] = RE_RegisterShader(va("gfx/2d/crosshair%c", 'a' + i));
+        cgs.crosshairShader[i] = RE_RegisterShader(va("gfx/2d/crosshair%c", 'a' + i));
     }
 
-    if (g_8c17d7a0.gametype == GT_SINGLE_PLAYER) {
-        g_8c17d7a0.medalAccuracy = RE_RegisterShaderNoMip("menu/medals/medal_accuracy");
-        g_8c17d7a0.medalImpressive2 = RE_RegisterShaderNoMip("menu/medals/medal_impressive");
-        g_8c17d7a0.medalExcellent2 = RE_RegisterShaderNoMip("menu/medals/medal_excellent");
-        g_8c17d7a0.medalGauntlet2 = RE_RegisterShaderNoMip("menu/medals/medal_gauntlet");
-        g_8c17d7a0.medalFrags = RE_RegisterShaderNoMip("menu/medals/medal_frags");
-        g_8c17d7a0.medalVictory = RE_RegisterShaderNoMip("menu/medals/medal_victory");
-    } else if (g_8c17d7a0.gametype >= GT_TEAM) {
-        g_8c17d7a0.friendShader = RE_RegisterShader("sprites/foe");
-        g_8c17d7a0.redQuadShader = RE_RegisterShader("powerups/blueflag");
-        g_8c17d7a0.redFlagShader = RE_RegisterShader("icons/iconf_red");
-        g_8c17d7a0.blueFlagShader = RE_RegisterShader("icons/iconf_blu");
+    if (cgs.gametype == GT_SINGLE_PLAYER) {
+        cgs.medalAccuracy = RE_RegisterShaderNoMip("menu/medals/medal_accuracy");
+        cgs.medalImpressive2 = RE_RegisterShaderNoMip("menu/medals/medal_impressive");
+        cgs.medalExcellent2 = RE_RegisterShaderNoMip("menu/medals/medal_excellent");
+        cgs.medalGauntlet2 = RE_RegisterShaderNoMip("menu/medals/medal_gauntlet");
+        cgs.medalFrags = RE_RegisterShaderNoMip("menu/medals/medal_frags");
+        cgs.medalVictory = RE_RegisterShaderNoMip("menu/medals/medal_victory");
+    } else if (cgs.gametype >= GT_TEAM) {
+        cgs.friendShader = RE_RegisterShader("sprites/foe");
+        cgs.redQuadShader = RE_RegisterShader("powerups/blueflag");
+        cgs.redFlagShader = RE_RegisterShader("icons/iconf_red");
+        cgs.blueFlagShader = RE_RegisterShader("icons/iconf_blu");
     }
 
-    if (g_8c2d136c == 1) {
-        g_8c17d7a0.hudStatShader = RE_RegisterShaderNoMip("gfx/hud/stat3.tga");
-    } else if (g_8c2d136c >= 3) {
-        g_8c17d7a0.evilFaceShader = RE_RegisterShaderNoMip("gfx/hud/evilface");
+    if (numLocalViews == 1) {
+        cgs.hudStatShader = RE_RegisterShaderNoMip("gfx/hud/stat3.tga");
+    } else if (numLocalViews >= 3) {
+        cgs.evilFaceShader = RE_RegisterShaderNoMip("gfx/hud/evilface");
     }
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     FS_UnloadZipFile("cgame/gfx_main.zip");
 }
 
@@ -750,26 +750,26 @@ void CG_RegisterMedia(void)
     char zipName[MAX_QPATH];
     char items[MAX_ITEMS + 1];
 
-    g_8c17d7a0.numInlineModels = CM_NumInlineModels();
-    for (i = 1; i < g_8c17d7a0.numInlineModels; i++) {
+    cgs.numInlineModels = CM_NumInlineModels();
+    for (i = 1; i < cgs.numInlineModels; i++) {
         char name[MAX_QPATH];
         vec3_t mins, maxs;
         int j;
 
         Com_sprintf(name, sizeof(name), "*%i", i);
-        g_8c17d7a0.inlineDrawModel[i] = RE_RegisterModel(name, 2);
-        R_ModelBounds(g_8c17d7a0.inlineDrawModel[i], mins, maxs);
+        cgs.inlineDrawModel[i] = RE_RegisterModel(name, 2);
+        R_ModelBounds(cgs.inlineDrawModel[i], mins, maxs);
         for (j = 0; j < 3; j++) {
-            g_8c17d7a0.inlineModelMidpoints[i][j] = mins[j] + 0.5f * (maxs[j] - mins[j]);
+            cgs.inlineModelMidpoints[i][j] = mins[j] + 0.5f * (maxs[j] - mins[j]);
         }
     }
 
-    COM_StripExtension(g_8c17d7a0.mapname, zipName);
+    COM_StripExtension(cgs.mapname, zipName);
     strcat(zipName, "/game.zip");
     FS_LoadZipFile(zipName);
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
-    strcpy(items, fn_8c040c34(CS_ITEMS));
+    strcpy(items, CG_ConfigString(CS_ITEMS));
 
     for (i = 1; i < bg_numItems; i++) {
         if (items[i] == '1') {
@@ -777,38 +777,38 @@ void CG_RegisterMedia(void)
             CG_RegisterItemVisuals(i);
         }
     }
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
     for (i = 1; i < MAX_SOUNDS; i++) {
         const char *soundName;
 
-        soundName = fn_8c040c34(CS_SOUNDS + i);
+        soundName = CG_ConfigString(CS_SOUNDS + i);
         if (!soundName[0]) {
             break;
         }
         if (soundName[0] == '*') {
             continue;
         }
-        g_8c17d7a0.gameSounds[i] = fn_8c0507cc(soundName);
+        cgs.gameSounds[i] = S_RegisterSound(soundName);
     }
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
     for (i = 1; i < MAX_MODELS; i++) {
         const char *modelName;
 
-        modelName = fn_8c040c34(CS_MODELS + i);
+        modelName = CG_ConfigString(CS_MODELS + i);
         if (!modelName[0]) {
             break;
         }
-        g_8c17d7a0.gameModels[i] = RE_RegisterModel(modelName, 2);
+        cgs.gameModels[i] = RE_RegisterModel(modelName, 2);
     }
 
-    if (g_8c17d7a0.gametype == GT_CTF) {
-        g_8c17d7a0.redFlagModel = RE_RegisterModel("models/flags/r_flag.md3", 2);
-        g_8c17d7a0.blueFlagModel = RE_RegisterModel("models/flags/b_flag.md3", 2);
+    if (cgs.gametype == GT_CTF) {
+        cgs.redFlagModel = RE_RegisterModel("models/flags/r_flag.md3", 2);
+        cgs.blueFlagModel = RE_RegisterModel("models/flags/b_flag.md3", 2);
     }
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     FS_UnloadZipFile(zipName);
 }
 
@@ -816,94 +816,94 @@ void CG_RegisterClients(void)
 {
     int i;
 
-    if (!g_8c232be0.splitScreen) {
-        g_8c17d7a0.localCg[0] = Hunk_Alloc(sizeof(cg_t), "cg");
-        fn_8c04b910(0, 0, g_8c17d7a0.localCg[0]);
+    if (!cls.splitScreen) {
+        cgs.localCg[0] = Hunk_Alloc(sizeof(cg_t), "cg");
+        CL_BindCGameClient(0, 0, cgs.localCg[0]);
     }
 
     for (i = 0; i < MAX_CLIENTS; i++) {
         const char *clientInfo;
         char *v;
 
-        clientInfo = fn_8c040c34(CS_PLAYERS + i);
+        clientInfo = CG_ConfigString(CS_PLAYERS + i);
         if (!clientInfo[0]) {
             continue;
         }
-        if (g_8c232be0.splitScreen) {
+        if (cls.splitScreen) {
             v = Info_ValueForKey(clientInfo, "client");
             if (v[0]) {
-                g_8c17d7a0.localCg[i] = Hunk_Alloc(sizeof(cg_t), "cg");
-                fn_8c04b910(atoi(v), i, g_8c17d7a0.localCg[i]);
+                cgs.localCg[i] = Hunk_Alloc(sizeof(cg_t), "cg");
+                CL_BindCGameClient(atoi(v), i, cgs.localCg[i]);
             }
         }
-        if (g_8c17d7a0.localCg[i]) {
-            g_8c17d7a0.localCg[i]->weaponSelect = WP_MACHINEGUN;
+        if (cgs.localCg[i]) {
+            cgs.localCg[i]->weaponSelect = WP_MACHINEGUN;
         }
         CG_NewClientInfo(i);
     }
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 }
 
-const char *fn_8c040c34(int index)
+const char *CG_ConfigString(int index)
 {
     if (index < 0 || index >= MAX_CONFIGSTRINGS) {
         ErrorDrop("CG_ConfigString: bad index: %i", index);
     }
-    return g_8c232be0.gameState.stringData + g_8c232be0.gameState.stringOffsets[index];
+    return cls.gameState.stringData + cls.gameState.stringOffsets[index];
 }
 
-void fn_8c040c68(void)
+void CG_StartMusic(void)
 {
     const char *s;
     int track;
 
-    s = fn_8c040c34(CS_MUSIC);
-    if (g_8c2334ac) {
+    s = CG_ConfigString(CS_MUSIC);
+    if (clsDemoPlayback) {
         track = 1;
-    } else if (g_8c17d7a0.musicTrack > 0) {
-        track = g_8c17d7a0.musicTrack - 1;
+    } else if (cgs.musicTrack > 0) {
+        track = cgs.musicTrack - 1;
     } else if (!Q_stricmpn(s, "music/track", 11)) {
         track = atoi(s + 11);
     } else {
         track = 0;
     }
-    fn_8c053e7c(track);
+    DC_PlayCDTrack(track);
 }
 
 void CG_Init(void)
 {
     const char *s;
 
-    memset(&g_8c17d7a0, 0, sizeof(g_8c17d7a0));
+    memset(&cgs, 0, sizeof(cgs));
     memset(cg_entities, 0, sizeof(cg_entities));
-    memset(g_8c226ce8, 0, sizeof(g_8c226ce8));
-    memset(g_8c227528, 0, sizeof(g_8c227528));
-    memset(&g_8c228d64, 0, sizeof(g_8c228d64));
+    memset(cg_weapons, 0, sizeof(cg_weapons));
+    memset(cg_items, 0, sizeof(cg_items));
+    memset(&cgScoreboard, 0, sizeof(cgScoreboard));
 
-    g_8c228d50 = g_8c232be0.numLocalClients == 1;
-    g_8c228d4c = g_8c232be0.numLocalClients == 1;
-    g_8c228d54 = g_8c232be0.numLocalClients == 1;
-    g_8c228d58 = g_8c232be0.numLocalClients >= 2;
-    g_8c228d5c = g_8c232be0.numLocalClients == 1;
-    g_8c228d60 = g_8c232be0.numLocalClients == 1;
+    cg_addMarks = cls.numLocalClients == 1;
+    cg_shadows = cls.numLocalClients == 1;
+    cg_brassTime = cls.numLocalClients == 1;
+    cg_simpleItems = cls.numLocalClients >= 2;
+    cg_footsteps = cls.numLocalClients == 1;
+    cg_tracerChance = cls.numLocalClients == 1;
 
-    g_8c17d7a0.loading = qtrue;
-    fn_8c0ad838();
+    cgs.loading = qtrue;
+    UI_UpdateLoadingScreen();
 
     CG_InitConsoleCommands();
 
-    s = fn_8c040c34(CS_GAME_VERSION);
+    s = CG_ConfigString(CS_GAME_VERSION);
     if (strcmp(s, GAME_VERSION)) {
         ErrorDrop("Client/Server game mismatch: %s/%s", GAME_VERSION, s);
     }
 
-    s = fn_8c040c34(CS_LEVEL_START_TIME);
-    g_8c17d7a0.levelStartTime = atoi(s);
+    s = CG_ConfigString(CS_LEVEL_START_TIME);
+    cgs.levelStartTime = atoi(s);
 
     CG_ParseServerinfo();
 
-    fn_8c03fc14();
+    CG_LoadWorldMap();
 
     CG_RegisterModels();
     CG_RegisterGraphics();
@@ -915,16 +915,16 @@ void CG_Init(void)
 
     CG_InitMarkPolys();
 
-    fn_8c0ae972();
+    UI2_LoadIngameAssets();
 
     FS_UnloadZipFile(NULL);
 
-    g_8c17d7a0.loading = qfalse;
+    cgs.loading = qfalse;
 }
 
-void fn_8c040e78(int clientNum, int serverMessageNum, int serverCommandSequence)
+void CG_PrimeLocalClient(int clientNum, int serverMessageNum, int serverCommandSequence)
 {
-    g_8c17d7a0.localCg[clientNum]->processedSnapshotNum = serverMessageNum;
-    g_8c17d7a0.localCg[clientNum]->serverCommandSequence = serverCommandSequence;
-    g_8c17d7a0.localCg[clientNum]->warmup = atoi(fn_8c040c34(CS_WARMUP));
+    cgs.localCg[clientNum]->processedSnapshotNum = serverMessageNum;
+    cgs.localCg[clientNum]->serverCommandSequence = serverCommandSequence;
+    cgs.localCg[clientNum]->warmup = atoi(CG_ConfigString(CS_WARMUP));
 }

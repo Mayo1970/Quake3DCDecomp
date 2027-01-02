@@ -143,15 +143,15 @@ typedef struct {
     char pad4[864];
 } clientInfo_t;
 
-extern clientStatic_t g_8c232be0;
-extern clientInfo_t g_8c17f23c[];
-extern int g_8c2e1310;
-extern int g_8c5219d8;
-extern int g_8c522eb8;
-extern menu_t g_8c10d9d0;
-extern menu_t g_8c10eaac;
-extern menu_t g_8c10f0dc;
-extern menu_t g_8c10bf94;
+extern clientStatic_t cls;
+extern clientInfo_t cgsClientLcd[];
+extern int netState;
+extern int uiGameType;
+extern int chatField;
+extern menu_t titleMenu;
+extern menu_t confirmMenu;
+extern menu_t keyboardMenu;
+extern menu_t fadeMenu;
 
 void Com_Error(int level, const char *fmt, ...);
 double sin(double x);
@@ -161,107 +161,107 @@ void *Hunk_Alloc(int size, const char *name);
 char *Cmd_Argv(int arg);
 int Q_stricmp(const char *a, const char *b);
 void Key_ClearStates(void);
-void fn_8c050a88(int sfx, int channel);
-int fn_8c0507cc(const char *name);
+void S_StartLocalSound(int sfx, int channel);
+int S_RegisterSound(const char *name);
 int RE_RegisterShaderNoMip(const char *name);
-int fn_8c053a68(const char *name, int flags);
-int fn_8c04c2d0(int player, int key);
-void *fn_8c06cac2(void *buf, int size, const char *name);
-void fn_8c081cac(void *zone);
-int fn_8c081cd2(int value);
-void fn_8c07c7ec(float x, float y, float w, float h, float s1, float t1, float s2, float t2, int color, int shader);
-void fn_8c07ca24(poly_t *p, int shader);
-void fn_8c07cc90(point_t *p, int n, int shader, int color);
-void *fn_8c055d78(void *d, const void *s, int n);
-int fn_8c053854(int port);
-int fn_8c05387c(int port, int a, int b, int lcd);
-int fn_8c0ab338(int *field, int player, int key);
-void fn_8c0ab132(int x, int y, int *field, int focus);
-void fn_8c0ab086(int *field, int a, int b);
-void fn_8c0ad838(void);
-void fn_8c0ad914(void);
-void fn_8c0a089a(void);
-void fn_8c0aad70(int a);
-void fn_8c0a9dcc(void);
-void fn_8c0b0d74(int a);
-void fn_8c0b4384(void);
-void fn_8c09e6f2(void);
-void fn_8c0b0dea(void);
-void fn_8c0a8e78(void);
-void fn_8c0a8e14(void);
-void fn_8c09fea0(void);
-void fn_8c0a858c(void);
-void fn_8c0a8732(int a, void (*f)(void), int b);
+int DC_RegisterVmuImage(const char *name, int flags);
+int Key_IsDown(int player, int key);
+void *Z_CreateZone(void *buf, int size, const char *name);
+void RE_SetModelZone(void *zone);
+int RE_SetResourceTag(int value);
+void RE_StretchPic(float x, float y, float w, float h, float s1, float t1, float s2, float t2, int color, int shader);
+void RE_DrawQuad2D(poly_t *p, int shader);
+void RE_DrawPoly2D(point_t *p, int n, int shader, int color);
+void *Com_Memcpy(void *d, const void *s, int n);
+int DC_VmuLcdReady(int port);
+int DC_VmuDrawLcd(int port, int a, int b, int lcd);
+int MField_Key(int *field, int player, int key);
+void MField_Draw(int x, int y, int *field, int focus);
+void MField_SetText(int *field, int a, int b);
+void UI_UpdateLoadingScreen(void);
+void Loading_Open(void);
+void ListMenu_Reset(void);
+void Con_SetEnabled(int a);
+void Con_Clear_f(void);
+void Title_Open(int a);
+void Lobby_Open(void);
+void UI_SPLevelMenu(void);
+void Splash_Open(void);
+void Pause_Open(void);
+void Pause_OpenVote(void);
+void Alert_Open(void);
+void Fade_ComError(void);
+void Fade_Start(int a, void (*f)(void), int b);
 void UI_SPPostgameMenu_f(void);
-void fn_8c0a9ccc(int key);
-void fn_8c0b6270(int *a, void (*f)(int key));
-void fn_8c0b6666(void);
+void Message_KeyLocal0(int key);
+void Keyboard_Open(int *a, void (*f)(int key));
+void UI2_RegisterBackdrops(void);
 
-extern int g_8c10ca00[];
-extern int g_8c10cd3c[];
-extern font_t g_8c10d078;
-extern font_t g_8c10d0a0;
-extern font_t g_8c10d0c8;
-extern font_t g_8c10d0f0;
-extern font_t g_8c10d118;
-extern font_t g_8c10d140;
-extern font_t g_8c10d168;
-extern font_t g_8c10d190;
-extern font_t g_8c10d1b8;
-extern font_t g_8c10d1e0;
-extern font_t g_8c10d208;
-extern font_t g_8c10d230;
-extern font_t g_8c10d258;
-extern font_t g_8c10d280;
-extern font_t g_8c10d2a8;
-extern font_t g_8c10d2d0;
-extern font_t g_8c10d2f8;
-extern font_t g_8c10d320;
-extern font_t g_8c10d348;
-extern font_t g_8c10d370;
-extern font_t g_8c10d398;
-extern font_t g_8c10d3c0;
-extern font_t g_8c10d3e8;
-extern font_t g_8c10d410;
-extern font_t g_8c10d438;
-extern font_t g_8c10d460;
-extern font_t g_8c10d488;
-extern font_t g_8c10d4b0;
-extern font_t g_8c10d4d8;
-extern font_t g_8c10d500;
-extern font_t g_8c10d528;
-extern font_t g_8c10d550;
-extern font_t g_8c10d578;
-extern font_t g_8c10d5a0;
-extern font_t g_8c10d5c8;
-extern font_t g_8c10d5f0;
-extern font_t g_8c10d618;
-extern font_t g_8c10d640;
-extern font_t g_8c10d668;
-extern font_t g_8c10d690;
-extern font_t g_8c10d6b8;
-extern font_t g_8c10d6e0;
-extern font_t g_8c10d708;
-extern font_t g_8c10d730;
-extern font_t g_8c10d758;
-extern font_t g_8c10d780;
-extern font_t g_8c10d7a8;
-extern font_t g_8c10d7d0;
-extern font_t g_8c10d7f8;
-extern font_t g_8c10d820;
-extern font_t g_8c10d848;
-extern font_t g_8c10d870;
-extern font_t g_8c10d898;
-extern font_t g_8c10d8c0;
-extern font_t g_8c10d8e8;
-extern unsigned int g_8c10d910[];
-int g_8c525a88;
-int g_8c525a8c;
-int g_8c525a90;
-int g_8c525a94;
-int g_8c525a98;
-int g_8c525a9c;
-int g_8c525aa0;
+extern int propFontGlyphs[];
+extern int bigFontGlyphs[];
+extern font_t fontProp_134x100;
+extern font_t fontProp_59x44;
+extern font_t fontProp_121x90;
+extern font_t fontProp_67x50;
+extern font_t fontProp_81x60;
+extern font_t fontProp_50x50;
+extern font_t fontProp_81x50;
+extern font_t fontProp_128x95;
+extern font_t fontProp_108x80;
+extern font_t fontProp_67x70;
+extern font_t fontProp_67x150;
+extern font_t fontProp_54x120;
+extern font_t fontProp_54x50;
+extern font_t fontProp_80x150;
+extern font_t fontProp_200x200;
+extern font_t fontProp_70x60;
+extern font_t fontProp_80x80;
+extern font_t fontProp_60x60;
+extern font_t fontProp_120x150;
+extern font_t fontProp_60x120;
+extern font_t fontProp_120x120;
+extern font_t fontProp_60x100;
+extern font_t fontProp_100x100;
+extern font_t fontBig_160x160;
+extern font_t fontBigGlow_160x160;
+extern font_t fontBig_140x140;
+extern font_t fontBigGlow_140x140;
+extern font_t fontBig_80x120;
+extern font_t fontBigGlow_80x120;
+extern font_t fontBig_60x100;
+extern font_t fontBigGlow_60x100;
+extern font_t fontBig_200x200;
+extern font_t fontBigGlow_200x200;
+extern font_t fontBig_100x100;
+extern font_t fontBigGlow_100x100;
+extern font_t fontBig_120x120;
+extern font_t fontBigGlow_120x120;
+extern font_t fontBig_75x200;
+extern font_t fontBigGlow_75x200;
+extern font_t fontBig_100x150;
+extern font_t fontBigGlow_100x150;
+extern font_t fontFixed_100x100;
+extern font_t fontFixed_120x120;
+extern font_t fontFixed_80x90;
+extern font_t fontFixed_93x100;
+extern font_t fontFixed_80x100;
+extern font_t fontFixed_100x140;
+extern font_t fontFixed_200x200;
+extern font_t fontFixed_150x150;
+extern font_t fontFixed_120x140;
+extern font_t fontFixed_120x100;
+extern font_t fontFixed_120x120Tight;
+extern font_t fontFixed_300x300;
+extern font_t fontFixed_50x120;
+extern font_t fontScoreboard;
+extern unsigned int textColorTable[];
+int vmuLcdSentMask;
+int uiLoadCount;
+int uiPlayerMask;
+int uiShader_seganet_center0;
+int uiShader_seganet_center1;
+int uiShader_startup;
+int uiShader_white;
 int g_8c525aa4;
 int g_8c525aa8;
 int g_8c525aac;
@@ -270,167 +270,167 @@ int g_8c525ab4;
 int g_8c525ab8;
 int g_8c525abc;
 int g_8c525ac0;
-int g_8c525ac4;
-int g_8c525ac8;
-int g_8c525acc;
-int g_8c525ad0;
-int g_8c525ad4;
+int uiShader_connecticon_1;
+int uiShader_connecticon_2;
+int uiShader_connecticon_3;
+int uiShader_connecticon_4;
+int uiShader_connecticonerror;
 int g_8c525ad8;
 int g_8c525adc;
 int g_8c525ae0;
 int g_8c525ae4;
-int g_8c525ae8;
-int g_8c525aec;
-int g_8c525af0;
-int g_8c525af4;
-int g_8c525af8;
-int g_8c525afc;
-int g_8c525b00;
-int g_8c525b04;
-int g_8c525b08;
-int g_8c525b0c;
-int g_8c525b10;
-int g_8c525b14;
-int g_8c525b18;
-int g_8c525b1c;
-int g_8c525b20;
-int g_8c525b24;
-int g_8c525b28;
-int g_8c525b2c;
-int g_8c525b30;
-int g_8c525b34;
+int uiShader_disconnectlayer01;
+int uiShader_dialog;
+int uiShader_keyboard01;
+int uiShader_keyboardsel;
+int uiShader_keyboardsel_2;
+int uiShader_console;
+int uiShader_console_frame;
+int uiShader_bracket_left;
+int uiShader_bracket_right;
+int uiShader_button3_left0;
+int uiShader_button3_left1;
+int uiShader_button3_center0;
+int uiShader_button3_center1;
+int uiShader_button3_right0;
+int uiShader_button3_right1;
+int uiShader_back_layer02;
+int uiShader_back_layer03;
+int uiShader_back_layer02a;
+int uiShader_back_layer03a;
+int uiShader_vmu01;
 int g_8c525b38;
-int g_8c525b3c;
-void *g_8c525b40;
-menu_t *g_8c525b44[10];
-int g_8c525b6c;
-int g_8c525b70;
-int g_8c525b74;
-int g_8c525b78;
-int g_8c525b7c;
-int g_8c525b80;
-int g_8c525b84;
-int g_8c525b88;
-int g_8c525b8c;
-int g_8c525b90;
+int uiShader_vmu03;
+void *uiZone;
+menu_t *menuStack[10];
+int menuStackDepth;
+int uiShader_setup_control;
+int uiShader_setup_player;
+int uiShader_setup_speaker;
+int uiShader_setup_exit;
+int uiShader_setup_vmu;
+int uiShader_setup_arrow_left;
+int uiShader_setup_arrow_right;
+int uiShader_setup_bar;
+int uiShader_setup_thumb;
 int g_8c525b94;
 int g_8c525b98;
 int g_8c525b9c;
 int g_8c525ba0;
-int g_8c525ba4;
-int g_8c525ba8;
-int g_8c525bac;
-int g_8c525bb0;
-int g_8c525bb4;
-int g_8c525bb8;
-int g_8c525bbc;
-int g_8c525bc0;
-int g_8c525bc4;
-int g_8c525bc8;
+int uiShader_setup_preset_sel;
+int uiShader_select;
+int uiShader_icon_free_left;
+int uiShader_icon_free_right;
+int uiShader_icon_tou_left;
+int uiShader_icon_tou_right;
+int uiShader_icon_team_blue;
+int uiShader_icon_team_red;
+int uiShader_icon_ctf_blue;
+int uiShader_icon_ctf_red;
 int g_8c525bcc;
 int g_8c525bd0;
 int g_8c525bd4;
 int g_8c525bd8;
-menu_t *g_8c525bdc;
-int g_8c525be0;
-int g_8c525be4;
-int g_8c525be8;
-int g_8c525bec;
-int g_8c525bf0;
-int g_8c525bf4;
-int g_8c525bf8;
-int g_8c525bfc;
-int g_8c525c00;
-int g_8c525c04;
-int g_8c525c08;
-int g_8c525c0c;
-int g_8c525c10;
-int g_8c525c14;
-int g_8c525c18;
-int g_8c525c1c;
-int g_8c525c20;
-int g_8c525c24;
-int g_8c525c28;
-int g_8c525c2c;
-int g_8c525c30;
-int g_8c525c34;
-int g_8c525c38;
-int g_8c525c3c;
-int g_8c525c40;
-int g_8c525c44;
-int g_8c525c48;
-int g_8c525c4c;
-int g_8c525c50;
-int g_8c525c54;
-int g_8c525c58;
-int g_8c525c5c;
-int g_8c525c60;
-int g_8c525c64;
-int g_8c525c68;
-int g_8c525c6c;
-int g_8c525c70;
-int g_8c525c74;
-int g_8c525c78;
-int g_8c525c7c;
-int g_8c525c80;
-int g_8c525c84;
-int g_8c525c88;
-int g_8c525c8c;
-int g_8c525c90;
-int g_8c525c94;
-int g_8c525c98;
-int g_8c525c9c;
-int g_8c525ca0;
-int g_8c525ca4;
-int g_8c525ca8;
-int g_8c525cac;
-int g_8c525cb0;
-int g_8c525cb4;
-int g_8c525cb8;
-int g_8c525cbc;
-int g_8c525cc0;
-int g_8c525cc4;
-int g_8c525cc8;
-int g_8c525ccc;
-int g_8c525cd0;
-int g_8c525cd4;
+menu_t *activeMenu;
+int uiShader_popup;
+int uiMenuCommand;
+int uiShader_fadelogo;
+int uiShader_dc_end;
+int uiShader_dc_nomap;
+int uiShader_dc_locked;
+int uiShader_dc_played;
+int uiShader_dc_boss;
+int uiShader_medals;
+int uiShader_medal_impressive;
+int uiShader_medal_excellent;
+int uiShader_medal_gauntlet;
+int uiShader_medal_frags;
+int uiShader_medal_victory;
+int uiShader_player_nums;
+int uiShader_player_num02;
+int uiShader_player_num03;
+int uiShader_player_num04;
+int uiShader_vmu_ports;
+int uiShader_vmu_portb;
+int uiShader_vmu_portc;
+int uiShader_vmu_portd;
+int uiShader_button_a;
+int uiShader_button_b;
+int uiShader_button_x;
+int uiShader_button_y;
+int uiShader_button_y2;
+int uiShader_frame01;
+int uiShader_frame02;
+int uiShader_navbar;
+int uiShader_navbar_left;
+int uiShader_navbar_center;
+int uiShader_bracket1_layer;
+int uiShader_bracket2_layer;
+int uiLcd_logo;
+int uiLcd_q3arena;
+int uiSound_in;
+int uiSound_move;
+int uiSound_out;
+int uiSound_buzz;
+int uiKeyDown;
+int uiShader_device_outline;
+int uiShader_device_texture;
+int uiShader_device_joy;
+int uiShader_device_key;
+int uiShader_device_mouse;
+int uiShader_dreamcastlogo;
+int uiShader_device_panther;
+int uiShader_font1;
+int uiShader_font2;
+int uiShader_font4;
+int uiShader_font4glow;
+int uiClipEnabled;
+int uiClipLeft;
+int uiClipTop;
+int uiClipRight;
+int uiClipBottom;
+int uiShader_bracket1;
+int uiShader_bracket2;
+int uiShader_splash1;
+int uiShader_newlogo;
+int uiShader_pr_sega;
 
-shaderinfo_t g_8c10c968[] = {
-    { &g_8c525ca0, "font1" },
-    { &g_8c525ca4, "font2" },
-    { &g_8c525ca8, "font4" },
-    { &g_8c525cac, "font4glow" },
-    { &g_8c525aa0, "white" },
-    { &g_8c525afc, "console" },
-    { &g_8c525b00, "ui/console_frame" },
-    { &g_8c525ae8, "ui/disconnectlayer01" },
-    { &g_8c525aec, "dialog" },
-    { &g_8c525be8, "fadelogo" },
+shaderinfo_t uiCommonShaders[] = {
+    { &uiShader_font1, "font1" },
+    { &uiShader_font2, "font2" },
+    { &uiShader_font4, "font4" },
+    { &uiShader_font4glow, "font4glow" },
+    { &uiShader_white, "white" },
+    { &uiShader_console, "console" },
+    { &uiShader_console_frame, "ui/console_frame" },
+    { &uiShader_disconnectlayer01, "ui/disconnectlayer01" },
+    { &uiShader_dialog, "dialog" },
+    { &uiShader_fadelogo, "fadelogo" },
     { NULL, NULL }
 };
-shaderinfo_t g_8c10c9c0[] = {
-    { &g_8c525b8c, "ui/setup/bar" },
-    { &g_8c525b90, "ui/setup/thumb" },
-    { &g_8c525ba4, "ui/setup/preset_sel" },
-    { &g_8c525af0, "ui/keyboard01" },
-    { &g_8c525af4, "ui/keyboardsel" },
-    { &g_8c525af8, "ui/keyboardsel_2" },
-    { &g_8c525be0, "popup" },
+shaderinfo_t uiIngameShaders[] = {
+    { &uiShader_setup_bar, "ui/setup/bar" },
+    { &uiShader_setup_thumb, "ui/setup/thumb" },
+    { &uiShader_setup_preset_sel, "ui/setup/preset_sel" },
+    { &uiShader_keyboard01, "ui/keyboard01" },
+    { &uiShader_keyboardsel, "ui/keyboardsel" },
+    { &uiShader_keyboardsel_2, "ui/keyboardsel_2" },
+    { &uiShader_popup, "popup" },
     { NULL, NULL }
 };
 
-int fn_8c0af67e(font_t *font, char *text, int style);
-int fn_8c0af7e4(char *text, int size, int colors, short *out);
-void fn_8c0af64c(int x, int y, int w, int h);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *text);
-void fn_8c0af296(int x, int y, int w, int h, unsigned int color, int shader);
-void fn_8c0af39c(int x, int y, int w, int h, unsigned int c1, unsigned int c2, int shader);
-void fn_8c0ae066(menu_t *m, int id);
-void fn_8c0ae612(int sfx);
-void fn_8c0ae69c(int flags, int arg);
-void fn_8c0aea14(int menu, int mask);
+int UI2_StringWidth(font_t *font, char *text, int style);
+int UI2_TextToColorChars(char *text, int size, int colors, short *out);
+void UI2_SetClipRect(int x, int y, int w, int h);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *text);
+void UI2_DrawPic(int x, int y, int w, int h, unsigned int color, int shader);
+void UI2_DrawPicGradientH(int x, int y, int w, int h, unsigned int c1, unsigned int c2, int shader);
+void UI2_SetCursorToId(menu_t *m, int id);
+void UI2_PlaySound(int sfx);
+void UI2_PopMenu(int flags, int arg);
+void UI_SetActiveMenu(int menu, int mask);
 
-void fn_8c0ad958(text_t *t, int focus)
+void UI2_DrawTextItem(text_t *t, int focus)
 {
     int style;
     unsigned int color;
@@ -446,21 +446,21 @@ void fn_8c0ad958(text_t *t, int focus)
             color = t->color;
         }
     }
-    fn_8c0aef24(t->generic.x, t->generic.y, t->font, color, style, t->text);
+    UI2_DrawString(t->generic.x, t->generic.y, t->font, color, style, t->text);
 }
 
-void fn_8c0ad9a0(bitmap_t *b, int focus)
+void UI2_DrawBitmapItem(bitmap_t *b, int focus)
 {
     unsigned int color;
 
-    fn_8c0af296(b->generic.x, b->generic.y, b->w, b->h, -1, *b->shader);
+    UI2_DrawPic(b->generic.x, b->generic.y, b->w, b->h, -1, *b->shader);
     if (focus && (b->generic.flags & 1)) {
-        color = (int)(191.0f + sin(g_8c232be0.realtime * 0.013333333f) * 63.0f) | 0xffffff00;
-        fn_8c0af296(b->generic.x, b->generic.y, b->w, b->h, color, *b->focusshader);
+        color = (int)(191.0f + sin(cls.realtime * 0.013333333f) * 63.0f) | 0xffffff00;
+        UI2_DrawPic(b->generic.x, b->generic.y, b->w, b->h, color, *b->focusshader);
     }
 }
 
-void fn_8c0ada14(helpbox_t *box)
+void UI2_InitHelpBox(helpbox_t *box)
 {
     char line[68];
     short buf[256];
@@ -473,16 +473,16 @@ void fn_8c0ada14(helpbox_t *box)
         }
         memset(line, ' ', n);
         line[n + 1] = 0;
-        box->scroll = -fn_8c0af67e(&g_8c10d6e0, line, 512);
+        box->scroll = -UI2_StringWidth(&fontFixed_100x100, line, 512);
         line[0] = ' ';
         line[1] = 0;
-        box->charw = fn_8c0af67e(&g_8c10d6e0, line, 512);
-        box->count = fn_8c0af7e4(box->text, 256, 1, buf);
+        box->charw = UI2_StringWidth(&fontFixed_100x100, line, 512);
+        box->count = UI2_TextToColorChars(box->text, 256, 1, buf);
         box->offset = 0;
     }
 }
 
-void fn_8c0adac8(helpbox_t *box)
+void UI2_DrawHelpBox(helpbox_t *box)
 {
     char line[68];
     char out[136];
@@ -509,24 +509,24 @@ void fn_8c0adac8(helpbox_t *box)
         }
         line[i] = 10;
         line[i + 1] = 0;
-        fn_8c0aef24(320, box->generic.y, &g_8c10d7a8, 0x40a0, 8, line);
+        UI2_DrawString(320, box->generic.y, &fontFixed_100x140, 0x40a0, 8, line);
         line[0] = 5;
         for (i = 1; i < box->lines; i++) {
             line[i] = 6;
         }
         line[i] = 7;
         line[i + 1] = 0;
-        fn_8c0aef24(320, box->generic.y, &g_8c10d7a8, 0x8888ffff, 8, line);
+        UI2_DrawString(320, box->generic.y, &fontFixed_100x140, 0x8888ffff, 8, line);
     }
-    w = n * g_8c10d6e0.xscale * g_8c10d6e0.w / 2.0f;
-    fn_8c0af64c(x = 320 - w, 0, w * 2, 480);
-    box->scroll += g_8c232be0.frametime * 0.099999994f;
+    w = n * fontFixed_100x100.xscale * fontFixed_100x100.w / 2.0f;
+    UI2_SetClipRect(x = 320 - w, 0, w * 2, 480);
+    box->scroll += cls.frametime * 0.099999994f;
     if (box->scroll >= box->charw) {
         box->offset++;
         box->offset %= box->count;
         box->scroll -= box->charw;
     }
-    fn_8c0af7e4(box->text, 256, 1, buf);
+    UI2_TextToColorChars(box->text, 256, 1, buf);
     n += 2;
     src = &buf[box->offset];
     len = box->count - box->offset;
@@ -534,7 +534,7 @@ void fn_8c0adac8(helpbox_t *box)
         len = n;
     }
     p = out;
-    fn_8c055d78(p, src, len * 2);
+    Com_Memcpy(p, src, len * 2);
     n -= len;
     p += len * 2;
     while (n > 0) {
@@ -542,31 +542,31 @@ void fn_8c0adac8(helpbox_t *box)
         if (len > box->count) {
             len = box->count;
         }
-        fn_8c055d78(p, buf, len * 2);
+        Com_Memcpy(p, buf, len * 2);
         n -= len;
         p += len * 2;
     }
     *(short *)p = 0;
-    fn_8c0aef24(x - box->scroll, box->generic.y + 2, &g_8c10d6e0, 0x8888ffff, 258, out);
-    fn_8c0af64c(0, 0, 0, 0);
+    UI2_DrawString(x - box->scroll, box->generic.y + 2, &fontFixed_100x100, 0x8888ffff, 258, out);
+    UI2_SetClipRect(0, 0, 0, 0);
 }
 
-int fn_8c0adcbc(field_t *f, int player, int key)
+int UI2_FieldItemKey(field_t *f, int player, int key)
 {
-    return fn_8c0ab338(&f->field, player, key);
+    return MField_Key(&f->field, player, key);
 }
 
-void fn_8c0adcc8(field_t *f, int focus)
+void UI2_DrawFieldItem(field_t *f, int focus)
 {
-    fn_8c0ab132(f->generic.x, f->generic.y, &f->field, focus);
+    MField_Draw(f->generic.x, f->generic.y, &f->field, focus);
 }
 
-void fn_8c0adce2(field_t *f, int a)
+void UI2_SetFieldItemText(field_t *f, int a)
 {
-    fn_8c0ab086(&f->field, 0, a);
+    MField_SetText(&f->field, 0, a);
 }
 
-int fn_8c0add18(slider_t *s, int player, int key)
+int UI2_SliderKey(slider_t *s, int player, int key)
 {
     (void)player;
     switch (key) {
@@ -583,9 +583,9 @@ int fn_8c0add18(slider_t *s, int player, int key)
             if (s->generic.callback) {
                 s->generic.callback(s, 100);
             }
-            fn_8c0ae612(g_8c525c74);
+            UI2_PlaySound(uiSound_move);
         } else {
-            fn_8c0ae612(g_8c525c7c);
+            UI2_PlaySound(uiSound_buzz);
         }
         return 1;
     case 211:
@@ -601,16 +601,16 @@ int fn_8c0add18(slider_t *s, int player, int key)
             if (s->generic.callback) {
                 s->generic.callback(s, 100);
             }
-            fn_8c0ae612(g_8c525c74);
+            UI2_PlaySound(uiSound_move);
         } else {
-            fn_8c0ae612(g_8c525c7c);
+            UI2_PlaySound(uiSound_buzz);
         }
         return 1;
     }
     return 0;
 }
 
-int fn_8c0ade32(radio_t *r, int player, int key)
+int UI2_RadioKey(radio_t *r, int player, int key)
 {
     (void)player;
     switch (key) {
@@ -632,19 +632,19 @@ int fn_8c0ade32(radio_t *r, int player, int key)
         if (r->generic.callback) {
             r->generic.callback(r, 100);
         }
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         return 1;
     }
     return 0;
 }
 
-void fn_8c0adee0(char *title)
+void UI2_DrawTitle(char *title)
 {
-    fn_8c0aef24(320, 35, &g_8c10d438, 0xc05900ff, 8, title);
-    fn_8c0aef24(320, 35, &g_8c10d410, 0xff, 8, title);
+    UI2_DrawString(320, 35, &fontBigGlow_160x160, 0xc05900ff, 8, title);
+    UI2_DrawString(320, 35, &fontBig_160x160, 0xff, 8, title);
 }
 
-void fn_8c0adf18(menu_t *m)
+void UI2_DrawMenu(menu_t *m)
 {
     int i;
     int focus;
@@ -659,22 +659,22 @@ void fn_8c0adf18(menu_t *m)
         }
         switch (item->type) {
         case 100:
-            fn_8c0ad958((text_t *)item, focus);
+            UI2_DrawTextItem((text_t *)item, focus);
             break;
         case 102:
-            fn_8c0adac8((helpbox_t *)item);
+            UI2_DrawHelpBox((helpbox_t *)item);
             break;
         case 103:
-            fn_8c0ab132(item->x, item->y, &((field_t *)item)->field, focus);
+            MField_Draw(item->x, item->y, &((field_t *)item)->field, focus);
             break;
         case 104:
-            fn_8c0ad9a0((bitmap_t *)item, focus);
+            UI2_DrawBitmapItem((bitmap_t *)item, focus);
             break;
         }
     }
 }
 
-int fn_8c0adfa0(menu_t *m, int dir)
+int UI2_MoveCursor(menu_t *m, int dir)
 {
     int old;
     int ret;
@@ -691,7 +691,7 @@ int fn_8c0adfa0(menu_t *m, int dir)
             return m->cursor != old;
         }
         if (ret) {
-            fn_8c0ae066(m, ret);
+            UI2_SetCursorToId(m, ret);
             return m->cursor != old;
         }
     }
@@ -715,7 +715,7 @@ int fn_8c0adfa0(menu_t *m, int dir)
     return m->cursor != old;
 }
 
-void fn_8c0ae066(menu_t *m, int id)
+void UI2_SetCursorToId(menu_t *m, int id)
 {
     int i;
 
@@ -727,7 +727,7 @@ void fn_8c0ae066(menu_t *m, int id)
     }
 }
 
-int fn_8c0ae092(menu_t *m, int player, int key)
+int UI2_DefaultKey(menu_t *m, int player, int key)
 {
     item_t *item;
     int sound;
@@ -747,13 +747,13 @@ int fn_8c0ae092(menu_t *m, int player, int key)
     }
     switch (item->type) {
     case 103:
-        sound = fn_8c0adcbc((field_t *)item, player, key);
+        sound = UI2_FieldItemKey((field_t *)item, player, key);
         break;
     case 106:
-        sound = fn_8c0add18((slider_t *)item, player, key);
+        sound = UI2_SliderKey((slider_t *)item, player, key);
         break;
     case 107:
-        sound = fn_8c0ade32((radio_t *)item, player, key);
+        sound = UI2_RadioKey((radio_t *)item, player, key);
         break;
     }
     if (sound) {
@@ -766,35 +766,35 @@ int fn_8c0ae092(menu_t *m, int player, int key)
     case 131:
     case 166:
     case 212:
-        sound = fn_8c0adfa0(m, 101);
-        return sound ? g_8c525c74 : 0;
+        sound = UI2_MoveCursor(m, 101);
+        return sound ? uiSound_move : 0;
     case 210:
     case 185:
     case 202:
     case 133:
     case 168:
-        sound = fn_8c0adfa0(m, 103);
+        sound = UI2_MoveCursor(m, 103);
         /* Inferred: with a dead branch here, the compiler picks the disc code's registers. */
         if (0) { }
-        return sound ? g_8c525c74 : 0;
+        return sound ? uiSound_move : 0;
     case 9:
-        sound = fn_8c0adfa0(m, fn_8c04c2d0(player, 137) ? 101 : 102);
-        return sound ? g_8c525c74 : 0;
+        sound = UI2_MoveCursor(m, Key_IsDown(player, 137) ? 101 : 102);
+        return sound ? uiSound_move : 0;
     case 209:
     case 184:
     case 201:
     case 132:
     case 172:
     case 213:
-        sound = fn_8c0adfa0(m, 102);
-        return sound ? g_8c525c74 : 0;
+        sound = UI2_MoveCursor(m, 102);
+        return sound ? uiSound_move : 0;
     case 211:
     case 186:
     case 203:
     case 134:
     case 170:
-        sound = fn_8c0adfa0(m, 104);
-        return sound ? g_8c525c74 : 0;
+        sound = UI2_MoveCursor(m, 104);
+        return sound ? uiSound_move : 0;
     case 205:
     case 191:
     case 13:
@@ -803,56 +803,56 @@ int fn_8c0ae092(menu_t *m, int player, int key)
             ret = item->callback(item, 100);
             if (ret != -1 && ret) {
                 old = m->cursor;
-                fn_8c0ae066(m, ret);
-                return m->cursor != old ? g_8c525c74 : 0;
+                UI2_SetCursorToId(m, ret);
+                return m->cursor != old ? uiSound_move : 0;
             }
         }
         break;
     case 207:
     case 192:
     case 27:
-        if (g_8c525b6c) {
-            fn_8c0ae69c(0, -1);
+        if (menuStackDepth) {
+            UI2_PopMenu(0, -1);
         }
         break;
     }
     return 0;
 }
 
-void fn_8c0ae31a(rect_t *r)
+void UI2_DrawRects(rect_t *r)
 {
     for (;;) {
         if (!r->shader) {
             break;
         }
-        fn_8c0af296(r->x, r->y, r->w, r->h, r->color, *r->shader);
+        UI2_DrawPic(r->x, r->y, r->w, r->h, r->color, *r->shader);
         r++;
     }
 }
 
-void fn_8c0ae34c(int x, int y, int w, int h, int width, unsigned int color)
+void UI2_DrawBracketBox(int x, int y, int w, int h, int width, unsigned int color)
 {
-    fn_8c0af296(x, y, w, h, color, g_8c525c60);
-    fn_8c0af296(x + w, y, width - w * 2, h, color, g_8c525aa0);
-    fn_8c0af296(x - w + width, y, w, h, color, g_8c525c64);
-    fn_8c0af296(x, y, w, h, -1, g_8c525cc4);
-    fn_8c0af296(x - w + width, y, w, h, -1, g_8c525cc8);
+    UI2_DrawPic(x, y, w, h, color, uiShader_bracket1_layer);
+    UI2_DrawPic(x + w, y, width - w * 2, h, color, uiShader_white);
+    UI2_DrawPic(x - w + width, y, w, h, color, uiShader_bracket2_layer);
+    UI2_DrawPic(x, y, w, h, -1, uiShader_bracket1);
+    UI2_DrawPic(x - w + width, y, w, h, -1, uiShader_bracket2);
 }
 
-void fn_8c0ae408(int x, int y, int w, int h, int width, unsigned int color, char *text)
+void UI2_DrawBracketFrame(int x, int y, int w, int h, int width, unsigned int color, char *text)
 {
-    fn_8c0af296(x, y, w, h, color, g_8c525b24);
-    fn_8c0af296(x + w, y + 5, width - w * 2, h - 5, color, g_8c525aa0);
-    fn_8c0af296(x - w + width, y, w, h, color, g_8c525b28);
+    UI2_DrawPic(x, y, w, h, color, uiShader_back_layer02);
+    UI2_DrawPic(x + w, y + 5, width - w * 2, h - 5, color, uiShader_white);
+    UI2_DrawPic(x - w + width, y, w, h, color, uiShader_back_layer03);
     if (text) {
-        fn_8c0aef24(x + 85, y + 15, &g_8c10d168, 0x7080d0c0, 2, text);
-        fn_8c0af39c(x + 47, y + 35, 350, 4, 0x7080d0ff, 0x7080d000, g_8c525aa0);
+        UI2_DrawString(x + 85, y + 15, &fontProp_81x50, 0x7080d0c0, 2, text);
+        UI2_DrawPicGradientH(x + 47, y + 35, 350, 4, 0x7080d0ff, 0x7080d000, uiShader_white);
     }
-    fn_8c0af296(x + 1, y, w, h, -1, g_8c525b04);
-    fn_8c0af296(x - w + width - 1, y, w, h, -1, g_8c525b08);
+    UI2_DrawPic(x + 1, y, w, h, -1, uiShader_bracket_left);
+    UI2_DrawPic(x - w + width - 1, y, w, h, -1, uiShader_bracket_right);
 }
 
-void fn_8c0ae4ec(int x, int y, unsigned int n, unsigned int color, int glow, char *text)
+void UI2_DrawTextButton(int x, int y, unsigned int n, unsigned int color, int glow, char *text)
 {
     char buf[32];
     int i;
@@ -874,18 +874,18 @@ void fn_8c0ae4ec(int x, int y, unsigned int n, unsigned int color, int glow, cha
         style = 8;
     }
     if (color) {
-        fn_8c0aef24(x, y, &g_8c10d7a8, color, style, buf);
+        UI2_DrawString(x, y, &fontFixed_100x140, color, style, buf);
     }
     buf[0] = 5;
     for (i = 1; i <= (int)n; i++) {
         buf[i] = 6;
     }
     buf[i] = 7;
-    fn_8c0aef24(x, y, &g_8c10d7a8, 0xa0a0a0ff, 8, buf);
-    fn_8c0aef24(x, y + 2, &g_8c10d6e0, 0xa0a0a0ff, 8, text);
+    UI2_DrawString(x, y, &fontFixed_100x140, 0xa0a0a0ff, 8, buf);
+    UI2_DrawString(x, y + 2, &fontFixed_100x100, 0xa0a0a0ff, 8, text);
 }
 
-int fn_8c0ae5e0(void)
+int UI_ConsoleCommand(void)
 {
     char *s;
 
@@ -894,92 +894,92 @@ int fn_8c0ae5e0(void)
         s++;
     }
     if (!Q_stricmp(s, "postgame")) {
-        fn_8c0aea14(11, 1);
+        UI_SetActiveMenu(11, 1);
         return 1;
     }
     return 0;
 }
 
-void fn_8c0ae612(int sfx)
+void UI2_PlaySound(int sfx)
 {
-    fn_8c050a88(sfx, 1);
+    S_StartLocalSound(sfx, 1);
 }
 
-void fn_8c0ae618(int player, int key, int down)
+void UI_KeyEvent(int player, int key, int down)
 {
     int sound;
 
-    if (!g_8c525bdc) {
+    if (!activeMenu) {
         return;
     }
-    if (!(g_8c525a90 & (1 << player))) {
+    if (!(uiPlayerMask & (1 << player))) {
         return;
     }
-    g_8c525c80 = down;
-    if (g_8c525bdc->key) {
-        sound = g_8c525bdc->key(player, key);
+    uiKeyDown = down;
+    if (activeMenu->key) {
+        sound = activeMenu->key(player, key);
     } else {
-        sound = fn_8c0ae092(g_8c525bdc, player, key);
+        sound = UI2_DefaultKey(activeMenu, player, key);
     }
     if (sound > 0) {
-        fn_8c0ae612(sound);
+        UI2_PlaySound(sound);
     }
 }
 
-void fn_8c0ae69c(int flags, int arg)
+void UI2_PopMenu(int flags, int arg)
 {
     menu_t *m;
     menu_t *prev;
     int depth;
 
-    if (g_8c525b6c < 1) {
+    if (menuStackDepth < 1) {
         Com_Error(0, "UI2_PopMenu: menu stack underflow");
     }
-    m = g_8c525bdc;
-    if (m == &g_8c10d9d0) {
+    m = activeMenu;
+    if (m == &titleMenu) {
         return;
     }
-    depth = g_8c525b6c;
+    depth = menuStackDepth;
     if (m->close) {
         m->close(m, 200);
-        if (g_8c525b6c > depth) {
+        if (menuStackDepth > depth) {
             return;
         }
     }
     if (!(flags & 1)) {
-        fn_8c0ae612(g_8c525c78);
+        UI2_PlaySound(uiSound_out);
     }
-    g_8c525b6c--;
-    if (g_8c525b6c) {
-        prev = g_8c525bdc;
-        g_8c525bdc = g_8c525b44[g_8c525b6c - 1];
-        if (prev == &g_8c10eaac || prev == &g_8c10f0dc || prev == &g_8c10bf94) {
+    menuStackDepth--;
+    if (menuStackDepth) {
+        prev = activeMenu;
+        activeMenu = menuStack[menuStackDepth - 1];
+        if (prev == &confirmMenu || prev == &keyboardMenu || prev == &fadeMenu) {
             return;
         }
-        g_8c525bdc->frames = 0;
-        g_8c525bdc->time = g_8c232be0.realtime;
-        if (!(flags & 4) && g_8c525bdc->frame) {
-            g_8c525bdc->frame(arg);
+        activeMenu->frames = 0;
+        activeMenu->time = cls.realtime;
+        if (!(flags & 4) && activeMenu->frame) {
+            activeMenu->frame(arg);
         }
     } else {
-        fn_8c0aea14(0, 0);
+        UI_SetActiveMenu(0, 0);
     }
 }
 
-void fn_8c0ae7a0(menu_t *m, int flags)
+void UI2_PushMenu(menu_t *m, int flags)
 {
     int i;
     item_t *item;
 
-    if (g_8c525b6c >= 10) {
+    if (menuStackDepth >= 10) {
         Com_Error(0, "UI2_PushMenu: menu stack overflow");
     }
-    m->depth = g_8c525b6c;
-    g_8c525b44[g_8c525b6c++] = m;
-    g_8c525bdc = m;
+    m->depth = menuStackDepth;
+    menuStack[menuStackDepth++] = m;
+    activeMenu = m;
     m->cursor = 0;
     m->frames = 0;
-    m->time = g_8c232be0.realtime;
+    m->time = cls.realtime;
     if (!(flags & 4) && m->frame) {
         m->frame(0);
     }
@@ -992,12 +992,12 @@ void fn_8c0ae7a0(menu_t *m, int flags)
             }
         }
     }
-    if (g_8c525b6c > 1 && !(flags & 1)) {
-        fn_8c0ae612(g_8c525c70);
+    if (menuStackDepth > 1 && !(flags & 1)) {
+        UI2_PlaySound(uiSound_in);
     }
 }
 
-void fn_8c0ae846(void)
+void UI_Refresh(void)
 {
     menu_t *m;
     int i;
@@ -1005,41 +1005,41 @@ void fn_8c0ae846(void)
     int c;
     int lcd;
 
-    m = g_8c525bdc;
+    m = activeMenu;
     if (!m) {
         return;
     }
     if (m->frames < 2) {
-        m->time = g_8c232be0.realtime;
+        m->time = cls.realtime;
     }
     m->draw();
     m->frames++;
-    if (g_8c525be4 == 1 || g_8c525be4 == 2) {
+    if (uiMenuCommand == 1 || uiMenuCommand == 2) {
         for (bit = 1, i = 0; i < 4; i++, bit <<= 1) {
-            if (!fn_8c053854(i)) {
-                g_8c525a88 &= ~bit;
+            if (!DC_VmuLcdReady(i)) {
+                vmuLcdSentMask &= ~bit;
             } else {
                 /* Inferred: with a dead branch here, the compiler picks the disc code's registers. */
                 if (0) { }
-                if (!(g_8c525a88 & bit)) {
-                if (g_8c525be4 == 1) {
-                    lcd = g_8c525c68;
+                if (!(vmuLcdSentMask & bit)) {
+                if (uiMenuCommand == 1) {
+                    lcd = uiLcd_logo;
                 } else {
-                    c = g_8c232be0.controller[i];
+                    c = cls.controller[i];
                     if (c < 0) {
                         continue;
                     }
-                    lcd = g_8c17f23c[g_8c232be0.locals[c].cl->clientNum].lcd;
+                    lcd = cgsClientLcd[cls.locals[c].cl->clientNum].lcd;
                 }
-                fn_8c05387c(i, 0, 0, lcd);
-                g_8c525a88 |= bit;
+                DC_VmuDrawLcd(i, 0, 0, lcd);
+                vmuLcdSentMask |= bit;
             }
             }
         }
     }
 }
 
-void fn_8c0ae940(shaderinfo_t *t)
+void UI2_RegisterShaders(shaderinfo_t *t)
 {
     int h;
 
@@ -1055,108 +1055,108 @@ void fn_8c0ae940(shaderinfo_t *t)
     }
 }
 
-void fn_8c0ae972(void)
+void UI2_LoadIngameAssets(void)
 {
     FS_LoadZipFile("system/ui_ingame.zip");
-    fn_8c0ad838();
-    fn_8c0ae940(g_8c10c9c0);
-    g_8c525c70 = fn_8c0507cc("sound/misc/menu1.adp");
-    g_8c525c74 = fn_8c0507cc("sound/misc/menu2.adp");
-    g_8c525c78 = fn_8c0507cc("sound/misc/menu3.adp");
-    g_8c525c7c = fn_8c0507cc("sound/misc/menu4.adp");
+    UI_UpdateLoadingScreen();
+    UI2_RegisterShaders(uiIngameShaders);
+    uiSound_in = S_RegisterSound("sound/misc/menu1.adp");
+    uiSound_move = S_RegisterSound("sound/misc/menu2.adp");
+    uiSound_out = S_RegisterSound("sound/misc/menu3.adp");
+    uiSound_buzz = S_RegisterSound("sound/misc/menu4.adp");
 }
 
-void fn_8c0ae9b4(int mask)
+void UI2_SetPlayerMask(int mask)
 {
-    g_8c525a90 = mask;
+    uiPlayerMask = mask;
 }
 
-void fn_8c0aea14(int menu, int mask)
+void UI_SetActiveMenu(int menu, int mask)
 {
     int page;
 
-    if (g_8c525be4 == menu) {
+    if (uiMenuCommand == menu) {
         return;
     }
-    g_8c525a90 = mask;
-    g_8c525be4 = menu;
+    uiPlayerMask = mask;
+    uiMenuCommand = menu;
     Key_ClearStates();
     switch (menu) {
     case 0:
-        g_8c525b6c = 0;
-        g_8c525bdc = NULL;
-        g_8c525b40 = NULL;
-        fn_8c0a089a();
-        fn_8c081cac(NULL);
-        g_8c232be0.keyCatchers &= ~2;
+        menuStackDepth = 0;
+        activeMenu = NULL;
+        uiZone = NULL;
+        ListMenu_Reset();
+        RE_SetModelZone(NULL);
+        cls.keyCatchers &= ~2;
         break;
     case 1:
-        g_8c525a8c++;
+        uiLoadCount++;
         FS_LoadZipFile("system/ui.zip");
-        g_8c525b40 = fn_8c06cac2(Hunk_Alloc(0x480000, "ui"), 0x480000, "ui");
-        fn_8c081cac(g_8c525b40);
-        fn_8c081cd2(1);
-        g_8c525c70 = fn_8c0507cc("sound/misc/menu1.adp");
-        g_8c525c74 = fn_8c0507cc("sound/misc/menu2.adp");
-        g_8c525c78 = fn_8c0507cc("sound/misc/menu3.adp");
-        g_8c525c7c = fn_8c0507cc("sound/misc/menu4.adp");
-        fn_8c0b6666();
-        g_8c525c68 = fn_8c053a68("ui/lcd/logo.lcd", 0);
-        g_8c525c6c = fn_8c053a68("ui/lcd/q3arena.lcd", 0);
-        g_8c232be0.keyCatchers = 2;
-        g_8c525b6c = 0;
-        g_8c525a90 = -1;
-        fn_8c0aad70(0);
-        fn_8c0a9dcc();
-        fn_8c0a089a();
-        if (g_8c2e1310 == 8 || g_8c5219d8 == 2 || !g_8c525cd4) {
+        uiZone = Z_CreateZone(Hunk_Alloc(0x480000, "ui"), 0x480000, "ui");
+        RE_SetModelZone(uiZone);
+        RE_SetResourceTag(1);
+        uiSound_in = S_RegisterSound("sound/misc/menu1.adp");
+        uiSound_move = S_RegisterSound("sound/misc/menu2.adp");
+        uiSound_out = S_RegisterSound("sound/misc/menu3.adp");
+        uiSound_buzz = S_RegisterSound("sound/misc/menu4.adp");
+        UI2_RegisterBackdrops();
+        uiLcd_logo = DC_RegisterVmuImage("ui/lcd/logo.lcd", 0);
+        uiLcd_q3arena = DC_RegisterVmuImage("ui/lcd/q3arena.lcd", 0);
+        cls.keyCatchers = 2;
+        menuStackDepth = 0;
+        uiPlayerMask = -1;
+        Con_SetEnabled(0);
+        Con_Clear_f();
+        ListMenu_Reset();
+        if (netState == 8 || uiGameType == 2 || !uiShader_pr_sega) {
             page = 5;
         } else {
             page = 1;
         }
-        fn_8c0b0d74(page);
-        if (g_8c2e1310 == 8) {
-            fn_8c0b4384();
-        } else if (g_8c5219d8 == 2) {
-            fn_8c09e6f2();
-        } else if (!g_8c525cd4) {
-            fn_8c0b0dea();
+        Title_Open(page);
+        if (netState == 8) {
+            Lobby_Open();
+        } else if (uiGameType == 2) {
+            UI_SPLevelMenu();
+        } else if (!uiShader_pr_sega) {
+            Splash_Open();
         }
         break;
     case 2:
-        g_8c232be0.keyCatchers = 2;
-        fn_8c0a8e78();
+        cls.keyCatchers = 2;
+        Pause_Open();
         break;
     case 10:
-        g_8c232be0.keyCatchers = 2;
-        fn_8c0a8e14();
+        cls.keyCatchers = 2;
+        Pause_OpenVote();
         break;
     case 5:
-        g_8c232be0.keyCatchers = 2;
-        g_8c525b6c = 0;
-        fn_8c0ad914();
-        fn_8c0ad838();
+        cls.keyCatchers = 2;
+        menuStackDepth = 0;
+        Loading_Open();
+        UI_UpdateLoadingScreen();
         break;
     case 6:
     case 7:
     case 8:
     case 14:
-        g_8c232be0.keyCatchers = 2;
-        g_8c525b6c = 0;
-        g_8c525a90 = -1;
-        fn_8c09fea0();
+        cls.keyCatchers = 2;
+        menuStackDepth = 0;
+        uiPlayerMask = -1;
+        Alert_Open();
         break;
     case 9:
-        g_8c232be0.keyCatchers = 2;
-        fn_8c0a8732(3, fn_8c0a858c, 0);
+        cls.keyCatchers = 2;
+        Fade_Start(3, Fade_ComError, 0);
         break;
     case 11:
-        g_8c232be0.keyCatchers = 2;
+        cls.keyCatchers = 2;
         UI_SPPostgameMenu_f();
         break;
     case 13:
-        g_8c232be0.keyCatchers = 2;
-        fn_8c0b6270(&g_8c522eb8, fn_8c0a9ccc);
+        cls.keyCatchers = 2;
+        Keyboard_Open(&chatField, Message_KeyLocal0);
         break;
     }
 }

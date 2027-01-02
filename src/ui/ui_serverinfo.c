@@ -1,6 +1,6 @@
 /* ui_serverinfo.c; the DC "Internet" server info panel that slides in over the pause screen. */
 #ifdef __GNUC__
-/* Host build only: g_8c108e40's initializer omits its trailing zero fields. */
+/* Host build only: serverInfoMenu's initializer omits its trailing zero fields. */
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
 #endif
 #define NULL ((void *)0)
@@ -45,54 +45,55 @@ typedef struct {
 } clientStatic_t;
 
 extern cvar_t *cl_paused;
-extern clientStatic_t g_8c232be0;
-extern menu_t *g_8c525b44[];
-extern char *g_8c109c9c[];
-extern font_t g_8c10d6e0;
-extern font_t g_8c10d7a8;
+extern clientStatic_t cls;
+extern menu_t *menuStack[];
+extern char *gameTypeNames[];
+extern font_t fontFixed_100x100;
+extern font_t fontFixed_100x140;
 
 char *va(char *format, ...);
 int atoi(const char *s);
 float Com_Clamp(float min, float max, float value);
 char *Q_strupr(char *s);
 char *Info_ValueForKey(const char *s, const char *key);
-char *fn_8c06bdd4(const char *in, int size, char *out);
-void fn_8c0af84c(const char *src, int size, int maxChars, char *dest);
-int fn_8c04b69c(int index, char *buf, int size);
-int fn_8c0521e8(void);
+char *Q_CleanStrCopy(const char *in, int size, char *out);
+void UI2_CopyVisibleChars(const char *src, int size, int maxChars, char *dest);
+int GetConfigString(int index, char *buf, int size);
+int NET_ConnectedSeconds(void);
 void CG_DrawLagometer(int x, int y, int w, int h);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0a029a(void);
-void fn_8c0a0202(int a);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *text);
-void fn_8c0adf18(menu_t *m);
-void fn_8c09fecc(int x, int y, int w, int h, char *text);
-int fn_8c0ae092(menu_t *m, void *item, int key);
-void fn_8c0ae7a0(menu_t *m, int a);
+void UI2_PopMenu(int a, int b);
+void ListMenu_Pop(void);
+void ListMenu_Push(int a);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *text);
+void UI2_DrawMenu(menu_t *m);
+void UI2_DrawPopupFrame(int x, int y, int w, int h, char *text);
+int UI2_DefaultKey(menu_t *m, void *item, int key);
+void UI2_PushMenu(menu_t *m, int a);
 
 static void ServerInfo_DrawDone(void *item, int focus);
 static int ServerInfo_DoneKey(item_t *item, int key);
 static void ServerInfo_Draw(void);
 static int ServerInfo_Key(void *item, int key);
 
-static int g_8c51ec88;
-static int g_8c51ec8c;
-static char g_8c51ec90[9];
-static char g_8c51ec99[35];
-static int g_8c51ecbc;
-static int g_8c51ecc0;
-static int g_8c51ecc4;
-static int g_8c51ecc8;
-static int g_8c51eccc;
+static int serverInfoSlideTime;
+static int serverInfoSlideX;
+static char serverInfoMapName[9];
+static char serverInfoHostName[35];
+static int serverInfoMaxClients;
+static int serverInfoTimeLimit;
+static int serverInfoFragLimit;
+static int serverInfoCaptureLimit;
+static int serverInfoGameType;
 
-static item_t g_8c108e1c = { 105, 100, 320, 350, 0, (int (*)(void *, int))ServerInfo_DoneKey, 0, ServerInfo_DrawDone };
-static void *g_8c108e3c[] = { &g_8c108e1c };
-static menu_t g_8c108e40 = { 1, 1, g_8c108e3c, NULL, ServerInfo_Draw, ServerInfo_Key };
+static item_t serverInfoDoneItem = { 105, 100, 320, 350, 0, (int (*)(void *, int))ServerInfo_DoneKey, 0,
+    ServerInfo_DrawDone };
+static void *serverInfoItems[] = { &serverInfoDoneItem };
+static menu_t serverInfoMenu = { 1, 1, serverInfoItems, NULL, ServerInfo_Draw, ServerInfo_Key };
 
-void fn_8c099c08(void)
+void ServerInfo_Close(void)
 {
-    fn_8c0a029a();
-    g_8c51ec88 = -g_8c232be0.realtime;
+    ListMenu_Pop();
+    serverInfoSlideTime = -cls.realtime;
 }
 
 static void ServerInfo_DrawDone(void *item, int focus)
@@ -103,8 +104,8 @@ static void ServerInfo_DrawDone(void *item, int focus)
     int style;
 
     (void)item;
-    x = g_8c108e1c.x + g_8c51ec8c;
-    y = g_8c108e1c.y;
+    x = serverInfoDoneItem.x + serverInfoSlideX;
+    y = serverInfoDoneItem.y;
     if (focus) {
         color = 0xc05900ff;
         style = 24;
@@ -112,9 +113,9 @@ static void ServerInfo_DrawDone(void *item, int focus)
         color = 0x202020ff;
         style = 8;
     }
-    fn_8c0aef24(x, y, &g_8c10d7a8, color, style, "\x08\t\t\t\t\t\t\n");
-    fn_8c0aef24(x, y, &g_8c10d7a8, 0xc0c0c0ff, 8, "\x05\x06\x06\x06\x06\x06\x06\x07");
-    fn_8c0aef24(x, y + 2, &g_8c10d6e0, 0xc0c0c0ff, 8, "DONE");
+    UI2_DrawString(x, y, &fontFixed_100x140, color, style, "\x08\t\t\t\t\t\t\n");
+    UI2_DrawString(x, y, &fontFixed_100x140, 0xc0c0c0ff, 8, "\x05\x06\x06\x06\x06\x06\x06\x07");
+    UI2_DrawString(x, y + 2, &fontFixed_100x100, 0xc0c0c0ff, 8, "DONE");
 }
 
 static int ServerInfo_DoneKey(item_t *item, int key)
@@ -122,7 +123,7 @@ static int ServerInfo_DoneKey(item_t *item, int key)
     switch (item->id) {
     case 100:
         if (key == 100) {
-            fn_8c099c08();
+            ServerInfo_Close();
         }
         break;
     }
@@ -138,77 +139,78 @@ static void ServerInfo_Draw(void)
     int seconds;
     char *text;
 
-    g_8c525b44[g_8c108e40.depth - 1]->draw();
-    if (g_8c51ec88 > 0) {
-        t = (g_8c232be0.realtime - g_8c51ec88) * 0.003f;
+    menuStack[serverInfoMenu.depth - 1]->draw();
+    if (serverInfoSlideTime > 0) {
+        t = (cls.realtime - serverInfoSlideTime) * 0.003f;
         if (t > 1.0f) {
             t = 1.0f;
-            g_8c51ec88 = 0;
+            serverInfoSlideTime = 0;
         }
-    } else if (g_8c51ec88 < 0) {
-        t = 1 - (g_8c232be0.realtime + g_8c51ec88) * 0.003f;
+    } else if (serverInfoSlideTime < 0) {
+        t = 1 - (cls.realtime + serverInfoSlideTime) * 0.003f;
         if (t < 0) {
-            g_8c51ec88 = 0;
-            fn_8c0ae69c(1, -1);
+            serverInfoSlideTime = 0;
+            UI2_PopMenu(1, -1);
             return;
         }
     } else {
         t = 1.0f;
     }
-    g_8c51ec8c = 595 - t * 595;
-    fn_8c09fecc(g_8c51ec8c + 45, 112, 550, 255, "Internet");
-    CG_DrawLagometer(g_8c51ec8c + 510, 310, 64, 64);
-    left = g_8c51ec8c + 315;
-    right = g_8c51ec8c + 325;
+    serverInfoSlideX = 595 - t * 595;
+    UI2_DrawPopupFrame(serverInfoSlideX + 45, 112, 550, 255, "Internet");
+    CG_DrawLagometer(serverInfoSlideX + 510, 310, 64, 64);
+    left = serverInfoSlideX + 315;
+    right = serverInfoSlideX + 325;
     y = 125;
-    fn_8c0aef24(g_8c51ec8c + 320, y, &g_8c10d6e0, 0x8888ffff, 8, "CONNECTED TO:");
+    UI2_DrawString(serverInfoSlideX + 320, y, &fontFixed_100x100, 0x8888ffff, 8, "CONNECTED TO:");
     y += 20;
-    fn_8c0aef24(g_8c51ec8c + 320, y, &g_8c10d6e0, 0x707070ff, 520, g_8c51ec99);
+    UI2_DrawString(serverInfoSlideX + 320, y, &fontFixed_100x100, 0x707070ff, 520, serverInfoHostName);
     y += 20;
-    fn_8c0aef24(g_8c51ec8c + 320, y, &g_8c10d6e0, 0x707070ff, 8, va("%.24s", g_8c232be0.servername));
+    UI2_DrawString(serverInfoSlideX + 320, y, &fontFixed_100x100, 0x707070ff, 8, va("%.24s", cls.servername));
     y += 30;
-    fn_8c0aef24(left, y, &g_8c10d6e0, 0x8888ffff, 4, "MAP:");
-    fn_8c0aef24(right, y, &g_8c10d6e0, 0x707070ff, 2, g_8c51ec90);
+    UI2_DrawString(left, y, &fontFixed_100x100, 0x8888ffff, 4, "MAP:");
+    UI2_DrawString(right, y, &fontFixed_100x100, 0x707070ff, 2, serverInfoMapName);
     y += 20;
-    fn_8c0aef24(left, y, &g_8c10d6e0, 0x8888ffff, 4, "GAME TYPE:");
-    fn_8c0aef24(right, y, &g_8c10d6e0, 0x707070ff, 2, g_8c109c9c[g_8c51eccc]);
+    UI2_DrawString(left, y, &fontFixed_100x100, 0x8888ffff, 4, "GAME TYPE:");
+    UI2_DrawString(right, y, &fontFixed_100x100, 0x707070ff, 2, gameTypeNames[serverInfoGameType]);
     y += 20;
-    fn_8c0aef24(left, y, &g_8c10d6e0, 0x8888ffff, 4, "MAX PLAYERS:");
-    fn_8c0aef24(right, y, &g_8c10d6e0, 0x707070ff, 2, va("%d", g_8c51ecbc));
+    UI2_DrawString(left, y, &fontFixed_100x100, 0x8888ffff, 4, "MAX PLAYERS:");
+    UI2_DrawString(right, y, &fontFixed_100x100, 0x707070ff, 2, va("%d", serverInfoMaxClients));
     y += 20;
-    fn_8c0aef24(left, y, &g_8c10d6e0, 0x8888ffff, 4, "FRAG LIMIT:");
-    if (!g_8c51ecc4) {
+    UI2_DrawString(left, y, &fontFixed_100x100, 0x8888ffff, 4, "FRAG LIMIT:");
+    if (!serverInfoFragLimit) {
         text = "--";
     } else {
-        text = va("%d", g_8c51ecc4);
+        text = va("%d", serverInfoFragLimit);
     }
-    fn_8c0aef24(right, y, &g_8c10d6e0, 0x707070ff, 2, text);
+    UI2_DrawString(right, y, &fontFixed_100x100, 0x707070ff, 2, text);
     y += 20;
-    fn_8c0aef24(left, y, &g_8c10d6e0, 0x8888ffff, 4, "TIME LIMIT:");
-    if (!g_8c51ecc0) {
+    UI2_DrawString(left, y, &fontFixed_100x100, 0x8888ffff, 4, "TIME LIMIT:");
+    if (!serverInfoTimeLimit) {
         text = "--";
     } else {
-        text = va("%d", g_8c51ecc0);
+        text = va("%d", serverInfoTimeLimit);
     }
-    fn_8c0aef24(right, y, &g_8c10d6e0, 0x707070ff, 2, text);
+    UI2_DrawString(right, y, &fontFixed_100x100, 0x707070ff, 2, text);
     y += 20;
-    fn_8c0aef24(left, y, &g_8c10d6e0, 0x8888ffff, 4, "CAPTURE LIMIT:");
-    if (!g_8c51ecc8) {
+    UI2_DrawString(left, y, &fontFixed_100x100, 0x8888ffff, 4, "CAPTURE LIMIT:");
+    if (!serverInfoCaptureLimit) {
         text = "--";
     } else {
-        text = va("%d", g_8c51ecc8);
+        text = va("%d", serverInfoCaptureLimit);
     }
-    fn_8c0aef24(right, y, &g_8c10d6e0, 0x707070ff, 2, text);
+    UI2_DrawString(right, y, &fontFixed_100x100, 0x707070ff, 2, text);
     y += 20;
-    seconds = fn_8c0521e8();
-    fn_8c0aef24(left, y, &g_8c10d6e0, 0x8888ffff, 4, "TIME ONLINE:");
-    fn_8c0aef24(right, y, &g_8c10d6e0, 0x707070ff, 2, va("%2.2d:%2.2d:%2.2d", seconds / 3600, seconds / 60 % 60, seconds % 60));
-    fn_8c0adf18(&g_8c108e40);
+    seconds = NET_ConnectedSeconds();
+    UI2_DrawString(left, y, &fontFixed_100x100, 0x8888ffff, 4, "TIME ONLINE:");
+    UI2_DrawString(right, y, &fontFixed_100x100, 0x707070ff, 2, va("%2.2d:%2.2d:%2.2d", seconds / 3600,
+        seconds / 60 % 60, seconds % 60));
+    UI2_DrawMenu(&serverInfoMenu);
 }
 
 static int ServerInfo_Key(void *item, int key)
 {
-    if (g_8c51ec88) {
+    if (serverInfoSlideTime) {
         return 0;
     }
     switch (key) {
@@ -220,26 +222,26 @@ static int ServerInfo_Key(void *item, int key)
     case 207:
     case 192:
     case 27:
-        fn_8c099c08();
+        ServerInfo_Close();
         return 0;
     }
-    return fn_8c0ae092(&g_8c108e40, item, key);
+    return UI2_DefaultKey(&serverInfoMenu, item, key);
 }
 
-void fn_8c09a114(void)
+void ServerInfo_Open(void)
 {
     char info[1024];
 
-    fn_8c0a0202(0);
-    g_8c51ec88 = g_8c232be0.realtime;
-    fn_8c04b69c(0, info, sizeof(info));
-    fn_8c06bdd4(Info_ValueForKey(info, "mapname"), 9, g_8c51ec90);
-    Q_strupr(g_8c51ec90);
-    fn_8c0af84c(Info_ValueForKey(info, "sv_hostname"), 32, 25, g_8c51ec99);
-    g_8c51eccc = Com_Clamp(0, 5, atoi(Info_ValueForKey(info, "g_gametype")));
-    g_8c51ecbc = Com_Clamp(0, 4, atoi(Info_ValueForKey(info, "sv_maxclients")));
-    g_8c51ecc0 = Com_Clamp(0, 999, atoi(Info_ValueForKey(info, "timelimit")));
-    g_8c51ecc4 = Com_Clamp(0, 999, atoi(Info_ValueForKey(info, "fraglimit")));
-    g_8c51ecc8 = Com_Clamp(0, 999, atoi(Info_ValueForKey(info, "capturelimit")));
-    fn_8c0ae7a0(&g_8c108e40, 0);
+    ListMenu_Push(0);
+    serverInfoSlideTime = cls.realtime;
+    GetConfigString(0, info, sizeof(info));
+    Q_CleanStrCopy(Info_ValueForKey(info, "mapname"), 9, serverInfoMapName);
+    Q_strupr(serverInfoMapName);
+    UI2_CopyVisibleChars(Info_ValueForKey(info, "sv_hostname"), 32, 25, serverInfoHostName);
+    serverInfoGameType = Com_Clamp(0, 5, atoi(Info_ValueForKey(info, "g_gametype")));
+    serverInfoMaxClients = Com_Clamp(0, 4, atoi(Info_ValueForKey(info, "sv_maxclients")));
+    serverInfoTimeLimit = Com_Clamp(0, 999, atoi(Info_ValueForKey(info, "timelimit")));
+    serverInfoFragLimit = Com_Clamp(0, 999, atoi(Info_ValueForKey(info, "fraglimit")));
+    serverInfoCaptureLimit = Com_Clamp(0, 999, atoi(Info_ValueForKey(info, "capturelimit")));
+    UI2_PushMenu(&serverInfoMenu, 0);
 }

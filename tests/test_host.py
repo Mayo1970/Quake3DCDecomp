@@ -20,7 +20,7 @@ HOST_SKIP = {'src/sdk/shinobi/syMalloc.c', 'src/sdk/shinobi/syStart.c',
              'src/sdk/runtime/sin.c', 'src/sdk/runtime/cos.c', 'src/sdk/runtime/ceil.c',
              'src/sdk/runtime/sprintf.c', 'src/sdk/runtime/sscanf.c', 'src/sdk/runtime/vsprintf.c',
              'src/sdk/runtime/atoi.c', 'src/sdk/runtime/atof.c',
-             'src/sdk/runtime/fn_8c0c61f4.c', 'src/dc/dc_main.c'}
+             'src/sdk/runtime/_fmtout.c', 'src/dc/dc_main.c'}
 
 
 # The macros replace SHC intrinsics of <machine.h>.

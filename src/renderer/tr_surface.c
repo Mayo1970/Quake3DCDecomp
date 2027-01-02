@@ -208,12 +208,9 @@ typedef struct {
     int ofsEnd;
 } md3Surface_t;
 
-extern backEndState_t g_8c3ef03c;
-#define backEnd g_8c3ef03c
-extern shaderCommands_t g_8c4b49e0;
-#define tess g_8c4b49e0
-extern trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
+extern backEndState_t backEnd;
+extern shaderCommands_t tess;
+extern trGlobals_t tr;
 
 extern cvar_t *r_railWidth;
 extern cvar_t *r_railCoreWidth;
@@ -229,25 +226,17 @@ void PerpendicularVector(vec3_t dst, const vec3_t src);
 void RotatePointAroundVector(vec3_t dst, const vec3_t dir, const vec3_t point, float degrees);
 void MakeNormalVectors(const vec3_t forward, vec3_t right, vec3_t up);
 void _builtin_fsca(long angle, float *sinv, float *cosv);
-void fn_8c088904(void);
-void fn_8c087436(shader_t *shader, int fogNum);
+void RB_EndSurface(void);
+void RB_BeginSurface(shader_t *shader, int fogNum);
 void GL_Bind(void *image);
 void GL_State(unsigned long stateBits);
-void fn_8c056a8e(float width);
-void fn_8c05630c(int mode);
-void fn_8c056396(float r, float g, float b);
-void fn_8c057306(float x, float y, float z);
-void fn_8c0573a4(const float *v);
-void fn_8c056794(void);
+void qglLineWidth(float width);
+void qglBegin(int mode);
+void qglColor3f(float r, float g, float b);
+void qglVertex3f(float x, float y, float z);
+void qglVertex3fv(const float *v);
+void qglEnd(void);
 
-#define RB_EndSurface fn_8c088904
-#define RB_BeginSurface fn_8c087436
-#define qglLineWidth fn_8c056a8e
-#define qglBegin fn_8c05630c
-#define qglColor3f fn_8c056396
-#define qglVertex3f fn_8c057306
-#define qglVertex3fv fn_8c0573a4
-#define qglEnd fn_8c056794
 
 #define DotProduct(x, y) ((x)[0] * (y)[0] + (x)[1] * (y)[1] + (x)[2] * (y)[2])
 #define VectorSubtract(a, b, c) ((c)[0] = (a)[0] - (b)[0], (c)[1] = (a)[1] - (b)[1], (c)[2] = (a)[2] - (b)[2])
@@ -1103,7 +1092,7 @@ void RB_SurfaceSkip(void *surf)
     (void)surf;
 }
 
-void (*g_8c1073d0[])(void *) = {
+void (*rb_surfaceTable[])(void *) = {
     (void (*)(void *))RB_SurfaceBad,
     (void (*)(void *))RB_SurfaceSkip,
     (void (*)(void *))RB_SurfaceFace,

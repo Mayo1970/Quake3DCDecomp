@@ -1,11 +1,11 @@
 /* NexGen (0xcc720): interface input, puts a packet on the input queue or drops it to the free queue. */
 typedef struct NGifnet {
     int pad0[24];
-    unsigned long if_obytes;
+    unsigned long if_ibytes;
     unsigned long pad1;
-    unsigned long if_omcasts;
-    unsigned long if_opackets;
-    unsigned long if_odrops;
+    unsigned long if_imcasts;
+    unsigned long if_ipackets;
+    unsigned long if_iqdrops;
 } NGifnet;
 
 typedef struct NGbuf {
@@ -48,15 +48,15 @@ void ngIfGenInput(NGifnet *netp, NGbuf *bufp, int arg)
     s = ngOSIntrCtl(0x1001);
     if (ngBuf_inputq.qu_nelts >= ngBuf_inputq.qu_maxelts) {
         NG_ENQUEUE(ngBuf_freeq, bufp);
-        netp->if_odrops++;
+        netp->if_iqdrops++;
         ngOSIntrCtl(s);
     } else {
         NG_ENQUEUE(ngBuf_inputq, bufp);
-        netp->if_opackets++;
-        netp->if_obytes += bufp->buf_datalen;
+        netp->if_ipackets++;
+        netp->if_ibytes += bufp->buf_datalen;
         ngOSIntrCtl(s);
         if (bufp->buf_flags & 0x60) {
-            netp->if_omcasts++;
+            netp->if_imcasts++;
         }
     }
 }

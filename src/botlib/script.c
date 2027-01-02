@@ -145,7 +145,7 @@ char *strcat(char *d, const char *s);
 int strncmp(const char *a, const char *b, unsigned long n);
 int strcmp(const char *a, const char *b);
 void *memset(void *d, int c, unsigned long n);
-void *fn_8c055d78(void *d, const void *s, unsigned long n);
+void *Com_Memcpy(void *d, const void *s, unsigned long n);
 void *GetMemory(unsigned long size);
 void *GetClearedMemory(unsigned long size);
 void FreeMemory(void *ptr);
@@ -722,7 +722,7 @@ int PS_ReadPrimitive(script_t *script, token_t *token)
     }
     token->string[len] = 0;
 
-    fn_8c055d78(&script->token, token, sizeof(token_t));
+    Com_Memcpy(&script->token, token, sizeof(token_t));
 
     return 1;
 }
@@ -732,7 +732,7 @@ int PS_ReadToken(script_t *script, token_t *token)
 
     if (script->tokenavailable) {
         script->tokenavailable = 0;
-        fn_8c055d78(token, &script->token, sizeof(token_t));
+        Com_Memcpy(token, &script->token, sizeof(token_t));
         return 1;
     }
 
@@ -774,7 +774,7 @@ int PS_ReadToken(script_t *script, token_t *token)
         return 0;
     }
 
-    fn_8c055d78(&script->token, token, sizeof(token_t));
+    Com_Memcpy(&script->token, token, sizeof(token_t));
 
     return 1;
 }
@@ -870,7 +870,7 @@ int PS_CheckTokenType(script_t *script, int type, int subtype, token_t *token)
 
     if (tok.type == type &&
             (tok.subtype & subtype) == subtype) {
-        fn_8c055d78(token, &tok, sizeof(token_t));
+        Com_Memcpy(token, &tok, sizeof(token_t));
         return 1;
     }
 
@@ -895,7 +895,7 @@ void PS_UnreadLastToken(script_t *script)
 
 void PS_UnreadToken(script_t *script, token_t *token)
 {
-    fn_8c055d78(&script->token, token, sizeof(token_t));
+    Com_Memcpy(&script->token, token, sizeof(token_t));
     script->tokenavailable = 1;
 }
 
@@ -1066,7 +1066,7 @@ script_t *LoadScriptMemory(char *ptr, int length, char *name)
 
     SetScriptPunctuations(script, (void *)0);
 
-    fn_8c055d78(script->buffer, ptr, length);
+    Com_Memcpy(script->buffer, ptr, length);
 
     return script;
 }

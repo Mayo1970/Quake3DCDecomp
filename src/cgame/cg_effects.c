@@ -132,8 +132,8 @@ typedef struct {
 } cgs_t;
 
 extern cg_t *g_client;
-extern cgs_t g_8c17d7a0;
-extern cvar_t *g_8c228d44;
+extern cgs_t cgs;
+extern cvar_t *cg_blood;
 extern vec3_t axisDefault[3];
 
 int rand(void);
@@ -177,7 +177,7 @@ void CG_BubbleTrail(vec3_t start, vec3_t end, float spacing)
         re->reType = RT_SPRITE;
         re->rotation = 0;
         re->radius = 3;
-        re->customShader = g_8c17d7a0.waterBubbleShader;
+        re->customShader = cgs.waterBubbleShader;
         re->shaderRGBA[0] = 0xff;
         re->shaderRGBA[1] = 0xff;
         re->shaderRGBA[2] = 0xff;
@@ -263,8 +263,8 @@ void CG_SpawnEffect(vec3_t org)
     re->reType = RT_MODEL;
     re->shaderTime = g_client->time / 1000.0f;
 
-    re->customShader = g_8c17d7a0.teleportEffectShader;
-    re->hModel = g_8c17d7a0.teleportEffectModel;
+    re->customShader = cgs.teleportEffectShader;
+    re->hModel = cgs.teleportEffectModel;
     AxisClear(re->axis);
 
     VectorCopy(org, re->origin);
@@ -326,7 +326,7 @@ void CG_Bleed(vec3_t origin, int entityNum)
 {
     localEntity_t *ex;
 
-    if (!g_8c228d44->integer) {
+    if (!cg_blood->integer) {
         return;
     }
 
@@ -341,7 +341,7 @@ void CG_Bleed(vec3_t origin, int entityNum)
     ex->refEntity.rotation = rand() % 360;
     ex->refEntity.radius = 16;
 
-    ex->refEntity.customShader = g_8c17d7a0.bloodExplosionShader;
+    ex->refEntity.customShader = cgs.bloodExplosionShader;
 
     if (entityNum == g_client->snap->clientNum) {
         ex->refEntity.renderfx |= RF_THIRD_PERSON;
@@ -380,7 +380,7 @@ void CG_LaunchGib(vec3_t origin, vec3_t velocity, qhandle_t hModel)
     velocity[0] = crandom() * GIB_VELOCITY; \
     velocity[1] = crandom() * GIB_VELOCITY; \
     velocity[2] = GIB_JUMP + crandom() * GIB_VELOCITY; \
-    CG_LaunchGib(origin, velocity, g_8c17d7a0.model)
+    CG_LaunchGib(origin, velocity, cgs.model)
 
 void CG_GibPlayer(vec3_t playerOrigin)
 {
@@ -391,9 +391,9 @@ void CG_GibPlayer(vec3_t playerOrigin)
     velocity[1] = crandom() * GIB_VELOCITY;
     velocity[2] = GIB_JUMP + crandom() * GIB_VELOCITY;
     if (rand() & 1) {
-        CG_LaunchGib(origin, velocity, g_8c17d7a0.gibSkull);
+        CG_LaunchGib(origin, velocity, cgs.gibSkull);
     } else {
-        CG_LaunchGib(origin, velocity, g_8c17d7a0.gibBrain);
+        CG_LaunchGib(origin, velocity, cgs.gibBrain);
     }
 
     GIB(gibAbdomen);

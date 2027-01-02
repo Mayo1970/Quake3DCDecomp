@@ -10,11 +10,11 @@
 
         .section .data.port, "aw"
         .balign 4
-        .global _g_8c10f960
-_g_8c10f960:
+        .global _kmiFlowCTRLObject
+_kmiFlowCTRLObject:
         .long   0
-        .global _g_8c1182f0
-_g_8c1182f0:
+        .global _gInternalError
+_gInternalError:
         .long   0
         .global __mp_SemaphoreAddress
 __mp_SemaphoreAddress:

@@ -104,14 +104,14 @@ Sint32 kdSetBlockWrite(Sint32 dev, Sint32 func, Sint32 pt, Sint32 phase, Sint32 
 Sint32 kdSetSetCondition(Sint32 dev, Sint32 func, const void *buf, Sint32 size);
 Sint32 kdDevGetVibrationInfo(KDS_VIBRATIONINFO *v, const KDS_DEVICEINFO *info);
 Sint32 kdSetGetMediaInfoEx(Sint32 dev, Sint32 func, Sint32 pt, KD_CALLBACK cb);
-Sint32 fn_8c126842(Uint32 port, PDS_VIBINFO *info);
-Sint32 fn_8c126890(Sint32 dev, Sint32 seq, const KDS_DEVICE *d, const KDS_DEVICEINFO *info,
+Sint32 pdVibGetInfo(Uint32 port, PDS_VIBINFO *info);
+Sint32 pdVibSetUnitInfo(Sint32 dev, Sint32 seq, const KDS_DEVICE *d, const KDS_DEVICEINFO *info,
                         PDS_VIBUNITINFO *out, Uint32 *unit);
-void fn_8c126972(Sint32 dev, Sint32 seq, KDS_DEVICE *d, KDS_DEVICEINFO *info);
-void fn_8c1269a6(Sint32 dev, Sint32 seq, KDS_DEVICE *d, KDS_DEVICEINFO *info);
+void pdVibGetUnitInfoCallback(Sint32 dev, Sint32 seq, KDS_DEVICE *d, KDS_DEVICEINFO *info);
+void pdVibEnumUnitCallback(Sint32 dev, Sint32 seq, KDS_DEVICE *d, KDS_DEVICEINFO *info);
 
-const char g_8c14e9dc[] = "\npdVib Ver 2.01 Build:Sep 29 2000 10:23:49\n";
-Port g_8c539098[24];
+const char pdVibVersion[] = "\npdVib Ver 2.01 Build:Sep 29 2000 10:23:49\n";
+Port pdVibPorts[24];
 
 static const Uint8 owner[24] = {
     0, 0, 0, 0, 0, 0, 6, 6, 6, 6, 6, 6,
@@ -132,7 +132,7 @@ Sint32 pdVibIsReady(Uint32 port)
     return (info->function & F_VIB) ? 1 : 0;
 }
 /* block: 16-bit unit mask (high byte first), then one time byte per unit */
-Sint32 fn_8c126692(Uint32 port, Uint8 *unit, Uint8 *time, Uint32 num)
+Sint32 pdVibSetStopTime(Uint32 port, Uint8 *unit, Uint8 *time, Uint32 num)
 {
     Uint32 blk[5];
     Uint8 *p;
@@ -204,7 +204,7 @@ Sint32 pdVibStart(Uint32 port, const PDS_VIBPARAM *prm, Uint32 count)
     return OK;
 }
 
-Sint32 fn_8c126842(Uint32 port, PDS_VIBINFO *info)
+Sint32 pdVibGetInfo(Uint32 port, PDS_VIBINFO *info)
 {
     KDS_VIBRATIONINFO v;
     Sint32 rc;
@@ -217,7 +217,7 @@ Sint32 fn_8c126842(Uint32 port, PDS_VIBINFO *info)
     return OK;
 }
 
-Sint32 fn_8c126890(Sint32 dev, Sint32 seq, const KDS_DEVICE *d, const KDS_DEVICEINFO *info,
+Sint32 pdVibSetUnitInfo(Sint32 dev, Sint32 seq, const KDS_DEVICE *d, const KDS_DEVICEINFO *info,
                         PDS_VIBUNITINFO *out, Uint32 *unit)
 {
     const Uint8 *b;
@@ -268,40 +268,40 @@ Sint32 fn_8c126890(Sint32 dev, Sint32 seq, const KDS_DEVICE *d, const KDS_DEVICE
     return rc;
 }
 
-void fn_8c126972(Sint32 dev, Sint32 seq, KDS_DEVICE *d, KDS_DEVICEINFO *info)
+void pdVibGetUnitInfoCallback(Sint32 dev, Sint32 seq, KDS_DEVICE *d, KDS_DEVICEINFO *info)
 {
-    Port *v = &g_8c539098[dev];
+    Port *v = &pdVibPorts[dev];
     Sint32 rc;
 
     if (v->infoFn != NULL) {
-        rc = fn_8c126890(dev, seq, d, info, v->out, NULL);
+        rc = pdVibSetUnitInfo(dev, seq, d, info, v->out, NULL);
         v->infoFn(rc, v->param);
     }
 }
 
 /* The first answer clears busy, even if more units are still to be queried.
  * With no unitFn, rc is read unset (as on the disc). */
-void fn_8c1269a6(Sint32 dev, Sint32 seq, KDS_DEVICE *d, KDS_DEVICEINFO *info)
+void pdVibEnumUnitCallback(Sint32 dev, Sint32 seq, KDS_DEVICE *d, KDS_DEVICEINFO *info)
 {
-    Port *v = &g_8c539098[dev];
+    Port *v = &pdVibPorts[dev];
     Uint32 unit;
     PDS_VIBUNITINFO ui;
     Sint32 rc;
 
     v->busy = false;
     if (v->unitFn != NULL) {
-        rc = fn_8c126890(dev, seq, d, info, &ui, &unit);
+        rc = pdVibSetUnitInfo(dev, seq, d, info, &ui, &unit);
         v->unitFn(unit, rc, &ui, v->param);
     }
     if (rc == OK && v->info.units > v->unit) {
         v->unit++;
-        kdSetGetMediaInfoEx(dev, F_VIB, v->unit, fn_8c1269a6);
+        kdSetGetMediaInfoEx(dev, F_VIB, v->unit, pdVibEnumUnitCallback);
     }
 }
 
-Sint32 fn_8c126a14(Uint32 port, UnitFn fn, Uint32 param)
+Sint32 pdVibEnumerateUnit(Uint32 port, UnitFn fn, Uint32 param)
 {
-    Port *v = &g_8c539098[port];
+    Port *v = &pdVibPorts[port];
     Sint32 rc;
 
     if (v->busy) {
@@ -313,10 +313,10 @@ Sint32 fn_8c126a14(Uint32 port, UnitFn fn, Uint32 param)
         v->infoFn = NULL;
         v->unitFn = fn;
         v->unit = 1;
-        rc = fn_8c126842(port, &v->info);
-        /* with no pack, busy stays set: later calls return BUSY until fn_8c1269a6 runs */
+        rc = pdVibGetInfo(port, &v->info);
+        /* with no pack, busy stays set: later calls return BUSY until pdVibEnumUnitCallback runs */
         if (rc >= 0) {
-            rc = kdSetGetMediaInfoEx(port, F_VIB, 1, fn_8c1269a6);
+            rc = kdSetGetMediaInfoEx(port, F_VIB, 1, pdVibEnumUnitCallback);
             if (rc < 0) {
                 v->busy = false;
                 rc = BUSY;
@@ -328,7 +328,7 @@ Sint32 fn_8c126a14(Uint32 port, UnitFn fn, Uint32 param)
     return rc;
 }
 
-Sint32 fn_8c126a80(Uint32 port)
+Sint32 pdVibGetDirection(Uint32 port)
 {
     const KDS_DEVICEINFO *pad;
     const KDS_DEVICEINFO *pack;

@@ -155,23 +155,23 @@ def main():
                 want = (max(corners) >= at) + 2 * (min(corners) < at)
                 check('BoxOnPlaneSide', [m.run('BoxOnPlaneSide', A, B, C)[0]], [want], 0)
 
-        # The OpenGL layer: word 0 of its state selects the matrix, and g_8c301490 says that XMTRX is current.
-        matrices, valid = symbols['g_8c312c00'], symbols['g_8c301490']
+        # The OpenGL layer: word 0 of its state selects the matrix, and dcgl_xmtrxValid says that XMTRX is current.
+        matrices, valid = symbols['dcgl_matrixStack'], symbols['dcgl_xmtrxValid']
         start = vector(2.0, 16)
         angles = [30.0 * seed, 0.0 if seed % 3 else 45.0, -20.0 * seed]
         steps = {
-            'fn_8c056bb8': ((0.0, 640.0, 480.0, 0.0, 0.0, 1.0),
+            'qglOrtho': ((0.0, 640.0, 480.0, 0.0, 0.0, 1.0),
                             [2 / 640, 0, 0, 0, 0, -2 / 480, 0, 0, 0, 0, -2, 0, -1, 1, -1, 1]),
-            'fn_8c057224': (tuple(a), placed([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], a))}
+            'qglTranslatef': (tuple(a), placed([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]], a))}
         (sx, cx), (sy, cy), (sz, cz) = ((math.sin(math.radians(v)), math.cos(math.radians(v))) for v in angles)
         turned = product(placed([[cz, 0, -sz], [0, 1, 0], [sz, 0, cz]], [0] * 3),
                          placed([[1, 0, 0], [0, cy, sy], [0, -sy, cy]], [0] * 3))
-        steps['fn_8c056d1e'] = (tuple(angles), product(turned, placed([[cx, sx, 0], [-sx, cx, 0], [0, 0, 1]], [0] * 3)))
+        steps['qglRotatef'] = (tuple(angles), product(turned, placed([[cx, sx, 0], [-sx, cx, 0], [0, 0, 1]], [0] * 3)))
         for name, (arguments, matrix) in steps.items():
             m.write(matrices, *start)
             m.write(valid, 1)
             m.run(name, *arguments)
-            check(name, m.floats(matrices, 16), product(start, matrix), 2e-4 if name == 'fn_8c056d1e' else 2e-6)
+            check(name, m.floats(matrices, 16), product(start, matrix), 2e-4 if name == 'qglRotatef' else 2e-6)
             if any(arguments) and m.words(valid, 1) != [0]:
                 raise SystemExit(f'{name}: XMTRX still counts as current')
 
@@ -180,27 +180,27 @@ def main():
         m.write(matrices, *eye)
         m.write(matrices + 128, *map(float, lens))
         m.write(valid, 0)
-        m.write(symbols['g_8c301478'], 320.0)
-        m.write(symbols['g_8c30147c'], -240.0)
-        m.write(symbols['g_8c301480'], 320.0)
-        m.write(symbols['g_8c301484'], 240.0)
+        m.write(symbols['dcgl_viewScaleX'], 320.0)
+        m.write(symbols['dcgl_viewScaleY'], -240.0)
+        m.write(symbols['dcgl_viewCenterX'], 320.0)
+        m.write(symbols['dcgl_viewCenterY'], 240.0)
         cloud = vector(200.0, 60)
         m.write(D, *cloud)
-        m.write(symbols['g_8c303dfc'], D)
-        m.write(symbols['g_8c303df8'], 12)
-        m.run('fn_8c057590', 0, 20)
+        m.write(symbols['dcgl_vertexPointer'], D)
+        m.write(symbols['dcgl_vertexStride'], 12)
+        m.run('qglLockArraysEXT', 0, 20)
         for i in range(20):
-            vertex = symbols['g_8c304c00'] + 56 * i
+            vertex = symbols['dcgl_vertexes'] + 56 * i
             x, y, z, w = want = [dot(row, [*cloud[3 * i:3 * i + 3], 1.0]) for row in
                                  zip(*[product(lens, eye)[k:k + 4] for k in range(0, 16, 4)])]
-            check('fn_8c057590', scale(m.floats(vertex, 4), 0.01), scale(want, 0.01), 4e-6)
-            check('fn_8c057590 clip', m.words(vertex + 16, 1), [int(-w > z)], 0)
+            check('qglLockArraysEXT', scale(m.floats(vertex, 4), 0.01), scale(want, 0.01), 4e-6)
+            check('qglLockArraysEXT clip', m.words(vertex + 16, 1), [int(-w > z)], 0)
             if -w <= z:
-                check('fn_8c057590 screen', scale(m.floats(vertex + 28, 3), 0.001),
+                check('qglLockArraysEXT screen', scale(m.floats(vertex + 28, 3), 0.001),
                       scale([320 * x / w + 320, -240 * y / w + 240, 1 / w], 0.001), 1e-4)
 
         # The renderer's front end.
-        tr, origin = symbols['g_8c4a83ec'], vector(300.0)
+        tr, origin = symbols['tr'], vector(300.0)
         planes = [(p, dot(p, a) - 40.0) for p in (unit(vector()) for _ in range(4))]
         m.write(symbols['r_nocull'], D)
         m.write(D, *[0] * 16)
@@ -228,11 +228,11 @@ def main():
     # The sound driver's pitch: the octave and 1,024 steps in each. The rates of the game's sounds are exact.
     for rate in (2756, 5512, 11025, 22050, 44100, *range(4000, 88000, 6007)):
         m = Program(image)
-        m.run('fn_8c0b9868', rate, A, B)
+        m.run('acCalcOctaveAndFnum', rate, A, B)
         octave, step = m.words(A, 2)[0], m.words(B, 1)[0]
         octave -= (octave >> 31) << 32
         want = math.log2(rate / 44100) if rate not in (5512, 2756) else {5512: -4, 2756: -5}[rate] + 0.9999
-        check('fn_8c0b9868', [2 ** octave * (1 + step / 1024)], [2 ** want], 2e-3)
+        check('acCalcOctaveAndFnum', [2 ** octave * (1 + step / 1024)], [2 ** want], 2e-3)
 
     for name, error in worst.items():
         print('FAIL' if name in failed else 'ok  ', name, f'{error:.1e}')

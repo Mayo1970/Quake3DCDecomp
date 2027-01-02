@@ -55,11 +55,11 @@ typedef struct {
 } cgs_t;
 
 extern cg_t *g_client;
-extern cgs_t g_8c17d7a0;
-extern int g_8c228d50;
+extern cgs_t cgs;
+extern int cg_addMarks;
 
 void *memset(void *dest, int c, unsigned long count);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 void ErrorDrop(const char *fmt, ...);
 vec_t VectorNormalize2(const vec3_t v, vec3_t out);
 void PerpendicularVector(vec3_t dst, const vec3_t src);
@@ -138,7 +138,7 @@ void CG_ImpactMark(qhandle_t markShader, const vec3_t origin, const vec3_t dir,
     vec3_t markPoints[MAX_MARK_POINTS];
     vec3_t projection;
 
-    if (!g_8c228d50) {
+    if (!cg_addMarks) {
         return;
     }
 
@@ -203,7 +203,7 @@ void CG_ImpactMark(qhandle_t markShader, const vec3_t origin, const vec3_t dir,
         mark->color[1] = green;
         mark->color[2] = blue;
         mark->color[3] = alpha;
-        fn_8c055d78(mark->verts, verts, mf->numPoints * sizeof(verts[0]));
+        Com_Memcpy(mark->verts, verts, mf->numPoints * sizeof(verts[0]));
     }
 }
 
@@ -214,7 +214,7 @@ void CG_AddMarks(void)
     int t;
     int fade;
 
-    if (!g_8c228d50) {
+    if (!cg_addMarks) {
         return;
     }
 
@@ -227,7 +227,7 @@ void CG_AddMarks(void)
             continue;
         }
 
-        if (mp->markShader == g_8c17d7a0.energyMarkShader) {
+        if (mp->markShader == cgs.energyMarkShader) {
             fade = 450 - 450 * ((g_client->time - mp->time) / 3000.0);
             if (fade < 255) {
                 if (fade < 0) {

@@ -54,26 +54,26 @@ typedef struct NGudpcb {
     struct NGudpcb *head;
     struct NGudpcb *link;
     int qlen;
-    int f44;
-    int f48;
+    int so_acceptq;
+    int so_aqlen;
     int qlimit;
-    int f56;
+    int so_timeo;
     int error;
     int oobmark;
-    unsigned long f68;
+    unsigned long so_rcv_cc;
     int hiwat;
     int lowat;
-    int f80;
-    NGbuf *f84;
-    NGbuf *f88;
-    int f92;
+    int so_rcv_timeo;
+    NGbuf *so_rcv_head;
+    NGbuf *so_rcv_tail;
+    int so_rcv_count;
     int qmax;
-    int f100;
+    int so_snd_cc;
     int sndhiwat;
     int sndqmax;
-    int f112;
+    int so_snd_timeo;
     struct NGproto *proto;
-    int f120;
+    int so_ipproto;
     unsigned long faddr;
     unsigned long laddr;
     unsigned short fport;
@@ -114,9 +114,9 @@ typedef struct {
             unsigned char tos;
             unsigned short len;
         } h;
-        unsigned long w0;
+        unsigned long ti_zero1;
     } ip;
-    unsigned long f4;
+    unsigned long ti_zero2;
     unsigned char ttl;
     unsigned char pr;
     unsigned short len;
@@ -153,9 +153,9 @@ typedef struct {
             unsigned char tos;
             unsigned short len;
         } h;
-        unsigned long w0;
+        unsigned long ui_zero1;
     } u;
-    unsigned long f4;
+    unsigned long ui_zero2;
     unsigned char ttl;
     unsigned char pr;
     unsigned short len;
@@ -171,7 +171,7 @@ extern NGqueue ngBuf_freeq;
 extern int ngBufDataMax;
 extern int ngBufDataOffset;
 extern NGudpcb ngUdp_Sockq;
-extern unsigned short g_8c5270f0;
+extern unsigned short nexgenUdpLastPort;
 extern unsigned short ngUdp_DirectPort;
 extern unsigned int ngIp_flags;
 extern unsigned char ngIp_ttl;
@@ -235,7 +235,7 @@ typedef struct NGtcpcb {
     unsigned long ssthresh;
     int idle;
     int rtt;
-    int f124;
+    int tcb_rtseq;
     int srtt;
     int rttvar;
     unsigned long rttmin;
@@ -244,7 +244,7 @@ typedef struct NGtcpcb {
     int iobc;
     int softerror;
     void *segq[2];
-    int f164;
+    int tcb_buf_ackcc;
     NGbuf *sndq;
     NGti tmpl;
 } NGtcpcb;
@@ -258,7 +258,7 @@ typedef struct {
 
 extern NGtcpfree ngTcp_TcpcbFreeq;
 extern NGudpcb ngTcp_Sockq;
-extern unsigned short g_8c5270dc;
+extern unsigned short nexgenTcpLastPort;
 extern int ngTcpBufDataOffset;
 extern unsigned long ngTcp_Iss;
 extern const int ngTcp_Backoff[13];
@@ -267,12 +267,12 @@ extern NGtcpcb *ngTcpDrop(NGtcpcb *tp, int err);
 extern NGtcpcb *ngTcpClose(NGtcpcb *tp);
 extern void ngTcpSetPersist(NGtcpcb *tp);
 extern void *memset(void *, int, unsigned long);
-extern NGtcpcb *fn_8c0befbe(NGtcpcb *tp);
-extern void fn_8c0bef3c(NGtcpcb *tp);
+extern NGtcpcb *NG_TcpUsrClosed(NGtcpcb *tp);
+extern void NG_TcpTemplate(NGtcpcb *tp);
 typedef void (*NGfn)(void);
 
 typedef struct {
-    void *f0;
+    void *pr_next;
     char *name;
     int type;
     int protocol;
@@ -322,10 +322,10 @@ extern void ngTcpXmitTimer(NGtcpcb *tp, int rtt);
 }
 #define DROPRESET { reset++; goto drop; }
 
-void fn_8c0bef3c(NGtcpcb *tp)
+void NG_TcpTemplate(NGtcpcb *tp)
 {
-    tp->tmpl.ip.w0 = 0;
-    tp->tmpl.f4 = 0;
+    tp->tmpl.ip.ti_zero1 = 0;
+    tp->tmpl.ti_zero2 = 0;
     tp->tmpl.ttl = 0;
     tp->tmpl.pr = 6;
     tp->tmpl.len = ngBSwap16(20);
@@ -342,7 +342,7 @@ void fn_8c0bef3c(NGtcpcb *tp)
     tp->tmpl.urp = 0;
 }
 
-NGtcpcb *fn_8c0befbe(NGtcpcb *tp)
+NGtcpcb *NG_TcpUsrClosed(NGtcpcb *tp)
 {
     switch (tp->state) {
     case 0:
@@ -364,7 +364,7 @@ NGtcpcb *fn_8c0befbe(NGtcpcb *tp)
     return tp;
 }
 
-void fn_8c0bf014(void)
+void NG_TcpInit(void)
 {
     ngTcp_Sockq.prev = ngTcp_Sockq.next = &ngTcp_Sockq;
     ngTcpBufDataOffset = ngBufDataOffset + 40;
@@ -373,12 +373,12 @@ void fn_8c0bf014(void)
     ngTcp_TcpcbFreeq.count = 0;
     ngTcp_TcpcbFreeq.max = 0;
     ngIpProtoTable[2] = &ngProto_TCP;
-    g_8c5270dc = 1024;
+    nexgenTcpLastPort = 1024;
     ngTcp_Iss = 1;
     ngTcp_LastSock = 0;
 }
 
-int fn_8c0bf088(int cmd, int opt, int *arg)
+int NG_TcpCntl(int cmd, int opt, int *arg)
 {
     NGtcpfree *fl = &ngTcp_TcpcbFreeq;
     NGtcpcb *tp;
@@ -415,7 +415,7 @@ int fn_8c0bf088(int cmd, int opt, int *arg)
     return -26;
 }
 
-void fn_8c0bf0f2(void)
+void NG_TcpTimer(void)
 {
     NGudpcb *so;
     NGudpcb *next;
@@ -501,7 +501,7 @@ void fn_8c0bf0f2(void)
     ngTcp_Iss += 12800;
 }
 
-void fn_8c0bf31c(NGbuf *m)
+void NG_TcpInput(NGbuf *m)
 {
     NGti *ip;
     NGtcphdr *th;
@@ -551,8 +551,8 @@ void fn_8c0bf31c(NGbuf *m)
     }
     tlen = ip->ip.h.len;
     ti = ip;
-    ip->ip.w0 = 0;
-    ip->f4 = 0;
+    ip->ip.ti_zero1 = 0;
+    ip->ti_zero2 = 0;
     ip->ttl = 0;
     ip->len = ngBSwap16(tlen);
     th->sum = in_cksum(ip, tlen + 20, 0, 0);
@@ -613,7 +613,7 @@ findpcb:
     if (so->options & 2) {
         NGudpcb *sp;
 
-        if (so->qlen + so->f48 >= so->qlimit)
+        if (so->qlen + so->so_aqlen >= so->qlimit)
             goto drop;
         sp = so;
         if ((so = ngSoAlloc(sp)) == 0)
@@ -639,7 +639,7 @@ findpcb:
     tp->timer2 = 0x8ca0;
     m->data += off + 20;
     m->len -= off + 20;
-    win = so->hiwat - so->f68;
+    win = so->hiwat - so->so_rcv_cc;
     if (win < 0)
         win = 0;
     tp->rcv_wnd = win > (int)(tp->rcv_adv - tp->rcv_nxt) ? win : (int)(tp->rcv_adv - tp->rcv_nxt);
@@ -659,11 +659,11 @@ findpcb:
                 so->laddr = ti->dst;
             sin.addr = ti->src;
             sin.port = ti->sport;
-            if (ngSoConnect(so, &sin, &ngTcp_Sockq, &g_8c5270dc)) {
+            if (ngSoConnect(so, &sin, &ngTcp_Sockq, &nexgenTcpLastPort)) {
                 so->laddr = laddr;
                 goto drop;
             }
-            fn_8c0bef3c(tp);
+            NG_TcpTemplate(tp);
             ifp = ngIpRouteLookup(tp->inp->faddr, (int *)&x);
             if (ifp && tp->inp->faddr == x)
                 tp->maxseg = ifp->mtu - 40;
@@ -869,11 +869,11 @@ findpcb:
                 incr = incr * incr / cw + incr / 8;
             tp->cwnd = cw + incr < 0xffff ? cw + incr : 0xffff;
         }
-        if (acked > so->f100) {
+        if (acked > so->so_snd_cc) {
             NGbuf *n;
             int s;
 
-            tp->snd_wnd -= so->f100;
+            tp->snd_wnd -= so->so_snd_cc;
             for (n = tp->sndq; n; n = tp->sndq) {
                 tp->sndq = n->chain;
                 s = ngOSIntrCtl(0x1001);
@@ -885,22 +885,22 @@ findpcb:
                     FREE(n)
                 }
             }
-            so->f100 = 0;
-            tp->f164 = 0;
+            so->so_snd_cc = 0;
+            tp->tcb_buf_ackcc = 0;
             ourfinisacked = 1;
         } else {
             tp->snd_wnd -= acked;
-            tp->f164 += acked;
-            while (tp->f164) {
+            tp->tcb_buf_ackcc += acked;
+            while (tp->tcb_buf_ackcc) {
                 n = tp->sndq;
                 if (n == 0)
                     break;
-                if (n->iovcnt > tp->f164) {
+                if (n->iovcnt > tp->tcb_buf_ackcc) {
                     break;
                 } else {
                     tp->sndq = n->chain;
-                    so->f100 -= n->iovcnt;
-                    tp->f164 -= n->iovcnt;
+                    so->so_snd_cc -= n->iovcnt;
+                    tp->tcb_buf_ackcc -= n->iovcnt;
                     s = ngOSIntrCtl(0x1001);
                     if (n->flags & 0x200) {
                         n->flags &= ~0x300;
@@ -961,12 +961,12 @@ step6:
         needoutput = 1;
     }
     if ((tiflags & 0x20) && ti->urp && tp->state < 10) {
-        if ((int)(ti->urp + so->f68) > so->hiwat) {
+        if ((int)(ti->urp + so->so_rcv_cc) > so->hiwat) {
             ti->urp = 0;
             tiflags &= ~0x20;
         } else if ((long)(ti->seq + ti->urp - tp->rcv_up) > 0) {
             tp->rcv_up = ti->seq + ti->urp;
-            so->oobmark = so->f68 + (tp->rcv_up - tp->rcv_nxt) - 1;
+            so->oobmark = so->so_rcv_cc + (tp->rcv_up - tp->rcv_nxt) - 1;
             if (so->oobmark == 0)
                 so->state |= 0x100;
             tp->oobflags &= ~3;
@@ -986,16 +986,16 @@ step6:
             tp->rcv_nxt += ti->len;
             tiflags = ti->u.h.flags & 1;
             if (m->len) {
-                NGbuf *n = so->f88;
+                NGbuf *n = so->so_rcv_tail;
 
                 if (n && n->data + n->len + m->len < (unsigned char *)n + ngTcpBufDataOffset + tp->maxseg) {
                     memcpy(n->data + n->len, m->data, m->len);
                     n->len += m->len;
                     FREE(m)
                 } else {
-                    ENQ(m, so->f84, so->f88, so->f92)
+                    ENQ(m, so->so_rcv_head, so->so_rcv_tail, so->so_rcv_count)
                 }
-                so->f68 += m->len;
+                so->so_rcv_cc += m->len;
             } else {
                 FREE(m)
             }
@@ -1102,7 +1102,7 @@ bad:
     FREE(m)
 }
 
-int fn_8c0c0e8c(NGudpcb *so, int req, NGiov *iov, int cnt, NGsin *nam)
+int NG_TcpUsrreq(NGudpcb *so, int req, NGiov *iov, int cnt, NGsin *nam)
 {
     NGtcpfree *fl;
     NGtcpcb *tp;
@@ -1153,9 +1153,9 @@ int fn_8c0c0e8c(NGudpcb *so, int req, NGiov *iov, int cnt, NGsin *nam)
         if (so->hiwat == 0 || so->sndhiwat == 0) {
             so->hiwat = 5840;
             so->lowat = 1;
-            so->f84 = 0;
-            so->f88 = 0;
-            so->f92 = 0;
+            so->so_rcv_head = 0;
+            so->so_rcv_tail = 0;
+            so->so_rcv_count = 0;
             so->qmax = 10;
             so->sndhiwat = 5840;
             so->sndqmax = 1024;
@@ -1188,15 +1188,15 @@ int fn_8c0c0e8c(NGudpcb *so, int req, NGiov *iov, int cnt, NGsin *nam)
             tp->inp->state &= ~0x40;
             tp->inp->state |= 0x8c;
             for (;;) {
-                if ((m = tp->inp->f84) != 0) {
-                    tp->inp->f84 = m->next;
-                    if (tp->inp->f84)
-                        tp->inp->f84->prev = 0;
+                if ((m = tp->inp->so_rcv_head) != 0) {
+                    tp->inp->so_rcv_head = m->next;
+                    if (tp->inp->so_rcv_head)
+                        tp->inp->so_rcv_head->prev = 0;
                     else
-                        tp->inp->f88 = 0;
+                        tp->inp->so_rcv_tail = 0;
                     m->prev = 0;
                     m->next = 0;
-                    tp->inp->f92--;
+                    tp->inp->so_rcv_count--;
                 }
                 if (!m)
                     break;
@@ -1217,8 +1217,8 @@ int fn_8c0c0e8c(NGudpcb *so, int req, NGiov *iov, int cnt, NGsin *nam)
                     m = n;
                 }
             }
-            tp->inp->f68 = 0;
-            tp = fn_8c0befbe(tp);
+            tp->inp->so_rcv_cc = 0;
+            tp = NG_TcpUsrClosed(tp);
             if (tp)
                 ngTcpOutput(tp);
         }
@@ -1230,12 +1230,12 @@ int fn_8c0c0e8c(NGudpcb *so, int req, NGiov *iov, int cnt, NGsin *nam)
         break;
     case 14:
         so->state |= 8;
-        tp = fn_8c0befbe(tp);
+        tp = NG_TcpUsrClosed(tp);
         if (tp)
             error = ngTcpOutput(tp);
         break;
     case 3:
-        error = ngSoBind(so, nam, &ngTcp_Sockq, &g_8c5270dc);
+        error = ngSoBind(so, nam, &ngTcp_Sockq, &nexgenTcpLastPort);
         break;
     case 4:
         if (so->state & 0x20) {
@@ -1247,14 +1247,14 @@ int fn_8c0c0e8c(NGudpcb *so, int req, NGiov *iov, int cnt, NGsin *nam)
             break;
         }
         if (so->lport == 0) {
-            error = ngSoBind(so, 0, &ngTcp_Sockq, &g_8c5270dc);
+            error = ngSoBind(so, 0, &ngTcp_Sockq, &nexgenTcpLastPort);
             if (error)
                 break;
         }
-        error = ngSoConnect(so, nam, &ngTcp_Sockq, &g_8c5270dc);
+        error = ngSoConnect(so, nam, &ngTcp_Sockq, &nexgenTcpLastPort);
         if (error)
             break;
-        fn_8c0bef3c(tp);
+        NG_TcpTemplate(tp);
         so->state |= 0x40;
         tp->state = 2;
         tp->timer2 = 375;
@@ -1268,7 +1268,7 @@ int fn_8c0c0e8c(NGudpcb *so, int req, NGiov *iov, int cnt, NGsin *nam)
         break;
     case 7:
         if (so->lport == 0) {
-            error = ngSoBind(so, 0, &ngTcp_Sockq, &g_8c5270dc);
+            error = ngSoBind(so, 0, &ngTcp_Sockq, &nexgenTcpLastPort);
             if (error)
                 break;
         }
@@ -1313,7 +1313,7 @@ int fn_8c0c0e8c(NGudpcb *so, int req, NGiov *iov, int cnt, NGsin *nam)
             dst = (char *)m + ngTcpBufDataOffset + m->iovcnt;
             room = tp->maxseg - m->iovcnt;
         } else {
-            tp->f164 = 0;
+            tp->tcb_buf_ackcc = 0;
             room = 0;
         }
         src = (char *)iov->base;
@@ -1366,7 +1366,7 @@ int fn_8c0c0e8c(NGudpcb *so, int req, NGiov *iov, int cnt, NGsin *nam)
             room -= len;
             dst += len;
             m->iovcnt = m->iovcnt + len;
-            so->f100 += len;
+            so->so_snd_cc += len;
             tot = tot - len;
         }
         if (error == 0) {
@@ -1385,7 +1385,8 @@ int fn_8c0c0e8c(NGudpcb *so, int req, NGiov *iov, int cnt, NGsin *nam)
     return error;
 }
 
-int fn_8c0c1408(NGsocket *so, int op, int name, int *val, unsigned int *len)
+/* pcb is the TCP control block here, seen through the socket struct: state is tcb_flags, so_aqlen is tcb_maxseg. */
+int NG_TcpCtloutput(NGsocket *so, int op, int name, int *val, unsigned int *len)
 {
     if (op != 6 || so->pcb == 0)
         return -56;
@@ -1399,9 +1400,9 @@ int fn_8c0c1408(NGsocket *so, int op, int name, int *val, unsigned int *len)
             so->pcb->state &= ~4;
         return 0;
     case 0x8002:
-        if (*len != 4 || *val > so->pcb->f48)
+        if (*len != 4 || *val > so->pcb->so_aqlen)
             return -26;
-        so->pcb->f48 = *val;
+        so->pcb->so_aqlen = *val;
         break;
     case 1:
     case 2:
@@ -1412,7 +1413,7 @@ int fn_8c0c1408(NGsocket *so, int op, int name, int *val, unsigned int *len)
             *val = so->pcb->state & 4;
             break;
         case 2:
-            *val = so->pcb->f48;
+            *val = so->pcb->so_aqlen;
             break;
         }
         *len = 4;
@@ -1425,6 +1426,6 @@ int fn_8c0c1408(NGsocket *so, int op, int name, int *val, unsigned int *len)
 
 NGprotosw ngProto_TCP = {
     0, "TCP", 1, 12, 4,
-    (NGfn)fn_8c0bf014, (NGfn)fn_8c0bf088, (NGfn)fn_8c0bf0f2, (NGfn)fn_8c0bf31c,
-    (NGfn)fn_8c0c1408, 0, (NGfn)fn_8c0c0e8c
+    (NGfn)NG_TcpInit, (NGfn)NG_TcpCntl, (NGfn)NG_TcpTimer, (NGfn)NG_TcpInput,
+    (NGfn)NG_TcpCtloutput, 0, (NGfn)NG_TcpUsrreq
 };

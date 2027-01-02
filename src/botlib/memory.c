@@ -2,58 +2,58 @@
 #define BOTZONE_SIZE 0x133333
 #define MAX_ROUTEZONE_SIZE 0x100000
 
-extern void *g_8c159044;
-extern void *g_8c159048;
+extern void *botzone;
+extern void *botroute;
 
 void *BotImport_HunkAlloc(int size);
-void *fn_8c06cac2(void *base, int size, char *name);
-void *fn_8c06c816(void *zone, unsigned long size);
-void fn_8c06c86c(void *zone, void *ptr);
-void fn_8c06c78a(void *zone);
+void *Z_CreateZone(void *base, int size, char *name);
+void *Zone_Alloc(void *zone, unsigned long size);
+void Zone_Free(void *zone, void *ptr);
+void Zone_PrintStats(void *zone);
 int Hunk_MemoryRemaining(void);
 void Com_Error(int level, const char *fmt, ...);
 void *memset(void *d, int c, unsigned long n);
 
-void fn_8c03396c(void)
+void BotLib_InitMemory(void)
 {
     void *ptr;
 
     ptr = BotImport_HunkAlloc(BOTZONE_SIZE);
-    g_8c159044 = fn_8c06cac2(ptr, BOTZONE_SIZE, "botzone");
+    botzone = Z_CreateZone(ptr, BOTZONE_SIZE, "botzone");
 }
 
-void fn_8c033988(void)
+void BotLib_ClearMemory(void)
 {
-    g_8c159044 = (void *)0;
-    g_8c159048 = (void *)0;
+    botzone = (void *)0;
+    botroute = (void *)0;
 }
 
-void *fn_8c033994(unsigned long size)
+void *BotLib_GetRouteMemory(unsigned long size)
 {
     void *ptr;
     int zonesize;
 
-    if (!g_8c159048) {
+    if (!botroute) {
         zonesize = Hunk_MemoryRemaining() - 1024;
         if (zonesize > MAX_ROUTEZONE_SIZE) zonesize = MAX_ROUTEZONE_SIZE;
-        g_8c159048 = fn_8c06cac2(BotImport_HunkAlloc(zonesize), zonesize, "botroute");
+        botroute = Z_CreateZone(BotImport_HunkAlloc(zonesize), zonesize, "botroute");
     }
-    ptr = fn_8c06c816(g_8c159048, size);
+    ptr = Zone_Alloc(botroute, size);
     return ptr;
 }
 
-void fn_8c0339dc(void *ptr)
+void BotLib_FreeRouteMemory(void *ptr)
 {
-    fn_8c06c86c(g_8c159048, ptr);
+    Zone_Free(botroute, ptr);
 }
 
 void *GetMemory(unsigned long size)
 {
     void *ptr;
 
-    ptr = fn_8c06c816(g_8c159044, size);
+    ptr = Zone_Alloc(botzone, size);
     if (!ptr) {
-        fn_8c06c78a(g_8c159044);
+        Zone_PrintStats(botzone);
         Com_Error(0, "BotLib_GetMemory: failure on %d bytes", size);
     }
     return ptr;
@@ -87,7 +87,7 @@ void *GetClearedHunkMemory(unsigned long size)
 
 void FreeMemory(void *ptr)
 {
-    fn_8c06c86c(g_8c159044, ptr);
+    Zone_Free(botzone, ptr);
 }
 
 void PrintUsedMemorySize(void)

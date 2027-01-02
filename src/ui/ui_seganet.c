@@ -1,6 +1,6 @@
 /* ui_seganet.c; the DC SegaNet sign-up: offer dialogs, registration form, access numbers, dial-up and account save. */
 #ifdef __GNUC__
-/* Host build only: the offer terms in g_8c107424 exceed the 509 characters C90 guarantees. */
+/* Host build only: the offer terms in segaNetMessages exceed the 509 characters C90 guarantees. */
 #pragma GCC diagnostic ignored "-Woverlength-strings"
 #endif
 #define NULL ((void *)0)
@@ -67,7 +67,7 @@ typedef struct {
     int width;
     int cursor;
     int unknown36[2];
-    int unknown44;
+    int blink;
     short buffer[64];
 } field_t;
 
@@ -88,18 +88,18 @@ typedef struct {
     int realtime;
 } clientStatic_t;
 
-extern clientStatic_t g_8c232be0;
-extern int g_8c525aa0;
-extern int g_8c525b6c;
-extern int g_8c525c74;
-extern int g_8c525c98;
-extern int g_8c526984;
-extern font_t g_8c10d320;
-extern font_t g_8c10d3c0;
-extern font_t g_8c10d6e0;
-extern font_t g_8c10d708;
-extern font_t g_8c10d7a8;
-extern font_t g_8c10d898;
+extern clientStatic_t cls;
+extern int uiShader_white;
+extern int menuStackDepth;
+extern int uiSound_move;
+extern int uiShader_dreamcastlogo;
+extern int internetAccount;
+extern font_t fontProp_60x60;
+extern font_t fontProp_60x100;
+extern font_t fontFixed_100x100;
+extern font_t fontFixed_120x120;
+extern font_t fontFixed_100x140;
+extern font_t fontFixed_300x300;
 
 typedef struct {
     char user[17];
@@ -160,104 +160,104 @@ char *strstr(const char *s, const char *f);
 unsigned long strlen(const char *s);
 int _slow_strcmp1(const char *a, const char *b);
 int atoi(const char *s);
-char *fn_8c06be50(const char *in, int size, int width, char *out);
-int fn_8c06beae(const char *in, int size, int flags, char *out);
-int fn_8c052f3c(int account, dialinfo_t *info);
-int fn_8c052fdc(int account, dialinfo_t *info);
-void *fn_8c053032(int size);
-void fn_8c05307a(void *p);
-char *fn_8c053088(const char *s);
-void fn_8c05316c(void);
-int fn_8c0c50b4(regrequest_t *req);
-int fn_8c0c50f0(unsigned char **out);
-void fn_8c0ab086(field_t *field, int a, char *text);
-void fn_8c0ab132(int x, int y, field_t *field, int cursor);
-int fn_8c0ab338(field_t *field, int down, int key);
-void fn_8c0ada14(helpbox_t *box);
-void fn_8c0adee0(char *title);
-void fn_8c0adf18(menu_t *m);
-int fn_8c0adfa0(menu_t *m, int id);
-void fn_8c0ae066(menu_t *m, int id);
-int fn_8c0ae092(menu_t *m, void *item, int key);
-void fn_8c0ae4ec(int x, int y, int size, int color, int focus, char *text);
-void fn_8c0ae612(int sound);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0ae7a0(menu_t *m, int a);
-void fn_8c0ae940(shaderinfo_t *shaders);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *text);
-void fn_8c0af296(int x, int y, int w, int h, unsigned int color, int shader);
-void fn_8c0af39c(int x, int y, int w, int h, unsigned int color1, unsigned int color2, int shader);
-void fn_8c0af64c(int x, int y, int w, int h);
-void fn_8c0af764(short *field, int a, int b, int c, char *out);
-void fn_8c0b46b4(char *text1, char *text2, int mode, int arg, void (*action)(int id, int arg));
+char *Q_WrapText(const char *in, int size, int width, char *out);
+int Q_FilterString(const char *in, int size, int flags, char *out);
+int IMF_ReadConfig(int account, dialinfo_t *info);
+int IMF_WriteConfig(int account, dialinfo_t *info);
+void *IMF_Malloc(int size);
+void IMF_Free(void *p);
+char *IMF_CopyString(const char *s);
+void IMF_Restart(void);
+int NG_SignupStart(regrequest_t *req);
+int NG_SignupPoll(unsigned char **out);
+void MField_SetText(field_t *field, int a, char *text);
+void MField_Draw(int x, int y, field_t *field, int cursor);
+int MField_Key(field_t *field, int down, int key);
+void UI2_InitHelpBox(helpbox_t *box);
+void UI2_DrawTitle(char *title);
+void UI2_DrawMenu(menu_t *m);
+int UI2_MoveCursor(menu_t *m, int id);
+void UI2_SetCursorToId(menu_t *m, int id);
+int UI2_DefaultKey(menu_t *m, void *item, int key);
+void UI2_DrawTextButton(int x, int y, int size, int color, int focus, char *text);
+void UI2_PlaySound(int sound);
+void UI2_PopMenu(int a, int b);
+void UI2_PushMenu(menu_t *m, int a);
+void UI2_RegisterShaders(shaderinfo_t *shaders);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *text);
+void UI2_DrawPic(int x, int y, int w, int h, unsigned int color, int shader);
+void UI2_DrawPicGradientH(int x, int y, int w, int h, unsigned int color1, unsigned int color2, int shader);
+void UI2_SetClipRect(int x, int y, int w, int h);
+void UI2_ColorCharsToText(short *field, int a, int b, int c, char *out);
+void Confirm_Open(char *text1, char *text2, int mode, int arg, void (*action)(int id, int arg));
 
-static void (*g_8c51ea44)(int id, int arg);
-static char *g_8c51ea48;
-static int g_8c51ea4c;
-static int g_8c51ea50;
-static int g_8c51ea54;
-static int g_8c51ea58;
-static menu_t g_8c51ea5c;
-static int g_8c51ea88;
-static int g_8c51ea8c;
-static int g_8c51ea90;
-static int g_8c51ea94;
-static int g_8c51ea98;
-static int g_8c51ea9c;
-static int g_8c51eaa0;
-static int g_8c51eaa4;
-static reginfo_t g_8c51eaa8;
-static unsigned char *g_8c51ebcc;
-static char *g_8c51ebd0;
-static int g_8c51ebd4;
-static int g_8c51ebd8;
-static int g_8c51ebdc;
-static char **g_8c51ebe0;
-static char **g_8c51ebe4;
-static int g_8c51ebe8;
-static char g_8c51ebec[27];
-static char g_8c51ec07[29];
+static void (*segaNetMessageAction)(int id, int arg);
+static char *segaNetMessageString;
+static int segaNetMessageArg;
+static int segaNetMessageLines;
+static int segaNetMessageScroll;
+static int segaNetMessageOffset;
+static menu_t segaNetRootMenu;
+static int segaNetStackDepth;
+static int segaNetAgreed;
+static int segaNetFormTop;
+static int segaNetFormCursor;
+static int segaNetFormScroll;
+static int uiShader_seganet5;
+static int uiShader_seganet7b;
+static int uiShader_seganet_front;
+static reginfo_t segaNetInfo;
+static unsigned char *segaNetReply;
+static char *segaNetErrorText;
+static int segaNetNumbersTop;
+static int segaNetNumbersCursor;
+static int segaNetNumbersScroll;
+static char **segaNetNumbers;
+static char **segaNetNumberNames;
+static int segaNetNumberCount;
+static char segaNetAccount1Name[27];
+static char segaNetAccount2Name[29];
 
-static void fn_8c095f70(int id, int arg);
-static void fn_8c09609e(int id, int arg);
-static void fn_8c0960b6(void *ptr, int focus);
-static int fn_8c096258(void *m, void *item, int down, int key);
-static void fn_8c096352(item_t *item, int focus);
-static int fn_8c0965a6(item_t *item, int key);
-static void fn_8c0966cc(void);
-static int fn_8c09670a(void *item, int key);
-static void fn_8c096786(void);
-static int fn_8c09678e(item_t *item, int key);
-static void fn_8c09688c(void);
-static int fn_8c096964(void *item, int key);
-static void fn_8c096a42(void);
-static int fn_8c096a6a(void *m, void *item, int down, int key);
-static void fn_8c096b7e(item_t *item, int focus);
-static int fn_8c096e50(item_t *item, int key);
-static void fn_8c096f38(void);
-static int fn_8c096f76(void *item, int key);
-static int fn_8c096fda(item_t *item, int key);
-static void fn_8c097038(void);
-static int fn_8c097254(void *item, int key);
-static int fn_8c0978cc(void *m, void *item, int down, int key);
-static void fn_8c097a0e(item_t *item, int focus);
-static int fn_8c097d7a(item_t *item, int key);
-static void fn_8c097e7a(void);
-static int fn_8c097eec(void *item, int key);
-static void fn_8c097f4a(void);
-static void fn_8c098050(void);
-static void fn_8c0981ac(void);
-void fn_8c098324(int mode, int buttons, int arg, void (*action)(int id, int arg));
-static void fn_8c09858a(void);
+static void SegaNet_MessageAction(int id, int arg);
+static void SegaNet_ConfirmSaveAction(int id, int arg);
+static void SegaNet_DrawButton(void *ptr, int focus);
+static int SegaNet_MessageBodyKey(void *m, void *item, int down, int key);
+static void SegaNet_MessageBodyDraw(item_t *item, int focus);
+static int SegaNet_MessageCallback(item_t *item, int key);
+static void SegaNet_MessageDraw(void);
+static int SegaNet_MessageKey(void *item, int key);
+static void SegaNet_SaveInit(void);
+static int SegaNet_SaveCallback(item_t *item, int key);
+static void SegaNet_SaveDraw(void);
+static int SegaNet_SaveKey(void *item, int key);
+static void SegaNet_NumbersInit(void);
+static int SegaNet_NumbersListKey(void *m, void *item, int down, int key);
+static void SegaNet_NumbersListDraw(item_t *item, int focus);
+static int SegaNet_NumbersCallback(item_t *item, int key);
+static void SegaNet_NumbersDraw(void);
+static int SegaNet_NumbersKey(void *item, int key);
+static int SegaNet_DialCallback(item_t *item, int key);
+static void SegaNet_DialDraw(void);
+static int SegaNet_DialKey(void *item, int key);
+static int SegaNet_FormListKey(void *m, void *item, int down, int key);
+static void SegaNet_FormListDraw(item_t *item, int focus);
+static int SegaNet_FormCallback(item_t *item, int key);
+static void SegaNet_FormDraw(void);
+static int SegaNet_FormKey(void *item, int key);
+static void SegaNet_ShowSaveMenu(void);
+static void SegaNet_ShowNumbersMenu(void);
+static void SegaNet_StartDial(void);
+void SegaNet_ShowMessage(int mode, int buttons, int arg, void (*action)(int id, int arg));
+static void SegaNet_ShowForm(void);
 
-static shaderinfo_t g_8c1073fc[] = {
-    { &g_8c51ea9c, "ui/seganet/seganet5" },
-    { &g_8c51eaa0, "ui/seganet/seganet7b" },
-    { &g_8c51eaa4, "seganet_front" },
-    { &g_8c525c98, "dreamcastlogo" },
+static shaderinfo_t segaNetShaders[] = {
+    { &uiShader_seganet5, "ui/seganet/seganet5" },
+    { &uiShader_seganet7b, "ui/seganet/seganet7b" },
+    { &uiShader_seganet_front, "seganet_front" },
+    { &uiShader_dreamcastlogo, "dreamcastlogo" },
     { NULL, NULL }
 };
-static char *g_8c107424[] = {
+static char *segaNetMessages[] = {
     "Would you like to get 50\nfree hours on SegaNet?\n\nTest drive the high-speed\nonline gaming network built\nand optimized for PC and\nconsole gamers!",
     "On SegaNet, you can get\naccess to exclusive content,\nthriving communities, and\nsuper-fast gameplay!\n\nAre you sure you want to\npass on this FREE offer?",
     "Simply fill in the requested\ninformation to proceed.\nOnce entered, a toll-free\nnumber will be dialed to\ncomplete your registration.",
@@ -284,7 +284,7 @@ static char *g_8c107424[] = {
     "SEGANET ERROR!\nAccess line busy.\nPlease try again later.",
     "SEGANET ERROR!\nConnection Failed.\nCheck that your Dreamcast\nmodem is plugged into a\nworking telephone jack.\nPlease Try Again.",
 };
-static char *g_8c107488[] = {
+static char *segaNetHelp[] = {
     "^/ENTER YOUR USER NAME. 5 CHARACTERS MINIMUM. \"A-Z,0-9\" ONLY. EXAMPLE: \"ROCKETMAN\". ",
     "^/ENTER YOUR PASSWORD. 6 CHARACTERS MINIMUM. \"A-Z,0-9\" ONLY. ",
     "^/CONFIRM YOUR PASSWORD. ",
@@ -311,104 +311,136 @@ static char *g_8c107488[] = {
     "^/SAVE YOUR NEW ACCOUNT TO DIAL ACCOUNT 2. ",
     "^/THIS IS THE DIALING STRING THE MODEM WILL USE TO DIAL THE SEGANET TOLL FREE ACCESS NUMBER. ",
 };
-static field_t g_8c1074ec = { "CHOOSE YOUR USER NAME:", "", 0x3002, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 17, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c10759c = { "CHOOSE YOUR PASSWORD:", "", 0x2042, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 16, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c10764c = { "CONFIRM YOUR PASSWORD:", "", 0x2042, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 16, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c1076fc = { "BIRTHDATE: (MM-DD-YYYY)", "", 0x2, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 11, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c1077ac = { "FIRST NAME:", "", 0x2, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 24, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c10785c = { "LAST NAME:", "", 0x2, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 24, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c10790c = { "ADDRESS:", "", 0x2, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 32, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c1079bc = { "ADDRESS LINE 2 (OPTIONAL):", "", 0x2, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 32, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c107a6c = { "CITY:", "", 0x2, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 24, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c107b1c = { "STATE:", "", 0xc002, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 3, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c107bcc = { "ZIP CODE:", "", 0x2, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 16, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c107c7c = { "EMAIL ADDRESS: (OPTIONAL)", "", 0x2, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 28, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c107d2c = { "LOCAL AREA CODE:", "", 0x10002, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 4, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c107ddc = { "HOME PHONE NUMBER:", "", 0x10002, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 8, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c107e8c = { "OUTSIDE LINE PREFIX:", "", 0x20002, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 16, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c107f3c = { "CALL WAITING PREFIX:", "", 0x20002, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 16, 26, 0, { 0, 0 }, 0, { 0 } };
-static field_t g_8c107fec = { "LONG DISTANCE PREFIX:", "", 0x20002, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 16, 26, 0, { 0, 0 }, 0, { 0 } };
-static toggle_t g_8c10809c = { "DIAL LOCAL AREA CODE:", 0 };
-static toggle_t g_8c1080a4 = { "PULSE DIALING:", 0 };
-static field_t g_8c1080ac = { "SUMMARY DIAL: (READ-ONLY)", NULL, 0x802, &g_8c10d6e0, 0x707070ff, 0xa5c1ffff, 64, 26, 0, { 0, 0 }, 0, { 0 } };
-static entry_t g_8c10815c[] = {
-    { 103, 0, &g_8c1074ec },
-    { 103, 1, &g_8c10759c },
-    { 103, 2, &g_8c10764c },
-    { 103, 3, &g_8c1076fc },
-    { 103, 4, &g_8c1077ac },
-    { 103, 5, &g_8c10785c },
-    { 103, 6, &g_8c10790c },
-    { 103, 7, &g_8c1079bc },
-    { 103, 8, &g_8c107a6c },
-    { 103, 9, &g_8c107b1c },
-    { 103, 10, &g_8c107bcc },
-    { 103, 11, &g_8c107c7c },
-    { 103, 12, &g_8c107d2c },
-    { 103, 13, &g_8c107ddc },
-    { 103, 14, &g_8c107e8c },
-    { 103, 15, &g_8c107f3c },
-    { 103, 16, &g_8c107fec },
-    { 107, 17, &g_8c10809c },
-    { 107, 18, &g_8c1080a4 },
-    { 103, 24, &g_8c1080ac },
+static field_t segaNetUserField = { "CHOOSE YOUR USER NAME:", "", 0x3002, &fontFixed_100x100, 0x707070ff, 0xa5c1ffff,
+    17, 26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetPassField = { "CHOOSE YOUR PASSWORD:", "", 0x2042, &fontFixed_100x100, 0x707070ff, 0xa5c1ffff,
+    16, 26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetConfirmField = { "CONFIRM YOUR PASSWORD:", "", 0x2042, &fontFixed_100x100, 0x707070ff,
+    0xa5c1ffff, 16, 26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetBirthField = { "BIRTHDATE: (MM-DD-YYYY)", "", 0x2, &fontFixed_100x100, 0x707070ff, 0xa5c1ffff,
+    11, 26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetFirstNameField = { "FIRST NAME:", "", 0x2, &fontFixed_100x100, 0x707070ff, 0xa5c1ffff, 24, 26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetLastNameField = { "LAST NAME:", "", 0x2, &fontFixed_100x100, 0x707070ff, 0xa5c1ffff, 24, 26, 0,
+    { 0, 0 }, 0, { 0 } };
+static field_t segaNetAddressField = { "ADDRESS:", "", 0x2, &fontFixed_100x100, 0x707070ff, 0xa5c1ffff, 32, 26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetAddress2Field = { "ADDRESS LINE 2 (OPTIONAL):", "", 0x2, &fontFixed_100x100, 0x707070ff,
+    0xa5c1ffff, 32, 26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetCityField = { "CITY:", "", 0x2, &fontFixed_100x100, 0x707070ff, 0xa5c1ffff, 24, 26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetStateField = { "STATE:", "", 0xc002, &fontFixed_100x100, 0x707070ff, 0xa5c1ffff, 3, 26, 0, { 0,
+    0 }, 0, { 0 } };
+static field_t segaNetZipField = { "ZIP CODE:", "", 0x2, &fontFixed_100x100, 0x707070ff, 0xa5c1ffff, 16, 26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetEmailField = { "EMAIL ADDRESS: (OPTIONAL)", "", 0x2, &fontFixed_100x100, 0x707070ff, 0xa5c1ffff,
+    28, 26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetAreaCodeField = { "LOCAL AREA CODE:", "", 0x10002, &fontFixed_100x100, 0x707070ff, 0xa5c1ffff,
+    4, 26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetPhoneField = { "HOME PHONE NUMBER:", "", 0x10002, &fontFixed_100x100, 0x707070ff, 0xa5c1ffff, 8,
+    26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetOutsideField = { "OUTSIDE LINE PREFIX:", "", 0x20002, &fontFixed_100x100, 0x707070ff,
+    0xa5c1ffff, 16, 26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetCallWaitField = { "CALL WAITING PREFIX:", "", 0x20002, &fontFixed_100x100, 0x707070ff,
+    0xa5c1ffff, 16, 26, 0, { 0, 0 }, 0, { 0 } };
+static field_t segaNetLongDistField = { "LONG DISTANCE PREFIX:", "", 0x20002, &fontFixed_100x100, 0x707070ff,
+    0xa5c1ffff, 16, 26, 0, { 0, 0 }, 0, { 0 } };
+static toggle_t segaNetDialAreaToggle = { "DIAL LOCAL AREA CODE:", 0 };
+static toggle_t segaNetPulseToggle = { "PULSE DIALING:", 0 };
+static field_t segaNetSummaryField = { "SUMMARY DIAL: (READ-ONLY)", NULL, 0x802, &fontFixed_100x100, 0x707070ff,
+    0xa5c1ffff, 64, 26, 0, { 0, 0 }, 0, { 0 } };
+static entry_t segaNetFormFields[] = {
+    { 103, 0, &segaNetUserField },
+    { 103, 1, &segaNetPassField },
+    { 103, 2, &segaNetConfirmField },
+    { 103, 3, &segaNetBirthField },
+    { 103, 4, &segaNetFirstNameField },
+    { 103, 5, &segaNetLastNameField },
+    { 103, 6, &segaNetAddressField },
+    { 103, 7, &segaNetAddress2Field },
+    { 103, 8, &segaNetCityField },
+    { 103, 9, &segaNetStateField },
+    { 103, 10, &segaNetZipField },
+    { 103, 11, &segaNetEmailField },
+    { 103, 12, &segaNetAreaCodeField },
+    { 103, 13, &segaNetPhoneField },
+    { 103, 14, &segaNetOutsideField },
+    { 103, 15, &segaNetCallWaitField },
+    { 103, 16, &segaNetLongDistField },
+    { 107, 17, &segaNetDialAreaToggle },
+    { 107, 18, &segaNetPulseToggle },
+    { 103, 24, &segaNetSummaryField },
 };
-static item_t g_8c10824c = { 105, 100, 240, 400, 0, (int (*)(void *, int))fn_8c0965a6, fn_8c096258, (void (*)(void *, int))fn_8c096352 };
-static item_t g_8c10826c = { 105, 101, 210, 410, 1, (int (*)(void *, int))fn_8c0965a6, NULL, (void (*)(void *, int))fn_8c0960b6 };
-static item_t g_8c10828c = { 105, 102, 430, 410, 1, (int (*)(void *, int))fn_8c0965a6, NULL, (void (*)(void *, int))fn_8c0960b6 };
-static item_t g_8c1082ac = { 105, 103, 320, 410, 1, (int (*)(void *, int))fn_8c0965a6, NULL, (void (*)(void *, int))fn_8c0960b6 };
-static void *g_8c1082cc[3] = { NULL, NULL, NULL };
-static menu_t g_8c1082d8 = { 1, 0, g_8c1082cc, NULL, fn_8c0966cc, fn_8c09670a, 0, 0, 0, 0, 0 };
-static item_t g_8c108304 = { 105, 110, 0, 112, 0, (int (*)(void *, int))fn_8c097d7a, fn_8c0978cc, (void (*)(void *, int))fn_8c097a0e };
-static item_t g_8c108324 = { 104, 108, 210, 410, 1, (int (*)(void *, int))fn_8c097d7a, NULL, (void (*)(void *, int))fn_8c0960b6 };
-static item_t g_8c108344 = { 105, 105, 430, 410, 1, (int (*)(void *, int))fn_8c097d7a, NULL, (void (*)(void *, int))fn_8c0960b6 };
-static helpbox_t g_8c108364 = { 102, 109, 0, 365, 16, { 0, 0, 0 }, NULL, 0, 26, { 0, 0, 0, 0 } };
-static void *g_8c1083a0[] = { &g_8c108304, &g_8c108324, &g_8c108344, &g_8c108364 };
-static menu_t g_8c1083b0 = { 1, 4, g_8c1083a0, NULL, fn_8c097e7a, fn_8c097eec, 0, 0, 0, 0, 0 };
-static item_t g_8c1083dc = { 104, 105, 320, 410, 1, (int (*)(void *, int))fn_8c096fda, NULL, (void (*)(void *, int))fn_8c0960b6 };
-static void *g_8c1083fc[] = { &g_8c1083dc };
-static menu_t g_8c108400 = { 1, 1, g_8c1083fc, NULL, fn_8c097038, fn_8c097254, 0, 0, 0, 0, 0 };
-static item_t g_8c10842c = { 105, 111, 0, 156, 0, (int (*)(void *, int))fn_8c096e50, fn_8c096a6a, (void (*)(void *, int))fn_8c096b7e };
-static item_t g_8c10844c = { 104, 112, 210, 410, 1, (int (*)(void *, int))fn_8c096e50, NULL, (void (*)(void *, int))fn_8c0960b6 };
-static item_t g_8c10846c = { 105, 105, 430, 410, 1, (int (*)(void *, int))fn_8c096e50, NULL, (void (*)(void *, int))fn_8c0960b6 };
-static helpbox_t g_8c10848c = { 102, 109, 0, 360, 16, { 0, 0, 0 }, NULL, 0, 26, { 0, 0, 0, 0 } };
-static void *g_8c1084c8[] = { &g_8c10842c, &g_8c10844c, &g_8c10846c, &g_8c10848c };
-static menu_t g_8c1084d8 = { 1, 4, g_8c1084c8, fn_8c096a42, fn_8c096f38, fn_8c096f76, 0, 0, 0, 0, 0 };
-static item_t g_8c108504 = { 104, 113, 120, 410, 1, (int (*)(void *, int))fn_8c09678e, NULL, (void (*)(void *, int))fn_8c0960b6 };
-static item_t g_8c108524 = { 104, 114, 320, 410, 1, (int (*)(void *, int))fn_8c09678e, NULL, (void (*)(void *, int))fn_8c0960b6 };
-static item_t g_8c108544 = { 105, 105, 520, 410, 1, (int (*)(void *, int))fn_8c09678e, NULL, (void (*)(void *, int))fn_8c0960b6 };
-static helpbox_t g_8c108564 = { 102, 109, 0, 342, 16, { 0, 0, 0 }, NULL, 0, 26, { 0, 0, 0, 0 } };
-static void *g_8c1085a0[] = { &g_8c108504, &g_8c108524, &g_8c108544, &g_8c108564 };
-static menu_t g_8c1085b0 = { 1, 4, g_8c1085a0, fn_8c096786, fn_8c09688c, fn_8c096964, 0, 0, 0, 0, 0 };
+static item_t segaNetMessageBody = { 105, 100, 240, 400, 0, (int (*)(void *, int))SegaNet_MessageCallback,
+    SegaNet_MessageBodyKey, (void (*)(void *, int))SegaNet_MessageBodyDraw };
+static item_t segaNetYesButton = { 105, 101, 210, 410, 1, (int (*)(void *, int))SegaNet_MessageCallback, NULL,
+    (void (*)(void *, int))SegaNet_DrawButton };
+static item_t segaNetNoButton = { 105, 102, 430, 410, 1, (int (*)(void *, int))SegaNet_MessageCallback, NULL,
+    (void (*)(void *, int))SegaNet_DrawButton };
+static item_t segaNetOkButton = { 105, 103, 320, 410, 1, (int (*)(void *, int))SegaNet_MessageCallback, NULL,
+    (void (*)(void *, int))SegaNet_DrawButton };
+static void *segaNetMessageItems[3] = { NULL, NULL, NULL };
+static menu_t segaNetMessageMenu = { 1, 0, segaNetMessageItems, NULL, SegaNet_MessageDraw, SegaNet_MessageKey, 0, 0,
+    0, 0, 0 };
+static item_t segaNetFormList = { 105, 110, 0, 112, 0, (int (*)(void *, int))SegaNet_FormCallback,
+    SegaNet_FormListKey, (void (*)(void *, int))SegaNet_FormListDraw };
+static item_t segaNetRegisterButton = { 104, 108, 210, 410, 1, (int (*)(void *, int))SegaNet_FormCallback, NULL,
+    (void (*)(void *, int))SegaNet_DrawButton };
+static item_t segaNetFormCancelButton = { 105, 105, 430, 410, 1, (int (*)(void *, int))SegaNet_FormCallback, NULL,
+    (void (*)(void *, int))SegaNet_DrawButton };
+static helpbox_t segaNetFormHelpBox = { 102, 109, 0, 365, 16, { 0, 0, 0 }, NULL, 0, 26, { 0, 0, 0, 0 } };
+static void *segaNetFormItems[] = { &segaNetFormList, &segaNetRegisterButton, &segaNetFormCancelButton,
+    &segaNetFormHelpBox };
+static menu_t segaNetFormMenu = { 1, 4, segaNetFormItems, NULL, SegaNet_FormDraw, SegaNet_FormKey, 0, 0, 0, 0, 0 };
+static item_t segaNetDialCancelButton = { 104, 105, 320, 410, 1, (int (*)(void *, int))SegaNet_DialCallback, NULL,
+    (void (*)(void *, int))SegaNet_DrawButton };
+static void *segaNetDialItems[] = { &segaNetDialCancelButton };
+static menu_t segaNetDialMenu = { 1, 1, segaNetDialItems, NULL, SegaNet_DialDraw, SegaNet_DialKey, 0, 0, 0, 0, 0 };
+static item_t segaNetNumbersList = { 105, 111, 0, 156, 0, (int (*)(void *, int))SegaNet_NumbersCallback,
+    SegaNet_NumbersListKey, (void (*)(void *, int))SegaNet_NumbersListDraw };
+static item_t segaNetContinueButton = { 104, 112, 210, 410, 1, (int (*)(void *, int))SegaNet_NumbersCallback, NULL,
+    (void (*)(void *, int))SegaNet_DrawButton };
+static item_t segaNetNumbersCancelButton = { 105, 105, 430, 410, 1, (int (*)(void *, int))SegaNet_NumbersCallback,
+    NULL, (void (*)(void *, int))SegaNet_DrawButton };
+static helpbox_t segaNetNumbersHelpBox = { 102, 109, 0, 360, 16, { 0, 0, 0 }, NULL, 0, 26, { 0, 0, 0, 0 } };
+static void *segaNetNumbersItems[] = { &segaNetNumbersList, &segaNetContinueButton, &segaNetNumbersCancelButton, &segaNetNumbersHelpBox };
+static menu_t segaNetNumbersMenu = { 1, 4, segaNetNumbersItems, SegaNet_NumbersInit, SegaNet_NumbersDraw, SegaNet_NumbersKey, 0, 0, 0, 0, 0 };
+static item_t segaNetSave1Button = { 104, 113, 120, 410, 1, (int (*)(void *, int))SegaNet_SaveCallback, NULL,
+    (void (*)(void *, int))SegaNet_DrawButton };
+static item_t segaNetSave2Button = { 104, 114, 320, 410, 1, (int (*)(void *, int))SegaNet_SaveCallback, NULL,
+    (void (*)(void *, int))SegaNet_DrawButton };
+static item_t segaNetSaveCancelButton = { 105, 105, 520, 410, 1, (int (*)(void *, int))SegaNet_SaveCallback, NULL,
+    (void (*)(void *, int))SegaNet_DrawButton };
+static helpbox_t segaNetSaveHelpBox = { 102, 109, 0, 342, 16, { 0, 0, 0 }, NULL, 0, 26, { 0, 0, 0, 0 } };
+static void *segaNetSaveItems[] = { &segaNetSave1Button, &segaNetSave2Button, &segaNetSaveCancelButton,
+    &segaNetSaveHelpBox };
+static menu_t segaNetSaveMenu = { 1, 4, segaNetSaveItems, SegaNet_SaveInit, SegaNet_SaveDraw, SegaNet_SaveKey, 0, 0,
+    0, 0, 0 };
 
-void fn_8c095d84(void)
+void SegaNet_ShowInstructions(void)
 {
-    fn_8c098324(3, 102, 103, fn_8c095f70);
+    SegaNet_ShowMessage(3, 102, 103, SegaNet_MessageAction);
 }
 
-void fn_8c095d90(void)
+void SegaNet_ConfirmDecline(void)
 {
-    fn_8c098324(2, 101, 101, fn_8c095f70);
+    SegaNet_ShowMessage(2, 101, 101, SegaNet_MessageAction);
 }
 
-static void fn_8c095d9c(void)
+static void SegaNet_Close(void)
 {
     int i;
 
-    for (i = 0; i < g_8c51ebe8; i++) {
-        fn_8c05307a(g_8c51ebe0[i]);
-        fn_8c05307a(g_8c51ebe4[i]);
+    for (i = 0; i < segaNetNumberCount; i++) {
+        IMF_Free(segaNetNumbers[i]);
+        IMF_Free(segaNetNumberNames[i]);
     }
-    if (g_8c51ebe8) {
-        fn_8c05307a(g_8c51ebe0);
-        fn_8c05307a(g_8c51ebe4);
-        g_8c51ebe8 = 0;
+    if (segaNetNumberCount) {
+        IMF_Free(segaNetNumbers);
+        IMF_Free(segaNetNumberNames);
+        segaNetNumberCount = 0;
     }
-    g_8c525b6c = g_8c51ea88;
-    fn_8c0ae69c(0, -1);
+    menuStackDepth = segaNetStackDepth;
+    UI2_PopMenu(0, -1);
 }
 
-static void fn_8c095e06(int account)
+static void SegaNet_SaveAccount(int account)
 {
     dialinfo_t info;
     char number[32];
@@ -418,86 +450,86 @@ static void fn_8c095e06(int account)
     int len;
 
     memset(&info, 0, sizeof(info));
-    fn_8c06beae(g_8c51ebe0[g_8c51ebd8], 32, 3, number);
+    Q_FilterString(segaNetNumbers[segaNetNumbersCursor], 32, 3, number);
     len = strlen(number);
     if (len == 10) {
         Q_strncpyz(area, number, 4);
         Q_strncpyz(rest, number + 3, 8);
         phone = va("(%s)%s", area, rest);
     } else if (len == 7) {
-        phone = va("(%s)%s", g_8c51eaa8.area, number);
+        phone = va("(%s)%s", segaNetInfo.area, number);
     } else {
-        phone = g_8c51ebe0[g_8c51ebd8];
+        phone = segaNetNumbers[segaNetNumbersCursor];
     }
     Q_strncpyz(info.phone, phone, 40);
-    Q_strncpyz(info.callwait, g_8c51eaa8.callwait, 16);
-    Q_strncpyz(info.outside, g_8c51eaa8.outside, 16);
-    Q_strncpyz(info.longdist, g_8c51eaa8.longdist, 32);
-    Q_strncpyz(info.area, g_8c51eaa8.area, 32);
-    info.pulse = g_8c51eaa8.pulse;
-    info.dialarea = g_8c51eaa8.dialarea;
-    Q_strncpyz(info.user, va("%s@sega.net", g_8c51eaa8.user), 28);
-    Q_strncpyz(info.pass, g_8c51eaa8.pass, 16);
-    fn_8c052fdc(account, &info);
-    g_8c526984 = account;
-    fn_8c095d9c();
+    Q_strncpyz(info.callwait, segaNetInfo.callwait, 16);
+    Q_strncpyz(info.outside, segaNetInfo.outside, 16);
+    Q_strncpyz(info.longdist, segaNetInfo.longdist, 32);
+    Q_strncpyz(info.area, segaNetInfo.area, 32);
+    info.pulse = segaNetInfo.pulse;
+    info.dialarea = segaNetInfo.dialarea;
+    Q_strncpyz(info.user, va("%s@sega.net", segaNetInfo.user), 28);
+    Q_strncpyz(info.pass, segaNetInfo.pass, 16);
+    IMF_WriteConfig(account, &info);
+    internetAccount = account;
+    SegaNet_Close();
 }
 
-static void fn_8c095f70(int id, int arg)
+static void SegaNet_MessageAction(int id, int arg)
 {
     switch (arg) {
     case 100:
         if (id == 101) {
-            fn_8c095d84();
+            SegaNet_ShowInstructions();
         } else if (id == 102) {
-            fn_8c095d90();
+            SegaNet_ConfirmDecline();
         }
         break;
     case 101:
         if (id == 101) {
-            fn_8c095d9c();
+            SegaNet_Close();
         } else if (id == 102) {
-            fn_8c095d84();
+            SegaNet_ShowInstructions();
         }
         break;
     case 102:
         if (id == 101) {
-            fn_8c0ae69c(1, -1);
-            fn_8c095d9c();
+            UI2_PopMenu(1, -1);
+            SegaNet_Close();
         } else if (id == 102) {
         }
         break;
     case 103:
         if (id == 104) {
-            fn_8c09858a();
+            SegaNet_ShowForm();
         } else {
-            fn_8c095d90();
+            SegaNet_ConfirmDecline();
         }
         break;
     case 104:
         if (id == 106) {
-            g_8c51ea8c = 1;
-            fn_8c0981ac();
+            segaNetAgreed = 1;
+            SegaNet_StartDial();
         } else {
-            fn_8c095d9c();
+            SegaNet_Close();
         }
         break;
     case 105:
     case 106:
-        fn_8c09858a();
+        SegaNet_ShowForm();
         break;
     case 107:
     case 108:
         if (id == 101) {
-            fn_8c0ae69c(1, -1);
-            fn_8c095e06(arg - 107);
+            UI2_PopMenu(1, -1);
+            SegaNet_SaveAccount(arg - 107);
         } else if (id == 102) {
         }
         break;
     }
 }
 
-static void fn_8c09609e(int id, int arg)
+static void SegaNet_ConfirmSaveAction(int id, int arg)
 {
     if (id == 101) {
         id = 101;
@@ -506,10 +538,10 @@ static void fn_8c09609e(int id, int arg)
     } else {
         return;
     }
-    fn_8c095f70(id, arg);
+    SegaNet_MessageAction(id, arg);
 }
 
-static void fn_8c0960b6(void *ptr, int focus)
+static void SegaNet_DrawButton(void *ptr, int focus)
 {
     item_t *item;
     int x;
@@ -520,14 +552,14 @@ static void fn_8c0960b6(void *ptr, int focus)
     item = ptr;
     x = item->x;
     y = item->y;
-    if (item == &g_8c1082ac) {
+    if (item == &segaNetOkButton) {
         if (item->id == 103) {
             text = "OK";
             size = 4;
         } else {
             return;
         }
-    } else if (item == &g_8c10826c) {
+    } else if (item == &segaNetYesButton) {
         if (item->id == 101) {
             text = "YES";
             size = 4;
@@ -541,7 +573,7 @@ static void fn_8c0960b6(void *ptr, int focus)
             return;
         }
     } else {
-        if (item == &g_8c10828c) {
+        if (item == &segaNetNoButton) {
             if (item->id == 102) {
                 text = "NO";
                 size = 4;
@@ -554,38 +586,38 @@ static void fn_8c0960b6(void *ptr, int focus)
             } else {
                 return;
             }
-        } else if (item == &g_8c108344) {
+        } else if (item == &segaNetFormCancelButton) {
             text = "CANCEL";
             size = 8;
-        } else if (item == &g_8c108324) {
+        } else if (item == &segaNetRegisterButton) {
             text = "REGISTER";
             size = 8;
-        } else if (item == &g_8c1083dc) {
+        } else if (item == &segaNetDialCancelButton) {
             text = "CANCEL";
             size = 6;
-        } else if (item == &g_8c10846c) {
+        } else if (item == &segaNetNumbersCancelButton) {
             text = "CANCEL";
             size = 8;
-        } else if (item == &g_8c10844c) {
+        } else if (item == &segaNetContinueButton) {
             text = "CONTINUE";
             size = 8;
-        } else if (item == &g_8c108504) {
+        } else if (item == &segaNetSave1Button) {
             text = "SAVE TO 1";
             size = 9;
-        } else if (item == &g_8c108524) {
+        } else if (item == &segaNetSave2Button) {
             text = "SAVE TO 2";
             size = 9;
-        } else if (item == &g_8c108544) {
+        } else if (item == &segaNetSaveCancelButton) {
             text = "CANCEL";
             size = 9;
         } else {
             return;
         }
     }
-    fn_8c0ae4ec(x, y, size, 0x202020ff, focus, text);
+    UI2_DrawTextButton(x, y, size, 0x202020ff, focus, text);
 }
 
-static void fn_8c096214(int x, int y, int n, unsigned int color)
+static void SegaNet_DrawFieldBox(int x, int y, int n, unsigned int color)
 {
     char buf[32];
     int i;
@@ -599,10 +631,10 @@ static void fn_8c096214(int x, int y, int n, unsigned int color)
     }
     buf[i] = 10;
     buf[i + 1] = 0;
-    fn_8c0aef24(x, y, &g_8c10d7a8, color, 2, buf);
+    UI2_DrawString(x, y, &fontFixed_100x140, color, 2, buf);
 }
 
-static int fn_8c096258(void *m, void *item, int down, int key)
+static int SegaNet_MessageBodyKey(void *m, void *item, int down, int key)
 {
     int ret;
 
@@ -617,9 +649,9 @@ static int fn_8c096258(void *m, void *item, int down, int key)
     case 131:
     case 166:
     case 212:
-        if (!g_8c51ea54 && g_8c51ea58 < 0) {
-            fn_8c0ae612(g_8c525c74);
-            g_8c51ea54 = 30;
+        if (!segaNetMessageScroll && segaNetMessageOffset < 0) {
+            UI2_PlaySound(uiSound_move);
+            segaNetMessageScroll = 30;
         }
         break;
     case 209:
@@ -630,10 +662,10 @@ static int fn_8c096258(void *m, void *item, int down, int key)
     case 213:
     case 13:
     case 174:
-        if (!g_8c51ea54 && g_8c51ea58 > (7 - g_8c51ea50) * 30) {
-            fn_8c0ae612(g_8c525c74);
-            g_8c51ea54 = -30;
-            if (g_8c51ea58 - 30 <= (7 - g_8c51ea50) * 30) {
+        if (!segaNetMessageScroll && segaNetMessageOffset > (7 - segaNetMessageLines) * 30) {
+            UI2_PlaySound(uiSound_move);
+            segaNetMessageScroll = -30;
+            if (segaNetMessageOffset - 30 <= (7 - segaNetMessageLines) * 30) {
                 ret = 0;
             }
         }
@@ -642,7 +674,7 @@ static int fn_8c096258(void *m, void *item, int down, int key)
     return ret;
 }
 
-static void fn_8c096352(item_t *item, int focus)
+static void SegaNet_MessageBodyDraw(item_t *item, int focus)
 {
     char line[40];
     char *s;
@@ -655,55 +687,55 @@ static void fn_8c096352(item_t *item, int focus)
     int c;
 
     (void)item;
-    if (g_8c51ea54 > 0) {
-        step = g_8c232be0.frametime * 0.001f * 150;
-        if (step > g_8c51ea54) {
-            step = g_8c51ea54;
+    if (segaNetMessageScroll > 0) {
+        step = cls.frametime * 0.001f * 150;
+        if (step > segaNetMessageScroll) {
+            step = segaNetMessageScroll;
         }
-        g_8c51ea58 += step;
-        g_8c51ea54 -= step;
-    } else if (g_8c51ea54 < 0) {
-        step = g_8c232be0.frametime * 0.001f * 150;
-        if (step > -g_8c51ea54) {
-            step = -g_8c51ea54;
+        segaNetMessageOffset += step;
+        segaNetMessageScroll -= step;
+    } else if (segaNetMessageScroll < 0) {
+        step = cls.frametime * 0.001f * 150;
+        if (step > -segaNetMessageScroll) {
+            step = -segaNetMessageScroll;
         }
-        g_8c51ea58 -= step;
-        g_8c51ea54 += step;
+        segaNetMessageOffset -= step;
+        segaNetMessageScroll += step;
     }
-    if (g_8c51ea58 < 0) {
+    if (segaNetMessageOffset < 0) {
         color = 0x7080d0ff;
         if (focus) {
             style = 24;
         } else {
             style = 8;
         }
-        fn_8c0aef24(320, 83, &g_8c10d898, color, style, "\x0b");
+        UI2_DrawString(320, 83, &fontFixed_300x300, color, style, "\x0b");
     } else {
         color = 0x606060ff;
     }
-    fn_8c0af39c(100, 125, 220, 4, color & 0xffffff00, color, g_8c525aa0);
-    fn_8c0af39c(320, 125, 220, 4, color, color & 0xffffff00, g_8c525aa0);
-    if (g_8c51ea58 > (7 - g_8c51ea50) * 30) {
+    UI2_DrawPicGradientH(100, 125, 220, 4, color & 0xffffff00, color, uiShader_white);
+    UI2_DrawPicGradientH(320, 125, 220, 4, color, color & 0xffffff00, uiShader_white);
+    if (segaNetMessageOffset > (7 - segaNetMessageLines) * 30) {
         color = 0x7080d0ff;
         if (focus) {
             style = 24;
         } else {
             style = 8;
         }
-        fn_8c0aef24(320, 349, &g_8c10d898, color, style, "\x0c");
+        UI2_DrawString(320, 349, &fontFixed_300x300, color, style, "\x0c");
     } else {
         color = 0x606060ff;
     }
-    fn_8c0af39c(100, 351, 220, 4, color & 0xffffff00, color, g_8c525aa0);
-    fn_8c0af39c(320, 351, 220, 4, color, color & 0xffffff00, g_8c525aa0);
-    fn_8c0af64c(0, 129, 640, 222);
-    h = g_8c10d320.height * g_8c10d320.scale;
-    if (g_8c51ea50 <= 7) {
-        y = 240 - ((g_8c51ea50 - 1) * 30 + h) / 2;
+    UI2_DrawPicGradientH(100, 351, 220, 4, color & 0xffffff00, color, uiShader_white);
+    UI2_DrawPicGradientH(320, 351, 220, 4, color, color & 0xffffff00, uiShader_white);
+    UI2_SetClipRect(0, 129, 640, 222);
+    h = fontProp_60x60.height * fontProp_60x60.scale;
+    if (segaNetMessageLines <= 7) {
+        y = 240 - ((segaNetMessageLines - 1) * 30 + h) / 2;
     } else {
-        y = g_8c51ea58 - (h + 180) / 2 + 240;
+        y = segaNetMessageOffset - (h + 180) / 2 + 240;
     }
-    s = g_8c51ea48;
+    s = segaNetMessageString;
     for (;;) {
         for (i = 0; (unsigned int)i < sizeof(line) - 1; i++) {
             c = *s++;
@@ -714,28 +746,28 @@ static void fn_8c096352(item_t *item, int focus)
         }
         line[i] = 0;
         if (y >= 120 && y <= 360) {
-            fn_8c0aef24(320, y, &g_8c10d320, 0xa0a0a0ff, 9, line);
+            UI2_DrawString(320, y, &fontProp_60x60, 0xa0a0a0ff, 9, line);
         }
         if (!c) {
             break;
         }
         y += 30;
     }
-    fn_8c0af64c(0, 0, 0, 0);
+    UI2_SetClipRect(0, 0, 0, 0);
 }
 
-static int fn_8c0965a6(item_t *item, int key)
+static int SegaNet_MessageCallback(item_t *item, int key)
 {
     if (item->id == 100) {
         if (key != 100) {
         } else {
-            fn_8c0adfa0(&g_8c1082d8, 1);
+            UI2_MoveCursor(&segaNetMessageMenu, 1);
             return -1;
         }
     } else if (key == 101) {
-        if (g_8c51ea50 > 7) {
-            if (!g_8c51ea54 && g_8c51ea58 < 0) {
-                g_8c51ea54 = 30;
+        if (segaNetMessageLines > 7) {
+            if (!segaNetMessageScroll && segaNetMessageOffset < 0) {
+                segaNetMessageScroll = 30;
             }
             return 100;
         } else {
@@ -744,14 +776,14 @@ static int fn_8c0965a6(item_t *item, int key)
     } else if (key == 102) {
         return -1;
     } else if (key == 100) {
-        fn_8c0ae612(g_8c525c74);
-        fn_8c0ae69c(5, -1);
-        if (g_8c51ebd0) {
-            fn_8c05307a(g_8c51ebd0);
-            g_8c51ebd0 = NULL;
+        UI2_PlaySound(uiSound_move);
+        UI2_PopMenu(5, -1);
+        if (segaNetErrorText) {
+            IMF_Free(segaNetErrorText);
+            segaNetErrorText = NULL;
         }
-        if (g_8c51ea44) {
-            g_8c51ea44(item->id, g_8c51ea4c);
+        if (segaNetMessageAction) {
+            segaNetMessageAction(item->id, segaNetMessageArg);
         }
         return -1;
     }
@@ -776,15 +808,15 @@ static int fn_8c0965a6(item_t *item, int key)
     return 0;
 }
 
-static void fn_8c0966cc(void)
+static void SegaNet_MessageDraw(void)
 {
-    fn_8c0af296(0, 0, 640, 480, 0x888888ff, g_8c51eaa0);
-    fn_8c0af296(0, 0, 640, 480, 0x555555ff, g_8c51eaa4);
-    fn_8c0adee0("SEGANET");
-    fn_8c0adf18(&g_8c1082d8);
+    UI2_DrawPic(0, 0, 640, 480, 0x888888ff, uiShader_seganet7b);
+    UI2_DrawPic(0, 0, 640, 480, 0x555555ff, uiShader_seganet_front);
+    UI2_DrawTitle("SEGANET");
+    UI2_DrawMenu(&segaNetMessageMenu);
 }
 
-static int fn_8c09670a(void *item, int key)
+static int SegaNet_MessageKey(void *item, int key)
 {
     switch (key) {
     case 207:
@@ -792,24 +824,24 @@ static int fn_8c09670a(void *item, int key)
     case 27:
         return 0;
     }
-    return fn_8c0ae092(&g_8c1082d8, item, key);
+    return UI2_DefaultKey(&segaNetMessageMenu, item, key);
 }
 
-static void fn_8c09673c(int id)
+static void SegaNet_SaveAction(int id)
 {
     if (id == 105) {
-        fn_8c098324(2, 101, 102, fn_8c095f70);
+        SegaNet_ShowMessage(2, 101, 102, SegaNet_MessageAction);
     } else if (id == 113 || id == 114) {
-        fn_8c0b46b4("SAVE ACCOUNT.", "ARE YOU SURE?", 1, id == 113 ? 107 : 108, fn_8c09609e);
+        Confirm_Open("SAVE ACCOUNT.", "ARE YOU SURE?", 1, id == 113 ? 107 : 108, SegaNet_ConfirmSaveAction);
     }
 }
 
-static void fn_8c096786(void)
+static void SegaNet_SaveInit(void)
 {
-    fn_8c0ada14(&g_8c108564);
+    UI2_InitHelpBox(&segaNetSaveHelpBox);
 }
 
-static int fn_8c09678e(item_t *item, int key)
+static int SegaNet_SaveCallback(item_t *item, int key)
 {
     char *text;
     int ret;
@@ -819,62 +851,62 @@ static int fn_8c09678e(item_t *item, int key)
     switch (item->id) {
     case 113:
         if (key == 103) {
-        text = g_8c107488[19];
+        text = segaNetHelp[19];
         ret = 105;
         } else if (key == 104) {
-        text = g_8c107488[23];
+        text = segaNetHelp[23];
         ret = 114;
         } else if (key == 100) {
-        fn_8c09673c(113);
+        SegaNet_SaveAction(113);
         }
         break;
     case 114:
         if (key == 103) {
-        text = g_8c107488[22];
+        text = segaNetHelp[22];
         ret = 113;
         } else if (key == 104) {
-        text = g_8c107488[19];
+        text = segaNetHelp[19];
         ret = 105;
         } else if (key == 100) {
-        fn_8c09673c(114);
+        SegaNet_SaveAction(114);
         }
         break;
     case 105:
         if (key == 103) {
-        text = g_8c107488[23];
+        text = segaNetHelp[23];
         ret = 114;
         } else if (key == 104) {
-        text = g_8c107488[22];
+        text = segaNetHelp[22];
         ret = 113;
         } else if (key == 100) {
-        fn_8c09673c(105);
+        SegaNet_SaveAction(105);
         }
         break;
     }
     if (text) {
-        g_8c108564.text = text;
-        fn_8c0ada14(&g_8c108564);
+        segaNetSaveHelpBox.text = text;
+        UI2_InitHelpBox(&segaNetSaveHelpBox);
     }
     return ret;
 }
 
-static void fn_8c09688c(void)
+static void SegaNet_SaveDraw(void)
 {
-    fn_8c0af296(0, 0, 640, 480, 0x888888ff, g_8c51eaa0);
-    fn_8c0af296(0, 0, 640, 480, 0x555555ff, g_8c51eaa4);
-    fn_8c0adee0("SEGANET");
-    fn_8c0aef24(320, 110, &g_8c10d320, 0x7080d0ff, 9, "SAVE NEW ACCOUNT");
-    fn_8c0aef24(320, 130, &g_8c10d708, 0xa0a0a0ff, 8, va("%s@sega.net", g_8c51eaa8.user));
-    fn_8c0aef24(111, 184, &g_8c10d6e0, 0x707070ff, 2, "DIAL-UP ACCOUNT 1:");
-    fn_8c096214(99, 207, 26, 0x303050c0);
-    fn_8c0aef24(111, 209, &g_8c10d6e0, 0x707070ff, 2, g_8c51ebec);
-    fn_8c0aef24(111, 254, &g_8c10d6e0, 0x707070ff, 2, "DIAL-UP ACCOUNT 2:");
-    fn_8c096214(99, 277, 26, 0x303050c0);
-    fn_8c0aef24(111, 279, &g_8c10d6e0, 0x707070ff, 2, g_8c51ec07);
-    fn_8c0adf18(&g_8c1085b0);
+    UI2_DrawPic(0, 0, 640, 480, 0x888888ff, uiShader_seganet7b);
+    UI2_DrawPic(0, 0, 640, 480, 0x555555ff, uiShader_seganet_front);
+    UI2_DrawTitle("SEGANET");
+    UI2_DrawString(320, 110, &fontProp_60x60, 0x7080d0ff, 9, "SAVE NEW ACCOUNT");
+    UI2_DrawString(320, 130, &fontFixed_120x120, 0xa0a0a0ff, 8, va("%s@sega.net", segaNetInfo.user));
+    UI2_DrawString(111, 184, &fontFixed_100x100, 0x707070ff, 2, "DIAL-UP ACCOUNT 1:");
+    SegaNet_DrawFieldBox(99, 207, 26, 0x303050c0);
+    UI2_DrawString(111, 209, &fontFixed_100x100, 0x707070ff, 2, segaNetAccount1Name);
+    UI2_DrawString(111, 254, &fontFixed_100x100, 0x707070ff, 2, "DIAL-UP ACCOUNT 2:");
+    SegaNet_DrawFieldBox(99, 277, 26, 0x303050c0);
+    UI2_DrawString(111, 279, &fontFixed_100x100, 0x707070ff, 2, segaNetAccount2Name);
+    UI2_DrawMenu(&segaNetSaveMenu);
 }
 
-static int fn_8c096964(void *item, int key)
+static int SegaNet_SaveKey(void *item, int key)
 {
     switch (key) {
     case 207:
@@ -882,30 +914,30 @@ static int fn_8c096964(void *item, int key)
     case 27:
         return 0;
     }
-    return fn_8c0ae092(&g_8c1085b0, item, key);
+    return UI2_DefaultKey(&segaNetSaveMenu, item, key);
 }
 
-static void fn_8c096a14(int id)
+static void SegaNet_NumbersAction(int id)
 {
     if (id == 105) {
-        fn_8c098324(2, 101, 102, fn_8c095f70);
+        SegaNet_ShowMessage(2, 101, 102, SegaNet_MessageAction);
     } else if (id == 112) {
-        fn_8c0ae69c(1, -1);
-        fn_8c097f4a();
+        UI2_PopMenu(1, -1);
+        SegaNet_ShowSaveMenu();
     }
 }
 
-static void fn_8c096a42(void)
+static void SegaNet_NumbersInit(void)
 {
-    fn_8c0ae066(&g_8c1084d8, 111);
-    g_8c51ebd4 = 0;
-    g_8c51ebd8 = 0;
-    g_8c51ebdc = 0;
-    g_8c10848c.text = g_8c107488[21];
-    fn_8c0ada14(&g_8c10848c);
+    UI2_SetCursorToId(&segaNetNumbersMenu, 111);
+    segaNetNumbersTop = 0;
+    segaNetNumbersCursor = 0;
+    segaNetNumbersScroll = 0;
+    segaNetNumbersHelpBox.text = segaNetHelp[21];
+    UI2_InitHelpBox(&segaNetNumbersHelpBox);
 }
 
-static int fn_8c096a6a(void *m, void *item, int down, int key)
+static int SegaNet_NumbersListKey(void *m, void *item, int down, int key)
 {
     int ret;
     int top;
@@ -921,16 +953,16 @@ static int fn_8c096a6a(void *m, void *item, int down, int key)
     case 131:
     case 166:
     case 212:
-        if (!g_8c51ebdc) {
-            if (g_8c51ebd8 > 0) {
+        if (!segaNetNumbersScroll) {
+            if (segaNetNumbersCursor > 0) {
             } else {
                 break;
             }
-            g_8c51ebd8--;
-            fn_8c0ae612(g_8c525c74);
-            if (g_8c51ebd4 > g_8c51ebd8) {
-                g_8c51ebd4 = g_8c51ebd8;
-                g_8c51ebdc = -25;
+            segaNetNumbersCursor--;
+            UI2_PlaySound(uiSound_move);
+            if (segaNetNumbersTop > segaNetNumbersCursor) {
+                segaNetNumbersTop = segaNetNumbersCursor;
+                segaNetNumbersScroll = -25;
             }
         }
         ret = 1;
@@ -941,14 +973,14 @@ static int fn_8c096a6a(void *m, void *item, int down, int key)
     case 132:
     case 172:
     case 213:
-        if (!g_8c51ebdc) {
-            if (g_8c51ebd8 < g_8c51ebe8 - 1) {
-            g_8c51ebd8++;
-            fn_8c0ae612(g_8c525c74);
-            top = g_8c51ebd8 - 6;
-            if (g_8c51ebd4 < top) {
-                g_8c51ebd4 = top;
-                g_8c51ebdc = 25;
+        if (!segaNetNumbersScroll) {
+            if (segaNetNumbersCursor < segaNetNumberCount - 1) {
+            segaNetNumbersCursor++;
+            UI2_PlaySound(uiSound_move);
+            top = segaNetNumbersCursor - 6;
+            if (segaNetNumbersTop < top) {
+                segaNetNumbersTop = top;
+                segaNetNumbersScroll = 25;
             }
             } else {
                 break;
@@ -960,7 +992,7 @@ static int fn_8c096a6a(void *m, void *item, int down, int key)
     return ret;
 }
 
-static void fn_8c096b7e(item_t *item, int focus)
+static void SegaNet_NumbersListDraw(item_t *item, int focus)
 {
     unsigned int color;
     int style;
@@ -968,49 +1000,49 @@ static void fn_8c096b7e(item_t *item, int focus)
     int i;
     int n;
 
-    if (g_8c51ebdc > 0) {
-        g_8c51ebdc -= g_8c232be0.frametime * 0.001f * 100;
-        if (g_8c51ebdc < 0) {
-            g_8c51ebdc = 0;
+    if (segaNetNumbersScroll > 0) {
+        segaNetNumbersScroll -= cls.frametime * 0.001f * 100;
+        if (segaNetNumbersScroll < 0) {
+            segaNetNumbersScroll = 0;
         }
-    } else if (g_8c51ebdc < 0) {
-        g_8c51ebdc += g_8c232be0.frametime * 0.001f * 100;
-        if (g_8c51ebdc > 0) {
-            g_8c51ebdc = 0;
+    } else if (segaNetNumbersScroll < 0) {
+        segaNetNumbersScroll += cls.frametime * 0.001f * 100;
+        if (segaNetNumbersScroll > 0) {
+            segaNetNumbersScroll = 0;
         }
     }
-    fn_8c0aef24(320, 115, &g_8c10d320, 0x7080d0ff, 9, "SELECT AN ACCESS NUMBER");
-    if (g_8c51ebd4) {
+    UI2_DrawString(320, 115, &fontProp_60x60, 0x7080d0ff, 9, "SELECT AN ACCESS NUMBER");
+    if (segaNetNumbersTop) {
         color = 0x7080d0ff;
     } else {
         color = 0x606060ff;
     }
-    fn_8c0af39c(100, 145, 220, 4, color & 0xffffff00, color, g_8c525aa0);
-    fn_8c0af39c(320, 145, 220, 4, color, color & 0xffffff00, g_8c525aa0);
-    if (g_8c51ebd4 + 7 < g_8c51ebe8) {
+    UI2_DrawPicGradientH(100, 145, 220, 4, color & 0xffffff00, color, uiShader_white);
+    UI2_DrawPicGradientH(320, 145, 220, 4, color, color & 0xffffff00, uiShader_white);
+    if (segaNetNumbersTop + 7 < segaNetNumberCount) {
         color = 0x7080d0ff;
     } else {
         color = 0x606060ff;
     }
-    fn_8c0af39c(100, 331, 220, 4, color & 0xffffff00, color, g_8c525aa0);
-    fn_8c0af39c(320, 331, 220, 4, color, color & 0xffffff00, g_8c525aa0);
-    if (g_8c51ebdc) {
-        fn_8c0af64c(0, 149, 640, 182);
+    UI2_DrawPicGradientH(100, 331, 220, 4, color & 0xffffff00, color, uiShader_white);
+    UI2_DrawPicGradientH(320, 331, 220, 4, color, color & 0xffffff00, uiShader_white);
+    if (segaNetNumbersScroll) {
+        UI2_SetClipRect(0, 149, 640, 182);
     }
-    for (i = -1, y = item->y + g_8c51ebdc - 25; i < 8; i++, y += 25.0f) {
-        if (!g_8c51ebdc && (i < 0 || i > 6)) {
+    for (i = -1, y = item->y + segaNetNumbersScroll - 25; i < 8; i++, y += 25.0f) {
+        if (!segaNetNumbersScroll && (i < 0 || i > 6)) {
             continue;
         }
-        n = g_8c51ebd4 + i;
-        if (n >= g_8c51ebe8) {
+        n = segaNetNumbersTop + i;
+        if (n >= segaNetNumberCount) {
             break;
         }
         if (n < 0) {
             continue;
         }
-        if (n == g_8c51ebd8 && !g_8c51ebdc) {
-            fn_8c0af39c(40, (int)(y + -2.0f), 280, 21, 0xff770000, 0xff770050, g_8c525aa0);
-            fn_8c0af39c(320, (int)(y + -2.0f), 280, 21, 0xff770050, 0xff770000, g_8c525aa0);
+        if (n == segaNetNumbersCursor && !segaNetNumbersScroll) {
+            UI2_DrawPicGradientH(40, (int)(y + -2.0f), 280, 21, 0xff770000, 0xff770050, uiShader_white);
+            UI2_DrawPicGradientH(320, (int)(y + -2.0f), 280, 21, 0xff770050, 0xff770000, uiShader_white);
             color = 0xff7700ff;
             if (focus) {
                 style = 18;
@@ -1021,15 +1053,15 @@ static void fn_8c096b7e(item_t *item, int focus)
             color = 0x707070ff;
             style = 2;
         }
-        fn_8c0aef24(30, y, &g_8c10d6e0, color, style, g_8c51ebe4[n]);
-        fn_8c0aef24(380, y, &g_8c10d6e0, color, style, g_8c51ebe0[n]);
+        UI2_DrawString(30, y, &fontFixed_100x100, color, style, segaNetNumberNames[n]);
+        UI2_DrawString(380, y, &fontFixed_100x100, color, style, segaNetNumbers[n]);
     }
-    if (g_8c51ebdc) {
-        fn_8c0af64c(0, 0, 0, 0);
+    if (segaNetNumbersScroll) {
+        UI2_SetClipRect(0, 0, 0, 0);
     }
 }
 
-static int fn_8c096e50(item_t *item, int key)
+static int SegaNet_NumbersCallback(item_t *item, int key)
 {
     char *text;
     int ret;
@@ -1039,59 +1071,59 @@ static int fn_8c096e50(item_t *item, int key)
     switch (item->id) {
     case 111:
         if (key == 101 || key == 102 || key == 100) {
-        text = g_8c107488[20];
+        text = segaNetHelp[20];
         ret = 112;
         }
         break;
     case 105:
         if (key == 101) {
-        g_8c51ebd8 = g_8c51ebd4 + 6;
-        text = g_8c107488[21];
+        segaNetNumbersCursor = segaNetNumbersTop + 6;
+        text = segaNetHelp[21];
         ret = 111;
         } else if (key == 102) {
-        g_8c51ebd8 = g_8c51ebd4;
-        text = g_8c107488[21];
+        segaNetNumbersCursor = segaNetNumbersTop;
+        text = segaNetHelp[21];
         ret = 111;
         } else if (key == 103 || key == 104) {
-        text = g_8c107488[20];
+        text = segaNetHelp[20];
         ret = 112;
         } else if (key == 100) {
-        fn_8c096a14(105);
+        SegaNet_NumbersAction(105);
         }
         break;
     case 112:
         if (key == 101) {
-        g_8c51ebd8 = g_8c51ebd4 + 6;
-        text = g_8c107488[21];
+        segaNetNumbersCursor = segaNetNumbersTop + 6;
+        text = segaNetHelp[21];
         ret = 111;
         } else if (key == 102) {
-        g_8c51ebd8 = g_8c51ebd4;
-        text = g_8c107488[21];
+        segaNetNumbersCursor = segaNetNumbersTop;
+        text = segaNetHelp[21];
         ret = 111;
         } else if (key == 103 || key == 104) {
-        text = g_8c107488[19];
+        text = segaNetHelp[19];
         ret = 105;
         } else if (key == 100) {
-        fn_8c096a14(112);
+        SegaNet_NumbersAction(112);
         }
         break;
     }
     if (text) {
-        g_8c10848c.text = text;
-        fn_8c0ada14(&g_8c10848c);
+        segaNetNumbersHelpBox.text = text;
+        UI2_InitHelpBox(&segaNetNumbersHelpBox);
     }
     return ret;
 }
 
-static void fn_8c096f38(void)
+static void SegaNet_NumbersDraw(void)
 {
-    fn_8c0af296(0, 0, 640, 480, 0x888888ff, g_8c51eaa0);
-    fn_8c0af296(0, 0, 640, 480, 0x555555ff, g_8c51eaa4);
-    fn_8c0adee0("SEGANET");
-    fn_8c0adf18(&g_8c1084d8);
+    UI2_DrawPic(0, 0, 640, 480, 0x888888ff, uiShader_seganet7b);
+    UI2_DrawPic(0, 0, 640, 480, 0x555555ff, uiShader_seganet_front);
+    UI2_DrawTitle("SEGANET");
+    UI2_DrawMenu(&segaNetNumbersMenu);
 }
 
-static int fn_8c096f76(void *item, int key)
+static int SegaNet_NumbersKey(void *item, int key)
 {
     switch (key) {
     case 207:
@@ -1099,42 +1131,42 @@ static int fn_8c096f76(void *item, int key)
     case 27:
         return 0;
     }
-    return fn_8c0ae092(&g_8c1084d8, item, key);
+    return UI2_DefaultKey(&segaNetNumbersMenu, item, key);
 }
 
-static void fn_8c096fa8(int err)
+static void SegaNet_StopDial(int err)
 {
-    fn_8c0ae69c(1, -1);
-    fn_8c05316c();
+    UI2_PopMenu(1, -1);
+    IMF_Restart();
     switch (err) {
     case 0:
-        fn_8c09858a();
+        SegaNet_ShowForm();
         break;
     default:
-        fn_8c098324(err, 100, 105, fn_8c095f70);
+        SegaNet_ShowMessage(err, 100, 105, SegaNet_MessageAction);
         break;
     }
 }
 
-static int fn_8c096fda(item_t *item, int key)
+static int SegaNet_DialCallback(item_t *item, int key)
 {
     if (item->id == 105 && key == 100) {
-        fn_8c096fa8(0);
+        SegaNet_StopDial(0);
     }
     return -1;
 }
 
-static void fn_8c097038(void)
+static void SegaNet_DialDraw(void)
 {
     char *text;
     int state;
     int t;
 
-    fn_8c0af296(0, 0, 640, 480, 0xc0c0c0ff, g_8c51ea9c);
-    fn_8c0af296(170, 80, 300, 300, 0x606060ff, g_8c525c98);
-    state = fn_8c0c50f0(&g_8c51ebcc);
+    UI2_DrawPic(0, 0, 640, 480, 0xc0c0c0ff, uiShader_seganet5);
+    UI2_DrawPic(170, 80, 300, 300, 0x606060ff, uiShader_dreamcastlogo);
+    state = NG_SignupPoll(&segaNetReply);
     if (state < 0) {
-        fn_8c096fa8(state);
+        SegaNet_StopDial(state);
         return;
     }
     if (state > 0) {
@@ -1175,27 +1207,27 @@ static void fn_8c097038(void)
             break;
         }
     }
-    fn_8c0aef24(320, 80, &g_8c10d3c0, 0xa0a0a0ff, 9, "Creating Account...");
+    UI2_DrawString(320, 80, &fontProp_60x100, 0xa0a0a0ff, 9, "Creating Account...");
     if (text) {
-        fn_8c0aef24(320, 125, &g_8c10d3c0, 0xa0a0a0ff, 9, text);
+        UI2_DrawString(320, 125, &fontProp_60x100, 0xa0a0a0ff, 9, text);
     }
-    if (g_8c108400.time) {
-        t = (g_8c232be0.realtime - g_8c108400.time) / 1000;
+    if (segaNetDialMenu.time) {
+        t = (cls.realtime - segaNetDialMenu.time) / 1000;
     } else {
         t = 0;
     }
-    fn_8c0aef24(320, 320, &g_8c10d3c0, 0xa0a0a0ff, 9, va("%2.2d:%2.2d", t / 60 % 60, t % 60));
-    fn_8c0adf18(&g_8c108400);
+    UI2_DrawString(320, 320, &fontProp_60x100, 0xa0a0a0ff, 9, va("%2.2d:%2.2d", t / 60 % 60, t % 60));
+    UI2_DrawMenu(&segaNetDialMenu);
     if (state == 10004) {
-        fn_8c05316c();
-        fn_8c0ae69c(1, -1);
-        fn_8c098050();
+        IMF_Restart();
+        UI2_PopMenu(1, -1);
+        SegaNet_ShowNumbersMenu();
     } else if (state == 19) {
-        fn_8c096fa8(0);
+        SegaNet_StopDial(0);
     }
 }
 
-static int fn_8c097254(void *item, int key)
+static int SegaNet_DialKey(void *item, int key)
 {
     switch (key) {
     case 207:
@@ -1203,10 +1235,10 @@ static int fn_8c097254(void *item, int key)
     case 27:
         return 0;
     }
-    return fn_8c0ae092(&g_8c108400, item, key);
+    return UI2_DefaultKey(&segaNetDialMenu, item, key);
 }
 
-static void fn_8c097286(void)
+static void SegaNet_UpdateDialSummary(void)
 {
     char buf[64];
     char prefix[64];
@@ -1219,26 +1251,26 @@ static void fn_8c097286(void)
     buf[0] = 0;
     left = sizeof(buf);
     p = buf;
-    if (g_8c107e8c.buffer[0]) {
-        fn_8c0af764(g_8c107e8c.buffer, 64, 64, 0, p);
+    if (segaNetOutsideField.buffer[0]) {
+        UI2_ColorCharsToText(segaNetOutsideField.buffer, 64, 64, 0, p);
         len = strlen(p);
         left -= len;
         p += len;
     }
-    if (g_8c107f3c.buffer[0]) {
-        fn_8c0af764(g_8c107f3c.buffer, left, left, 0, p);
+    if (segaNetCallWaitField.buffer[0]) {
+        UI2_ColorCharsToText(segaNetCallWaitField.buffer, left, left, 0, p);
         len = strlen(p);
         left -= len;
         p += len;
     }
-    fn_8c0af764(g_8c107d2c.buffer, 4, 4, 0, area);
+    UI2_ColorCharsToText(segaNetAreaCodeField.buffer, 4, 4, 0, area);
     if (!_slow_strcmp1(area, "800")) {
-        if (!g_8c10809c.value) {
+        if (!segaNetDialAreaToggle.value) {
             area[0] = 0;
         }
     } else {
-        if (g_8c107fec.buffer[0]) {
-            fn_8c0af764(g_8c107fec.buffer, left, left, 0, p);
+        if (segaNetLongDistField.buffer[0]) {
+            UI2_ColorCharsToText(segaNetLongDistField.buffer, left, left, 0, p);
             len = strlen(p);
             left -= len;
             p += len;
@@ -1249,17 +1281,17 @@ static void fn_8c097286(void)
     len = strlen(p);
     p += len;
     left -= len;
-    fn_8c06beae(buf, 64, 2, prefix);
+    Q_FilterString(buf, 64, 2, prefix);
     if (prefix[0]) {
         sep = "-";
     } else {
         sep = "";
     }
     Com_sprintf(buf, 64, "%s%s***-****", prefix, sep);
-    fn_8c0ab086(&g_8c1080ac, 0, buf);
+    MField_SetText(&segaNetSummaryField, 0, buf);
 }
 
-static int fn_8c0973d4(char *s)
+static int SegaNet_CheckBirthdate(char *s)
 {
     char *a;
     char *b;
@@ -1303,110 +1335,110 @@ static int fn_8c0973d4(char *s)
     return 0;
 }
 
-static void fn_8c097498(void)
+static void SegaNet_SubmitForm(void)
 {
     char confirm[16];
     char summary[64];
     char *p;
     int err;
 
-    memset(&g_8c51eaa8, 0, sizeof(g_8c51eaa8));
-    fn_8c0af764(g_8c1074ec.buffer, 17, 17, 0, g_8c51eaa8.user);
-    fn_8c0af764(g_8c10759c.buffer, 16, 16, 0, g_8c51eaa8.pass);
-    fn_8c0af764(g_8c10764c.buffer, 16, 16, 0, confirm);
-    fn_8c0af764(g_8c1076fc.buffer, 11, 11, 0, g_8c51eaa8.birth);
-    fn_8c0af764(g_8c1077ac.buffer, 24, 24, 0, g_8c51eaa8.first);
-    fn_8c0af764(g_8c10785c.buffer, 24, 24, 0, g_8c51eaa8.last);
-    fn_8c0af764(g_8c10790c.buffer, 32, 32, 0, g_8c51eaa8.addr);
-    fn_8c0af764(g_8c1079bc.buffer, 32, 32, 0, g_8c51eaa8.addr2);
-    fn_8c0af764(g_8c107a6c.buffer, 24, 24, 0, g_8c51eaa8.city);
-    fn_8c0af764(g_8c107b1c.buffer, 3, 3, 0, g_8c51eaa8.state);
-    fn_8c0af764(g_8c107bcc.buffer, 16, 16, 0, g_8c51eaa8.zip);
-    fn_8c0af764(g_8c107c7c.buffer, 28, 28, 0, g_8c51eaa8.email);
-    fn_8c0af764(g_8c107d2c.buffer, 4, 4, 0, g_8c51eaa8.area);
-    fn_8c0af764(g_8c107ddc.buffer, 8, 8, 0, g_8c51eaa8.phone);
-    fn_8c0af764(g_8c107e8c.buffer, 16, 16, 0, g_8c51eaa8.outside);
-    fn_8c0af764(g_8c107f3c.buffer, 16, 16, 0, g_8c51eaa8.callwait);
-    fn_8c0af764(g_8c107fec.buffer, 16, 16, 0, g_8c51eaa8.longdist);
-    g_8c51eaa8.dialarea = g_8c10809c.value;
-    g_8c51eaa8.pulse = g_8c1080a4.value;
-    if (!g_8c51eaa8.user[0]) {
+    memset(&segaNetInfo, 0, sizeof(segaNetInfo));
+    UI2_ColorCharsToText(segaNetUserField.buffer, 17, 17, 0, segaNetInfo.user);
+    UI2_ColorCharsToText(segaNetPassField.buffer, 16, 16, 0, segaNetInfo.pass);
+    UI2_ColorCharsToText(segaNetConfirmField.buffer, 16, 16, 0, confirm);
+    UI2_ColorCharsToText(segaNetBirthField.buffer, 11, 11, 0, segaNetInfo.birth);
+    UI2_ColorCharsToText(segaNetFirstNameField.buffer, 24, 24, 0, segaNetInfo.first);
+    UI2_ColorCharsToText(segaNetLastNameField.buffer, 24, 24, 0, segaNetInfo.last);
+    UI2_ColorCharsToText(segaNetAddressField.buffer, 32, 32, 0, segaNetInfo.addr);
+    UI2_ColorCharsToText(segaNetAddress2Field.buffer, 32, 32, 0, segaNetInfo.addr2);
+    UI2_ColorCharsToText(segaNetCityField.buffer, 24, 24, 0, segaNetInfo.city);
+    UI2_ColorCharsToText(segaNetStateField.buffer, 3, 3, 0, segaNetInfo.state);
+    UI2_ColorCharsToText(segaNetZipField.buffer, 16, 16, 0, segaNetInfo.zip);
+    UI2_ColorCharsToText(segaNetEmailField.buffer, 28, 28, 0, segaNetInfo.email);
+    UI2_ColorCharsToText(segaNetAreaCodeField.buffer, 4, 4, 0, segaNetInfo.area);
+    UI2_ColorCharsToText(segaNetPhoneField.buffer, 8, 8, 0, segaNetInfo.phone);
+    UI2_ColorCharsToText(segaNetOutsideField.buffer, 16, 16, 0, segaNetInfo.outside);
+    UI2_ColorCharsToText(segaNetCallWaitField.buffer, 16, 16, 0, segaNetInfo.callwait);
+    UI2_ColorCharsToText(segaNetLongDistField.buffer, 16, 16, 0, segaNetInfo.longdist);
+    segaNetInfo.dialarea = segaNetDialAreaToggle.value;
+    segaNetInfo.pulse = segaNetPulseToggle.value;
+    if (!segaNetInfo.user[0]) {
         err = 5;
-    } else if (strlen(g_8c51eaa8.user) < 5) {
+    } else if (strlen(segaNetInfo.user) < 5) {
         err = 5;
-    } else if (!g_8c51eaa8.pass[0]) {
+    } else if (!segaNetInfo.pass[0]) {
         err = 6;
     } else if (!confirm[0]) {
         err = 7;
-    } else if (_slow_strcmp1(g_8c51eaa8.pass, confirm)) {
+    } else if (_slow_strcmp1(segaNetInfo.pass, confirm)) {
         err = 8;
-    } else if (strlen(g_8c51eaa8.pass) < 6) {
+    } else if (strlen(segaNetInfo.pass) < 6) {
         err = 6;
-    } else if ((err = fn_8c0973d4(g_8c51eaa8.birth)) != 0) {
-    } else if (!g_8c51eaa8.first[0]) {
+    } else if ((err = SegaNet_CheckBirthdate(segaNetInfo.birth)) != 0) {
+    } else if (!segaNetInfo.first[0]) {
         err = 10;
-    } else if (!g_8c51eaa8.last[0]) {
+    } else if (!segaNetInfo.last[0]) {
         err = 11;
-    } else if (!g_8c51eaa8.addr[0]) {
+    } else if (!segaNetInfo.addr[0]) {
         err = 12;
-    } else if (!g_8c51eaa8.city[0]) {
+    } else if (!segaNetInfo.city[0]) {
         err = 13;
-    } else if (!g_8c51eaa8.state[0] || strlen(g_8c51eaa8.state) > 2) {
+    } else if (!segaNetInfo.state[0] || strlen(segaNetInfo.state) > 2) {
         err = 14;
-    } else if (!g_8c51eaa8.zip[0]) {
+    } else if (!segaNetInfo.zip[0]) {
         err = 15;
-    } else if (!g_8c51eaa8.area[0]) {
+    } else if (!segaNetInfo.area[0]) {
         err = 16;
-    } else if (!g_8c51eaa8.phone[0]) {
+    } else if (!segaNetInfo.phone[0]) {
         err = 17;
     } else {
-        fn_8c097286();
-        fn_8c0af764(g_8c1080ac.buffer, 64, 64, 0, summary);
+        SegaNet_UpdateDialSummary();
+        UI2_ColorCharsToText(segaNetSummaryField.buffer, 64, 64, 0, summary);
         p = strstr(summary, "800-***-****");
         if (!p || (p && p == summary)) {
             err = 18;
         }
     }
     if (err) {
-        fn_8c0ae69c(1, -1);
-        fn_8c098324(err, 100, 106, fn_8c095f70);
+        UI2_PopMenu(1, -1);
+        SegaNet_ShowMessage(err, 100, 106, SegaNet_MessageAction);
     } else {
-        fn_8c0ae69c(1, -1);
-        if (!g_8c51ea8c) {
-            fn_8c098324(4, 103, 104, fn_8c095f70);
+        UI2_PopMenu(1, -1);
+        if (!segaNetAgreed) {
+            SegaNet_ShowMessage(4, 103, 104, SegaNet_MessageAction);
         } else {
-            fn_8c095f70(106, 104);
+            SegaNet_MessageAction(106, 104);
         }
     }
 }
 
 static void err_0977a0(void)
 {
-    fn_8c0ae69c(1, -1);
-    fn_8c098324(2, 101, 101, fn_8c095f70);
+    UI2_PopMenu(1, -1);
+    SegaNet_ShowMessage(2, 101, 101, SegaNet_MessageAction);
 }
 
-static void fn_8c0977a0(int id)
+static void SegaNet_FormAction(int id)
 {
     if (id == 105) {
         err_0977a0();
     } else if (id == 108) {
-        fn_8c097498();
+        SegaNet_SubmitForm();
     }
 }
 
-static void fn_8c0977cc(void)
+static void SegaNet_UpdateFormHelp(void)
 {
     char *text;
 
-    text = g_8c107488[g_8c10815c[g_8c51ea94].id];
-    if (text && g_8c108364.text != text) {
-        g_8c108364.text = text;
-        fn_8c0ada14(&g_8c108364);
+    text = segaNetHelp[segaNetFormFields[segaNetFormCursor].id];
+    if (text && segaNetFormHelpBox.text != text) {
+        segaNetFormHelpBox.text = text;
+        UI2_InitHelpBox(&segaNetFormHelpBox);
     }
 }
 
-static int fn_8c097830(toggle_t *t, int down, int key)
+static int SegaNet_ToggleKey(toggle_t *t, int down, int key)
 {
     (void)down;
     switch (key) {
@@ -1425,13 +1457,13 @@ static int fn_8c097830(toggle_t *t, int down, int key)
     case 13:
     case 174:
         t->value = !t->value;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         return 1;
     }
     return 0;
 }
 
-static int fn_8c0978cc(void *m, void *item, int down, int key)
+static int SegaNet_FormListKey(void *m, void *item, int down, int key)
 {
     int ret;
     entry_t *e;
@@ -1447,18 +1479,18 @@ static int fn_8c0978cc(void *m, void *item, int down, int key)
     case 131:
     case 166:
     case 212:
-        if (!g_8c51ea98) {
-            if (g_8c51ea94 > 0) {
+        if (!segaNetFormScroll) {
+            if (segaNetFormCursor > 0) {
             } else {
                 break;
             }
-            g_8c51ea94--;
-            fn_8c0ae612(g_8c525c74);
-            if (g_8c51ea90 > g_8c51ea94) {
-                g_8c51ea90 = g_8c51ea94;
-                g_8c51ea98 = -55;
+            segaNetFormCursor--;
+            UI2_PlaySound(uiSound_move);
+            if (segaNetFormTop > segaNetFormCursor) {
+                segaNetFormTop = segaNetFormCursor;
+                segaNetFormScroll = -55;
             }
-            fn_8c0977cc();
+            SegaNet_UpdateFormHelp();
         }
         ret = 1;
         break;
@@ -1470,16 +1502,16 @@ static int fn_8c0978cc(void *m, void *item, int down, int key)
     case 213:
     case 13:
     case 174:
-        if (!g_8c51ea98) {
-            if (g_8c51ea94 < 19) {
-            g_8c51ea94++;
-            fn_8c0ae612(g_8c525c74);
-            top = g_8c51ea94 - 3;
-            if (g_8c51ea90 < top) {
-                g_8c51ea90 = top;
-                g_8c51ea98 = 55;
+        if (!segaNetFormScroll) {
+            if (segaNetFormCursor < 19) {
+            segaNetFormCursor++;
+            UI2_PlaySound(uiSound_move);
+            top = segaNetFormCursor - 3;
+            if (segaNetFormTop < top) {
+                segaNetFormTop = top;
+                segaNetFormScroll = 55;
             }
-            fn_8c0977cc();
+            SegaNet_UpdateFormHelp();
             } else {
                 break;
             }
@@ -1487,18 +1519,18 @@ static int fn_8c0978cc(void *m, void *item, int down, int key)
         ret = 1;
         break;
     default:
-        e = &g_8c10815c[g_8c51ea94];
+        e = &segaNetFormFields[segaNetFormCursor];
         if (e->type == 103) {
-            ret = fn_8c0ab338(e->data, down, key);
+            ret = MField_Key(e->data, down, key);
         } else if (e->type == 107) {
-            ret = fn_8c097830(e->data, down, key);
+            ret = SegaNet_ToggleKey(e->data, down, key);
         }
         break;
     }
     return ret;
 }
 
-static void fn_8c097a0e(item_t *item, int focus)
+static void SegaNet_FormListDraw(item_t *item, int focus)
 {
     unsigned int color;
     int cursor;
@@ -1509,58 +1541,58 @@ static void fn_8c097a0e(item_t *item, int focus)
     int style;
     entry_t *e;
 
-    if (g_8c51ea98 > 0) {
-        g_8c51ea98 -= g_8c232be0.frametime * 0.001f * 150;
-        if (g_8c51ea98 < 0) {
-            g_8c51ea98 = 0;
+    if (segaNetFormScroll > 0) {
+        segaNetFormScroll -= cls.frametime * 0.001f * 150;
+        if (segaNetFormScroll < 0) {
+            segaNetFormScroll = 0;
         }
-    } else if (g_8c51ea98 < 0) {
-        g_8c51ea98 += g_8c232be0.frametime * 0.001f * 150;
-        if (g_8c51ea98 > 0) {
-            g_8c51ea98 = 0;
+    } else if (segaNetFormScroll < 0) {
+        segaNetFormScroll += cls.frametime * 0.001f * 150;
+        if (segaNetFormScroll > 0) {
+            segaNetFormScroll = 0;
         }
     }
-    if (g_8c51ea90) {
+    if (segaNetFormTop) {
         color = 0x7080d0ff;
     } else {
         color = 0x606060ff;
     }
-    fn_8c0af39c(100, 95, 220, 4, color & 0xffffff00, color, g_8c525aa0);
-    fn_8c0af39c(320, 95, 220, 4, color, color & 0xffffff00, g_8c525aa0);
-    if (g_8c51ea90 + 4 < 20) {
+    UI2_DrawPicGradientH(100, 95, 220, 4, color & 0xffffff00, color, uiShader_white);
+    UI2_DrawPicGradientH(320, 95, 220, 4, color, color & 0xffffff00, uiShader_white);
+    if (segaNetFormTop + 4 < 20) {
         color = 0x7080d0ff;
     } else {
         color = 0x606060ff;
     }
-    fn_8c0af39c(100, 338, 220, 4, color & 0xffffff00, color, g_8c525aa0);
-    fn_8c0af39c(320, 338, 220, 4, color, color & 0xffffff00, g_8c525aa0);
-    if (g_8c51ea98) {
-        fn_8c0af64c(0, 99, 640, 239);
+    UI2_DrawPicGradientH(100, 338, 220, 4, color & 0xffffff00, color, uiShader_white);
+    UI2_DrawPicGradientH(320, 338, 220, 4, color, color & 0xffffff00, uiShader_white);
+    if (segaNetFormScroll) {
+        UI2_SetClipRect(0, 99, 640, 239);
     }
-    y = item->y + g_8c51ea98 - 55;
+    y = item->y + segaNetFormScroll - 55;
     for (i = -1; i < 5; i++, y += 55.0f) {
-        if (!g_8c51ea98 && (i < 0 || i > 3)) {
+        if (!segaNetFormScroll && (i < 0 || i > 3)) {
             continue;
         }
-        n = g_8c51ea90 + i;
+        n = segaNetFormTop + i;
         if (n >= 20) {
             break;
         }
         if (n < 0) {
             continue;
         }
-        if (n == g_8c51ea94 && !g_8c51ea98 && focus) {
+        if (n == segaNetFormCursor && !segaNetFormScroll && focus) {
             color = 0xff7700ff;
             style = 16;
             cursor = 1;
-            fn_8c0af39c(80, (int)(y + -2.0f), 80, 21, 0xff770000, 0xff770050, g_8c525aa0);
-            fn_8c0af39c(160, (int)(y + -2.0f), 250, 21, 0xff770050, 0xff770000, g_8c525aa0);
+            UI2_DrawPicGradientH(80, (int)(y + -2.0f), 80, 21, 0xff770000, 0xff770050, uiShader_white);
+            UI2_DrawPicGradientH(160, (int)(y + -2.0f), 250, 21, 0xff770050, 0xff770000, uiShader_white);
         } else {
             color = 0x707070ff;
             style = 0;
             cursor = 0;
         }
-        e = &g_8c10815c[n];
+        e = &segaNetFormFields[n];
         switch (e->type) {
         case 103:
             label = ((field_t *)e->data)->label;
@@ -1569,30 +1601,30 @@ static void fn_8c097a0e(item_t *item, int focus)
             label = ((toggle_t *)e->data)->label;
             break;
         }
-        fn_8c0aef24(111, y, &g_8c10d6e0, color, style | 2, label);
+        UI2_DrawString(111, y, &fontFixed_100x100, color, style | 2, label);
         switch (e->type) {
         case 103:
-            fn_8c096214(99, (int)(y + 23.0f), 26, 0x303050c0);
-            fn_8c0ab132(111, (int)(y + 25.0f), e->data, cursor);
+            SegaNet_DrawFieldBox(99, (int)(y + 23.0f), 26, 0x303050c0);
+            MField_Draw(111, (int)(y + 25.0f), e->data, cursor);
             break;
         case 107:
-            fn_8c096214(99, (int)(y + 23.0f), 5, 0x303050c0);
+            SegaNet_DrawFieldBox(99, (int)(y + 23.0f), 5, 0x303050c0);
             if (!((toggle_t *)e->data)->value) {
-                fn_8c0aef24(111, (int)(y + 25.0f), &g_8c10d6e0, -1, 2, "\x8d");
-                fn_8c0aef24(131, (int)(y + 25.0f), &g_8c10d6e0, color, 2, "OFF");
+                UI2_DrawString(111, (int)(y + 25.0f), &fontFixed_100x100, -1, 2, "\x8d");
+                UI2_DrawString(131, (int)(y + 25.0f), &fontFixed_100x100, color, 2, "OFF");
             } else {
-                fn_8c0aef24(111, (int)(y + 25.0f), &g_8c10d6e0, -1, 2, "\x8c");
-                fn_8c0aef24(131, (int)(y + 25.0f), &g_8c10d6e0, color, 2, "ON");
+                UI2_DrawString(111, (int)(y + 25.0f), &fontFixed_100x100, -1, 2, "\x8c");
+                UI2_DrawString(131, (int)(y + 25.0f), &fontFixed_100x100, color, 2, "ON");
             }
             break;
         }
     }
-    if (g_8c51ea98) {
-        fn_8c0af64c(0, 0, 0, 0);
+    if (segaNetFormScroll) {
+        UI2_SetClipRect(0, 0, 0, 0);
     }
 }
 
-static int fn_8c097d7a(item_t *item, int key)
+static int SegaNet_FormCallback(item_t *item, int key)
 {
     char *text;
     int ret;
@@ -1602,59 +1634,59 @@ static int fn_8c097d7a(item_t *item, int key)
     switch (item->id) {
     case 110:
         if (key == 101 || key == 102 || key == 100) {
-        text = g_8c107488[20];
+        text = segaNetHelp[20];
         ret = 108;
         }
         break;
     case 105:
         if (key == 101) {
-        g_8c51ea94 = g_8c51ea90 + 3;
-        fn_8c0977cc();
+        segaNetFormCursor = segaNetFormTop + 3;
+        SegaNet_UpdateFormHelp();
         ret = 110;
         } else if (key == 102) {
-        g_8c51ea94 = g_8c51ea90;
-        fn_8c0977cc();
+        segaNetFormCursor = segaNetFormTop;
+        SegaNet_UpdateFormHelp();
         ret = 110;
         } else if (key == 103 || key == 104) {
-        text = g_8c107488[20];
+        text = segaNetHelp[20];
         ret = 108;
         } else if (key == 100) {
-        fn_8c0977a0(105);
+        SegaNet_FormAction(105);
         }
         break;
     case 108:
         if (key == 101) {
-        g_8c51ea94 = g_8c51ea90 + 3;
-        fn_8c0977cc();
+        segaNetFormCursor = segaNetFormTop + 3;
+        SegaNet_UpdateFormHelp();
         ret = 110;
         } else if (key == 102) {
-        g_8c51ea94 = g_8c51ea90;
-        fn_8c0977cc();
+        segaNetFormCursor = segaNetFormTop;
+        SegaNet_UpdateFormHelp();
         ret = 110;
         } else if (key == 103 || key == 104) {
-        text = g_8c107488[19];
+        text = segaNetHelp[19];
         ret = 105;
         } else if (key == 100) {
-        fn_8c0977a0(108);
+        SegaNet_FormAction(108);
         }
         break;
     }
     if (text) {
-        g_8c108364.text = text;
-        fn_8c0ada14(&g_8c108364);
+        segaNetFormHelpBox.text = text;
+        UI2_InitHelpBox(&segaNetFormHelpBox);
     }
     return ret;
 }
 
-static void fn_8c097e7a(void)
+static void SegaNet_FormDraw(void)
 {
-    fn_8c0af296(0, 0, 640, 480, 0x888888ff, g_8c51eaa0);
-    fn_8c0af296(0, 0, 640, 480, 0x555555ff, g_8c51eaa4);
-    fn_8c0adee0("REGISTER");
-    fn_8c0adf18(&g_8c1083b0);
+    UI2_DrawPic(0, 0, 640, 480, 0x888888ff, uiShader_seganet7b);
+    UI2_DrawPic(0, 0, 640, 480, 0x555555ff, uiShader_seganet_front);
+    UI2_DrawTitle("REGISTER");
+    UI2_DrawMenu(&segaNetFormMenu);
 }
 
-static int fn_8c097eec(void *item, int key)
+static int SegaNet_FormKey(void *item, int key)
 {
     int ret;
 
@@ -1664,40 +1696,40 @@ static int fn_8c097eec(void *item, int key)
     case 27:
         return 0;
     }
-    ret = fn_8c0ae092(&g_8c1083b0, item, key);
-    if (key && g_8c10815c[g_8c51ea94].data != &g_8c1080ac) {
-        fn_8c097286();
+    ret = UI2_DefaultKey(&segaNetFormMenu, item, key);
+    if (key && segaNetFormFields[segaNetFormCursor].data != &segaNetSummaryField) {
+        SegaNet_UpdateDialSummary();
     }
     return ret;
 }
 
-static void fn_8c097f4a(void)
+static void SegaNet_ShowSaveMenu(void)
 {
     dialinfo_t first;
     dialinfo_t second;
     int id;
 
-    fn_8c052f3c(0, &first);
-    fn_8c052f3c(1, &second);
+    IMF_ReadConfig(0, &first);
+    IMF_ReadConfig(1, &second);
     id = 113;
     if (second.user[0]) {
-        Q_strncpyz(g_8c51ec07, second.user, 27);
+        Q_strncpyz(segaNetAccount2Name, second.user, 27);
     } else {
         id = 114;
-        strcpy(g_8c51ec07, "EMPTY");
+        strcpy(segaNetAccount2Name, "EMPTY");
     }
     if (first.user[0]) {
-        Q_strncpyz(g_8c51ebec, first.user, 27);
+        Q_strncpyz(segaNetAccount1Name, first.user, 27);
     } else {
         id = 113;
-        strcpy(g_8c51ebec, "EMPTY");
+        strcpy(segaNetAccount1Name, "EMPTY");
     }
-    g_8c108564.text = g_8c107488[22];
-    fn_8c0ae7a0(&g_8c1085b0, 0);
-    fn_8c0ae066(&g_8c1085b0, id);
+    segaNetSaveHelpBox.text = segaNetHelp[22];
+    UI2_PushMenu(&segaNetSaveMenu, 0);
+    UI2_SetCursorToId(&segaNetSaveMenu, id);
 }
 
-static void fn_8c098050(void)
+static void SegaNet_ShowNumbersMenu(void)
 {
     char number[20];
     char name[24];
@@ -1707,8 +1739,8 @@ static void fn_8c098050(void)
     unsigned int len;
     int n;
 
-    g_8c51ebe8 = 0;
-    p = g_8c51ebcc;
+    segaNetNumberCount = 0;
+    p = segaNetReply;
     if (!p) {
         goto done;
     }
@@ -1717,8 +1749,8 @@ static void fn_8c098050(void)
         goto done;
     }
     p++;
-    g_8c51ebe0 = fn_8c053032(count * 4);
-    g_8c51ebe4 = fn_8c053032(count * 4);
+    segaNetNumbers = IMF_Malloc(count * 4);
+    segaNetNumberNames = IMF_Malloc(count * 4);
     for (i = 0; i < count; i++) {
         len = *p;
         if (!len) {
@@ -1730,7 +1762,7 @@ static void fn_8c098050(void)
         } else {
             n = len + 1;
         }
-        fn_8c06beae((char *)p, n, 0, number);
+        Q_FilterString((char *)p, n, 0, number);
         p += len;
         len = *p;
         if (!len) {
@@ -1744,78 +1776,78 @@ static void fn_8c098050(void)
         } else {
             n = len;
         }
-        fn_8c06beae((char *)p, n, 0, name);
+        Q_FilterString((char *)p, n, 0, name);
         p += len;
         Q_strupr(name);
-        g_8c51ebe0[i] = CopyString(number);
-        g_8c51ebe4[i] = CopyString(name);
-        g_8c51ebe8++;
+        segaNetNumbers[i] = CopyString(number);
+        segaNetNumberNames[i] = CopyString(name);
+        segaNetNumberCount++;
     }
 done:
-    if (g_8c51ebcc) {
-        fn_8c05307a(g_8c51ebcc);
-        g_8c51ebcc = NULL;
+    if (segaNetReply) {
+        IMF_Free(segaNetReply);
+        segaNetReply = NULL;
     }
-    if (!g_8c51ebe8) {
-        fn_8c098324(19, 100, 105, fn_8c095f70);
+    if (!segaNetNumberCount) {
+        SegaNet_ShowMessage(19, 100, 105, SegaNet_MessageAction);
         return;
     }
-    fn_8c0ae7a0(&g_8c1084d8, 0);
+    UI2_PushMenu(&segaNetNumbersMenu, 0);
 }
 
-static void fn_8c0981ac(void)
+static void SegaNet_StartDial(void)
 {
     regrequest_t req;
     int err;
 
-    fn_8c0ae7a0(&g_8c108400, 0);
+    UI2_PushMenu(&segaNetDialMenu, 0);
     memset(&req, 0, sizeof(req));
-    req.fields[0].text = g_8c51eaa8.user;
+    req.fields[0].text = segaNetInfo.user;
     req.fields[0].len = -1;
-    req.fields[1].text = g_8c51eaa8.pass;
+    req.fields[1].text = segaNetInfo.pass;
     req.fields[1].len = -1;
-    req.fields[2].text = g_8c51eaa8.first;
+    req.fields[2].text = segaNetInfo.first;
     req.fields[2].len = -1;
-    req.fields[3].text = g_8c51eaa8.last;
+    req.fields[3].text = segaNetInfo.last;
     req.fields[3].len = -1;
-    req.fields[4].text = g_8c51eaa8.addr;
+    req.fields[4].text = segaNetInfo.addr;
     req.fields[4].len = -1;
-    req.fields[5].text = g_8c51eaa8.addr2;
+    req.fields[5].text = segaNetInfo.addr2;
     req.fields[5].len = -1;
-    req.fields[6].text = g_8c51eaa8.city;
+    req.fields[6].text = segaNetInfo.city;
     req.fields[6].len = -1;
-    req.fields[7].text = g_8c51eaa8.state;
+    req.fields[7].text = segaNetInfo.state;
     req.fields[7].len = -1;
-    req.fields[9].text = g_8c51eaa8.zip;
+    req.fields[9].text = segaNetInfo.zip;
     req.fields[9].len = -1;
-    req.fields[10].text = g_8c51eaa8.email;
+    req.fields[10].text = segaNetInfo.email;
     req.fields[10].len = -1;
-    req.fields[11].text = g_8c51eaa8.area;
+    req.fields[11].text = segaNetInfo.area;
     req.fields[11].len = -1;
-    req.fields[12].text = g_8c51eaa8.phone;
+    req.fields[12].text = segaNetInfo.phone;
     req.fields[12].len = -1;
-    req.fields[13].text = g_8c51eaa8.birth;
+    req.fields[13].text = segaNetInfo.birth;
     req.fields[13].len = -1;
-    req.fields[14].text = g_8c51eaa8.callwait;
+    req.fields[14].text = segaNetInfo.callwait;
     req.fields[14].len = -1;
-    req.fields[15].text = g_8c51eaa8.longdist;
+    req.fields[15].text = segaNetInfo.longdist;
     req.fields[15].len = -1;
-    req.outside[0].text = g_8c51eaa8.outside;
+    req.outside[0].text = segaNetInfo.outside;
     req.outside[0].len = -1;
-    req.dialarea = g_8c51eaa8.dialarea;
-    req.pulse = g_8c51eaa8.pulse;
+    req.dialarea = segaNetInfo.dialarea;
+    req.pulse = segaNetInfo.pulse;
     req.unknown160 = 0xc775;
-    fn_8c06beae(g_8c51eaa8.outside, 16, 2, g_8c51eaa8.outside);
-    fn_8c06beae(g_8c51eaa8.callwait, 16, 2, g_8c51eaa8.callwait);
-    fn_8c06beae(g_8c51eaa8.longdist, 16, 2, g_8c51eaa8.longdist);
-    fn_8c06beae(g_8c51eaa8.area, 4, 2, g_8c51eaa8.area);
-    err = fn_8c0c50b4(&req);
+    Q_FilterString(segaNetInfo.outside, 16, 2, segaNetInfo.outside);
+    Q_FilterString(segaNetInfo.callwait, 16, 2, segaNetInfo.callwait);
+    Q_FilterString(segaNetInfo.longdist, 16, 2, segaNetInfo.longdist);
+    Q_FilterString(segaNetInfo.area, 4, 2, segaNetInfo.area);
+    err = NG_SignupStart(&req);
     if (err < 0) {
-        fn_8c096fa8(err);
+        SegaNet_StopDial(err);
     }
 }
 
-void fn_8c098324(int mode, int buttons, int arg, void (*action)(int id, int arg))
+void SegaNet_ShowMessage(int mode, int buttons, int arg, void (*action)(int id, int arg))
 {
     char text[256];
     char error[256];
@@ -1825,10 +1857,10 @@ void fn_8c098324(int mode, int buttons, int arg, void (*action)(int id, int arg)
     int *ip;
     int c;
 
-    g_8c51ea44 = action;
-    g_8c51ea4c = arg;
-    g_8c51ea54 = 0;
-    g_8c51ea58 = 0;
+    segaNetMessageAction = action;
+    segaNetMessageArg = arg;
+    segaNetMessageScroll = 0;
+    segaNetMessageOffset = 0;
     switch (mode) {
     case -10015:
     case -10014:
@@ -1888,13 +1920,13 @@ void fn_8c098324(int mode, int buttons, int arg, void (*action)(int id, int arg)
         break;
     }
     if (mode > 0) {
-        g_8c51ea48 = g_8c107424[mode - 1];
+        segaNetMessageString = segaNetMessages[mode - 1];
     } else if (mode < 0) {
-        if (g_8c51ebcc) {
-            ip = (int *)g_8c51ebcc;
+        if (segaNetReply) {
+            ip = (int *)segaNetReply;
             mode = *ip;
             ip++;
-            fn_8c06beae((char *)ip, 256, 1, error);
+            Q_FilterString((char *)ip, 256, 1, error);
             msg = error;
         } else {
             msg = "Please contact Customer\nService for assistance.";
@@ -1909,87 +1941,87 @@ void fn_8c098324(int mode, int buttons, int arg, void (*action)(int id, int arg)
             text[len] = '.';
             text[len + 1] = 0;
         }
-        g_8c51ea48 = g_8c51ebd0 = fn_8c053088(text);
-        if (g_8c51ebcc) {
-            fn_8c05307a(g_8c51ebcc);
-            g_8c51ebcc = NULL;
+        segaNetMessageString = segaNetErrorText = IMF_CopyString(text);
+        if (segaNetReply) {
+            IMF_Free(segaNetReply);
+            segaNetReply = NULL;
         }
-        fn_8c06be50(g_8c51ea48, strlen(g_8c51ea48) + 1, 28, g_8c51ea48);
+        Q_WrapText(segaNetMessageString, strlen(segaNetMessageString) + 1, 28, segaNetMessageString);
     } else {
         return;
     }
-    g_8c51ea50 = 1;
-    s = g_8c51ea48;
+    segaNetMessageLines = 1;
+    s = segaNetMessageString;
     for (;;) {
         c = *s++;
         if (c == '\n') {
-            g_8c51ea50++;
+            segaNetMessageLines++;
         } else if (!c) {
             break;
         }
     }
-    g_8c1082cc[0] = &g_8c10824c;
-    g_8c1082d8.count = 1;
-    if (g_8c51ea50 > 7) {
-        g_8c10824c.flags = 0;
+    segaNetMessageItems[0] = &segaNetMessageBody;
+    segaNetMessageMenu.count = 1;
+    if (segaNetMessageLines > 7) {
+        segaNetMessageBody.flags = 0;
     } else {
-        g_8c10824c.flags = 16;
+        segaNetMessageBody.flags = 16;
     }
     if (buttons == 100) {
-        g_8c1082ac.id = 103;
-        g_8c1082cc[1] = &g_8c1082ac;
-        g_8c1082d8.count++;
+        segaNetOkButton.id = 103;
+        segaNetMessageItems[1] = &segaNetOkButton;
+        segaNetMessageMenu.count++;
     } else {
         if (buttons == 102) {
-            g_8c10826c.id = 104;
-            g_8c10828c.id = 105;
+            segaNetYesButton.id = 104;
+            segaNetNoButton.id = 105;
         } else if (buttons == 101) {
-            g_8c10826c.id = 101;
-            g_8c10828c.id = 102;
+            segaNetYesButton.id = 101;
+            segaNetNoButton.id = 102;
         } else {
-            g_8c10826c.id = 106;
-            g_8c10828c.id = 107;
+            segaNetYesButton.id = 106;
+            segaNetNoButton.id = 107;
         }
-        g_8c1082cc[1] = &g_8c10826c;
-        g_8c1082cc[2] = &g_8c10828c;
-        g_8c1082d8.count += 2;
+        segaNetMessageItems[1] = &segaNetYesButton;
+        segaNetMessageItems[2] = &segaNetNoButton;
+        segaNetMessageMenu.count += 2;
     }
-    fn_8c0ae7a0(&g_8c1082d8, 0);
+    UI2_PushMenu(&segaNetMessageMenu, 0);
 }
 
-static void fn_8c09858a(void)
+static void SegaNet_ShowForm(void)
 {
-    fn_8c0ae7a0(&g_8c1083b0, 0);
-    g_8c51ea94 = 0;
-    g_8c51ea90 = 0;
-    g_8c51ea98 = 0;
-    fn_8c0ae066(&g_8c1083b0, 110);
-    fn_8c0977cc();
+    UI2_PushMenu(&segaNetFormMenu, 0);
+    segaNetFormCursor = 0;
+    segaNetFormTop = 0;
+    segaNetFormScroll = 0;
+    UI2_SetCursorToId(&segaNetFormMenu, 110);
+    SegaNet_UpdateFormHelp();
 }
 
-void fn_8c0985b0(void)
+void SegaNet_Menu(void)
 {
     int i;
     entry_t *e;
 
-    fn_8c0ae940(g_8c1073fc);
-    g_8c51ebcc = NULL;
-    g_8c51ebd0 = NULL;
-    g_8c51ebe8 = 0;
-    g_8c51ea8c = 0;
-    fn_8c0ae7a0(&g_8c51ea5c, 1);
-    g_8c51ea88 = g_8c525b6c;
-    e = g_8c10815c;
+    UI2_RegisterShaders(segaNetShaders);
+    segaNetReply = NULL;
+    segaNetErrorText = NULL;
+    segaNetNumberCount = 0;
+    segaNetAgreed = 0;
+    UI2_PushMenu(&segaNetRootMenu, 1);
+    segaNetStackDepth = menuStackDepth;
+    e = segaNetFormFields;
     for (i = 0; i < 20; i++, e++) {
         switch (e->type) {
         case 107:
             ((toggle_t *)e->data)->value = 0;
             break;
         case 103:
-            fn_8c0ab086(e->data, 0, "");
+            MField_SetText(e->data, 0, "");
             break;
         }
     }
-    fn_8c0ab086(&g_8c107fec, 0, "1");
-    fn_8c098324(1, 101, 100, fn_8c095f70);
+    MField_SetText(&segaNetLongDistField, 0, "1");
+    SegaNet_ShowMessage(1, 101, 100, SegaNet_MessageAction);
 }

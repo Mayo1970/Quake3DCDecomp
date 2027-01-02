@@ -37,67 +37,67 @@ typedef struct {
     int locked;
 } device_t;
 
-extern clientStatic_t g_8c232be0;
-extern int g_8c525c74;
-extern int g_8c525c7c;
-extern int g_8c525c84;
-extern int g_8c525c88;
-extern int g_8c525c8c;
-extern int g_8c525c90;
-extern int g_8c525c94;
-extern int g_8c525c98;
-extern int g_8c525c9c;
-extern int g_8c525c18[4];
-extern int g_8c525c38;
-extern int g_8c525c3c;
-extern int g_8c109b20[4][2];
-extern font_t g_8c10d348;
-extern font_t g_8c10d410;
-extern font_t g_8c10d438;
+extern clientStatic_t cls;
+extern int uiSound_move;
+extern int uiSound_buzz;
+extern int uiShader_device_outline;
+extern int uiShader_device_texture;
+extern int uiShader_device_joy;
+extern int uiShader_device_key;
+extern int uiShader_device_mouse;
+extern int uiShader_dreamcastlogo;
+extern int uiShader_device_panther;
+extern int uiShader_player_nums[4];
+extern int uiShader_button_a;
+extern int uiShader_button_b;
+extern int playerColors[4][2];
+extern font_t fontProp_120x150;
+extern font_t fontBig_160x160;
+extern font_t fontBigGlow_160x160;
 
 char *va(char *format, ...);
 void Cvar_SetValue(const char *var_name, float value);
 double sin(double x);
 void *memset(void *d, int c, unsigned long n);
-void fn_8c07c7ec(float x, float y, float w, float h, float s1, float t1, float s2, float t2, int color, int shader);
-void fn_8c0af2bc(int x, int y, int w, int h, int color, int shader);
-void fn_8c0af296(int x, int y, int w, int h, int color, int shader);
-void fn_8c0aef24(int x, int y, font_t *font, int color, int style, const char *str);
-int fn_8c0aed34(int color1, int color2, float frac);
-void fn_8c0ae612(int sfx);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0ae7a0(menu_t *menu, int flags);
-void fn_8c0ae940(shaderDef_t *defs);
-void fn_8c0b637c(void);
-void fn_8c0a3fe4(void);
-void fn_8c04c520(int port, int slot);
-int fn_8c0558bc(int port);
+void RE_StretchPic(float x, float y, float w, float h, float s1, float t1, float s2, float t2, int color, int shader);
+void UI2_DrawPicNoClip(int x, int y, int w, int h, int color, int shader);
+void UI2_DrawPic(int x, int y, int w, int h, int color, int shader);
+void UI2_DrawString(int x, int y, font_t *font, int color, int style, const char *str);
+int UI2_LerpColor(int color1, int color2, float frac);
+void UI2_PlaySound(int sfx);
+void UI2_PopMenu(int a, int b);
+void UI2_PushMenu(menu_t *menu, int flags);
+void UI2_RegisterShaders(shaderDef_t *defs);
+void UI2_DrawCharacterBackdrop(void);
+void GameType_Open(void);
+void Key_SetLocalNum(int port, int slot);
+int DC_GetDeviceType(int port);
 
 static void Device_Init(void);
 static void Device_Draw(void);
 static int Device_Key(int local, int key);
 
-int g_8c51ecf8;
-int g_8c51ecfc[4];
+int deviceReadyCount;
+int deviceSlotLocked[4];
 static int numSlots;
 static int numDevices;
 static device_t devices[4];
 static int startTime;
 
 static shaderDef_t deviceShaders[] = {
-    { &g_8c525c84, "ui/device_outline" },
-    { &g_8c525c88, "ui/device_texture" },
-    { &g_8c525c8c, "ui/device_joy" },
-    { &g_8c525c90, "ui/device_key" },
-    { &g_8c525c94, "ui/device_mouse" },
-    { &g_8c525c9c, "ui/device_panther" },
-    { &g_8c525c18[0], "ui/player_num01" },
-    { &g_8c525c18[1], "ui/player_num02" },
-    { &g_8c525c18[2], "ui/player_num03" },
-    { &g_8c525c18[3], "ui/player_num04" },
-    { &g_8c525c38, "ui/button_a" },
-    { &g_8c525c3c, "ui/button_b" },
-    { &g_8c525c98, "dreamcastlogo" },
+    { &uiShader_device_outline, "ui/device_outline" },
+    { &uiShader_device_texture, "ui/device_texture" },
+    { &uiShader_device_joy, "ui/device_joy" },
+    { &uiShader_device_key, "ui/device_key" },
+    { &uiShader_device_mouse, "ui/device_mouse" },
+    { &uiShader_device_panther, "ui/device_panther" },
+    { &uiShader_player_nums[0], "ui/player_num01" },
+    { &uiShader_player_nums[1], "ui/player_num02" },
+    { &uiShader_player_nums[2], "ui/player_num03" },
+    { &uiShader_player_nums[3], "ui/player_num04" },
+    { &uiShader_button_a, "ui/button_a" },
+    { &uiShader_button_b, "ui/button_b" },
+    { &uiShader_dreamcastlogo, "dreamcastlogo" },
     { NULL, NULL }
 };
 
@@ -187,7 +187,7 @@ static int Device_Move(device_t *dev, int dir)
         }
 
         for (i = 0; i < 2; i++) {
-            if (slot > numSlots - 1 || g_8c51ecfc[slot]) {
+            if (slot > numSlots - 1 || deviceSlotLocked[slot]) {
                 goto next;
             }
             shader = 0;
@@ -256,14 +256,14 @@ next:
         break;
     }
 
-    dev->startTime = g_8c232be0.realtime;
+    dev->startTime = cls.realtime;
     dev->endX = x;
     dev->endY = y;
     dev->startX = dev->x;
     dev->startY = dev->y;
 
     if (dev->slot != oldSlot) {
-        return g_8c525c74;
+        return uiSound_move;
     }
     return 0;
 }
@@ -275,9 +275,9 @@ static int Device_Select(device_t *dev)
 
     slot = dev->slot;
     if (slot < 0) {
-        return g_8c525c7c;
+        return uiSound_buzz;
     }
-    if (g_8c51ecfc[slot]) {
+    if (deviceSlotLocked[slot]) {
         return 0;
     }
     for (i = 0, dev = devices; i < numDevices; i++, dev++) {
@@ -285,8 +285,8 @@ static int Device_Select(device_t *dev)
             dev->locked = 1;
         }
     }
-    g_8c51ecfc[slot] = 1;
-    return g_8c525c74;
+    deviceSlotLocked[slot] = 1;
+    return uiSound_move;
 }
 
 static int Device_Unselect(device_t *dev)
@@ -296,15 +296,15 @@ static int Device_Unselect(device_t *dev)
 
     slot = dev->slot;
     if (slot < 0) {
-        return g_8c525c7c;
+        return uiSound_buzz;
     }
     for (i = 0, dev = devices; i < numDevices; i++, dev++) {
         if (dev->slot == slot) {
             Device_Move(dev, 0);
         }
     }
-    g_8c51ecfc[slot] = 0;
-    return g_8c525c74;
+    deviceSlotLocked[slot] = 0;
+    return uiSound_move;
 }
 
 static void Device_DrawPort(int port)
@@ -324,52 +324,52 @@ static void Device_DrawPort(int port)
     if (port > numSlots - 1) {
         color = 0x20202000;
     } else {
-        color = g_8c109b20[port][found];
+        color = playerColors[port][found];
     }
 
     switch (port) {
     case 0:
-        fn_8c07c7ec(32, 33, 271, 174, 0, 0, 1, 1, color | 128, g_8c525c88);
-        fn_8c07c7ec(32, 33, 271, 174, 0, 0, 1, 1, color | 255, g_8c525c84);
-        fn_8c0af2bc(122, 75, 90, 90, color | 160, g_8c525c18[0]);
+        RE_StretchPic(32, 33, 271, 174, 0, 0, 1, 1, color | 128, uiShader_device_texture);
+        RE_StretchPic(32, 33, 271, 174, 0, 0, 1, 1, color | 255, uiShader_device_outline);
+        UI2_DrawPicNoClip(122, 75, 90, 90, color | 160, uiShader_player_nums[0]);
         if (found) {
-            if (!g_8c51ecfc[0]) {
-                fn_8c0af2bc(116, 42, 103, 34, -1, g_8c525c38);
+            if (!deviceSlotLocked[0]) {
+                UI2_DrawPicNoClip(116, 42, 103, 34, -1, uiShader_button_a);
             }
-            fn_8c0af2bc(116, 164, 103, 34, -1, g_8c525c3c);
+            UI2_DrawPicNoClip(116, 164, 103, 34, -1, uiShader_button_b);
         }
         break;
     case 1:
-        fn_8c07c7ec(337, 33, 271, 174, 1, 0, 0, 1, color | 128, g_8c525c88);
-        fn_8c07c7ec(337, 33, 271, 174, 1, 0, 0, 1, color | 255, g_8c525c84);
-        fn_8c0af2bc(427, 75, 90, 90, color | 160, g_8c525c18[1]);
+        RE_StretchPic(337, 33, 271, 174, 1, 0, 0, 1, color | 128, uiShader_device_texture);
+        RE_StretchPic(337, 33, 271, 174, 1, 0, 0, 1, color | 255, uiShader_device_outline);
+        UI2_DrawPicNoClip(427, 75, 90, 90, color | 160, uiShader_player_nums[1]);
         if (found) {
-            if (!g_8c51ecfc[1]) {
-                fn_8c0af2bc(421, 42, 103, 34, -1, g_8c525c38);
+            if (!deviceSlotLocked[1]) {
+                UI2_DrawPicNoClip(421, 42, 103, 34, -1, uiShader_button_a);
             }
-            fn_8c0af2bc(421, 164, 103, 34, -1, g_8c525c3c);
+            UI2_DrawPicNoClip(421, 164, 103, 34, -1, uiShader_button_b);
         }
         break;
     case 2:
-        fn_8c07c7ec(32, 273, 271, 174, 0, 1, 1, 0, color | 128, g_8c525c88);
-        fn_8c07c7ec(32, 273, 271, 174, 0, 1, 1, 0, color | 255, g_8c525c84);
-        fn_8c0af2bc(122, 315, 90, 90, color | 160, g_8c525c18[2]);
+        RE_StretchPic(32, 273, 271, 174, 0, 1, 1, 0, color | 128, uiShader_device_texture);
+        RE_StretchPic(32, 273, 271, 174, 0, 1, 1, 0, color | 255, uiShader_device_outline);
+        UI2_DrawPicNoClip(122, 315, 90, 90, color | 160, uiShader_player_nums[2]);
         if (found) {
-            if (!g_8c51ecfc[2]) {
-                fn_8c0af2bc(116, 282, 103, 34, -1, g_8c525c38);
+            if (!deviceSlotLocked[2]) {
+                UI2_DrawPicNoClip(116, 282, 103, 34, -1, uiShader_button_a);
             }
-            fn_8c0af2bc(116, 404, 103, 34, -1, g_8c525c3c);
+            UI2_DrawPicNoClip(116, 404, 103, 34, -1, uiShader_button_b);
         }
         break;
     case 3:
-        fn_8c07c7ec(337, 273, 271, 174, 1, 1, 0, 0, color | 128, g_8c525c88);
-        fn_8c07c7ec(337, 273, 271, 174, 1, 1, 0, 0, color | 255, g_8c525c84);
-        fn_8c0af2bc(427, 315, 90, 90, color | 160, g_8c525c18[3]);
+        RE_StretchPic(337, 273, 271, 174, 1, 1, 0, 0, color | 128, uiShader_device_texture);
+        RE_StretchPic(337, 273, 271, 174, 1, 1, 0, 0, color | 255, uiShader_device_outline);
+        UI2_DrawPicNoClip(427, 315, 90, 90, color | 160, uiShader_player_nums[3]);
         if (found) {
-            if (!g_8c51ecfc[3]) {
-                fn_8c0af2bc(421, 282, 103, 34, -1, g_8c525c38);
+            if (!deviceSlotLocked[3]) {
+                UI2_DrawPicNoClip(421, 282, 103, 34, -1, uiShader_button_a);
             }
-            fn_8c0af2bc(421, 404, 103, 34, -1, g_8c525c3c);
+            UI2_DrawPicNoClip(421, 404, 103, 34, -1, uiShader_button_b);
         }
         break;
     }
@@ -387,19 +387,19 @@ static void Device_Update(void)
 
     count = 0;
     for (i = 0; i < 4; i++) {
-        type = fn_8c0558bc(i);
+        type = DC_GetDeviceType(i);
         switch (type) {
         case 2:
-            type = g_8c525c90;
+            type = uiShader_device_key;
             break;
         case 1:
-            type = g_8c525c8c;
+            type = uiShader_device_joy;
             break;
         case 3:
-            type = g_8c525c94;
+            type = uiShader_device_mouse;
             break;
         case 4:
-            type = g_8c525c9c;
+            type = uiShader_device_panther;
             break;
         default:
             continue;
@@ -411,7 +411,7 @@ static void Device_Update(void)
 
     if (numDevices != count) {
         if (numDevices >= 0) {
-            fn_8c0ae612(g_8c525c74);
+            UI2_PlaySound(uiSound_move);
         }
         numDevices = count;
         numSlots = count;
@@ -421,20 +421,20 @@ static void Device_Update(void)
             devices[i].startTime = 1;
         }
         for (i = 0; i < 4; i++) {
-            g_8c51ecfc[i] = 0;
+            deviceSlotLocked[i] = 0;
         }
         for (i = 0; i < 4; i++) {
-            fn_8c04c520(i, -1);
+            Key_SetLocalNum(i, -1);
         }
         for (i = 0; i < count; i++) {
-            fn_8c04c520(devices[i].port, i);
+            Key_SetLocalNum(devices[i].port, i);
         }
     }
 
     dev = devices;
     for (i = 0; i < numDevices; i++, dev++) {
         if (dev->startTime) {
-            frac = (g_8c232be0.realtime - dev->startTime) * 0.005f;
+            frac = (cls.realtime - dev->startTime) * 0.005f;
             if (frac > 1 || dev->locked) {
                 frac = 1;
                 dev->startTime = 0;
@@ -461,12 +461,12 @@ static void Device_Update(void)
         if (pos == -1 || dev->slot == -1) {
             color = 0xc0c0c0ff;
         } else {
-            color = g_8c109b20[pos][1] | 255;
+            color = playerColors[pos][1] | 255;
         }
         if (!dev->locked) {
-            color = fn_8c0aed34(0x808080ff, color, 0.5 + 0.5 * sin(g_8c232be0.realtime * (1.0f / 75)));
+            color = UI2_LerpColor(0x808080ff, color, 0.5 + 0.5 * sin(cls.realtime * (1.0f / 75)));
         }
-        fn_8c0af296(dev->x - 32, dev->y - 32, 64, 64, color, dev->shader);
+        UI2_DrawPic(dev->x - 32, dev->y - 32, 64, 64, color, dev->shader);
     }
 }
 
@@ -486,7 +486,7 @@ static void Device_DrawReady(void)
             if (devices[i].slot != port) {
                 continue;
             }
-            if (g_8c51ecfc[port]) {
+            if (deviceSlotLocked[port]) {
                 if (ready >= 0) {
                     ready++;
                 }
@@ -515,20 +515,20 @@ static void Device_DrawReady(void)
                 y = 342;
                 break;
             }
-            fn_8c0aef24(x, y, &g_8c10d348, color, style, "READY");
+            UI2_DrawString(x, y, &fontProp_120x150, color, style, "READY");
             break;
         }
     }
 
     if (ready > 0 && !startTime) {
-        g_8c51ecf8 = ready;
-        startTime = g_8c232be0.realtime + 500;
+        deviceReadyCount = ready;
+        startTime = cls.realtime + 500;
         for (i = 0; i < 4; i++) {
-            fn_8c04c520(i, -1);
+            Key_SetLocalNum(i, -1);
             Cvar_SetValue(va("port%d", i), -1);
         }
         for (i = 0; i < numDevices; i++) {
-            fn_8c04c520(devices[i].port, devices[i].slot);
+            Key_SetLocalNum(devices[i].port, devices[i].slot);
             Cvar_SetValue(va("port%d", devices[i].port), devices[i].slot);
         }
     }
@@ -608,10 +608,10 @@ static int Device_Key(int local, int key)
         }
         if (i >= numDevices) {
             for (i = 0; i < 4; i++) {
-                fn_8c04c520(i, 0);
+                Key_SetLocalNum(i, 0);
                 Cvar_SetValue(va("port%d", i), 0);
             }
-            fn_8c0ae69c(0, -1);
+            UI2_PopMenu(0, -1);
             sound = 0;
         }
         break;
@@ -624,11 +624,11 @@ static void Device_Draw(void)
     int i;
     char *title;
 
-    fn_8c0b637c();
-    fn_8c0af296(246, 166, 148, 148, -1, g_8c525c98);
+    UI2_DrawCharacterBackdrop();
+    UI2_DrawPic(246, 166, 148, 148, -1, uiShader_dreamcastlogo);
     title = "SELECT DEVICE";
-    fn_8c0aef24(320, 216, &g_8c10d438, 0xc05900ff, 8, title);
-    fn_8c0aef24(320, 216, &g_8c10d410, 255, 8, title);
+    UI2_DrawString(320, 216, &fontBigGlow_160x160, 0xc05900ff, 8, title);
+    UI2_DrawString(320, 216, &fontBig_160x160, 255, 8, title);
 
     for (i = 0; i < 4; i++) {
         Device_DrawPort(i);
@@ -636,8 +636,8 @@ static void Device_Draw(void)
     Device_Update();
     Device_DrawReady();
 
-    if (startTime && startTime < g_8c232be0.realtime) {
-        fn_8c0a3fe4();
+    if (startTime && startTime < cls.realtime) {
+        GameType_Open();
     }
 }
 
@@ -648,12 +648,12 @@ static void Device_Init(void)
     numDevices = -1;
     memset(devices, 0, sizeof(devices));
     for (i = 0; i < 4; i++) {
-        g_8c51ecfc[i] = 0;
+        deviceSlotLocked[i] = 0;
     }
 }
 
-void fn_8c09ce2a(void)
+void Device_Menu(void)
 {
-    fn_8c0ae940(deviceShaders);
-    fn_8c0ae7a0(&deviceMenu, 0);
+    UI2_RegisterShaders(deviceShaders);
+    UI2_PushMenu(&deviceMenu, 0);
 }

@@ -9,7 +9,7 @@ typedef unsigned long size_t;
 #define FALSE 0
 extern void *memset(void *d, int c, size_t n);
 extern void amErrorSet(Sint32 code, const char *msg);
-extern Sint32 fn_8c0bb6c4(void);
+extern Sint32 acSystemGetSystemFlag(void);
 extern Uint32 acSystemGetFirstFreeSoundMemory(void);
 extern Bool acG2WriteLong(Uint32 *address, Uint32 value);
 
@@ -43,15 +43,14 @@ typedef struct {
     char error[0x108];
     AM_HEAP heap;
 } AM_GLOBALS;
-extern AM_GLOBALS g_8c52b400;
-#define amg g_8c52b400
+extern AM_GLOBALS gAmSystem;
 
 Bool _amHeapAllocFromTop(void **buffer, Uint32 size, Uint32 alignment, AM_HEAP_CALLBACK callback);
 Bool _amHeapAllocFromBottom(void **buffer, Uint32 size, Uint32 alignment, AM_HEAP_CALLBACK callback);
 
-void fn_8c0df27c(void)
+void amHeapShutdown(void)
 {
-    memset(&amg.heap, 0, sizeof(amg.heap));
+    memset(&gAmSystem.heap, 0, sizeof(gAmSystem.heap));
 }
 
 Bool amHeapGetInfo(Uint32 *freeSoundMemory, Uint32 *size)
@@ -66,7 +65,7 @@ Bool amHeapGetInfo(Uint32 *freeSoundMemory, Uint32 *size)
         amErrorSet(101, "amHeapGetInfo - size is NULL");
         return FALSE;
     }
-    if (fn_8c0bb6c4() != 1) {
+    if (acSystemGetSystemFlag() != 1) {
         amErrorSet(0x12e, "amHeapGetInfo - the sound driver has not been installed");
         return FALSE;
     }
@@ -80,7 +79,7 @@ Bool amHeapGetInfo(Uint32 *freeSoundMemory, Uint32 *size)
 
 Bool amHeapGetFree(Uint32 *freeMemory)
 {
-    if (!amg.heap.initialized) {
+    if (!gAmSystem.heap.initialized) {
         amErrorSet(0x1f7, "amHeapGetFree - audio heap not initialized");
         return FALSE;
     }
@@ -88,13 +87,13 @@ Bool amHeapGetFree(Uint32 *freeMemory)
         amErrorSet(101, "amHeapGetFree - freeMemory is NULL");
         return FALSE;
     }
-    *freeMemory = amg.heap.freeMemory;
+    *freeMemory = gAmSystem.heap.freeMemory;
     return TRUE;
 }
 
 Bool amHeapAlloc(void **buffer, Uint32 size, Uint32 alignment, Sint32 memoryType, AM_HEAP_CALLBACK callback)
 {
-    if (!amg.heap.initialized) {
+    if (!gAmSystem.heap.initialized) {
         amErrorSet(0x1f7, "amHeapAlloc - audio heap not initialized");
         return FALSE;
     }
@@ -138,29 +137,29 @@ Bool amHeapGetMaxPurgable(Uint32 *maxPurgable)
         amErrorSet(101, "amHeapGetMaxPurgable - maxPurgable is NULL");
         return FALSE;
     }
-    if (!amg.heap.initialized) {
+    if (!gAmSystem.heap.initialized) {
         amErrorSet(0x1f7, "amHeapGetMaxPurgable - audio heap not initialized");
         *maxPurgable = 0;
         return FALSE;
     }
     for (i = 0; i < AM_HEAP_BLOCKS; i++) {
-        if (amg.heap.purgable[i].inUse == 1) {
-            total += amg.heap.purgable[i].size;
+        if (gAmSystem.heap.purgable[i].inUse == 1) {
+            total += gAmSystem.heap.purgable[i].size;
         } else {
             break;
         }
     }
-    *maxPurgable = total + amg.heap.freeMemory;
+    *maxPurgable = total + gAmSystem.heap.freeMemory;
     return TRUE;
 }
 
 Bool amHeapPurge(Uint32 sizeNeeded)
 {
     Sint32 i;
-    Uint32 freeMemory = amg.heap.freeMemory;
+    Uint32 freeMemory = gAmSystem.heap.freeMemory;
     Uint32 maxPurgable = 0;
 
-    if (!amg.heap.initialized) {
+    if (!gAmSystem.heap.initialized) {
         amErrorSet(0x1f7, "amHeapPurge - Heap is not initialized");
         return FALSE;
     }
@@ -181,16 +180,16 @@ Bool amHeapPurge(Uint32 sizeNeeded)
         return TRUE;
     }
     for (i = AM_HEAP_BLOCKS - 1; i >= 0; i--) {
-        if (amg.heap.purgable[i].inUse == 1) {
-            amg.heap.freeMemory += amg.heap.purgable[i].size;
-            freeMemory += amg.heap.purgable[i].size;
-            if (amg.heap.purgable[i].callback) {
-                amg.heap.purgable[i].callback((void *)amg.heap.purgable[i].start);
+        if (gAmSystem.heap.purgable[i].inUse == 1) {
+            gAmSystem.heap.freeMemory += gAmSystem.heap.purgable[i].size;
+            freeMemory += gAmSystem.heap.purgable[i].size;
+            if (gAmSystem.heap.purgable[i].callback) {
+                gAmSystem.heap.purgable[i].callback((void *)gAmSystem.heap.purgable[i].start);
             }
-            amg.heap.purgable[i].start = 0;
-            amg.heap.purgable[i].inUse = 0;
-            amg.heap.purgable[i].fingerprint = 0;
-            amg.heap.purgable[i].size = 0;
+            gAmSystem.heap.purgable[i].start = 0;
+            gAmSystem.heap.purgable[i].inUse = 0;
+            gAmSystem.heap.purgable[i].fingerprint = 0;
+            gAmSystem.heap.purgable[i].size = 0;
         }
         if (freeMemory > sizeNeeded) {
             return TRUE;
@@ -209,43 +208,43 @@ Bool amHeapFree(void *buffer)
         return FALSE;
     }
     for (i = 0; i < AM_HEAP_BLOCKS; i++) {
-        if (amg.heap.purgable[i].inUse == 1) {
-            if (amg.heap.purgable[i].start == (Uint32)buffer) {
+        if (gAmSystem.heap.purgable[i].inUse == 1) {
+            if (gAmSystem.heap.purgable[i].start == (Uint32)buffer) {
                 if (i < AM_HEAP_BLOCKS - 1) {
-                    if (amg.heap.purgable[i + 1].inUse == 1) {
+                    if (gAmSystem.heap.purgable[i + 1].inUse == 1) {
                         amErrorSet(0x1fa, "amHeapFree - you must free the blocks in reverse order from their allocation");
                         return FALSE;
                     }
                 }
-                amg.heap.freeMemory += amg.heap.purgable[i].size;
-                if (amg.heap.purgable[i].callback) {
-                    amg.heap.purgable[i].callback((void *)amg.heap.purgable[i].start);
+                gAmSystem.heap.freeMemory += gAmSystem.heap.purgable[i].size;
+                if (gAmSystem.heap.purgable[i].callback) {
+                    gAmSystem.heap.purgable[i].callback((void *)gAmSystem.heap.purgable[i].start);
                 }
-                amg.heap.purgable[i].start = 0;
-                amg.heap.purgable[i].inUse = 0;
-                amg.heap.purgable[i].fingerprint = 0;
-                amg.heap.purgable[i].size = 0;
+                gAmSystem.heap.purgable[i].start = 0;
+                gAmSystem.heap.purgable[i].inUse = 0;
+                gAmSystem.heap.purgable[i].fingerprint = 0;
+                gAmSystem.heap.purgable[i].size = 0;
                 return TRUE;
             }
         }
     }
     for (i = 0; i < AM_HEAP_BLOCKS; i++) {
-        if (amg.heap.fixed[i].inUse == 1) {
-            if (amg.heap.fixed[i].start == (Uint32)buffer) {
+        if (gAmSystem.heap.fixed[i].inUse == 1) {
+            if (gAmSystem.heap.fixed[i].start == (Uint32)buffer) {
                 if (i < AM_HEAP_BLOCKS - 1) {
-                    if (amg.heap.fixed[i + 1].inUse == 1) {
+                    if (gAmSystem.heap.fixed[i + 1].inUse == 1) {
                         amErrorSet(0x1fa, "amHeapFree - you must free the blocks in reverse order from their allocation");
                         return FALSE;
                     }
                 }
-                amg.heap.freeMemory += amg.heap.fixed[i].size;
-                if (amg.heap.fixed[i].callback) {
-                    amg.heap.fixed[i].callback((void *)amg.heap.fixed[i].start);
+                gAmSystem.heap.freeMemory += gAmSystem.heap.fixed[i].size;
+                if (gAmSystem.heap.fixed[i].callback) {
+                    gAmSystem.heap.fixed[i].callback((void *)gAmSystem.heap.fixed[i].start);
                 }
-                amg.heap.fixed[i].start = 0;
-                amg.heap.fixed[i].inUse = 0;
-                amg.heap.fixed[i].fingerprint = 0;
-                amg.heap.fixed[i].size = 0;
+                gAmSystem.heap.fixed[i].start = 0;
+                gAmSystem.heap.fixed[i].inUse = 0;
+                gAmSystem.heap.fixed[i].fingerprint = 0;
+                gAmSystem.heap.fixed[i].size = 0;
                 return TRUE;
             }
         }
@@ -267,7 +266,7 @@ Bool _amHeapAllocFromTop(void **buffer, Uint32 size, Uint32 alignment, AM_HEAP_C
     Uint32 *mark;
     Uint32 *target;
 
-    if (amg.heap.initialized == 0) {
+    if (gAmSystem.heap.initialized == 0) {
         amErrorSet(0x1f7, "_amHeapAllocFromTop - Heap is not initialized");
         return FALSE;
     }
@@ -289,43 +288,43 @@ Bool _amHeapAllocFromTop(void **buffer, Uint32 size, Uint32 alignment, AM_HEAP_C
     }
     size += 4;
     for (i = 0; i < AM_HEAP_BLOCKS; i++) {
-        if (!amg.heap.fixed[i].inUse) {
+        if (!gAmSystem.heap.fixed[i].inUse) {
             if (i == 0) {
-                address = *(volatile Uint32 *)&amg.heap.top;
+                address = *(volatile Uint32 *)&gAmSystem.heap.top;
             } else {
-                address = amg.heap.fixed[i - 1].start;
+                address = gAmSystem.heap.fixed[i - 1].start;
             }
             address -= size;
             if (address % alignment) {
                 adjust = (address - alignment) % alignment;
                 size = size + adjust;
                 if (i == 0) {
-                    address = amg.heap.top;
+                    address = gAmSystem.heap.top;
                 } else {
-                    address = amg.heap.fixed[i - 1].start;
+                    address = gAmSystem.heap.fixed[i - 1].start;
                 }
                 /* Inferred: this store never runs, but keeps the disc's register choice. */
-                if (0) { amg.heap.fixed[i].size = size; }
+                if (0) { gAmSystem.heap.fixed[i].size = size; }
                 address -= size;
             }
-            amg.heap.fixed[i].inUse = 1;
-            amg.heap.fixed[i].size = size;
-            amg.heap.freeMemory -= size;
-            amg.heap.fixed[i].start = address;
-            *buffer = (void *)amg.heap.fixed[i].start;
+            gAmSystem.heap.fixed[i].inUse = 1;
+            gAmSystem.heap.fixed[i].size = size;
+            gAmSystem.heap.freeMemory -= size;
+            gAmSystem.heap.fixed[i].start = address;
+            *buffer = (void *)gAmSystem.heap.fixed[i].start;
             address += size;
-            amg.heap.fixed[i].fingerprint = (Uint32 *)(address - 4);
-            if ((Uint32)amg.heap.purgable[i].fingerprint & 3) {
+            gAmSystem.heap.fixed[i].fingerprint = (Uint32 *)(address - 4);
+            if ((Uint32)gAmSystem.heap.purgable[i].fingerprint & 3) {
                 amErrorSet(0x321, "_amHeapAllocFromBottom - Internal Error: fingerprint address not dword aligned");
                 return FALSE;
             }
-            q = &amg.heap.fixed[i];
+            q = &gAmSystem.heap.fixed[i];
             mark = (Uint32 *)&fingerprint[0];
-            blk = &amg.heap.fixed[i];
-            target = amg.heap.fixed[i].fingerprint;
+            blk = &gAmSystem.heap.fixed[i];
+            target = gAmSystem.heap.fixed[i].fingerprint;
             /* The unused read of start keeps the disc's argument order. */
-            acG2WriteLong(target, (amg.heap.fixed[i].start, *mark));
-            amg.heap.fixed[i].callback = callback;
+            acG2WriteLong(target, (gAmSystem.heap.fixed[i].start, *mark));
+            gAmSystem.heap.fixed[i].callback = callback;
             return TRUE;
         }
     }
@@ -346,7 +345,7 @@ Bool _amHeapAllocFromBottom(void **buffer, Uint32 size, Uint32 alignment, AM_HEA
     Uint32 *mark;
     Uint32 *target;
 
-    if (!amg.heap.initialized) {
+    if (!gAmSystem.heap.initialized) {
         amErrorSet(0x1f7, "_amHeapAllocFromBottom - Heap is not initialized");
         return FALSE;
     }
@@ -368,40 +367,40 @@ Bool _amHeapAllocFromBottom(void **buffer, Uint32 size, Uint32 alignment, AM_HEA
     }
     size += 4;
     for (i = 0; i < AM_HEAP_BLOCKS; i++) {
-        if (amg.heap.purgable[i].inUse == 0) {
+        if (gAmSystem.heap.purgable[i].inUse == 0) {
             if (i == 0) {
-                address = amg.heap.bottom;
+                address = gAmSystem.heap.bottom;
             } else {
-                address = amg.heap.purgable[i - 1].start + amg.heap.purgable[i - 1].size;
+                address = gAmSystem.heap.purgable[i - 1].start + gAmSystem.heap.purgable[i - 1].size;
             }
             if (address % alignment) {
                 adjust = address % alignment;
                 adjust = alignment - adjust;
                 size = size + adjust;
                 if (i == 0) {
-                    address = amg.heap.bottom;
+                    address = gAmSystem.heap.bottom;
                 } else {
-                    address = amg.heap.purgable[i - 1].start + amg.heap.purgable[i - 1].size;
+                    address = gAmSystem.heap.purgable[i - 1].start + gAmSystem.heap.purgable[i - 1].size;
                 }
                 address += adjust;
             }
-            amg.heap.purgable[i].inUse = 1;
-            amg.heap.purgable[i].size = size;
-            amg.heap.freeMemory -= size;
-            amg.heap.purgable[i].start = address;
-            *buffer = (void *)amg.heap.purgable[i].start;
+            gAmSystem.heap.purgable[i].inUse = 1;
+            gAmSystem.heap.purgable[i].size = size;
+            gAmSystem.heap.freeMemory -= size;
+            gAmSystem.heap.purgable[i].start = address;
+            *buffer = (void *)gAmSystem.heap.purgable[i].start;
             address = address + size;
-            amg.heap.purgable[i].fingerprint = (Uint32 *)(address - 4);
-            if (((Uint32)amg.heap.purgable[i].fingerprint & 3) != 0) {
+            gAmSystem.heap.purgable[i].fingerprint = (Uint32 *)(address - 4);
+            if (((Uint32)gAmSystem.heap.purgable[i].fingerprint & 3) != 0) {
                 return FALSE;
             }
-            q = &amg.heap.purgable[i];
+            q = &gAmSystem.heap.purgable[i];
             mark = (Uint32 *)&fingerprint[0];
-            blk = &amg.heap.purgable[i];
-            target = amg.heap.purgable[i].fingerprint;
+            blk = &gAmSystem.heap.purgable[i];
+            target = gAmSystem.heap.purgable[i].fingerprint;
             /* The unused read of start keeps the disc's argument order. */
-            acG2WriteLong(target, (amg.heap.purgable[i].start, *mark));
-            amg.heap.purgable[i].callback = callback;
+            acG2WriteLong(target, (gAmSystem.heap.purgable[i].start, *mark));
+            gAmSystem.heap.purgable[i].callback = callback;
             return TRUE;
         }
     }
@@ -427,21 +426,21 @@ Bool amHeapInit(void *memoryPool, Uint32 size)
     if (rem) {
         size -= rem;
     }
-    if (amg.heap.initialized == 1) {
+    if (gAmSystem.heap.initialized == 1) {
         amErrorSet(0x1fe, "amHeapInit - heap is already initialized");
         return FALSE;
     }
-    memset(&amg.heap, 0, sizeof(amg.heap));
+    memset(&gAmSystem.heap, 0, sizeof(gAmSystem.heap));
     rem = (Uint32)memoryPool & 3;
     if (rem) {
         adjust = alignment - rem;
     }
-    amg.heap.pool = (Uint32)memoryPool;
-    amg.heap.bottom = (Uint32)memoryPool + adjust;
-    amg.heap.top = (Uint32)memoryPool + size;
-    amg.heap.size = size - adjust;
-    amg.heap.freeMemory = size - adjust;
-    amg.heap.initialized = 1;
+    gAmSystem.heap.pool = (Uint32)memoryPool;
+    gAmSystem.heap.bottom = (Uint32)memoryPool + adjust;
+    gAmSystem.heap.top = (Uint32)memoryPool + size;
+    gAmSystem.heap.size = size - adjust;
+    gAmSystem.heap.freeMemory = size - adjust;
+    gAmSystem.heap.initialized = 1;
     return TRUE;
 }
 
@@ -449,7 +448,7 @@ Bool amHeapClear(Sint32 memoryType)
 {
     Uint32 i;
 
-    if (!amg.heap.initialized) {
+    if (!gAmSystem.heap.initialized) {
         amErrorSet(0x1f7, "amHeapClear - the heap has not been initialized");
         return FALSE;
     }
@@ -459,29 +458,29 @@ Bool amHeapClear(Sint32 memoryType)
     }
     if (memoryType & AM_PURGABLE_MEMORY) {
         for (i = 0; i < AM_HEAP_BLOCKS; i++) {
-            if (amg.heap.purgable[i].inUse == 1) {
-                amg.heap.freeMemory += amg.heap.purgable[i].size;
-                if (amg.heap.purgable[i].callback) {
-                    amg.heap.purgable[i].callback((void *)amg.heap.purgable[i].start);
+            if (gAmSystem.heap.purgable[i].inUse == 1) {
+                gAmSystem.heap.freeMemory += gAmSystem.heap.purgable[i].size;
+                if (gAmSystem.heap.purgable[i].callback) {
+                    gAmSystem.heap.purgable[i].callback((void *)gAmSystem.heap.purgable[i].start);
                 }
-                amg.heap.purgable[i].start = 0;
-                amg.heap.purgable[i].inUse = 0;
-                amg.heap.purgable[i].fingerprint = 0;
-                amg.heap.purgable[i].size = 0;
+                gAmSystem.heap.purgable[i].start = 0;
+                gAmSystem.heap.purgable[i].inUse = 0;
+                gAmSystem.heap.purgable[i].fingerprint = 0;
+                gAmSystem.heap.purgable[i].size = 0;
             }
         }
     }
     if (memoryType & AM_FIXED_MEMORY) {
         for (i = 0; i < AM_HEAP_BLOCKS; i++) {
-            if (amg.heap.fixed[i].inUse == 1) {
-                amg.heap.freeMemory += amg.heap.fixed[i].size;
-                if (amg.heap.fixed[i].callback) {
-                    amg.heap.fixed[i].callback((void *)amg.heap.fixed[i].start);
+            if (gAmSystem.heap.fixed[i].inUse == 1) {
+                gAmSystem.heap.freeMemory += gAmSystem.heap.fixed[i].size;
+                if (gAmSystem.heap.fixed[i].callback) {
+                    gAmSystem.heap.fixed[i].callback((void *)gAmSystem.heap.fixed[i].start);
                 }
-                amg.heap.fixed[i].start = 0;
-                amg.heap.fixed[i].inUse = 0;
-                amg.heap.fixed[i].fingerprint = 0;
-                amg.heap.fixed[i].size = 0;
+                gAmSystem.heap.fixed[i].start = 0;
+                gAmSystem.heap.fixed[i].inUse = 0;
+                gAmSystem.heap.fixed[i].fingerprint = 0;
+                gAmSystem.heap.fixed[i].size = 0;
             }
         }
     }
@@ -493,13 +492,13 @@ Bool amHeapCheck(void)
     Uint32 fingerprint = AM_HEAP_FINGERPRINT;
     Sint16 i;
     Uint32 v;
-    if (!amg.heap.initialized) {
+    if (!gAmSystem.heap.initialized) {
         amErrorSet(0x1f7, "amHeapCheck - the heap has not been initialized");
         return FALSE;
     }
     for (i = 0; i < AM_HEAP_BLOCKS; i++) {
-        if (amg.heap.purgable[i].inUse == 1) {
-            v = *amg.heap.purgable[i].fingerprint;
+        if (gAmSystem.heap.purgable[i].inUse == 1) {
+            v = *gAmSystem.heap.purgable[i].fingerprint;
             if (v != fingerprint) {
                 amErrorSet(0x1ff, "amHeapCheck - the bottom heap zone (PURGABLE) is corrupt");
                 return FALSE;
@@ -507,8 +506,8 @@ Bool amHeapCheck(void)
         }
     }
     for (i = 0; i < AM_HEAP_BLOCKS; i++) {
-        if (amg.heap.fixed[i].inUse == 1) {
-            v = *amg.heap.fixed[i].fingerprint;
+        if (gAmSystem.heap.fixed[i].inUse == 1) {
+            v = *gAmSystem.heap.fixed[i].fingerprint;
             if (v != fingerprint) {
                 amErrorSet(0x1ff, "amHeapCheck - the top heap zone (FIXED) is corrupt");
                 return FALSE;

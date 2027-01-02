@@ -9,7 +9,7 @@
 #endif
 #define VA_START(ap, last) ((ap) = ((unsigned long)((char *)&(last) + 4) & 3) ? \
     (char *)&(last) + 8 : (char *)&(last) + 4)
-#define DC_ASSERT(x) if (!(x)) fn_8c054f68(__FILE__, __LINE__)
+#define DC_ASSERT(x) if (!(x)) DC_AssertFailed(__FILE__, __LINE__)
 #define NULL ((void *)0)
 #define MAX_HANDLES 4
 #define MAX_DIRS 200
@@ -54,21 +54,21 @@ typedef struct {
     int unused;
 } FILE;
 
-fileHandle_t g_8c2e2bc8[MAX_HANDLES];
-dirCache_t g_8c2e4c38[MAX_DIRS];
-int g_8c2e5278;
-dirCache_t *g_8c2e527c;
+fileHandle_t fileHandles[MAX_HANDLES];
+dirCache_t dirCache[MAX_DIRS];
+int dirCacheCount;
+dirCache_t *dirCacheCurrent;
 
-extern char g_8c312d40[];
-extern char g_8c313f80[];
+extern char gdfsWork[];
+extern char gdfsDirBuffer[];
 
-void fn_8c054f68(const char *file, int line);
-void fn_8c05597c(const char *fmt, ...);
-void fn_8c057fa4(const char *fmt, ...);
-void fn_8c054fb8(void);
+void DC_AssertFailed(const char *file, int line);
+void Sys_Error(const char *fmt, ...);
+void DC_Printf(const char *fmt, ...);
+void Sys_Quit(void);
 char *Q_strupr(char *s);
 void *Hunk_Alloc(int size, const char *name);
-void fn_8c055d78(void *dest, const void *src, unsigned long count);
+void Com_Memcpy(void *dest, const void *src, unsigned long count);
 int sprintf(char *buf, const char *fmt, ...);
 unsigned long strlen(const char *s);
 char *strncpy(char *dst, const char *src, unsigned long n);
@@ -86,15 +86,15 @@ void gdFsClose(gdfsHandle_t *gdfs);
 int gdFsSeek(gdfsHandle_t *gdfs, int offset, int origin);
 int gdFsRead(gdfsHandle_t *gdfs, int nsec, void *buf);
 
-void fn_8c054600(void *obj, int err)
+void DC_GDErrorCallback(void *obj, int err)
 {
     (void)obj;
     if (err == -23 || err == -33) {
-        fn_8c05597c("GD Error: %d", err);
+        Sys_Error("GD Error: %d", err);
     }
 }
 
-void fn_8c054624(char *dir)
+void DC_CacheTree(char *dir)
 {
     char path[64];
     dirCache_t *cache;
@@ -110,18 +110,18 @@ void fn_8c054624(char *dir)
     stat = gdFsLoadDir(dir, NULL);
 #line 71 "dc/dc_file.c"
     DC_ASSERT(stat == 0);
-    rec = (dirrec_t *)g_8c313f80;
+    rec = (dirrec_t *)gdfsDirBuffer;
     size = rec->count * sizeof(dirent_t) + 16;
     buf = Hunk_Alloc(size + 64, "dir");
-    cache = &g_8c2e4c38[g_8c2e5278];
+    cache = &dirCache[dirCacheCount];
     cache->name = buf;
     cache->rec = (dirrec_t *)(buf + 64);
-    g_8c2e5278++;
-    if (g_8c2e5278 >= MAX_DIRS) {
-        fn_8c05597c("DC_CacheTree: excessive directories");
+    dirCacheCount++;
+    if (dirCacheCount >= MAX_DIRS) {
+        Sys_Error("DC_CacheTree: excessive directories");
     }
     strcpy(cache->name, dir);
-    fn_8c055d78(cache->rec, rec, size);
+    Com_Memcpy(cache->rec, rec, size);
     count = cache->rec->count;
     e = cache->rec->entries;
     for (i = 0; i < count; i++, e++) {
@@ -132,32 +132,32 @@ void fn_8c054624(char *dir)
             continue;
         }
         sprintf(path, "%s\\%s", dir, e->name);
-        fn_8c054624(path);
+        DC_CacheTree(path);
     }
 }
 
-void fn_8c054760(void)
+void DC_InitFileSystem(void)
 {
     int tries;
     int stat;
 
-    fn_8c057fa4("DC_InitFileSystem: Start\n");
+    DC_Printf("DC_InitFileSystem: Start\n");
     for (tries = 8; tries > 0; tries--) {
-        stat = gdFsInit(MAX_HANDLES, g_8c312d40, 192, g_8c313f80);
+        stat = gdFsInit(MAX_HANDLES, gdfsWork, 192, gdfsDirBuffer);
         if (stat == 0) {
             break;
         }
     }
     if (tries == 0) {
-        fn_8c054fb8();
+        Sys_Quit();
     }
-    gdFsEntryErrFuncAll(fn_8c054600, NULL);
-    fn_8c054624("\\quake3\\baseq3");
-    g_8c2e527c = g_8c2e4c38;
-    fn_8c057fa4("DC_InitFileSystem: End\n");
+    gdFsEntryErrFuncAll(DC_GDErrorCallback, NULL);
+    DC_CacheTree("\\quake3\\baseq3");
+    dirCacheCurrent = dirCache;
+    DC_Printf("DC_InitFileSystem: End\n");
 }
 
-int fn_8c0547cc(char *path, gdfsHandle_t **out)
+int DC_GDLookupFile(char *path, gdfsHandle_t **out)
 {
     char dir[64];
     char name[64];
@@ -196,42 +196,42 @@ int fn_8c0547cc(char *path, gdfsHandle_t **out)
         *d++ = c;
     } while (c);
 
-    if (strcmp(g_8c2e527c->name, dir)) {
-        for (i = 0; i < g_8c2e5278; i++) {
-            if (!strcmp(g_8c2e4c38[i].name, dir)) {
+    if (strcmp(dirCacheCurrent->name, dir)) {
+        for (i = 0; i < dirCacheCount; i++) {
+            if (!strcmp(dirCache[i].name, dir)) {
                 break;
             }
         }
-        if (i >= g_8c2e5278) {
+        if (i >= dirCacheCount) {
             if (out) {
                 *out = NULL;
             }
             return -1;
         }
-        g_8c2e527c = &g_8c2e4c38[i];
+        dirCacheCurrent = &dirCache[i];
     }
     if (!out) {
-        count = g_8c2e527c->rec->count;
-        e = g_8c2e527c->rec->entries;
+        count = dirCacheCurrent->rec->count;
+        e = dirCacheCurrent->rec->entries;
         for (i = 0; i < count; i++, e++) {
             if (!(e->flags & 2) && !strcmp(e->name, name)) {
                 return e->size;
             }
         }
     } else {
-        *out = gdFsOpen(name, g_8c2e527c->rec);
+        *out = gdFsOpen(name, dirCacheCurrent->rec);
     }
     return -1;
 }
 
-int fn_8c05497c(char *mem, int size)
+int DC_OpenMemFile(char *mem, int size)
 {
     int i;
 
     for (i = 0; i < MAX_HANDLES; i++) {
-        if (!g_8c2e2bc8[i].gdfs && !g_8c2e2bc8[i].writable && !g_8c2e2bc8[i].mem) {
-            g_8c2e2bc8[i].mem = mem;
-            g_8c2e2bc8[i].size = size;
+        if (!fileHandles[i].gdfs && !fileHandles[i].writable && !fileHandles[i].mem) {
+            fileHandles[i].mem = mem;
+            fileHandles[i].size = size;
             goto done;
         }
     }
@@ -240,45 +240,45 @@ done:
     return i;
 }
 
-int fn_8c0549c0(int h)
+int DC_IsGDFile(int h)
 {
-    if (g_8c2e2bc8[h - 1].gdfs) {
+    if (fileHandles[h - 1].gdfs) {
         return 1;
     }
     return 0;
 }
 
-int fn_8c0549da(char *name)
+int DC_GDFileSize(char *name)
 {
     int size;
 
     size = -1;
     if (name[0] == 'A' && name[1] == ':') {
-        size = fn_8c0547cc(name + 2, NULL);
+        size = DC_GDLookupFile(name + 2, NULL);
         if (size > 0) {
         }
     }
     return size;
 }
 
-int fn_8c054a02(char *name, int mode)
+int DC_open(char *name, int mode)
 {
     gdfsHandle_t *gdfs;
     int i;
 
     (void)mode; for (i = 0; i < MAX_HANDLES; i++) {
-        if (!g_8c2e2bc8[i].gdfs && !g_8c2e2bc8[i].writable && !g_8c2e2bc8[i].mem) {
+        if (!fileHandles[i].gdfs && !fileHandles[i].writable && !fileHandles[i].mem) {
             break;
         }
     }
     if (i >= MAX_HANDLES) {
-        fn_8c05597c("DC_open: no more handles");
+        Sys_Error("DC_open: no more handles");
     }
     if (name[0] == 'A' && name[1] == ':') {
-        fn_8c0547cc(name + 2, &gdfs);
+        DC_GDLookupFile(name + 2, &gdfs);
         if (gdfs) {
-            g_8c2e2bc8[i].gdfs = gdfs;
-            g_8c2e2bc8[i].size = gdfs->size;
+            fileHandles[i].gdfs = gdfs;
+            fileHandles[i].size = gdfs->size;
             goto done;
         }
     }
@@ -287,19 +287,19 @@ done:
     return i;
 }
 
-int fn_8c054a9a(int h)
+int DC_close(int h)
 {
     if (h < 0 || h > 3) {
-        fn_8c05597c("DC_close: bad handle");
+        Sys_Error("DC_close: bad handle");
     }
-    if (g_8c2e2bc8[h].gdfs) {
-        gdFsClose(g_8c2e2bc8[h].gdfs);
+    if (fileHandles[h].gdfs) {
+        gdFsClose(fileHandles[h].gdfs);
     }
-    memset(&g_8c2e2bc8[h], 0, sizeof(fileHandle_t));
+    memset(&fileHandles[h], 0, sizeof(fileHandle_t));
     return 0;
 }
 
-int fn_8c054b00(int h, char *buf, int len)
+int DC_read(int h, char *buf, int len)
 {
     int stat;
     int err;
@@ -308,16 +308,16 @@ int fn_8c054b00(int h, char *buf, int len)
     fileHandle_t *fh;
 
     if (h < 0 || h > 3) {
-        fn_8c05597c("DC_read: bad handle");
+        Sys_Error("DC_read: bad handle");
     }
     total = len;
-    if ((fh = &g_8c2e2bc8[h])->gdfs) {
+    if ((fh = &fileHandles[h])->gdfs) {
         if (fh->seekSector) {
             gdFsSeek(fh->gdfs, fh->seekSector - 1, 0);
             if (fh->bufPos) {
                 stat = gdFsRead(fh->gdfs, 1, fh->buf);
                 if (stat) {
-                    fn_8c05597c("DC_read (GD): Failure, err: %d", err);
+                    Sys_Error("DC_read (GD): Failure, err: %d", err);
                 }
             }
             fh->seekSector = 0;
@@ -327,7 +327,7 @@ int fn_8c054b00(int h, char *buf, int len)
             if (n > SECTOR_SIZE - fh->bufPos) {
                 n = SECTOR_SIZE - fh->bufPos;
             }
-            fn_8c055d78(buf, fh->buf + fh->bufPos, n);
+            Com_Memcpy(buf, fh->buf + fh->bufPos, n);
             len -= n;
             buf += n;
             fh->bufPos += n;
@@ -337,7 +337,7 @@ int fn_8c054b00(int h, char *buf, int len)
         if (n) {
             stat = gdFsRead(fh->gdfs, n, buf);
             if (stat) {
-                fn_8c05597c("DC_read (GD): Failure, err: %d", err);
+                Sys_Error("DC_read (GD): Failure, err: %d", err);
             }
             buf += n * SECTOR_SIZE;
             len -= n * SECTOR_SIZE;
@@ -346,72 +346,72 @@ int fn_8c054b00(int h, char *buf, int len)
         if (n) {
             stat = gdFsRead(fh->gdfs, 1, fh->buf);
             if (stat) {
-                fn_8c05597c("DC_read (GD): Failure, err: %d", err);
+                Sys_Error("DC_read (GD): Failure, err: %d", err);
             }
-            fn_8c055d78(buf, fh->buf, n);
+            Com_Memcpy(buf, fh->buf, n);
             fh->bufPos = n;
         }
         fh->pos += total;
     } else {
-        fn_8c055d78(buf, fh->mem + fh->pos, len);
+        Com_Memcpy(buf, fh->mem + fh->pos, len);
         fh->pos += len;
     }
     return total;
 }
 
-int fn_8c054c8a(int h, char *buf, int len)
+int DC_write(int h, char *buf, int len)
 {
     int ret;
 
     (void)len; (void)buf; if (h < 0 || h > 3) {
-        fn_8c05597c("DC_write: bad handle");
+        Sys_Error("DC_write: bad handle");
     }
-    if (!g_8c2e2bc8[h].writable) {
-        fn_8c05597c("DC_write: file write not available");
+    if (!fileHandles[h].writable) {
+        Sys_Error("DC_write: file write not available");
     }
     return ret;
 }
 
-int fn_8c054cc4(int h, int offset, int whence)
+int DC_lseek(int h, int offset, int whence)
 {
     int ret;
 
     if (h < 0 || h > 3) {
-        fn_8c05597c("DC_lseek: bad handle");
+        Sys_Error("DC_lseek: bad handle");
     }
-    if (g_8c2e2bc8[h].gdfs) {
+    if (fileHandles[h].gdfs) {
         switch (whence) {
         case 0:
-            g_8c2e2bc8[h].pos = offset;
+            fileHandles[h].pos = offset;
             break;
         case 1:
-            g_8c2e2bc8[h].pos += offset;
+            fileHandles[h].pos += offset;
             break;
         case 2:
-            g_8c2e2bc8[h].pos = g_8c2e2bc8[h].size;
+            fileHandles[h].pos = fileHandles[h].size;
             break;
         }
-        g_8c2e2bc8[h].seekSector = g_8c2e2bc8[h].pos / SECTOR_SIZE + 1;
-        g_8c2e2bc8[h].bufPos = g_8c2e2bc8[h].pos % SECTOR_SIZE;
-        ret = g_8c2e2bc8[h].pos;
+        fileHandles[h].seekSector = fileHandles[h].pos / SECTOR_SIZE + 1;
+        fileHandles[h].bufPos = fileHandles[h].pos % SECTOR_SIZE;
+        ret = fileHandles[h].pos;
     } else {
     switch (whence) {
     case 0:
-        g_8c2e2bc8[h].pos = offset;
+        fileHandles[h].pos = offset;
         break;
     case 1:
-        g_8c2e2bc8[h].pos += offset;
+        fileHandles[h].pos += offset;
         break;
     case 2:
-        g_8c2e2bc8[h].pos = g_8c2e2bc8[h].size;
+        fileHandles[h].pos = fileHandles[h].size;
         break;
     }
-    ret = g_8c2e2bc8[h].pos;
+    ret = fileHandles[h].pos;
     }
     return ret;
 }
 
-FILE *fn_8c054db8(char *name, char *mode)
+FILE *DC_fopen(char *name, char *mode)
 {
     int flags;
     FILE *fp;
@@ -437,55 +437,55 @@ FILE *fn_8c054db8(char *name, char *mode)
     } else {
         flags |= 512;
     }
-    fp = (FILE *)(fn_8c054a02(name, flags) + 1);
+    fp = (FILE *)(DC_open(name, flags) + 1);
     return fp;
 }
 
-int fn_8c054e70(FILE *fp)
+int DC_fclose(FILE *fp)
 {
-    fn_8c054a9a((int)fp - 1);
+    DC_close((int)fp - 1);
     return 0;
 }
 
-int fn_8c054e82(FILE *fp)
+int DC_fflush(FILE *fp)
 {
     (void)fp; return 0;
 }
 
-int fn_8c054e86(FILE *fp, char *fmt, ...)
+int DC_fprintf(FILE *fp, char *fmt, ...)
 {
     char *argptr;
     char text[128];
 
     VA_START(argptr, fmt);
     Q_vsnprintf(text, fmt, argptr, sizeof(text));
-    return fn_8c054c8a((int)fp - 1, text, strlen(text));
+    return DC_write((int)fp - 1, text, strlen(text));
 }
 
-int fn_8c054ed6(void *buf, int size, int count, FILE *fp)
+int DC_fread(void *buf, int size, int count, FILE *fp)
 {
     int len;
 
     len = size * count;
     if (len) {
-        fn_8c054b00((int)fp - 1, buf, len);
+        DC_read((int)fp - 1, buf, len);
         return count;
     }
     return 0;
 }
 
-int fn_8c054f06(FILE *fp, int offset, int whence)
+int DC_fseek(FILE *fp, int offset, int whence)
 {
-    fn_8c054cc4((int)fp - 1, offset, whence);
+    DC_lseek((int)fp - 1, offset, whence);
     return 0;
 }
 
-int fn_8c054f18(FILE *fp)
+int DC_ftell(FILE *fp)
 {
-    return fn_8c054cc4((int)fp - 1, 0, 1);
+    return DC_lseek((int)fp - 1, 0, 1);
 }
 
-unsigned fn_8c054f26(void *buf, int size, int count, FILE *fp)
+unsigned DC_fwrite(void *buf, int size, int count, FILE *fp)
 {
-    return fn_8c054c8a((int)fp - 1, buf, size * count);
+    return DC_write((int)fp - 1, buf, size * count);
 }

@@ -1,9 +1,9 @@
 typedef struct NGsockbuf {
     struct NGsockbuf *prev;
     struct NGsockbuf *next;
-    int f8;
-    int f12;
-    int f16;
+    int chain;
+    int buf_ifnetp;
+    int buf_flags;
 } NGsockbuf;
 
 typedef struct {
@@ -45,9 +45,9 @@ int ngSockBufAlloc(NGsock *so, NGsockbuf **sbp)
     }
     ngOSIntrCtl(s);
     if (sb) {
-        sb->f16 = 0;
-        sb->f12 = 0;
-        sb->f8 = 0;
+        sb->buf_flags = 0;
+        sb->buf_ifnetp = 0;
+        sb->chain = 0;
     }
     if (!sb) {
         return -39;

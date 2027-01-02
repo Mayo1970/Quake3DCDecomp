@@ -1,8 +1,8 @@
-/* Hitachi SH C runtime (sh4nlfzn) atoi. fn_8c0c76f0 is strtol. */
+/* Hitachi SH C runtime (sh4nlfzn) atoi. */
 
-long fn_8c0c76f0(const char *s, char **end, int base);
+long strtol(const char *s, char **end, int base);
 
 int atoi(const char *s)
 {
-    return fn_8c0c76f0(s, 0, 10);
+    return strtol(s, 0, 10);
 }

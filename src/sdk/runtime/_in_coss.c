@@ -7,7 +7,7 @@ extern const float _NQUOPAIS;
 float _in_fmods(float x, float y, unsigned long *quo);
 float _app_sins(float x);
 /* 0x8c0d8ea4 is the cosine series beside _app_sins; the hints give no name for it. */
-float fn_8c0d8ea4(float x);
+float _app_coss(float x);
 
 #pragma inline(kind_of)
 static int kind_of(float x)
@@ -55,7 +55,7 @@ float _in_coss(float x)
     switch (oct) {
     case 0:
     case 7:
-        r = fn_8c0d8ea4(x);
+        r = _app_coss(x);
         break;
     case 1:
     case 2:
@@ -64,7 +64,7 @@ float _in_coss(float x)
         break;
     case 3:
     case 4:
-        x = fn_8c0d8ea4(x);
+        x = _app_coss(x);
         r = -x;
         break;
     case 5:

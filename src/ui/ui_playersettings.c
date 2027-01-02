@@ -20,7 +20,7 @@ typedef struct {
 typedef struct {
     char *label;
     char *hint;
-    int unknown8;
+    int flags;
     font_t *font;
     int color;
     int color2;
@@ -28,7 +28,7 @@ typedef struct {
     int width;
     int cursor;
     int unknown36[2];
-    int unknown44;
+    int blink;
     short buffer[64];
 } field_t;
 
@@ -104,22 +104,22 @@ typedef struct {
     int gametype;
 } cgs_t;
 
-extern clientStatic_t g_8c232be0;
-extern cgs_t g_8c17d7a0;
-extern uiplayer_t g_8c17feb4[4];
-extern clientinfo_t g_8c17f124[];
-extern modelinfo_t g_8c109f54[];
-extern colorpair_t g_8c10a348[7];
-extern int g_8c109ccc[];
-extern int g_8c109ce8[];
-extern int g_8c5219dc[10];
-extern int g_8c525aa0;
-extern int g_8c525c74;
-extern menu_t *g_8c525b44[];
-extern font_t g_8c10d6e0;
-extern font_t g_8c10d708;
-extern font_t g_8c10d7a8;
-extern font_t g_8c10d820;
+extern clientStatic_t cls;
+extern cgs_t cgs;
+extern uiplayer_t cgsModelCache[4];
+extern clientinfo_t cgsClientinfo[];
+extern modelinfo_t playerModelInfo[];
+extern colorpair_t playerFxColors[7];
+extern int gamecodetoui[];
+extern int uitogamecode[];
+extern int uiCrosshairShaders[10];
+extern int uiShader_white;
+extern int uiSound_move;
+extern menu_t *menuStack[];
+extern font_t fontFixed_100x100;
+extern font_t fontFixed_120x120;
+extern font_t fontFixed_100x140;
+extern font_t fontFixed_120x140;
 
 int Q_stricmp(const char *a, const char *b);
 char *va(char *format, ...);
@@ -132,72 +132,85 @@ float Com_Clamp(float min, float max, float value);
 int RE_RegisterShaderNoMip(char *name);
 void R_ModelBounds(int model, float *mins, float *maxs);
 void CG_Draw3DModel(int x, int y, int w, int h, int model, int skin, float *origin, float *angles);
-int fn_8c0a521a(char *name, int *model, int *skin);
-void fn_8c0af39c(int x, int y, int w, int h, int c1, int c2, int shader);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *text);
-void fn_8c0af296(int x, int y, int w, int h, int color, int shader);
-void fn_8c0adcc8(void *item, int focus);
-void fn_8c0adce2(menufield_t *f, char *text);
-void fn_8c0af764(short *field, int a, int b, int c, char *out);
-void fn_8c0ae612(int sfx);
-void fn_8c09fecc(int x, int y, int w, int h, char *text);
-void fn_8c0adf18(menu_t *m);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0a029a(void);
-void fn_8c0a0202(int a);
-void fn_8c0ae7a0(menu_t *m, int a);
-int fn_8c0ae092(menu_t *m, void *item, int key);
+int PlayerSetup_FindModelSkin(char *name, int *model, int *skin);
+void UI2_DrawPicGradientH(int x, int y, int w, int h, int c1, int c2, int shader);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *text);
+void UI2_DrawPic(int x, int y, int w, int h, int color, int shader);
+void UI2_DrawFieldItem(void *item, int focus);
+void UI2_SetFieldItemText(menufield_t *f, char *text);
+void UI2_ColorCharsToText(short *field, int a, int b, int c, char *out);
+void UI2_PlaySound(int sfx);
+void UI2_DrawPopupFrame(int x, int y, int w, int h, char *text);
+void UI2_DrawMenu(menu_t *m);
+void UI2_PopMenu(int a, int b);
+void ListMenu_Pop(void);
+void ListMenu_Push(int a);
+void UI2_PushMenu(menu_t *m, int a);
+int UI2_DefaultKey(menu_t *m, void *item, int key);
 
-static void fn_8c0a5944(menufield_t *item, int focus);
-static int fn_8c0a598e(void *m, void *item, int down, int key);
-static void fn_8c0a5a48(item_t *item, int focus);
-static int fn_8c0a5bf0(void *m, void *item, int down, int key);
-static void fn_8c0a5c76(item_t *item, int focus);
-static int fn_8c0a5d4c(void *m, void *item, int down, int key);
-static void fn_8c0a5e10(item_t *item, int focus);
-static int fn_8c0a5eb2(void *m, void *item, int down, int key);
-static void fn_8c0a5fba(item_t *item, int focus);
-static void fn_8c0a60dc(item_t *item, int focus);
-static void fn_8c0a6140(void);
-static int fn_8c0a6726(item_t *item, int key);
-static int fn_8c0a6800(void *m, int key);
+static void PlayerSettings_DrawName(menufield_t *item, int focus);
+static int PlayerSettings_EffectsKey(void *m, void *item, int down, int key);
+static void PlayerSettings_DrawEffects(item_t *item, int focus);
+static int PlayerSettings_HandicapKey(void *m, void *item, int down, int key);
+static void PlayerSettings_DrawHandicap(item_t *item, int focus);
+static int PlayerSettings_CrosshairKey(void *m, void *item, int down, int key);
+static void PlayerSettings_DrawCrosshair(item_t *item, int focus);
+static int PlayerSettings_ToggleKey(void *m, void *item, int down, int key);
+static void PlayerSettings_DrawToggle(item_t *item, int focus);
+static void PlayerSettings_DrawDone(item_t *item, int focus);
+static void PlayerSettings_Draw(void);
+static int PlayerSettings_ItemCallback(item_t *item, int key);
+static int PlayerSettings_Key(void *m, int key);
 
-static menufield_t g_8c10a398 = { { 103, 100, 264, 143, 1, (int (*)(void *, int))fn_8c0a6726, NULL, (void (*)(void *, int))fn_8c0a5944 }, { "PLAYER NAME:", "", 0x202, &g_8c10d820, 0xa0a0a0ff, 0xa0a0a0ff, 64, 10, 0, { 0 }, 0, { 0 } } };
-static item_t g_8c10a468 = { 105, 101, 320, 175, 0, (int (*)(void *, int))fn_8c0a6726, fn_8c0a598e, (void (*)(void *, int))fn_8c0a5a48 };
-static item_t g_8c10a488 = { 105, 103, 320, 200, 0, (int (*)(void *, int))fn_8c0a6726, fn_8c0a5bf0, (void (*)(void *, int))fn_8c0a5c76 };
-static item_t g_8c10a4a8 = { 105, 102, 320, 225, 0, (int (*)(void *, int))fn_8c0a6726, fn_8c0a5d4c, (void (*)(void *, int))fn_8c0a5e10 };
-static item_t g_8c10a4c8 = { 105, 105, 320, 250, 0, (int (*)(void *, int))fn_8c0a6726, fn_8c0a5eb2, (void (*)(void *, int))fn_8c0a5fba };
-static item_t g_8c10a4e8 = { 105, 104, 320, 275, 0, (int (*)(void *, int))fn_8c0a6726, fn_8c0a5eb2, (void (*)(void *, int))fn_8c0a5fba };
-static item_t g_8c10a508 = { 105, 106, 320, 300, 0, (int (*)(void *, int))fn_8c0a6726, fn_8c0a5eb2, (void (*)(void *, int))fn_8c0a5fba };
-static item_t g_8c10a528 = { 105, 107, 320, 325, 0, (int (*)(void *, int))fn_8c0a6726, fn_8c0a5eb2, (void (*)(void *, int))fn_8c0a5fba };
-static item_t g_8c10a548 = { 105, 108, 320, 370, 0, (int (*)(void *, int))fn_8c0a6726, NULL, (void (*)(void *, int))fn_8c0a60dc };
-static void *g_8c10a568[] = { &g_8c10a398, &g_8c10a468, &g_8c10a488, &g_8c10a4a8, &g_8c10a4c8, &g_8c10a4e8, &g_8c10a508, &g_8c10a528, &g_8c10a548 };
-static menu_t g_8c10a58c = { 1, 9, g_8c10a568, NULL, fn_8c0a6140, (int (*)(void *, int))fn_8c0a6800, 0, 0, 0, 0, 0 };
+static menufield_t playerSettingsName = { { 103, 100, 264, 143, 1, (int (*)(void *, int))PlayerSettings_ItemCallback,
+    NULL, (void (*)(void *, int))PlayerSettings_DrawName }, { "PLAYER NAME:", "", 0x202, &fontFixed_120x140,
+    0xa0a0a0ff, 0xa0a0a0ff, 64, 10, 0, { 0 }, 0, { 0 } } };
+static item_t playerSettingsEffects = { 105, 101, 320, 175, 0, (int (*)(void *, int))PlayerSettings_ItemCallback,
+    PlayerSettings_EffectsKey, (void (*)(void *, int))PlayerSettings_DrawEffects };
+static item_t playerSettingsHandicap = { 105, 103, 320, 200, 0, (int (*)(void *, int))PlayerSettings_ItemCallback,
+    PlayerSettings_HandicapKey, (void (*)(void *, int))PlayerSettings_DrawHandicap };
+static item_t playerSettingsCrosshair = { 105, 102, 320, 225, 0, (int (*)(void *, int))PlayerSettings_ItemCallback,
+    PlayerSettings_CrosshairKey, (void (*)(void *, int))PlayerSettings_DrawCrosshair };
+static item_t playerSettingsBodyView = { 105, 105, 320, 250, 0, (int (*)(void *, int))PlayerSettings_ItemCallback,
+    PlayerSettings_ToggleKey, (void (*)(void *, int))PlayerSettings_DrawToggle };
+static item_t playerSettingsStatusBar = { 105, 104, 320, 275, 0, (int (*)(void *, int))PlayerSettings_ItemCallback,
+    PlayerSettings_ToggleKey, (void (*)(void *, int))PlayerSettings_DrawToggle };
+static item_t playerSettingsMessages = { 105, 106, 320, 300, 0, (int (*)(void *, int))PlayerSettings_ItemCallback,
+    PlayerSettings_ToggleKey, (void (*)(void *, int))PlayerSettings_DrawToggle };
+static item_t playerSettingsJumpPack = { 105, 107, 320, 325, 0, (int (*)(void *, int))PlayerSettings_ItemCallback,
+    PlayerSettings_ToggleKey, (void (*)(void *, int))PlayerSettings_DrawToggle };
+static item_t playerSettingsDone = { 105, 108, 320, 370, 0, (int (*)(void *, int))PlayerSettings_ItemCallback, NULL,
+    (void (*)(void *, int))PlayerSettings_DrawDone };
+static void *playerSettingsItems[] = { &playerSettingsName, &playerSettingsEffects, &playerSettingsHandicap,
+    &playerSettingsCrosshair, &playerSettingsBodyView, &playerSettingsStatusBar, &playerSettingsMessages,
+    &playerSettingsJumpPack, &playerSettingsDone };
+static menu_t playerSettingsMenu = { 1, 9, playerSettingsItems, NULL, PlayerSettings_Draw, (int (*)(void *,
+    int))PlayerSettings_Key, 0, 0, 0, 0, 0 };
 
-static int g_8c522dd4;
-static int g_8c522dd8;
-static int g_8c522ddc;
-static int g_8c522de0;
-static int g_8c522de4;
-static int g_8c522de8;
-static int g_8c522dec;
-static int g_8c522df0;
-static int g_8c522df4;
-static int g_8c522df8;
-static int g_8c522dfc;
+static int playerSettingsEffectsValue;
+static int playerSettingsHandicapValue;
+static int playerSettingsCrosshairValue;
+static int playerSettingsStatusBarValue;
+static int playerSettingsMessagesValue;
+static int playerSettingsBodyViewValue;
+static int playerSettingsSlideTime;
+static int playerSettingsSlideX;
+static int playerSettingsPlayerNum;
+static int playerSettingsJumpPackValue;
+static int playerSettingsModelIndex;
 
-static int fn_8c0a5814(char *model, char *skin, int *out)
+static int PlayerSettings_FindLoadedModel(char *model, char *skin, int *out)
 {
     int i;
 
     for (i = 0; i < 4; i++) {
-        if (!g_8c17feb4[i].valid) {
+        if (!cgsModelCache[i].valid) {
             continue;
         }
-        if (!model || Q_stricmp(g_8c17feb4[i].model, model)) {
+        if (!model || Q_stricmp(cgsModelCache[i].model, model)) {
             continue;
         }
-        if (!skin || Q_stricmp(g_8c17feb4[i].skin, skin)) {
+        if (!skin || Q_stricmp(cgsModelCache[i].skin, skin)) {
             continue;
         }
         break;
@@ -209,37 +222,37 @@ static int fn_8c0a5814(char *model, char *skin, int *out)
     return 1;
 }
 
-static void fn_8c0a58a0(int x, int y, char *text, int focus)
+static void PlayerSettings_DrawLabel(int x, int y, char *text, int focus)
 {
     unsigned int color;
     int style;
 
     if (focus) {
-        fn_8c0af39c(x - 200, y - 2, 120, 21, 0xff770000, 0xff770050, g_8c525aa0);
-        fn_8c0af39c(x - 80, y - 2, 100, 21, 0xff770050, 0xff770000, g_8c525aa0);
+        UI2_DrawPicGradientH(x - 200, y - 2, 120, 21, 0xff770000, 0xff770050, uiShader_white);
+        UI2_DrawPicGradientH(x - 80, y - 2, 100, 21, 0xff770050, 0xff770000, uiShader_white);
         color = 0xff7700ff;
         style = 20;
     } else {
         color = 0x707070ff;
         style = 4;
     }
-    fn_8c0aef24(x, y, &g_8c10d6e0, color, style, text);
+    UI2_DrawString(x, y, &fontFixed_100x100, color, style, text);
 }
 
-static void fn_8c0a5944(menufield_t *item, int focus)
+static void PlayerSettings_DrawName(menufield_t *item, int focus)
 {
     int x;
     int y;
 
     x = item->generic.x;
     y = item->generic.y;
-    item->generic.x += g_8c522df0;
-    fn_8c0adcc8(item, focus);
-    item->generic.x -= g_8c522df0;
-    fn_8c0a58a0(g_8c522df0 + x + 192, y - 28, "PLAYER NAME:", focus);
+    item->generic.x += playerSettingsSlideX;
+    UI2_DrawFieldItem(item, focus);
+    item->generic.x -= playerSettingsSlideX;
+    PlayerSettings_DrawLabel(playerSettingsSlideX + x + 192, y - 28, "PLAYER NAME:", focus);
 }
 
-static int fn_8c0a598e(void *m, void *item, int down, int key)
+static int PlayerSettings_EffectsKey(void *m, void *item, int down, int key)
 {
     int ret;
 
@@ -253,9 +266,9 @@ static int fn_8c0a598e(void *m, void *item, int down, int key)
     case 202:
     case 133:
     case 168:
-        g_8c522dd4 = (g_8c522dd4 + 6) % 7;
+        playerSettingsEffectsValue = (playerSettingsEffectsValue + 6) % 7;
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     case 211:
     case 186:
@@ -264,15 +277,15 @@ static int fn_8c0a598e(void *m, void *item, int down, int key)
     case 170:
     case 191:
     case 13:
-        g_8c522dd4 = (g_8c522dd4 + 1) % 7;
+        playerSettingsEffectsValue = (playerSettingsEffectsValue + 1) % 7;
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     }
     return ret;
 }
 
-static void fn_8c0a5a48(item_t *item, int focus)
+static void PlayerSettings_DrawEffects(item_t *item, int focus)
 {
     int x;
     int y;
@@ -280,24 +293,24 @@ static void fn_8c0a5a48(item_t *item, int focus)
     int cx;
     int color;
 
-    x = item->x + g_8c522df0;
+    x = item->x + playerSettingsSlideX;
     y = item->y;
-    fn_8c0a58a0(x - 10, y + 4, "FX:", focus);
+    PlayerSettings_DrawLabel(x - 10, y + 4, "FX:", focus);
     cx = x + 14;
     for (i = 0; i < 7; i++, cx += 21) {
-        if (i == g_8c522dd4) {
-            color = g_8c10a348[i].focus;
+        if (i == playerSettingsEffectsValue) {
+            color = playerFxColors[i].focus;
         } else {
-            color = g_8c10a348[i].normal;
+            color = playerFxColors[i].normal;
         }
-        fn_8c0af296(cx, y + 4, 18, 16, color, g_8c525aa0);
+        UI2_DrawPic(cx, y + 4, 18, 16, color, uiShader_white);
     }
     if (focus) {
-        fn_8c0aef24(x - 10, y + 3, &g_8c10d708, 0xff7700ff, 18, "\002        \003");
+        UI2_DrawString(x - 10, y + 3, &fontFixed_120x120, 0xff7700ff, 18, "\002        \003");
     }
 }
 
-static int fn_8c0a5bf0(void *m, void *item, int down, int key)
+static int PlayerSettings_HandicapKey(void *m, void *item, int down, int key)
 {
     int ret;
 
@@ -311,9 +324,9 @@ static int fn_8c0a5bf0(void *m, void *item, int down, int key)
     case 202:
     case 133:
     case 168:
-        g_8c522dd8 = (g_8c522dd8 + 95) % 100;
+        playerSettingsHandicapValue = (playerSettingsHandicapValue + 95) % 100;
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     case 211:
     case 186:
@@ -322,39 +335,39 @@ static int fn_8c0a5bf0(void *m, void *item, int down, int key)
     case 170:
     case 191:
     case 13:
-        g_8c522dd8 = (g_8c522dd8 + 5) % 100;
+        playerSettingsHandicapValue = (playerSettingsHandicapValue + 5) % 100;
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     }
     return ret;
 }
 
-static void fn_8c0a5c76(item_t *item, int focus)
+static void PlayerSettings_DrawHandicap(item_t *item, int focus)
 {
     int x;
     int y;
     unsigned int color;
 
-    x = item->x + g_8c522df0;
+    x = item->x + playerSettingsSlideX;
     y = item->y;
-    fn_8c0a58a0(x - 10, y + 4, "HANDICAP:", focus);
+    PlayerSettings_DrawLabel(x - 10, y + 4, "HANDICAP:", focus);
     if (focus) {
         color = 0xff7700ff;
     } else {
         color = 0x707070ff;
     }
-    if (!g_8c522dd8 || g_8c522dd8 == 100) {
-        fn_8c0aef24(x + 14, y + 3, &g_8c10d708, color, 2, "--");
+    if (!playerSettingsHandicapValue || playerSettingsHandicapValue == 100) {
+        UI2_DrawString(x + 14, y + 3, &fontFixed_120x120, color, 2, "--");
     } else {
-        fn_8c0aef24(x + 14, y + 3, &g_8c10d708, color, 2, va("%d", g_8c522dd8));
+        UI2_DrawString(x + 14, y + 3, &fontFixed_120x120, color, 2, va("%d", playerSettingsHandicapValue));
     }
     if (focus) {
-        fn_8c0aef24(x - 10, y + 3, &g_8c10d708, 0xff7700ff, 18, "\002   \003");
+        UI2_DrawString(x - 10, y + 3, &fontFixed_120x120, 0xff7700ff, 18, "\002   \003");
     }
 }
 
-static int fn_8c0a5d4c(void *m, void *item, int down, int key)
+static int PlayerSettings_CrosshairKey(void *m, void *item, int down, int key)
 {
     int ret;
 
@@ -368,9 +381,9 @@ static int fn_8c0a5d4c(void *m, void *item, int down, int key)
     case 202:
     case 133:
     case 168:
-        g_8c522ddc = (g_8c522ddc + 10) % 11;
+        playerSettingsCrosshairValue = (playerSettingsCrosshairValue + 10) % 11;
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     case 211:
     case 186:
@@ -379,39 +392,39 @@ static int fn_8c0a5d4c(void *m, void *item, int down, int key)
     case 170:
     case 191:
     case 13:
-        g_8c522ddc = (g_8c522ddc + 1) % 11;
+        playerSettingsCrosshairValue = (playerSettingsCrosshairValue + 1) % 11;
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     }
     return ret;
 }
 
-static void fn_8c0a5e10(item_t *item, int focus)
+static void PlayerSettings_DrawCrosshair(item_t *item, int focus)
 {
     int x;
     int y;
     unsigned int color;
 
-    x = item->x + g_8c522df0;
+    x = item->x + playerSettingsSlideX;
     y = item->y;
-    fn_8c0a58a0(x - 10, y + 4, "CROSSHAIR:", focus);
+    PlayerSettings_DrawLabel(x - 10, y + 4, "CROSSHAIR:", focus);
     if (focus) {
         color = 0xff7700ff;
     } else {
         color = 0x707070ff;
     }
-    if (!g_8c522ddc) {
-        fn_8c0aef24(x + 14, y + 3, &g_8c10d708, color, 2, "-");
+    if (!playerSettingsCrosshairValue) {
+        UI2_DrawString(x + 14, y + 3, &fontFixed_120x120, color, 2, "-");
     } else {
-        fn_8c0af296(x + 10, y, 24, 24, -1, g_8c5219dc[g_8c522ddc - 1]);
+        UI2_DrawPic(x + 10, y, 24, 24, -1, uiCrosshairShaders[playerSettingsCrosshairValue - 1]);
     }
     if (focus) {
-        fn_8c0aef24(x - 10, y + 3, &g_8c10d708, 0xff7700ff, 18, "\002  \003");
+        UI2_DrawString(x - 10, y + 3, &fontFixed_120x120, 0xff7700ff, 18, "\002  \003");
     }
 }
 
-static int fn_8c0a5eb2(void *m, void *item, int down, int key)
+static int PlayerSettings_ToggleKey(void *m, void *item, int down, int key)
 {
     int *p;
     int ret;
@@ -419,14 +432,14 @@ static int fn_8c0a5eb2(void *m, void *item, int down, int key)
     (void)m;
     (void)down;
     ret = 0;
-    if (item == &g_8c10a4c8) {
-        p = &g_8c522de8;
-    } else if (item == &g_8c10a4e8) {
-        p = &g_8c522de0;
-    } else if (item == &g_8c10a508) {
-        p = &g_8c522de4;
-    } else if (item == &g_8c10a528) {
-        p = &g_8c522df8;
+    if (item == &playerSettingsBodyView) {
+        p = &playerSettingsBodyViewValue;
+    } else if (item == &playerSettingsStatusBar) {
+        p = &playerSettingsStatusBarValue;
+    } else if (item == &playerSettingsMessages) {
+        p = &playerSettingsMessagesValue;
+    } else if (item == &playerSettingsJumpPack) {
+        p = &playerSettingsJumpPackValue;
     } else {
         return 0;
     }
@@ -447,13 +460,13 @@ static int fn_8c0a5eb2(void *m, void *item, int down, int key)
     case 13:
         *p ^= 1;
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     }
     return ret;
 }
 
-static void fn_8c0a5fba(item_t *item, int focus)
+static void PlayerSettings_DrawToggle(item_t *item, int focus)
 {
     int x;
     int y;
@@ -461,49 +474,49 @@ static void fn_8c0a5fba(item_t *item, int focus)
     int v;
     char *label;
 
-    x = item->x + g_8c522df0;
+    x = item->x + playerSettingsSlideX;
     y = item->y;
     if (focus) {
         color = 0xff7700ff;
     } else {
         color = 0x707070ff;
     }
-    if (item == &g_8c10a4c8) {
+    if (item == &playerSettingsBodyView) {
         label = "BODY VIEW:";
-        v = g_8c522de8;
-    } else if (item == &g_8c10a4e8) {
+        v = playerSettingsBodyViewValue;
+    } else if (item == &playerSettingsStatusBar) {
         label = "STATUS BAR:";
-        v = g_8c522de0;
-    } else if (item == &g_8c10a508) {
+        v = playerSettingsStatusBarValue;
+    } else if (item == &playerSettingsMessages) {
         label = "MESSAGES:";
-        v = g_8c522de4;
-    } else if (item == &g_8c10a528) {
+        v = playerSettingsMessagesValue;
+    } else if (item == &playerSettingsJumpPack) {
         label = "JUMP PACK:";
-        v = g_8c522df8;
+        v = playerSettingsJumpPackValue;
     } else {
         return;
     }
-    fn_8c0a58a0(x - 10, y + 4, label, focus);
+    PlayerSettings_DrawLabel(x - 10, y + 4, label, focus);
     if (!v) {
-        fn_8c0aef24(x + 14, y + 4, &g_8c10d6e0, -1, 2, "\215");
-        fn_8c0aef24(x + 34, y + 4, &g_8c10d6e0, color, 2, "OFF");
+        UI2_DrawString(x + 14, y + 4, &fontFixed_100x100, -1, 2, "\215");
+        UI2_DrawString(x + 34, y + 4, &fontFixed_100x100, color, 2, "OFF");
     } else {
-        fn_8c0aef24(x + 14, y + 4, &g_8c10d6e0, -1, 2, "\214");
-        fn_8c0aef24(x + 34, y + 4, &g_8c10d6e0, color, 2, "ON");
+        UI2_DrawString(x + 14, y + 4, &fontFixed_100x100, -1, 2, "\214");
+        UI2_DrawString(x + 34, y + 4, &fontFixed_100x100, color, 2, "ON");
     }
     if (focus) {
-        fn_8c0aef24(x - 10, y + 3, &g_8c10d708, 0xff7700ff, 18, "\002    \003");
+        UI2_DrawString(x - 10, y + 3, &fontFixed_120x120, 0xff7700ff, 18, "\002    \003");
     }
 }
 
-static void fn_8c0a60dc(item_t *item, int focus)
+static void PlayerSettings_DrawDone(item_t *item, int focus)
 {
     int x;
     int y;
     unsigned int color;
     int style;
 
-    x = item->x + g_8c522df0;
+    x = item->x + playerSettingsSlideX;
     y = item->y;
     if (focus) {
         color = 0xc05900ff;
@@ -512,12 +525,12 @@ static void fn_8c0a60dc(item_t *item, int focus)
         color = 0x202020ff;
         style = 8;
     }
-    fn_8c0aef24(x, y, &g_8c10d7a8, color, style, "\010\011\011\011\011\011\011\012");
-    fn_8c0aef24(x, y, &g_8c10d7a8, 0xc0c0c0ff, 8, "\005\006\006\006\006\006\006\007");
-    fn_8c0aef24(x, y + 2, &g_8c10d6e0, 0xc0c0c0ff, 8, "DONE");
+    UI2_DrawString(x, y, &fontFixed_100x140, color, style, "\010\011\011\011\011\011\011\012");
+    UI2_DrawString(x, y, &fontFixed_100x140, 0xc0c0c0ff, 8, "\005\006\006\006\006\006\006\007");
+    UI2_DrawString(x, y + 2, &fontFixed_100x100, 0xc0c0c0ff, 8, "DONE");
 }
 
-static void fn_8c0a6140(void)
+static void PlayerSettings_Draw(void)
 {
     float t;
     uiplayer_t *p;
@@ -526,28 +539,28 @@ static void fn_8c0a6140(void)
     float mins[3];
     float maxs[3];
 
-    g_8c525b44[g_8c10a58c.depth - 1]->draw();
-    if (g_8c522dec > 0) {
-        t = (g_8c232be0.realtime - g_8c522dec) * 0.003f;
+    menuStack[playerSettingsMenu.depth - 1]->draw();
+    if (playerSettingsSlideTime > 0) {
+        t = (cls.realtime - playerSettingsSlideTime) * 0.003f;
         if (t > 1.0f) {
             t = 1.0f;
-            g_8c522dec = 0;
+            playerSettingsSlideTime = 0;
         }
-    } else if (g_8c522dec < 0) {
-        t = 1 - (g_8c232be0.realtime + g_8c522dec) * 0.003f;
+    } else if (playerSettingsSlideTime < 0) {
+        t = 1 - (cls.realtime + playerSettingsSlideTime) * 0.003f;
         if (t < 0) {
-            g_8c522dec = 0;
-            fn_8c0ae69c(1, -1);
+            playerSettingsSlideTime = 0;
+            UI2_PopMenu(1, -1);
             return;
         }
     } else {
         t = 1.0f;
     }
-    g_8c522df0 = 535 - t * 535;
-    fn_8c09fecc(g_8c522df0 + 105, 95, 430, 290, va("PLAYER %d", g_8c522df4 + 1));
-    p = &g_8c17feb4[g_8c522dfc];
+    playerSettingsSlideX = 535 - t * 535;
+    UI2_DrawPopupFrame(playerSettingsSlideX + 105, 95, 430, 290, va("PLAYER %d", playerSettingsPlayerNum + 1));
+    p = &cgsModelCache[playerSettingsModelIndex];
     if (p->valid) {
-        angles[1] = (g_8c232be0.realtime - g_8c10a58c.time) * 0.02f + 180;
+        angles[1] = (cls.realtime - playerSettingsMenu.time) * 0.02f + 180;
         angles[0] = 0;
         angles[2] = 0;
         R_ModelBounds(p->hModel, mins, maxs);
@@ -557,12 +570,12 @@ static void fn_8c0a6140(void)
         origin[0] = origin[0] + p->offset[0];
         origin[1] = origin[1] + p->offset[1];
         origin[2] = origin[2] + p->offset[2];
-        CG_Draw3DModel(g_8c522df0 + 130, 100, 110, 110, p->hModel, p->hSkin, origin, angles);
+        CG_Draw3DModel(playerSettingsSlideX + 130, 100, 110, 110, p->hModel, p->hSkin, origin, angles);
     }
-    fn_8c0adf18(&g_8c10a58c);
+    UI2_DrawMenu(&playerSettingsMenu);
 }
 
-static void fn_8c0a63b0(int n)
+static void PlayerSettings_LoadSettings(int n)
 {
     char buf[64];
     int model;
@@ -573,72 +586,72 @@ static void fn_8c0a63b0(int n)
     int c;
     float min;
 
-    fn_8c0adce2(&g_8c10a398, Cvar_VariableString(va("name%d", n)));
+    UI2_SetFieldItemText(&playerSettingsName, Cvar_VariableString(va("name%d", n)));
     min = 0;
     c = Com_Clamp(min, 6.0f, Cvar_VariableValue(va("color%d", n)) - 1);
-    g_8c522dd4 = g_8c109ccc[c];
-    g_8c522ddc = Com_Clamp(min, 11.0f, Cvar_VariableValue(va("crosshair%d", n)));
-    g_8c522dd8 = (int)Com_Clamp(min, 100.0f, Cvar_VariableValue(va("handicap%d", n))) % 100;
-    g_8c522de0 = Cvar_VariableValue(va("statusbar%d", n));
-    g_8c522de4 = Cvar_VariableValue(va("messages%d", n));
-    g_8c522df8 = Cvar_VariableValue(va("jumppack%d", n));
-    g_8c522de8 = Cvar_VariableValue(va("thirdperson%d", n));
-    g_8c522dfc = -1;
-    snap = g_8c232be0.lc[n].snap;
-    if (snap && g_8c17f124[snap->clientNum].infoValid) {
-        name = g_8c17f124[snap->clientNum].modelName;
-        skinname = g_8c17f124[snap->clientNum].skinName;
+    playerSettingsEffectsValue = gamecodetoui[c];
+    playerSettingsCrosshairValue = Com_Clamp(min, 11.0f, Cvar_VariableValue(va("crosshair%d", n)));
+    playerSettingsHandicapValue = (int)Com_Clamp(min, 100.0f, Cvar_VariableValue(va("handicap%d", n))) % 100;
+    playerSettingsStatusBarValue = Cvar_VariableValue(va("statusbar%d", n));
+    playerSettingsMessagesValue = Cvar_VariableValue(va("messages%d", n));
+    playerSettingsJumpPackValue = Cvar_VariableValue(va("jumppack%d", n));
+    playerSettingsBodyViewValue = Cvar_VariableValue(va("thirdperson%d", n));
+    playerSettingsModelIndex = -1;
+    snap = cls.lc[n].snap;
+    if (snap && cgsClientinfo[snap->clientNum].infoValid) {
+        name = cgsClientinfo[snap->clientNum].modelName;
+        skinname = cgsClientinfo[snap->clientNum].skinName;
     } else {
         Cvar_VariableStringBuffer(va("model%d", n), buf, 64);
-        if (!fn_8c0a521a(buf, &model, &skin)) {
+        if (!PlayerSetup_FindModelSkin(buf, &model, &skin)) {
             model = 0;
             skin = 0;
-            fn_8c0a521a("sarge/default", &model, &skin);
+            PlayerSetup_FindModelSkin("sarge/default", &model, &skin);
         }
-        name = g_8c109f54[model].name;
-        skinname = g_8c109f54[model].skins[skin];
+        name = playerModelInfo[model].name;
+        skinname = playerModelInfo[model].skins[skin];
     }
-    if (fn_8c0a5814(name, skinname, &g_8c522dfc)) {
+    if (PlayerSettings_FindLoadedModel(name, skinname, &playerSettingsModelIndex)) {
         return;
     }
-    if (g_8c17d7a0.gametype >= 3) {
-        if (fn_8c0a5814(NULL, skinname, &g_8c522dfc)) {
+    if (cgs.gametype >= 3) {
+        if (PlayerSettings_FindLoadedModel(NULL, skinname, &playerSettingsModelIndex)) {
             return;
         }
     } else {
-        if (fn_8c0a5814(name, NULL, &g_8c522dfc)) {
+        if (PlayerSettings_FindLoadedModel(name, NULL, &playerSettingsModelIndex)) {
             return;
         }
     }
-    g_8c522dfc = 0;
+    playerSettingsModelIndex = 0;
 }
 
-static void fn_8c0a6600(int n)
+static void PlayerSettings_SaveChanges(int n)
 {
     char buf[64];
 
-    fn_8c0af764(g_8c10a398.field.buffer, 64, 11, 1, buf);
+    UI2_ColorCharsToText(playerSettingsName.field.buffer, 64, 11, 1, buf);
     Cvar_Set(va("name%d", n), buf);
-    Cvar_SetValue(va("color%d", n), g_8c109ce8[g_8c522dd4]);
-    if (!g_8c522dd8) {
-        g_8c522dd8 = 100;
+    Cvar_SetValue(va("color%d", n), uitogamecode[playerSettingsEffectsValue]);
+    if (!playerSettingsHandicapValue) {
+        playerSettingsHandicapValue = 100;
     }
-    Cvar_SetValue(va("handicap%d", n), g_8c522dd8);
-    Cvar_SetValue(va("crosshair%d", n), g_8c522ddc);
-    Cvar_SetValue(va("thirdperson%d", n), g_8c522de8);
-    Cvar_SetValue(va("statusbar%d", n), g_8c522de0);
-    Cvar_SetValue(va("messages%d", n), g_8c522de4);
-    Cvar_SetValue(va("jumppack%d", n), g_8c522df8);
+    Cvar_SetValue(va("handicap%d", n), playerSettingsHandicapValue);
+    Cvar_SetValue(va("crosshair%d", n), playerSettingsCrosshairValue);
+    Cvar_SetValue(va("thirdperson%d", n), playerSettingsBodyViewValue);
+    Cvar_SetValue(va("statusbar%d", n), playerSettingsStatusBarValue);
+    Cvar_SetValue(va("messages%d", n), playerSettingsMessagesValue);
+    Cvar_SetValue(va("jumppack%d", n), playerSettingsJumpPackValue);
 }
 
-void fn_8c0a670a(void)
+void PlayerSettings_Close(void)
 {
-    fn_8c0a6600(g_8c522df4);
-    fn_8c0a029a();
-    g_8c522dec = -g_8c232be0.realtime;
+    PlayerSettings_SaveChanges(playerSettingsPlayerNum);
+    ListMenu_Pop();
+    playerSettingsSlideTime = -cls.realtime;
 }
 
-static int fn_8c0a6726(item_t *item, int key)
+static int PlayerSettings_ItemCallback(item_t *item, int key)
 {
     int ret;
 
@@ -651,7 +664,7 @@ static int fn_8c0a6726(item_t *item, int key)
         break;
     case 108:
         if (key == 100) {
-            fn_8c0a670a();
+            PlayerSettings_Close();
             ret = -1;
         } else if (key == 103 || key == 104) {
             ret = -1;
@@ -661,9 +674,9 @@ static int fn_8c0a6726(item_t *item, int key)
     return ret;
 }
 
-static int fn_8c0a6800(void *m, int key)
+static int PlayerSettings_Key(void *m, int key)
 {
-    if (g_8c522dec) {
+    if (playerSettingsSlideTime) {
         return 0;
     }
     switch (key) {
@@ -671,22 +684,22 @@ static int fn_8c0a6800(void *m, int key)
     case 204:
     case 192:
     case 27:
-        fn_8c0a670a();
+        PlayerSettings_Close();
         return 0;
     }
-    return fn_8c0ae092(&g_8c10a58c, m, key);
+    return UI2_DefaultKey(&playerSettingsMenu, m, key);
 }
 
-void fn_8c0a6860(int n)
+void PlayerSettings_Open(int n)
 {
     int i;
 
-    g_8c522df4 = n;
-    fn_8c0a63b0(n);
+    playerSettingsPlayerNum = n;
+    PlayerSettings_LoadSettings(n);
     for (i = 0; i < 10; i++) {
-        g_8c5219dc[i] = RE_RegisterShaderNoMip(va("gfx/2d/crosshair%c", 'a' + i));
+        uiCrosshairShaders[i] = RE_RegisterShaderNoMip(va("gfx/2d/crosshair%c", 'a' + i));
     }
-    fn_8c0a0202(0);
-    g_8c522dec = g_8c232be0.realtime;
-    fn_8c0ae7a0(&g_8c10a58c, 1);
+    ListMenu_Push(0);
+    playerSettingsSlideTime = cls.realtime;
+    UI2_PushMenu(&playerSettingsMenu, 1);
 }

@@ -12,32 +12,32 @@ typedef struct {
     Sint32 installed;
     char other[0x1ccc];
 } AM_GLOBALS;
-extern AM_GLOBALS g_8c52b400;
-extern Sint32 g_8c10f398;
-extern char g_8c526c8c[];
+extern AM_GLOBALS gAmSystem;
+extern Sint32 gAmCallbackHandler;
+extern char acg_driverName[];
 
 extern void amErrorSet(Sint32 code, const char *msg);
 extern void amErrorClear(void);
-extern void fn_8c0e0c7e(void);
+extern void amVoiceInit(void);
 extern Bool amHeapGetInfo(Uint32 *base, Uint32 *size);
 extern Bool amHeapInit(Uint32 base, Uint32 size);
-extern Bool fn_8c0e06b2(void);
-extern void fn_8c0bb340(void);
-extern void fn_8c0df27c(void);
+extern Bool amSoundStopAll(void);
+extern void acSystemShutdown(void);
+extern void amHeapShutdown(void);
 
 Bool amInit(void)
 {
     Uint32 base;
     Uint32 size;
 
-    if (g_8c52b400.installed) {
+    if (gAmSystem.installed) {
         amErrorSet(304, "amInit - Driver already installed");
         return FALSE;
     }
-    memset(&g_8c52b400, 0, sizeof(AM_GLOBALS));
-    g_8c10f398 = 0;
+    memset(&gAmSystem, 0, sizeof(AM_GLOBALS));
+    gAmCallbackHandler = 0;
     amErrorClear();
-    fn_8c0e0c7e();
+    amVoiceInit();
     if (!amHeapGetInfo(&base, &size)) {
         amErrorSet(503, "amInit - amHeapGetInfo() failed");
         return FALSE;
@@ -46,21 +46,21 @@ Bool amInit(void)
         amErrorSet(503, "amInit - amHeapInit() failed");
         return FALSE;
     }
-    g_8c52b400.installed = TRUE;
+    gAmSystem.installed = TRUE;
     return TRUE;
 }
 
-void fn_8c0dc306(void)
+void amShutdown(void)
 {
-    if (g_8c52b400.installed) {
-        fn_8c0e06b2();
-        fn_8c0bb340();
-        fn_8c0df27c();
-        g_8c52b400.installed = FALSE;
+    if (gAmSystem.installed) {
+        amSoundStopAll();
+        acSystemShutdown();
+        amHeapShutdown();
+        gAmSystem.installed = FALSE;
     }
 }
 
-char *fn_8c0dc32e(void)
+char *amGetDriverName(void)
 {
-    return g_8c526c8c;
+    return acg_driverName;
 }

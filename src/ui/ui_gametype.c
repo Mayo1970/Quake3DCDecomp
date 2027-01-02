@@ -47,66 +47,72 @@ typedef struct {
     int pad[10];
 } font_t;
 
-extern int g_8c5219d8;
-extern int g_8c525bac;
-extern int g_8c525bb0;
-extern int g_8c525bb4;
-extern int g_8c525bb8;
-extern int g_8c525bbc;
-extern int g_8c525bc0;
-extern int g_8c525bc4;
-extern int g_8c525bc8;
-extern int g_8c525c60;
-extern int g_8c525c64;
-extern int g_8c525cc4;
-extern int g_8c525cc8;
-extern font_t g_8c10d1b8;
-extern font_t g_8c10d4b0;
-extern font_t g_8c10d4d8;
+extern int uiGameType;
+extern int uiShader_icon_free_left;
+extern int uiShader_icon_free_right;
+extern int uiShader_icon_tou_left;
+extern int uiShader_icon_tou_right;
+extern int uiShader_icon_team_blue;
+extern int uiShader_icon_team_red;
+extern int uiShader_icon_ctf_blue;
+extern int uiShader_icon_ctf_red;
+extern int uiShader_bracket1_layer;
+extern int uiShader_bracket2_layer;
+extern int uiShader_bracket1;
+extern int uiShader_bracket2;
+extern font_t fontProp_108x80;
+extern font_t fontBig_80x120;
+extern font_t fontBigGlow_80x120;
 
-void fn_8c0a3c2c(void);
-void fn_8c0adee0(char *title);
-void fn_8c0adf18(menu_t *m);
-void fn_8c0ae34c(int x, int y, int w, int h, int a, int b);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0ae7a0(menu_t *m, int a);
-void fn_8c0ae940(shaderinfo_t *shaders);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *text);
-void fn_8c0af296(int x, int y, int w, int h, unsigned int color, int shader);
-void fn_8c0b637c(void);
+void Select_Open(void);
+void UI2_DrawTitle(char *title);
+void UI2_DrawMenu(menu_t *m);
+void UI2_DrawBracketBox(int x, int y, int w, int h, int a, int b);
+void UI2_PopMenu(int a, int b);
+void UI2_PushMenu(menu_t *m, int a);
+void UI2_RegisterShaders(shaderinfo_t *shaders);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *text);
+void UI2_DrawPic(int x, int y, int w, int h, unsigned int color, int shader);
+void UI2_DrawCharacterBackdrop(void);
 
-static void fn_8c0a3d8c(item_t *item, int focus);
-static int fn_8c0a3f24(item_t *item, int key);
-static void fn_8c0a3f80(void);
+static void GameType_DrawItem(item_t *item, int focus);
+static int GameType_ItemKey(item_t *item, int key);
+static void GameType_Draw(void);
 
-static shaderinfo_t g_8c109b40[] = {
-    { &g_8c525cc4, "bracket1" },
-    { &g_8c525cc8, "bracket2" },
-    { &g_8c525c60, "ui/bracket1_layer" },
-    { &g_8c525c64, "ui/bracket2_layer" },
-    { &g_8c525bac, "ui/icon_free_left" },
-    { &g_8c525bb0, "ui/icon_free_right" },
-    { &g_8c525bb4, "ui/icon_tou_left" },
-    { &g_8c525bb8, "ui/icon_tou_right" },
-    { &g_8c525bbc, "ui/icon_team_blue" },
-    { &g_8c525bc0, "ui/icon_team_red" },
-    { &g_8c525bc4, "ui/icon_ctf_blue" },
-    { &g_8c525bc8, "ui/icon_ctf_red" },
+static shaderinfo_t gameTypeShaders[] = {
+    { &uiShader_bracket1, "bracket1" },
+    { &uiShader_bracket2, "bracket2" },
+    { &uiShader_bracket1_layer, "ui/bracket1_layer" },
+    { &uiShader_bracket2_layer, "ui/bracket2_layer" },
+    { &uiShader_icon_free_left, "ui/icon_free_left" },
+    { &uiShader_icon_free_right, "ui/icon_free_right" },
+    { &uiShader_icon_tou_left, "ui/icon_tou_left" },
+    { &uiShader_icon_tou_right, "ui/icon_tou_right" },
+    { &uiShader_icon_team_blue, "ui/icon_team_blue" },
+    { &uiShader_icon_team_red, "ui/icon_team_red" },
+    { &uiShader_icon_ctf_blue, "ui/icon_ctf_blue" },
+    { &uiShader_icon_ctf_red, "ui/icon_ctf_red" },
     { NULL, NULL }
 };
 
-static item_t g_8c109ba8 = { 105, 100, 280, 140, 0, (int (*)(void *, int))fn_8c0a3f24, NULL, (void (*)(void *, int))fn_8c0a3d8c };
-static item_t g_8c109bc8 = { 105, 101, 280, 220, 0, (int (*)(void *, int))fn_8c0a3f24, NULL, (void (*)(void *, int))fn_8c0a3d8c };
-static item_t g_8c109be8 = { 105, 102, 280, 300, 0, (int (*)(void *, int))fn_8c0a3f24, NULL, (void (*)(void *, int))fn_8c0a3d8c };
-static item_t g_8c109c08 = { 105, 103, 280, 380, 0, (int (*)(void *, int))fn_8c0a3f24, NULL, (void (*)(void *, int))fn_8c0a3d8c };
-static button_t g_8c109c28 = { { 100, 104, 320, 425, 1, (int (*)(void *, int))fn_8c0a3f24, NULL, NULL }, "RETURN", 9, &g_8c10d1b8, 0x505050ff, 0xff7700ff };
-static void *g_8c109c5c[] = { &g_8c109ba8, &g_8c109bc8, &g_8c109be8, &g_8c109c08, &g_8c109c28 };
-static menu_t g_8c109c70 = { 1, 5, g_8c109c5c, NULL, fn_8c0a3f80 };
-char *g_8c109c9c[] = { "FREE FOR ALL", "TOURNAMENT", "SINGLE PLAYER", "TEAM DEATHMATCH", "CAPTURE THE FLAG", "???" };
-char *g_8c109cb4[] = { "ffa", "tourney", "single", "team", "ctf", "???" };
+static item_t gameTypeFfaItem = { 105, 100, 280, 140, 0, (int (*)(void *, int))GameType_ItemKey, NULL,
+    (void (*)(void *, int))GameType_DrawItem };
+static item_t gameTypeTourneyItem = { 105, 101, 280, 220, 0, (int (*)(void *, int))GameType_ItemKey, NULL,
+    (void (*)(void *, int))GameType_DrawItem };
+static item_t gameTypeTeamItem = { 105, 102, 280, 300, 0, (int (*)(void *, int))GameType_ItemKey, NULL,
+    (void (*)(void *, int))GameType_DrawItem };
+static item_t gameTypeCtfItem = { 105, 103, 280, 380, 0, (int (*)(void *, int))GameType_ItemKey, NULL,
+    (void (*)(void *, int))GameType_DrawItem };
+static button_t gameTypeReturnButton = { { 100, 104, 320, 425, 1, (int (*)(void *, int))GameType_ItemKey, NULL,
+    NULL }, "RETURN", 9, &fontProp_108x80, 0x505050ff, 0xff7700ff };
+static void *gameTypeItems[] = { &gameTypeFfaItem, &gameTypeTourneyItem, &gameTypeTeamItem, &gameTypeCtfItem,
+    &gameTypeReturnButton };
+static menu_t gameTypeMenu = { 1, 5, gameTypeItems, NULL, GameType_Draw };
+char *gameTypeNames[] = { "FREE FOR ALL", "TOURNAMENT", "SINGLE PLAYER", "TEAM DEATHMATCH", "CAPTURE THE FLAG", "???" };
+char *gameTypeArenaKeys[] = { "ffa", "tourney", "single", "team", "ctf", "???" };
 
 
-static void fn_8c0a3d8c(item_t *item, int focus)
+static void GameType_DrawItem(item_t *item, int focus)
 {
     int y;
     unsigned int color;
@@ -114,27 +120,27 @@ static void fn_8c0a3d8c(item_t *item, int focus)
     char *text;
 
     y = item->y;
-    fn_8c0ae34c(48, y - 40, 75, 60, 545, 8400);
+    UI2_DrawBracketBox(48, y - 40, 75, 60, 545, 8400);
     if (focus) {
         color = 0xffffffff;
     } else {
         color = 0x444444ff;
     }
-    if (item == &g_8c109ba8) {
-        fn_8c0af296(131, y - 40, 179, 60, color, g_8c525bac);
-        fn_8c0af296(354, y - 40, 132, 60, color, g_8c525bb0);
+    if (item == &gameTypeFfaItem) {
+        UI2_DrawPic(131, y - 40, 179, 60, color, uiShader_icon_free_left);
+        UI2_DrawPic(354, y - 40, 132, 60, color, uiShader_icon_free_right);
         text = "FREE FOR ALL";
-    } else if (item == &g_8c109bc8) {
-        fn_8c0af296(123, y - 40, 155, 60, color, g_8c525bb4);
-        fn_8c0af296(369, y - 40, 143, 60, color, g_8c525bb8);
+    } else if (item == &gameTypeTourneyItem) {
+        UI2_DrawPic(123, y - 40, 155, 60, color, uiShader_icon_tou_left);
+        UI2_DrawPic(369, y - 40, 143, 60, color, uiShader_icon_tou_right);
         text = "TOURNAMENT";
-    } else if (item == &g_8c109be8) {
-        fn_8c0af296(126, y - 40, 148, 60, color, g_8c525bbc);
-        fn_8c0af296(362, y - 40, 156, 60, color, g_8c525bc0);
+    } else if (item == &gameTypeTeamItem) {
+        UI2_DrawPic(126, y - 40, 148, 60, color, uiShader_icon_team_blue);
+        UI2_DrawPic(362, y - 40, 156, 60, color, uiShader_icon_team_red);
         text = "TEAM";
-    } else if (item == &g_8c109c08) {
-        fn_8c0af296(130, y - 40, 141, 60, color, g_8c525bc4);
-        fn_8c0af296(363, y - 40, 155, 60, color, g_8c525bc8);
+    } else if (item == &gameTypeCtfItem) {
+        UI2_DrawPic(130, y - 40, 141, 60, color, uiShader_icon_ctf_blue);
+        UI2_DrawPic(363, y - 40, 155, 60, color, uiShader_icon_ctf_red);
         text = "CAPTURE THE FLAG";
     }
     if (focus) {
@@ -144,48 +150,48 @@ static void fn_8c0a3d8c(item_t *item, int focus)
         color = 0x303030ff;
         style = 8;
     }
-    fn_8c0aef24(320, y - 26, &g_8c10d4d8, color, style, text);
-    fn_8c0aef24(320, y - 26, &g_8c10d4b0, 255, 8, text);
+    UI2_DrawString(320, y - 26, &fontBigGlow_80x120, color, style, text);
+    UI2_DrawString(320, y - 26, &fontBig_80x120, 255, 8, text);
 }
 
-static int fn_8c0a3f24(item_t *item, int key)
+static int GameType_ItemKey(item_t *item, int key)
 {
     if (key != 100) {
         return 0;
     }
     switch (item->id) {
     case 100:
-        g_8c5219d8 = 0;
-        fn_8c0a3c2c();
+        uiGameType = 0;
+        Select_Open();
         break;
     case 101:
-        g_8c5219d8 = 1;
-        fn_8c0a3c2c();
+        uiGameType = 1;
+        Select_Open();
         break;
     case 102:
-        g_8c5219d8 = 3;
-        fn_8c0a3c2c();
+        uiGameType = 3;
+        Select_Open();
         break;
     case 103:
-        g_8c5219d8 = 4;
-        fn_8c0a3c2c();
+        uiGameType = 4;
+        Select_Open();
         break;
     case 104:
-        fn_8c0ae69c(0, -1);
+        UI2_PopMenu(0, -1);
         break;
     }
     return -1;
 }
 
-static void fn_8c0a3f80(void)
+static void GameType_Draw(void)
 {
-    fn_8c0b637c();
-    fn_8c0adee0("SELECT GAME");
-    fn_8c0adf18(&g_8c109c70);
+    UI2_DrawCharacterBackdrop();
+    UI2_DrawTitle("SELECT GAME");
+    UI2_DrawMenu(&gameTypeMenu);
 }
 
-void fn_8c0a3fe4(void)
+void GameType_Open(void)
 {
-    fn_8c0ae940(g_8c109b40);
-    fn_8c0ae7a0(&g_8c109c70, 0);
+    UI2_RegisterShaders(gameTypeShaders);
+    UI2_PushMenu(&gameTypeMenu, 0);
 }

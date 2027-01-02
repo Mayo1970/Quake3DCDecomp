@@ -43,40 +43,41 @@ typedef struct {
     int unknown8[3];
 } menu_t;
 
-extern int g_8c525c4c;
-extern int g_8c525c50;
-extern int g_8c525aa0;
-extern char g_8c10d618[];
-extern char g_8c10d5c8[];
-extern cvar_t *g_8c3169b0;
+extern int uiShader_frame01;
+extern int uiShader_frame02;
+extern int uiShader_white;
+extern char fontBigGlow_120x120[];
+extern char fontBigGlow_100x100[];
+extern cvar_t *g_spSkill;
 
 void Cvar_SetValue(const char *var_name, float value);
-void fn_8c09e6f2(void);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0b6728(void);
-void fn_8c0af2bc(int x, int y, int w, int h, int a, int b);
-void fn_8c07c7ec(float x, float y, float w, float h, float s1, float t1, float s2, float t2, int color, int shader);
-void fn_8c0adee0(const char *title);
-void fn_8c0adf18(menu_t *menu);
-void fn_8c0ae940(shaderDef_t *defs);
-void fn_8c0ae7a0(menu_t *menu, int a);
+void UI_SPLevelMenu(void);
+void UI2_PopMenu(int a, int b);
+void UI2_DrawCircuitBackdrop(void);
+void UI2_DrawPicNoClip(int x, int y, int w, int h, int a, int b);
+void RE_StretchPic(float x, float y, float w, float h, float s1, float t1, float s2, float t2, int color, int shader);
+void UI2_DrawTitle(const char *title);
+void UI2_DrawMenu(menu_t *menu);
+void UI2_RegisterShaders(shaderDef_t *defs);
+void UI2_PushMenu(menu_t *menu, int a);
 
 static int UI_SPSkillMenu_Event(void *ptr, int event);
 static void UI_SPSkillMenu_Draw(void);
 
 static shaderDef_t skillShaders[] = {
-    { &g_8c525c4c, "ui/frame01" },
-    { &g_8c525c50, "ui/frame02" },
+    { &uiShader_frame01, "ui/frame01" },
+    { &uiShader_frame02, "ui/frame02" },
     { NULL, NULL }
 };
 
 static menuItem_t skillItems[6] = {
-    { 100, 100, 320, 125, 1, UI_SPSkillMenu_Event, 0, 0, "I CAN WIN", 8, g_8c10d618, 0x404040ff, 0xff7700ff },
-    { 100, 101, 320, 165, 1, UI_SPSkillMenu_Event, 0, 0, "BRING IT ON", 8, g_8c10d618, 0x404040ff, 0xff7700ff },
-    { 100, 102, 320, 207, 1, UI_SPSkillMenu_Event, 0, 0, "HURT ME", 8, g_8c10d618, 0x404040ff, 0xff7700ff },
-    { 100, 103, 320, 249, 1, UI_SPSkillMenu_Event, 0, 0, "HARDCORE", 8, g_8c10d618, 0x404040ff, 0xff7700ff },
-    { 100, 104, 320, 291, 1, UI_SPSkillMenu_Event, 0, 0, "NIGHTMARE!", 8, g_8c10d618, 0x404040ff, 0xff7700ff },
-    { 100, 105, 320, 355, 1, UI_SPSkillMenu_Event, 0, 0, "RETURN", 8, g_8c10d5c8, 0x404040ff, 0xff7700ff }
+    { 100, 100, 320, 125, 1, UI_SPSkillMenu_Event, 0, 0, "I CAN WIN", 8, fontBigGlow_120x120, 0x404040ff, 0xff7700ff },
+    { 100, 101, 320, 165, 1, UI_SPSkillMenu_Event, 0, 0, "BRING IT ON", 8, fontBigGlow_120x120, 0x404040ff,
+        0xff7700ff },
+    { 100, 102, 320, 207, 1, UI_SPSkillMenu_Event, 0, 0, "HURT ME", 8, fontBigGlow_120x120, 0x404040ff, 0xff7700ff },
+    { 100, 103, 320, 249, 1, UI_SPSkillMenu_Event, 0, 0, "HARDCORE", 8, fontBigGlow_120x120, 0x404040ff, 0xff7700ff },
+    { 100, 104, 320, 291, 1, UI_SPSkillMenu_Event, 0, 0, "NIGHTMARE!", 8, fontBigGlow_120x120, 0x404040ff, 0xff7700ff },
+    { 100, 105, 320, 355, 1, UI_SPSkillMenu_Event, 0, 0, "RETURN", 8, fontBigGlow_100x100, 0x404040ff, 0xff7700ff }
 };
 
 static menuItem_t *skillItemList[6] = {
@@ -98,10 +99,10 @@ static int UI_SPSkillMenu_Event(void *ptr, int event)
     case 103:
     case 104:
         Cvar_SetValue("g_spSkill", ((menuItem_t *)ptr)->id - 99);
-        fn_8c09e6f2();
+        UI_SPLevelMenu();
         break;
     case 105:
-        fn_8c0ae69c(0, -1);
+        UI2_PopMenu(0, -1);
         break;
     }
     return -1;
@@ -112,27 +113,27 @@ static void UI_SPSkillMenu_Draw(void)
     int i;
     int y;
 
-    fn_8c0b6728();
-    fn_8c0af2bc(90, 118, 460, 273, 0xaf38, g_8c525aa0);
+    UI2_DrawCircuitBackdrop();
+    UI2_DrawPicNoClip(90, 118, 460, 273, 0xaf38, uiShader_white);
 
-    fn_8c07c7ec(70, 96, 128, 64, 0, 0, 1, 1, -1, g_8c525c4c);
-    fn_8c07c7ec(442, 96, 128, 64, 1, 0, 0, 1, -1, g_8c525c4c);
+    RE_StretchPic(70, 96, 128, 64, 0, 0, 1, 1, -1, uiShader_frame01);
+    RE_StretchPic(442, 96, 128, 64, 1, 0, 0, 1, -1, uiShader_frame01);
     y = 160;
     for (i = 0; i < 7; i++) {
-        fn_8c07c7ec(70, y, 32, 32, 0, 0, 1, 1, -1, g_8c525c50);
-        fn_8c07c7ec(538, y, 32, 32, 1, 0, 0, 1, -1, g_8c525c50);
+        RE_StretchPic(70, y, 32, 32, 0, 0, 1, 1, -1, uiShader_frame02);
+        RE_StretchPic(538, y, 32, 32, 1, 0, 0, 1, -1, uiShader_frame02);
         y += 27;
     }
-    fn_8c07c7ec(70, y, 128, 64, 0, 1, 1, 0, -1, g_8c525c4c);
-    fn_8c07c7ec(442, y, 128, 64, 1, 1, 0, 0, -1, g_8c525c4c);
+    RE_StretchPic(70, y, 128, 64, 0, 1, 1, 0, -1, uiShader_frame01);
+    RE_StretchPic(442, y, 128, 64, 1, 1, 0, 0, -1, uiShader_frame01);
 
-    fn_8c0adee0("SELECT SKILL");
-    fn_8c0adf18(&skillMenu);
+    UI2_DrawTitle("SELECT SKILL");
+    UI2_DrawMenu(&skillMenu);
 }
 
-void fn_8c09d02a(void)
+void UI_SPSkillMenu(void)
 {
-    fn_8c0ae940(skillShaders);
-    fn_8c0ae7a0(&skillMenu, 0);
-    skillMenu.cursor = g_8c3169b0->integer - 1;
+    UI2_RegisterShaders(skillShaders);
+    UI2_PushMenu(&skillMenu, 0);
+    skillMenu.cursor = g_spSkill->integer - 1;
 }

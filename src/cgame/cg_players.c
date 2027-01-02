@@ -343,16 +343,16 @@ typedef struct {
 } cgs_t;
 
 extern cg_t *g_client;
-extern cgs_t g_8c17d7a0;
+extern cgs_t cgs;
 extern centity_t cg_entities[MAX_GENTITIES];
-extern int g_8c228d4c;
-extern int g_8c2334ac;
-extern int g_8c2d136c;
+extern int cg_shadows;
+extern int clsDemoPlayback;
+extern int numLocalViews;
 extern vec3_t vec3_origin;
 
 float _builtin_fabsf(float);
 void *memset(void *s, int c, int n);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 int strlen(const char *s);
 char *strchr(const char *s, int c);
 int atoi(const char *s);
@@ -371,17 +371,17 @@ int FS_ReadFile(const char *qpath, void **buffer);
 int FS_FreeFile(void *buffer);
 int FS_LoadZipFile(const char *name);
 void FS_UnloadZipFile(const char *name);
-void fn_8c0af84c(const char *src, int size, int maxChars, char *dest);
-const char *fn_8c040c34(int index);
-sfxHandle_t fn_8c0507cc(const char *sample);
+void UI2_CopyVisibleChars(const char *src, int size, int maxChars, char *dest);
+const char *CG_ConfigString(int index);
+sfxHandle_t S_RegisterSound(const char *sample);
 qhandle_t RE_RegisterSkin(const char *name);
 qhandle_t RE_RegisterModel(const char *name, int lod);
 qhandle_t RE_RegisterShaderNoMip(const char *name);
-qhandle_t fn_8c053a68(const char *name, int flags);
-int fn_8c053fea(void);
-void fn_8c053f16(void);
-void fn_8c050b08(void);
-void fn_8c053e7c(int track);
+qhandle_t DC_RegisterVmuImage(const char *name, int flags);
+int DC_GetCDTrack(void);
+void DC_StopCDTrack(void);
+void S_StopAllSounds(void);
+void DC_PlayCDTrack(int track);
 float AngleSubtract(float a1, float a2);
 float AngleMod(float a);
 void AnglesSubtract(vec3_t v1, vec3_t v2, vec3_t v3);
@@ -402,7 +402,7 @@ int CM_PointContents(const vec3_t p, int model);
 void RE_AddRefEntityToScene(const refEntity_t *re);
 void RE_AddDynamicLightToScene(const vec3_t org, float intensity, float r, float g, float b);
 void RE_AddPolyToScene(qhandle_t hShader, int numVerts, const polyVert_t *verts);
-void fn_8c050b80(int entityNum, const vec3_t origin, sfxHandle_t sfx);
+void S_AddLoopingSound(int entityNum, const vec3_t origin, sfxHandle_t sfx);
 void CG_AddPlayerWeapon(refEntity_t *parent, void *ps, centity_t *cent);
 void CG_ResetPlayerEntity(centity_t *cent);
 
@@ -429,7 +429,7 @@ sfxHandle_t CG_CustomSound(int clientNum, int soundIndex)
     if (clientNum < 0 || clientNum >= MAX_CLIENTS) {
         clientNum = 0;
     }
-    ci = &g_8c17d7a0.clientinfo[clientNum];
+    ci = &cgs.clientinfo[clientNum];
 
     if (soundIndex < 0 || soundIndex >= MAX_CUSTOM_SOUNDS) {
         return 0;
@@ -445,13 +445,13 @@ sfxHandle_t CG_CustomSoundName(int clientNum, const char *soundName)
     int len;
 
     if (soundName[0] != '*') {
-        return fn_8c0507cc(soundName);
+        return S_RegisterSound(soundName);
     }
 
     if (clientNum < 0 || clientNum >= MAX_CLIENTS) {
         clientNum = 0;
     }
-    ci = &g_8c17d7a0.clientinfo[clientNum];
+    ci = &cgs.clientinfo[clientNum];
 
     for (i = 0; i < MAX_CUSTOM_SOUNDS; i++) {
         s = cg_customSoundNames[i];
@@ -666,13 +666,13 @@ static qboolean CG_RegisterClientModelname(clientInfo_t *ci, const char *modelNa
 
     for (i = 0; i < MAX_CUSTOM_SOUNDS; i++) {
         s = cg_customSoundNames[i];
-        if (!g_8c17d7a0.loading && !g_8c17d7a0.maxclients && i != 12) {
+        if (!cgs.loading && !cgs.maxclients && i != 12) {
             ci->sounds[i] = 0;
             continue;
         }
-        ci->sounds[i] = fn_8c0507cc(va("sound/player/%s/%s.adp", modelName, s + 1));
+        ci->sounds[i] = S_RegisterSound(va("sound/player/%s/%s.adp", modelName, s + 1));
         if (!ci->sounds[i]) {
-            ci->sounds[i] = fn_8c0507cc(va("sound/player/%s/%s.adp", DEFAULT_MODEL, s + 1));
+            ci->sounds[i] = S_RegisterSound(va("sound/player/%s/%s.adp", DEFAULT_MODEL, s + 1));
         }
     }
 
@@ -682,14 +682,14 @@ static qboolean CG_RegisterClientModelname(clientInfo_t *ci, const char *modelNa
         name = skinName;
     }
 
-    ci->lcdIcon = fn_8c053a68(va("ui/lcd/%s.lcd", name), 0);
+    ci->lcdIcon = DC_RegisterVmuImage(va("ui/lcd/%s.lcd", name), 0);
     if (!ci->lcdIcon) {
         goto done;
     }
 
-    if ((!g_8c17d7a0.loading && !g_8c17d7a0.maxclients) || g_8c17d7a0.gametype == GT_SINGLE_PLAYER) {
-        ci->announceSound = fn_8c0507cc(va("sound/player/announce/%s.adp", name));
-        ci->winsSound = fn_8c0507cc(va("sound/player/announce/%s_wins.adp", name));
+    if ((!cgs.loading && !cgs.maxclients) || cgs.gametype == GT_SINGLE_PLAYER) {
+        ci->announceSound = S_RegisterSound(va("sound/player/announce/%s.adp", name));
+        ci->winsSound = S_RegisterSound(va("sound/player/announce/%s_wins.adp", name));
     }
 
     ret = qtrue;
@@ -733,24 +733,24 @@ static void CG_LoadClientInfo(clientInfo_t *ci)
     int track;
     modelCache_t *cache;
 
-    if (!g_8c17d7a0.loading) {
-        track = fn_8c053fea();
-        fn_8c053f16();
-        fn_8c050b08();
+    if (!cgs.loading) {
+        track = DC_GetCDTrack();
+        DC_StopCDTrack();
+        S_StopAllSounds();
     } else {
         track = 0;
     }
 
-    if (g_8c17d7a0.maxclients == 1) {
+    if (cgs.maxclients == 1) {
         lod = 0;
-    } else if (g_8c17d7a0.maxclients == 2 && g_8c2d136c == 1) {
+    } else if (cgs.maxclients == 2 && numLocalViews == 1) {
         lod = 1;
     } else {
         lod = 2;
     }
 
     if (!CG_RegisterClientModelname(ci, ci->modelName, ci->skinName, lod)) {
-        if (g_8c17d7a0.gametype >= GT_TEAM) {
+        if (cgs.gametype >= GT_TEAM) {
             if (!CG_RegisterClientModelname(ci, DEFAULT_MODEL, ci->skinName, lod)) {
                 ErrorDrop("DEFAULT_MODEL / skin (%s/%s) failed to register",
                           DEFAULT_MODEL, ci->skinName);
@@ -764,7 +764,7 @@ static void CG_LoadClientInfo(clientInfo_t *ci)
 
     ci->deferred = qfalse;
 
-    cache = g_8c17d7a0.modelCache;
+    cache = cgs.modelCache;
     for (i = 0; i < MAX_CLIENTS; i++, cache++) {
         if (cache->inUse) {
             continue;
@@ -784,14 +784,14 @@ static void CG_LoadClientInfo(clientInfo_t *ci)
         cache->headSkin = ci->headSkin;
         cache->announceSound = ci->announceSound;
         cache->winsSound = ci->winsSound;
-        fn_8c055d78(cache->animations, ci->animations, sizeof(cache->animations));
-        fn_8c055d78(cache->sounds, ci->sounds, sizeof(cache->sounds));
+        Com_Memcpy(cache->animations, ci->animations, sizeof(cache->animations));
+        Com_Memcpy(cache->sounds, ci->sounds, sizeof(cache->sounds));
         cache->inUse = qtrue;
         break;
     }
 
     if (track) {
-        fn_8c053e7c(track);
+        DC_PlayCDTrack(track);
     }
 }
 
@@ -812,8 +812,8 @@ static void CG_CopyClientInfoModel(clientInfo_t *from, clientInfo_t *to)
     to->announceSound = from->announceSound;
     to->winsSound = from->winsSound;
 
-    fn_8c055d78(to->animations, from->animations, sizeof(to->animations));
-    fn_8c055d78(to->sounds, from->sounds, sizeof(to->sounds));
+    Com_Memcpy(to->animations, from->animations, sizeof(to->animations));
+    Com_Memcpy(to->sounds, from->sounds, sizeof(to->sounds));
 }
 
 static void CG_CopyCachedModel(modelCache_t *from, clientInfo_t *to)
@@ -833,8 +833,8 @@ static void CG_CopyCachedModel(modelCache_t *from, clientInfo_t *to)
     to->announceSound = from->announceSound;
     to->winsSound = from->winsSound;
 
-    fn_8c055d78(to->animations, from->animations, sizeof(to->animations));
-    fn_8c055d78(to->sounds, from->sounds, sizeof(to->sounds));
+    Com_Memcpy(to->animations, from->animations, sizeof(to->animations));
+    Com_Memcpy(to->sounds, from->sounds, sizeof(to->sounds));
 }
 
 static qboolean CG_ScanForExistingClientInfo(clientInfo_t *ci)
@@ -842,7 +842,7 @@ static qboolean CG_ScanForExistingClientInfo(clientInfo_t *ci)
     int i;
     modelCache_t *match;
 
-    for (match = g_8c17d7a0.modelCache, i = 0; i < g_8c17d7a0.maxclients; i++, match++) {
+    for (match = cgs.modelCache, i = 0; i < cgs.maxclients; i++, match++) {
         if (!match->inUse) {
             continue;
         }
@@ -864,8 +864,8 @@ static void CG_SetDeferredClientInfo(clientInfo_t *ci)
     int i;
     modelCache_t *match;
 
-    if (g_8c17d7a0.gametype >= GT_TEAM) {
-        for (match = g_8c17d7a0.modelCache, i = 0; i < g_8c17d7a0.maxclients; i++, match++) {
+    if (cgs.gametype >= GT_TEAM) {
+        for (match = cgs.modelCache, i = 0; i < cgs.maxclients; i++, match++) {
             if (!match->inUse || Q_stricmp(ci->skinName, match->skinName)) {
                 continue;
             }
@@ -878,7 +878,7 @@ static void CG_SetDeferredClientInfo(clientInfo_t *ci)
         return;
     }
 
-    for (match = g_8c17d7a0.modelCache, i = 0; i < g_8c17d7a0.maxclients; i++, match++) {
+    for (match = cgs.modelCache, i = 0; i < cgs.maxclients; i++, match++) {
         if (!match->inUse) {
             continue;
         }
@@ -903,9 +903,9 @@ void CG_NewClientInfo(int clientNum)
     int i;
     cg_t *cg;
 
-    ci = &g_8c17d7a0.clientinfo[clientNum];
+    ci = &cgs.clientinfo[clientNum];
 
-    configstring = fn_8c040c34(clientNum + CS_PLAYERS);
+    configstring = CG_ConfigString(clientNum + CS_PLAYERS);
     if (!configstring[0]) {
         memset(ci, 0, sizeof(*ci));
         return;
@@ -914,7 +914,7 @@ void CG_NewClientInfo(int clientNum)
     memset(&newInfo, 0, sizeof(newInfo));
 
     v = Info_ValueForKey(configstring, "n");
-    fn_8c0af84c(v, sizeof(newInfo.name), 11, newInfo.name);
+    UI2_CopyVisibleChars(v, sizeof(newInfo.name), 11, newInfo.name);
 
     v = Info_ValueForKey(configstring, "c1");
     CG_ColorFromString(v, newInfo.color);
@@ -946,9 +946,9 @@ void CG_NewClientInfo(int clientNum)
     }
 
     if (!CG_ScanForExistingClientInfo(&newInfo)) {
-        if (!g_8c17d7a0.loading) {
+        if (!cgs.loading) {
             if (ci->infoValid &&
-                (g_8c17d7a0.gametype < GT_TEAM || !Q_stricmp(newInfo.skinName, ci->skinName))) {
+                (cgs.gametype < GT_TEAM || !Q_stricmp(newInfo.skinName, ci->skinName))) {
                 newInfo.deferred = qtrue;
                 CG_CopyClientInfoModel(ci, &newInfo);
             } else {
@@ -970,7 +970,7 @@ void CG_NewClientInfo(int clientNum)
     }
 
     for (i = 0; i < MAX_CLIENTS; i++) {
-        cg = g_8c17d7a0.localCg[i];
+        cg = cgs.localCg[i];
         if (!cg) {
             continue;
         }
@@ -1073,7 +1073,7 @@ static void CG_PlayerAnimation(centity_t *cent, int *legsOld, int *legs, float *
         speedScale = 1;
     }
 
-    ci = &g_8c17d7a0.clientinfo[clientNum];
+    ci = &cgs.clientinfo[clientNum];
 
     if (cent->pe.legs.yawing && (cent->currentState.legsAnim & ~ANIM_TOGGLEBIT) == LEGS_IDLE) {
         CG_RunLerpFrame(ci, &cent->pe.legs, LEGS_TURN, speedScale);
@@ -1262,7 +1262,7 @@ static void CG_HasteTrail(centity_t *cent)
                          500,
                          g_client->time,
                          0,
-                         g_8c17d7a0.hastePuffShader);
+                         cgs.hastePuffShader);
 
     smoke->leType = LE_SCALE_FADE;
 }
@@ -1303,16 +1303,16 @@ static void CG_PlayerPowerups(centity_t *cent)
     }
 
     if (powerups & (1 << PW_FLIGHT)) {
-        fn_8c050b80(cent->currentState.number, cent->lerpOrigin, g_8c17d7a0.flightSound);
+        S_AddLoopingSound(cent->currentState.number, cent->lerpOrigin, cgs.flightSound);
     }
 
     if (powerups & (1 << PW_REDFLAG)) {
-        CG_TrailItem(cent, g_8c17d7a0.redFlagModel);
+        CG_TrailItem(cent, cgs.redFlagModel);
         RE_AddDynamicLightToScene(cent->lerpOrigin, 200 + (rand() & 31), 1, 0.2, 0.2);
     }
 
     if (powerups & (1 << PW_BLUEFLAG)) {
-        CG_TrailItem(cent, g_8c17d7a0.blueFlagModel);
+        CG_TrailItem(cent, cgs.blueFlagModel);
         RE_AddDynamicLightToScene(cent->lerpOrigin, 200 + (rand() & 31), 0.2, 0.2, 1);
     }
 
@@ -1352,33 +1352,33 @@ static void CG_PlayerFloatSprite(centity_t *cent, qhandle_t shader)
 static void CG_PlayerSprites(centity_t *cent)
 {
     if (cent->currentState.eFlags & EF_CONNECTION) {
-        CG_PlayerFloatSprite(cent, g_8c17d7a0.connectionShader);
+        CG_PlayerFloatSprite(cent, cgs.connectionShader);
         return;
     }
 
-    if ((cent->currentState.eFlags & EF_TALK) && !g_8c2334ac) {
-        CG_PlayerFloatSprite(cent, g_8c17d7a0.balloonShader);
+    if ((cent->currentState.eFlags & EF_TALK) && !clsDemoPlayback) {
+        CG_PlayerFloatSprite(cent, cgs.balloonShader);
         return;
     }
 
     if (cent->currentState.eFlags & EF_AWARD_IMPRESSIVE) {
-        CG_PlayerFloatSprite(cent, g_8c17d7a0.medalImpressive);
+        CG_PlayerFloatSprite(cent, cgs.medalImpressive);
         return;
     }
 
     if (cent->currentState.eFlags & EF_AWARD_EXCELLENT) {
-        CG_PlayerFloatSprite(cent, g_8c17d7a0.medalExcellent);
+        CG_PlayerFloatSprite(cent, cgs.medalExcellent);
         return;
     }
 
     if (cent->currentState.eFlags & EF_AWARD_GAUNTLET) {
-        CG_PlayerFloatSprite(cent, g_8c17d7a0.medalGauntlet);
+        CG_PlayerFloatSprite(cent, cgs.medalGauntlet);
         return;
     }
 
-    if (g_8c17d7a0.gametype >= GT_TEAM && !(cent->currentState.eFlags & EF_DEAD) &&
-        g_client->snap->ps.persistant[PERS_TEAM] == g_8c17d7a0.clientinfo[cent->currentState.clientNum].team) {
-        CG_PlayerFloatSprite(cent, g_8c17d7a0.friendShader);
+    if (cgs.gametype >= GT_TEAM && !(cent->currentState.eFlags & EF_DEAD) &&
+        g_client->snap->ps.persistant[PERS_TEAM] == cgs.clientinfo[cent->currentState.clientNum].team) {
+        CG_PlayerFloatSprite(cent, cgs.friendShader);
         return;
     }
 }
@@ -1391,7 +1391,7 @@ static qboolean CG_PlayerShadow(centity_t *cent, float *shadowPlane)
 
     *shadowPlane = 0;
 
-    if (g_8c228d4c == 0) {
+    if (cg_shadows == 0) {
         return qfalse;
     }
 
@@ -1412,7 +1412,7 @@ static qboolean CG_PlayerShadow(centity_t *cent, float *shadowPlane)
 
     alpha = 1.0 - trace.fraction;
 
-    CG_ImpactMark(g_8c17d7a0.shadowMarkShader, trace.endpos, trace.plane.normal,
+    CG_ImpactMark(cgs.shadowMarkShader, trace.endpos, trace.plane.normal,
                   cent->pe.legs.yawAngle, alpha, alpha, alpha, 1, qfalse, 24, qtrue);
 
     return qtrue;
@@ -1425,7 +1425,7 @@ static void CG_PlayerSplash(centity_t *cent)
     int contents;
     polyVert_t verts[4];
 
-    if (!g_8c228d4c) {
+    if (!cg_shadows) {
         return;
     }
 
@@ -1491,14 +1491,14 @@ static void CG_PlayerSplash(centity_t *cent)
     verts[3].modulate[2] = 255;
     verts[3].modulate[3] = 255;
 
-    RE_AddPolyToScene(g_8c17d7a0.wakeMarkShader, 4, verts);
+    RE_AddPolyToScene(cgs.wakeMarkShader, 4, verts);
 }
 
 void CG_AddRefEntityWithPowerups(refEntity_t *ent, int powerups, int team)
 {
 
     if (powerups & (1 << PW_INVIS)) {
-        ent->customShader = g_8c17d7a0.invisShader;
+        ent->customShader = cgs.invisShader;
         RE_AddRefEntityToScene(ent);
     } else {
         RE_AddRefEntityToScene(ent);
@@ -1506,19 +1506,19 @@ void CG_AddRefEntityWithPowerups(refEntity_t *ent, int powerups, int team)
         if (powerups & (1 << PW_QUAD))
         {
             if (team == TEAM_RED)
-                ent->customShader = g_8c17d7a0.redQuadShader;
+                ent->customShader = cgs.redQuadShader;
             else
-                ent->customShader = g_8c17d7a0.quadShader;
+                ent->customShader = cgs.quadShader;
             RE_AddRefEntityToScene(ent);
         }
         if (powerups & (1 << PW_REGEN)) {
             if (((g_client->time / 100) % 10) == 1) {
-                ent->customShader = g_8c17d7a0.regenShader;
+                ent->customShader = cgs.regenShader;
                 RE_AddRefEntityToScene(ent);
             }
         }
         if (powerups & (1 << PW_BATTLESUIT)) {
-            ent->customShader = g_8c17d7a0.battleSuitShader;
+            ent->customShader = cgs.battleSuitShader;
             RE_AddRefEntityToScene(ent);
         }
     }
@@ -1539,7 +1539,7 @@ void CG_Player(centity_t *cent)
     if (clientNum < 0 || clientNum >= MAX_CLIENTS) {
         ErrorDrop("Bad clientNum on player entity");
     }
-    ci = &g_8c17d7a0.clientinfo[clientNum];
+    ci = &cgs.clientinfo[clientNum];
 
     if (!ci->infoValid) {
         return;
@@ -1633,8 +1633,8 @@ void CG_ResetPlayerEntity(centity_t *cent)
     cent->extrapolated = qfalse;
 
     clientNum = cent->currentState.clientNum;
-    CG_ClearLerpFrame(&g_8c17d7a0.clientinfo[clientNum], &cent->pe.legs, cent->currentState.legsAnim, time);
-    CG_ClearLerpFrame(&g_8c17d7a0.clientinfo[clientNum], &cent->pe.torso, cent->currentState.torsoAnim, time);
+    CG_ClearLerpFrame(&cgs.clientinfo[clientNum], &cent->pe.legs, cent->currentState.legsAnim, time);
+    CG_ClearLerpFrame(&cgs.clientinfo[clientNum], &cent->pe.torso, cent->currentState.torsoAnim, time);
 
     BG_EvaluateTrajectory(&cent->currentState.pos, time, cent->lerpOrigin);
     BG_EvaluateTrajectory(&cent->currentState.apos, time, cent->lerpAngles);

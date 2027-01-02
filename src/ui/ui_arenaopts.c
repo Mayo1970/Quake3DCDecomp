@@ -68,34 +68,34 @@ typedef struct {
     int unknown8;
 } arena_t;
 
-extern clientStatic_t g_8c232be0;
-extern int g_8c5207c0;
-extern arena_t g_8c5207c4[];
-extern int g_8c525aa0;
-extern int g_8c525b04;
-extern int g_8c525b08;
-extern int g_8c525b0c;
-extern int g_8c525b10;
-extern int g_8c525b14;
-extern int g_8c525b18;
-extern int g_8c525b1c;
-extern int g_8c525b20;
-extern int g_8c525b24;
-extern int g_8c525b28;
-extern int g_8c525b8c;
-extern int g_8c525b90;
-extern int g_8c525c60;
-extern int g_8c525c64;
-extern int g_8c525c70;
-extern int g_8c525c74;
-extern int g_8c525c7c;
-extern int g_8c525cc4;
-extern int g_8c525cc8;
-extern font_t g_8c10d0a0;
-extern font_t g_8c10d1e0;
-extern font_t g_8c10d6e0;
-extern font_t g_8c10d708;
-extern font_t g_8c10d7a8;
+extern clientStatic_t cls;
+extern int startServerSelected;
+extern arena_t startServerArenas[];
+extern int uiShader_white;
+extern int uiShader_bracket_left;
+extern int uiShader_bracket_right;
+extern int uiShader_button3_left0;
+extern int uiShader_button3_left1;
+extern int uiShader_button3_center0;
+extern int uiShader_button3_center1;
+extern int uiShader_button3_right0;
+extern int uiShader_button3_right1;
+extern int uiShader_back_layer02;
+extern int uiShader_back_layer03;
+extern int uiShader_setup_bar;
+extern int uiShader_setup_thumb;
+extern int uiShader_bracket1_layer;
+extern int uiShader_bracket2_layer;
+extern int uiSound_in;
+extern int uiSound_move;
+extern int uiSound_buzz;
+extern int uiShader_bracket1;
+extern int uiShader_bracket2;
+extern font_t fontProp_59x44;
+extern font_t fontProp_67x70;
+extern font_t fontFixed_100x100;
+extern font_t fontFixed_120x120;
+extern font_t fontFixed_100x140;
 
 float Cvar_VariableValue(const char *name);
 void Cvar_SetValue(const char *name, float value);
@@ -104,66 +104,66 @@ char *va(char *format, ...);
 char *Info_ValueForKey(const char *s, const char *key);
 double sin(double x);
 float Com_Clamp(float min, float max, float value);
-void fn_8c0ae612(int sound);
-void fn_8c0a26a8(void);
-void fn_8c0ae69c(int a, int b);
-unsigned int fn_8c0aed34(unsigned int from, unsigned int to, float frac);
-void fn_8c0af296(int x, int y, int w, int h, int color, int shader);
-void fn_8c0af39c(int x, int y, int w, int h, int color1, int color2, int shader);
-void fn_8c0ae34c(int x, int y, int w, int h, int a, int b);
-void fn_8c0aef24(int x, int y, font_t *font, int color, int style, char *text);
-void fn_8c0af64c(int x, int y, int w, int h);
-void fn_8c0b637c(void);
-void fn_8c0ae408(int a, int b, int c, int d, int e, int f, char *text);
-void fn_8c0adee0(char *title);
-void fn_8c0adf18(menu_t *m);
-void fn_8c0ae940(shaderinfo_t *shaders);
-void fn_8c0ae7a0(menu_t *m, int a);
+void UI2_PlaySound(int sound);
+void StartServer_Fight(void);
+void UI2_PopMenu(int a, int b);
+unsigned int UI2_LerpColor(unsigned int from, unsigned int to, float frac);
+void UI2_DrawPic(int x, int y, int w, int h, int color, int shader);
+void UI2_DrawPicGradientH(int x, int y, int w, int h, int color1, int color2, int shader);
+void UI2_DrawBracketBox(int x, int y, int w, int h, int a, int b);
+void UI2_DrawString(int x, int y, font_t *font, int color, int style, char *text);
+void UI2_SetClipRect(int x, int y, int w, int h);
+void UI2_DrawCharacterBackdrop(void);
+void UI2_DrawBracketFrame(int a, int b, int c, int d, int e, int f, char *text);
+void UI2_DrawTitle(char *title);
+void UI2_DrawMenu(menu_t *m);
+void UI2_RegisterShaders(shaderinfo_t *shaders);
+void UI2_PushMenu(menu_t *m, int a);
 
-static item_t g_8c1094e8;
-static item_t g_8c109508;
-static button_t g_8c109528;
-static button_t g_8c109558;
-static button_t g_8c109588;
-static menu_t g_8c1095d0;
-static option_t g_8c1096c4[10];
+static item_t arenaOptsListItem;
+static item_t arenaOptsResetItem;
+static button_t arenaOptsLeftBackButton;
+static button_t arenaOptsFightButton;
+static button_t arenaOptsRightBackButton;
+static menu_t arenaOptsMenu;
+static option_t arenaOptsTable[10];
 
-static int g_8c51f118;
-static int g_8c51f11c;
-static int g_8c51f120;
+static int arenaOptsSelected;
+static int arenaOptsTop;
+static int arenaOptsScroll;
 
-static void fn_8c0a08b8(void)
+static void ArenaOpts_LoadCvars(void)
 {
     int i;
     option_t *o;
 
-    for (i = 0, o = g_8c1096c4; i < 10; i++, o++) {
+    for (i = 0, o = arenaOptsTable; i < 10; i++, o++) {
         o->data->cur = Com_Clamp(o->data->min, o->data->max, Cvar_VariableValue(o->name));
     }
 }
 
-static void fn_8c0a0936(void)
+static void ArenaOpts_SaveCvars(void)
 {
     int i;
     option_t *o;
 
-    for (i = 0, o = g_8c1096c4; i < 10; i++, o++) {
+    for (i = 0, o = arenaOptsTable; i < 10; i++, o++) {
         Cvar_SetValue(o->name, o->data->cur);
     }
 }
 
-static void fn_8c0a097a(void)
+static void ArenaOpts_ResetCvars(void)
 {
     int i;
     option_t *o;
 
-    for (i = 0, o = g_8c1096c4; i < 10; i++, o++) {
+    for (i = 0, o = arenaOptsTable; i < 10; i++, o++) {
         Cvar_Reset(o->name);
     }
-    fn_8c0a08b8();
+    ArenaOpts_LoadCvars();
 }
 
-static int fn_8c0a09aa(item_t *item, int key)
+static int ArenaOpts_Event(item_t *item, int key)
 {
     int next;
 
@@ -178,13 +178,13 @@ static int fn_8c0a09aa(item_t *item, int key)
         break;
     case 102:
         if (key == 101) {
-            g_8c51f118 = g_8c51f11c + 5;
+            arenaOptsSelected = arenaOptsTop + 5;
             next = 101;
         } else if (key == 102) {
             next = 105;
         } else if (key == 100) {
-            fn_8c0ae612(g_8c525c74);
-            fn_8c0a097a();
+            UI2_PlaySound(uiSound_move);
+            ArenaOpts_ResetCvars();
             next = -1;
         } else {
             next = -1;
@@ -194,16 +194,16 @@ static int fn_8c0a09aa(item_t *item, int key)
         if (key == 101) {
             next = 102;
         } else if (key == 102) {
-            g_8c51f118 = g_8c51f11c;
+            arenaOptsSelected = arenaOptsTop;
             next = 101;
         } else if (key == 103) {
             next = 103;
         } else if (key == 104) {
             next = 104;
         } else if (key == 100) {
-            fn_8c0a0936();
-            fn_8c0ae612(g_8c525c70);
-            fn_8c0a26a8();
+            ArenaOpts_SaveCvars();
+            UI2_PlaySound(uiSound_in);
+            StartServer_Fight();
             next = -1;
         }
         break;
@@ -211,14 +211,14 @@ static int fn_8c0a09aa(item_t *item, int key)
         if (key == 101) {
             next = 102;
         } else if (key == 102) {
-            g_8c51f118 = g_8c51f11c;
+            arenaOptsSelected = arenaOptsTop;
             next = 101;
         } else if (key == 103) {
             next = 104;
         } else if (key == 104) {
             next = 105;
         } else if (key == 100) {
-            fn_8c0ae69c(0, -1);
+            UI2_PopMenu(0, -1);
             next = -1;
         }
         break;
@@ -226,14 +226,14 @@ static int fn_8c0a09aa(item_t *item, int key)
         if (key == 101) {
             next = 102;
         } else if (key == 102) {
-            g_8c51f118 = g_8c51f11c;
+            arenaOptsSelected = arenaOptsTop;
             next = 101;
         } else if (key == 103) {
             next = 105;
         } else if (key == 104) {
             next = 103;
         } else if (key == 100) {
-            fn_8c0ae69c(0, -1);
+            UI2_PopMenu(0, -1);
             next = -1;
         }
         break;
@@ -241,7 +241,7 @@ static int fn_8c0a09aa(item_t *item, int key)
     return next;
 }
 
-static void fn_8c0a0af0(option_t *o, int dir)
+static void ArenaOpts_StepSlider(option_t *o, int dir)
 {
     optdata_t *d;
 
@@ -252,9 +252,9 @@ static void fn_8c0a0af0(option_t *o, int dir)
             if (d->cur > d->max) {
                 d->cur = d->max;
             }
-            fn_8c0ae612(g_8c525c74);
+            UI2_PlaySound(uiSound_move);
         } else {
-            fn_8c0ae612(g_8c525c7c);
+            UI2_PlaySound(uiSound_buzz);
         }
     } else if (dir < 0) {
         if (d->cur > d->min) {
@@ -262,14 +262,14 @@ static void fn_8c0a0af0(option_t *o, int dir)
             if (d->cur < d->min) {
                 d->cur = d->min;
             }
-            fn_8c0ae612(g_8c525c74);
+            UI2_PlaySound(uiSound_move);
         } else {
-            fn_8c0ae612(g_8c525c7c);
+            UI2_PlaySound(uiSound_buzz);
         }
     }
 }
 
-static void fn_8c0a0b62(option_t *o, int dir)
+static void ArenaOpts_StepNumber(option_t *o, int dir)
 {
     optdata_t *d;
 
@@ -284,7 +284,7 @@ static void fn_8c0a0b62(option_t *o, int dir)
                 d->cur = d->max;
             }
         }
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
     } else if (dir < 0) {
         if (d->cur == d->min) {
             d->cur = d->max;
@@ -295,11 +295,11 @@ static void fn_8c0a0b62(option_t *o, int dir)
                 d->cur = d->min;
             }
         }
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
     }
 }
 
-static void fn_8c0a0bec(option_t *o)
+static void ArenaOpts_ToggleOption(option_t *o)
 {
     optdata_t *d;
 
@@ -309,21 +309,21 @@ static void fn_8c0a0bec(option_t *o)
     } else if (d->cur == d->max) {
         d->cur = d->min;
     }
-    fn_8c0ae612(g_8c525c74);
+    UI2_PlaySound(uiSound_move);
 }
 
-static void fn_8c0a0c24(int x, int y, int focus, float frac)
+static void ArenaOpts_DrawSlider(int x, int y, int focus, float frac)
 {
     int color;
 
     (void)focus;
-    color = fn_8c0aed34(0xff000020, 0x00ff0070, frac);
-    fn_8c0af296(x + 10, y + 3, 165, 12, color, g_8c525aa0);
-    fn_8c0af296(x, y, 185, 18, -1, g_8c525b8c);
-    fn_8c0af296(x + 20 + frac * 138, y - 2, 9, 20, -1, g_8c525b90);
+    color = UI2_LerpColor(0xff000020, 0x00ff0070, frac);
+    UI2_DrawPic(x + 10, y + 3, 165, 12, color, uiShader_white);
+    UI2_DrawPic(x, y, 185, 18, -1, uiShader_setup_bar);
+    UI2_DrawPic(x + 20 + frac * 138, y - 2, 9, 20, -1, uiShader_setup_thumb);
 }
 
-static void fn_8c0a0c9c(int x, int y, int value, int focus)
+static void ArenaOpts_DrawNumber(int x, int y, int value, int focus)
 {
     int color;
 
@@ -332,11 +332,11 @@ static void fn_8c0a0c9c(int x, int y, int value, int focus)
     } else {
         color = 0x707070ff;
     }
-    fn_8c0ae34c(x, y - 3, 30, 24, 115, 0x20b0);
-    fn_8c0aef24(x + 58, y - 2, &g_8c10d708, color, 8, va("%d", value));
+    UI2_DrawBracketBox(x, y - 3, 30, 24, 115, 0x20b0);
+    UI2_DrawString(x + 58, y - 2, &fontFixed_120x120, color, 8, va("%d", value));
 }
 
-static void fn_8c0a0cf8(int x, int y, int on, int focus)
+static void ArenaOpts_DrawOnOff(int x, int y, int on, int focus)
 {
     int color;
 
@@ -346,15 +346,15 @@ static void fn_8c0a0cf8(int x, int y, int on, int focus)
         color = 0x707070ff;
     }
     if (!on) {
-        fn_8c0aef24(x, y, &g_8c10d6e0, -1, 2, "\x8d");
-        fn_8c0aef24(x + 20, y, &g_8c10d6e0, color, 2, "OFF");
+        UI2_DrawString(x, y, &fontFixed_100x100, -1, 2, "\x8d");
+        UI2_DrawString(x + 20, y, &fontFixed_100x100, color, 2, "OFF");
     } else {
-        fn_8c0aef24(x, y, &g_8c10d6e0, -1, 2, "\x8c");
-        fn_8c0aef24(x + 20, y, &g_8c10d6e0, color, 2, "ON");
+        UI2_DrawString(x, y, &fontFixed_100x100, -1, 2, "\x8c");
+        UI2_DrawString(x + 20, y, &fontFixed_100x100, color, 2, "ON");
     }
 }
 
-static int fn_8c0a0dae(void *m, item_t *item, int down, int key)
+static int ArenaOpts_ListKey(void *m, item_t *item, int down, int key)
 {
     option_t *o;
     int ret;
@@ -363,7 +363,7 @@ static int fn_8c0a0dae(void *m, item_t *item, int down, int key)
     (void)m;
     (void)item;
     (void)down;
-    if (g_8c51f120) {
+    if (arenaOptsScroll) {
         return 1;
     }
     ret = 0;
@@ -374,12 +374,12 @@ static int fn_8c0a0dae(void *m, item_t *item, int down, int key)
     case 131:
     case 166:
     case 212:
-        if (g_8c51f118 > 0) {
-            g_8c51f118--;
-            fn_8c0ae612(g_8c525c74);
-            if (g_8c51f11c > g_8c51f118) {
-                g_8c51f11c = g_8c51f118;
-                g_8c51f120 = -28;
+        if (arenaOptsSelected > 0) {
+            arenaOptsSelected--;
+            UI2_PlaySound(uiSound_move);
+            if (arenaOptsTop > arenaOptsSelected) {
+                arenaOptsTop = arenaOptsSelected;
+                arenaOptsScroll = -28;
             }
             ret = 1;
         } else {
@@ -392,13 +392,13 @@ static int fn_8c0a0dae(void *m, item_t *item, int down, int key)
     case 132:
     case 172:
     case 213:
-        if (g_8c51f118 < 9) {
-            g_8c51f118++;
-            fn_8c0ae612(g_8c525c74);
-            n = g_8c51f118 - 5;
-            if (g_8c51f11c < n) {
-                g_8c51f11c = n;
-                g_8c51f120 = 28;
+        if (arenaOptsSelected < 9) {
+            arenaOptsSelected++;
+            UI2_PlaySound(uiSound_move);
+            n = arenaOptsSelected - 5;
+            if (arenaOptsTop < n) {
+                arenaOptsTop = n;
+                arenaOptsScroll = 28;
             }
             ret = 1;
         } else {
@@ -410,15 +410,15 @@ static int fn_8c0a0dae(void *m, item_t *item, int down, int key)
     case 202:
     case 133:
     case 168:
-        o = &g_8c1096c4[g_8c51f118];
+        o = &arenaOptsTable[arenaOptsSelected];
         if (o->type == 2) {
-            fn_8c0a0af0(o, -1);
+            ArenaOpts_StepSlider(o, -1);
             ret = 1;
         } else if (o->type == 3) {
-            fn_8c0a0b62(o, -1);
+            ArenaOpts_StepNumber(o, -1);
             ret = 1;
         } else if (o->type == 0 || o->type == 1) {
-            fn_8c0a0bec(o);
+            ArenaOpts_ToggleOption(o);
             ret = 1;
         }
         break;
@@ -430,15 +430,15 @@ static int fn_8c0a0dae(void *m, item_t *item, int down, int key)
     case 203:
     case 134:
     case 170:
-        o = &g_8c1096c4[g_8c51f118];
+        o = &arenaOptsTable[arenaOptsSelected];
         if (o->type == 2) {
-            fn_8c0a0af0(o, 1);
+            ArenaOpts_StepSlider(o, 1);
             ret = 1;
         } else if (o->type == 3) {
-            fn_8c0a0b62(o, 1);
+            ArenaOpts_StepNumber(o, 1);
             ret = 1;
         } else if (o->type == 0 || o->type == 1) {
-            fn_8c0a0bec(o);
+            ArenaOpts_ToggleOption(o);
             ret = 1;
         }
         break;
@@ -446,7 +446,7 @@ static int fn_8c0a0dae(void *m, item_t *item, int down, int key)
     return ret;
 }
 
-static void fn_8c0a0fbc(item_t *item, int focus)
+static void ArenaOpts_DrawList(item_t *item, int focus)
 {
     int i;
     int idx;
@@ -457,100 +457,101 @@ static void fn_8c0a0fbc(item_t *item, int focus)
     float frac;
     option_t *o;
 
-    fn_8c0aef24(320, 115, &g_8c10d1e0, 0x7080d0ff, 9, Info_ValueForKey(g_8c5207c4[g_8c5207c0].info, "longname"));
+    UI2_DrawString(320, 115, &fontProp_67x70, 0x7080d0ff, 9,
+        Info_ValueForKey(startServerArenas[startServerSelected].info, "longname"));
 
-    if (g_8c51f11c) {
+    if (arenaOptsTop) {
         color = 0x7080d0ff;
     } else {
         color = 0x606060ff;
     }
-    fn_8c0af39c(100, 149, 220, 4, color & ~0xff, color, g_8c525aa0);
-    fn_8c0af39c(320, 149, 220, 4, color, color & ~0xff, g_8c525aa0);
-    if (g_8c51f11c + 6 < 10) {
+    UI2_DrawPicGradientH(100, 149, 220, 4, color & ~0xff, color, uiShader_white);
+    UI2_DrawPicGradientH(320, 149, 220, 4, color, color & ~0xff, uiShader_white);
+    if (arenaOptsTop + 6 < 10) {
         color = 0x7080d0ff;
     } else {
         color = 0x606060ff;
     }
-    fn_8c0af39c(100, 326, 220, 4, color & ~0xff, color, g_8c525aa0);
-    fn_8c0af39c(320, 326, 220, 4, color, color & ~0xff, g_8c525aa0);
+    UI2_DrawPicGradientH(100, 326, 220, 4, color & ~0xff, color, uiShader_white);
+    UI2_DrawPicGradientH(320, 326, 220, 4, color, color & ~0xff, uiShader_white);
 
-    if (g_8c51f120 > 0) {
-        g_8c51f120 -= g_8c232be0.frametime * 0.09999999f;
-        if (g_8c51f120 < 0) {
-            g_8c51f120 = 0;
+    if (arenaOptsScroll > 0) {
+        arenaOptsScroll -= cls.frametime * 0.09999999f;
+        if (arenaOptsScroll < 0) {
+            arenaOptsScroll = 0;
         }
-    } else if (g_8c51f120 < 0) {
-        g_8c51f120 += g_8c232be0.frametime * 0.09999999f;
-        if (g_8c51f120 > 0) {
-            g_8c51f120 = 0;
+    } else if (arenaOptsScroll < 0) {
+        arenaOptsScroll += cls.frametime * 0.09999999f;
+        if (arenaOptsScroll > 0) {
+            arenaOptsScroll = 0;
         }
     }
-    if (g_8c51f120) {
-        fn_8c0af64c(0, 155, 640, 170);
+    if (arenaOptsScroll) {
+        UI2_SetClipRect(0, 155, 640, 170);
     }
 
-    fy = item->y + g_8c51f120 - 28;
+    fy = item->y + arenaOptsScroll - 28;
     for (i = -1; i < 7; i++, fy += 28) {
-        if (!g_8c51f120 && (i < 0 || i > 5)) {
+        if (!arenaOptsScroll && (i < 0 || i > 5)) {
             continue;
         }
-        idx = g_8c51f11c + i;
+        idx = arenaOptsTop + i;
         if (idx >= 10) {
             break;
         }
         if (idx < 0) {
             continue;
         }
-        if (idx == g_8c51f118 && !g_8c51f120 && focus) {
+        if (idx == arenaOptsSelected && !arenaOptsScroll && focus) {
             color = 0xff7700ff;
             style = 16;
             sel = 1;
-            fn_8c0af39c(40, fy - 2, 200, 21, 0xff770000, 0xff770050, g_8c525aa0);
-            fn_8c0af39c(240, fy - 2, 100, 21, 0xff770050, 0xff770000, g_8c525aa0);
+            UI2_DrawPicGradientH(40, fy - 2, 200, 21, 0xff770000, 0xff770050, uiShader_white);
+            UI2_DrawPicGradientH(240, fy - 2, 100, 21, 0xff770050, 0xff770000, uiShader_white);
         } else {
             color = 0x707070ff;
             style = 0;
             sel = 0;
         }
 
-        o = &g_8c1096c4[idx];
-        fn_8c0aef24(305, fy, &g_8c10d6e0, color, style | 4, o->label);
-        fn_8c0aef24(320, fy, &g_8c10d6e0, color, style | 8, "=");
+        o = &arenaOptsTable[idx];
+        UI2_DrawString(305, fy, &fontFixed_100x100, color, style | 4, o->label);
+        UI2_DrawString(320, fy, &fontFixed_100x100, color, style | 8, "=");
         switch (o->type) {
         case 0:
-            fn_8c0a0cf8(340, fy, o->data->cur == o->data->max, sel);
+            ArenaOpts_DrawOnOff(340, fy, o->data->cur == o->data->max, sel);
             break;
         case 1:
-            fn_8c0a0cf8(340, fy, o->data->cur == o->data->min, sel);
+            ArenaOpts_DrawOnOff(340, fy, o->data->cur == o->data->min, sel);
             break;
 
         case 2:
             frac = (float)(o->data->cur - o->data->min) / (float)(o->data->max - o->data->min);
-            fn_8c0a0c24(340, fy, sel, frac);
+            ArenaOpts_DrawSlider(340, fy, sel, frac);
 
             break;
         case 3:
-            fn_8c0a0c9c(340, fy, o->data->cur, sel);
+            ArenaOpts_DrawNumber(340, fy, o->data->cur, sel);
             break;
         }
     }
-    if (g_8c51f120) {
-        fn_8c0af64c(0, 0, 0, 0);
+    if (arenaOptsScroll) {
+        UI2_SetClipRect(0, 0, 0, 0);
     }
 }
 
-static void fn_8c0a1330(item_t *item, int focus)
+static void ArenaOpts_DrawButton(item_t *item, int focus)
 {
     button_t *b = (button_t *)item;
     int color;
     int style;
 
     if (focus) {
-        color = fn_8c0aed34(0x808080ff, -1, 0.5f + 0.5f * sin(g_8c232be0.realtime * 0.013333333f));
-        fn_8c0af296(b->generic.x, b->generic.y, b->w, b->h, color, *b->focusshader);
+        color = UI2_LerpColor(0x808080ff, -1, 0.5f + 0.5f * sin(cls.realtime * 0.013333333f));
+        UI2_DrawPic(b->generic.x, b->generic.y, b->w, b->h, color, *b->focusshader);
     }
     color = -1;
-    fn_8c0af296(b->generic.x, b->generic.y, b->w, b->h, color, *b->shader);
+    UI2_DrawPic(b->generic.x, b->generic.y, b->w, b->h, color, *b->shader);
 
     if (focus) {
         color = 0xff7700ff;
@@ -559,16 +560,16 @@ static void fn_8c0a1330(item_t *item, int focus)
         color = 255;
         style = 8;
     }
-    if (b == &g_8c109528) {
-        fn_8c0aef24(b->generic.x + 84, b->generic.y + 30, &g_8c10d0a0, color, style, "BACK");
-    } else if (b == &g_8c109588) {
-        fn_8c0aef24(b->generic.x + 96, b->generic.y + 30, &g_8c10d0a0, color, style, "BACK");
+    if (b == &arenaOptsLeftBackButton) {
+        UI2_DrawString(b->generic.x + 84, b->generic.y + 30, &fontProp_59x44, color, style, "BACK");
+    } else if (b == &arenaOptsRightBackButton) {
+        UI2_DrawString(b->generic.x + 96, b->generic.y + 30, &fontProp_59x44, color, style, "BACK");
     } else {
-        fn_8c0aef24(b->generic.x + 76, b->generic.y + 30, &g_8c10d0a0, color, style, "FIGHT");
+        UI2_DrawString(b->generic.x + 76, b->generic.y + 30, &fontProp_59x44, color, style, "FIGHT");
     }
 }
 
-static void fn_8c0a1404(item_t *item, int focus)
+static void ArenaOpts_DrawReset(item_t *item, int focus)
 {
     int color;
     int style;
@@ -581,85 +582,91 @@ static void fn_8c0a1404(item_t *item, int focus)
         color = 0x202020ff;
         style = 8;
     }
-    fn_8c0aef24(320, g_8c109508.y, &g_8c10d7a8, color, style, "\x08\t\t\t\t\t\t\n");
-    fn_8c0aef24(320, g_8c109508.y, &g_8c10d7a8, 0xc0c0c0ff, 8, "\x05\x06\x06\x06\x06\x06\x06\x07");
-    fn_8c0aef24(320, g_8c109508.y + 2, &g_8c10d6e0, 0xc0c0c0ff, 8, "RESET");
+    UI2_DrawString(320, arenaOptsResetItem.y, &fontFixed_100x140, color, style, "\x08\t\t\t\t\t\t\n");
+    UI2_DrawString(320, arenaOptsResetItem.y, &fontFixed_100x140, 0xc0c0c0ff, 8, "\x05\x06\x06\x06\x06\x06\x06\x07");
+    UI2_DrawString(320, arenaOptsResetItem.y + 2, &fontFixed_100x100, 0xc0c0c0ff, 8, "RESET");
 }
 
-static void fn_8c0a14a0(void)
+static void ArenaOpts_Draw(void)
 {
-    fn_8c0b637c();
-    fn_8c0ae408(15, 90, 89, 360, 610, 0xaf38, NULL);
-    fn_8c0adee0("ARENA OPTIONS");
-    fn_8c0adf18(&g_8c1095d0);
+    UI2_DrawCharacterBackdrop();
+    UI2_DrawBracketFrame(15, 90, 89, 360, 610, 0xaf38, NULL);
+    UI2_DrawTitle("ARENA OPTIONS");
+    UI2_DrawMenu(&arenaOptsMenu);
 }
 
-static void fn_8c0a14d0(void *m, int key)
+static void ArenaOpts_KeyHook(void *m, int key)
 {
     (void)m;
     if (key == 200) {
-        fn_8c0a0936();
+        ArenaOpts_SaveCvars();
     }
 }
 
-static shaderinfo_t g_8c109460[] = {
-    { &g_8c525b24, "ui/back_layer02" },
-    { &g_8c525b28, "ui/back_layer03" },
-    { &g_8c525b04, "bracket_left" },
-    { &g_8c525b08, "bracket_right" },
-    { &g_8c525b0c, "button3_left0" },
-    { &g_8c525b10, "button3_left1" },
-    { &g_8c525b1c, "button3_right0" },
-    { &g_8c525b20, "button3_right1" },
-    { &g_8c525b14, "button3_center0" },
-    { &g_8c525b18, "button3_center1" },
-    { &g_8c525b8c, "ui/setup/bar" },
-    { &g_8c525b90, "ui/setup/thumb" },
-    { &g_8c525cc4, "bracket1" },
-    { &g_8c525cc8, "bracket2" },
-    { &g_8c525c60, "ui/bracket1_layer" },
-    { &g_8c525c64, "ui/bracket2_layer" },
+static shaderinfo_t arenaOptsShaders[] = {
+    { &uiShader_back_layer02, "ui/back_layer02" },
+    { &uiShader_back_layer03, "ui/back_layer03" },
+    { &uiShader_bracket_left, "bracket_left" },
+    { &uiShader_bracket_right, "bracket_right" },
+    { &uiShader_button3_left0, "button3_left0" },
+    { &uiShader_button3_left1, "button3_left1" },
+    { &uiShader_button3_right0, "button3_right0" },
+    { &uiShader_button3_right1, "button3_right1" },
+    { &uiShader_button3_center0, "button3_center0" },
+    { &uiShader_button3_center1, "button3_center1" },
+    { &uiShader_setup_bar, "ui/setup/bar" },
+    { &uiShader_setup_thumb, "ui/setup/thumb" },
+    { &uiShader_bracket1, "bracket1" },
+    { &uiShader_bracket2, "bracket2" },
+    { &uiShader_bracket1_layer, "ui/bracket1_layer" },
+    { &uiShader_bracket2_layer, "ui/bracket2_layer" },
     { NULL, NULL }
 };
 
-static item_t g_8c1094e8 = { 105, 101, 0, 160, 0, (int (*)(void *, int))fn_8c0a09aa, (int (*)(void *, void *, int, int))fn_8c0a0dae, (void (*)(void *, int))fn_8c0a0fbc };
-static item_t g_8c109508 = { 105, 102, 0, 345, 0, (int (*)(void *, int))fn_8c0a09aa, 0, (void (*)(void *, int))fn_8c0a1404 };
-static button_t g_8c109528 = { { 104, 103, 90, 375, 1, (int (*)(void *, int))fn_8c0a09aa, 0, (void (*)(void *, int))fn_8c0a1330 }, 171, 72, &g_8c525b0c, &g_8c525b10 };
-static button_t g_8c109558 = { { 104, 105, 246, 370, 1, (int (*)(void *, int))fn_8c0a09aa, 0, (void (*)(void *, int))fn_8c0a1330 }, 147, 78, &g_8c525b14, &g_8c525b18 };
-static button_t g_8c109588 = { { 104, 104, 379, 375, 1, (int (*)(void *, int))fn_8c0a09aa, 0, (void (*)(void *, int))fn_8c0a1330 }, 171, 72, &g_8c525b1c, &g_8c525b20 };
-static void *g_8c1095b8[6] = { &g_8c1094e8, &g_8c109508, &g_8c109528, &g_8c109558, &g_8c109588 };
-static menu_t g_8c1095d0 = { 1, 5, g_8c1095b8, 0, fn_8c0a14a0, 0, fn_8c0a14d0, 0, { 0, 0 }, 0 };
+static item_t arenaOptsListItem = { 105, 101, 0, 160, 0, (int (*)(void *, int))ArenaOpts_Event, (int (*)(void *,
+    void *, int, int))ArenaOpts_ListKey, (void (*)(void *, int))ArenaOpts_DrawList };
+static item_t arenaOptsResetItem = { 105, 102, 0, 345, 0, (int (*)(void *, int))ArenaOpts_Event, 0, (void (*)(void *,
+    int))ArenaOpts_DrawReset };
+static button_t arenaOptsLeftBackButton = { { 104, 103, 90, 375, 1, (int (*)(void *, int))ArenaOpts_Event, 0,
+    (void (*)(void *, int))ArenaOpts_DrawButton }, 171, 72, &uiShader_button3_left0, &uiShader_button3_left1 };
+static button_t arenaOptsFightButton = { { 104, 105, 246, 370, 1, (int (*)(void *, int))ArenaOpts_Event, 0,
+    (void (*)(void *, int))ArenaOpts_DrawButton }, 147, 78, &uiShader_button3_center0, &uiShader_button3_center1 };
+static button_t arenaOptsRightBackButton = { { 104, 104, 379, 375, 1, (int (*)(void *, int))ArenaOpts_Event, 0,
+    (void (*)(void *, int))ArenaOpts_DrawButton }, 171, 72, &uiShader_button3_right0, &uiShader_button3_right1 };
+static void *arenaOptsItems[6] = { &arenaOptsListItem, &arenaOptsResetItem, &arenaOptsLeftBackButton,
+    &arenaOptsFightButton, &arenaOptsRightBackButton };
+static menu_t arenaOptsMenu = { 1, 5, arenaOptsItems, 0, ArenaOpts_Draw, 0, ArenaOpts_KeyHook, 0, { 0, 0 }, 0 };
 
-static optdata_t g_8c1095fc = { 0, 1, 1, 0, 0 };
-static optdata_t g_8c109610 = { 100, 500, 20, 0, 0 };
-static optdata_t g_8c109624 = { 100, 800, 20, 0, 0 };
-static optdata_t g_8c109638 = { 0, 2000, 100, 0, 0 };
-static optdata_t g_8c10964c = { 1, 5, 1, 0, 0 };
-static optdata_t g_8c109660 = { 1, 60, 5, 0, 0 };
-static optdata_t g_8c109674 = { 1, 60, 5, 0, 0 };
-static optdata_t g_8c109688 = { 0, 1, 1, 0, 0 };
-static optdata_t g_8c10969c = { 0, 120, 10, 0, 0 };
-static optdata_t g_8c1096b0 = { 0, 1, 1, 0, 0 };
+static optdata_t arenaOptsFriendlyFire = { 0, 1, 1, 0, 0 };
+static optdata_t arenaOptsSpeed = { 100, 500, 20, 0, 0 };
+static optdata_t arenaOptsGravity = { 100, 800, 20, 0, 0 };
+static optdata_t arenaOptsKnockback = { 0, 2000, 100, 0, 0 };
+static optdata_t arenaOptsQuadFactor = { 1, 5, 1, 0, 0 };
+static optdata_t arenaOptsWeaponRespawn = { 1, 60, 5, 0, 0 };
+static optdata_t arenaOptsForceRespawn = { 1, 60, 5, 0, 0 };
+static optdata_t arenaOptsBlood = { 0, 1, 1, 0, 0 };
+static optdata_t arenaOptsWarmup = { 0, 120, 10, 0, 0 };
+static optdata_t arenaOptsCycleMap = { 0, 1, 1, 0, 0 };
 
-static option_t g_8c1096c4[10] = {
-    { "com_blood", "BLOOD", 0, &g_8c109688 },
-    { "sv_cyclemap", "CYCLE ARENA", 0, &g_8c1096b0 },
-    { "g_friendlyfire", "FRIENDLY FIRE", 0, &g_8c1095fc },
-    { "g_warmup", "WARMUP TIME", 3, &g_8c10969c },
-    { "g_weaponrespawn", "WEAPON RESPAWN", 3, &g_8c109660 },
-    { "g_forcerespawn", "PLAYER RESPAWN", 3, &g_8c109674 },
-    { "g_speed", "SPEED", 2, &g_8c109610 },
-    { "g_gravity", "GRAVITY", 2, &g_8c109624 },
-    { "g_knockback", "KNOCKBACK", 2, &g_8c109638 },
-    { "g_quadfactor", "QUAD FACTOR", 2, &g_8c10964c }
+static option_t arenaOptsTable[10] = {
+    { "com_blood", "BLOOD", 0, &arenaOptsBlood },
+    { "sv_cyclemap", "CYCLE ARENA", 0, &arenaOptsCycleMap },
+    { "g_friendlyfire", "FRIENDLY FIRE", 0, &arenaOptsFriendlyFire },
+    { "g_warmup", "WARMUP TIME", 3, &arenaOptsWarmup },
+    { "g_weaponrespawn", "WEAPON RESPAWN", 3, &arenaOptsWeaponRespawn },
+    { "g_forcerespawn", "PLAYER RESPAWN", 3, &arenaOptsForceRespawn },
+    { "g_speed", "SPEED", 2, &arenaOptsSpeed },
+    { "g_gravity", "GRAVITY", 2, &arenaOptsGravity },
+    { "g_knockback", "KNOCKBACK", 2, &arenaOptsKnockback },
+    { "g_quadfactor", "QUAD FACTOR", 2, &arenaOptsQuadFactor }
 };
 
-void fn_8c0a14de(void)
+void UI_ArenaOptsMenu(void)
 {
-    fn_8c0ae940(g_8c109460);
-    fn_8c0a08b8();
-    g_8c51f118 = 0;
-    g_8c51f11c = 0;
-    g_8c51f120 = 0;
-    fn_8c0ae7a0(&g_8c1095d0, 0);
+    UI2_RegisterShaders(arenaOptsShaders);
+    ArenaOpts_LoadCvars();
+    arenaOptsSelected = 0;
+    arenaOptsTop = 0;
+    arenaOptsScroll = 0;
+    UI2_PushMenu(&arenaOptsMenu, 0);
 }

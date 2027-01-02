@@ -3,7 +3,7 @@ typedef unsigned long KMDWORD;
 
 typedef struct {
     KMDWORD w0;
-    KMDWORD mode;
+    KMDWORD write_ctrl;
 } KmyContext;
 
 typedef struct {
@@ -47,7 +47,7 @@ int kmySetRenderBpp(KmyHandle *h, int bpp)
         v = 1;
         break;
     }
-    c->mode = (c->mode & ~7) | (v & 7);
+    c->write_ctrl = (c->write_ctrl & ~7) | (v & 7);
     return 0;
 }
 
@@ -60,9 +60,9 @@ int kmySetDitherMode(KmyHandle *h, int on)
     }
     c = h->ctx;
     if (on) {
-        c->mode |= 8;
+        c->write_ctrl |= 8;
     } else {
-        c->mode &= ~8;
+        c->write_ctrl &= ~8;
     }
     return 0;
 }

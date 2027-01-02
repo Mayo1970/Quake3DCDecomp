@@ -63,53 +63,53 @@ typedef struct {
     char pad2[0x19c30 - 40];
     int time;
     char pad3[0x19c3c - 0x19c34];
-    int f19c3c;
-    int f19c40;
+    int timelimitWarnings;
+    int fraglimitWarnings;
     char pad4[0x1a0b8 - 0x19c44];
-    int f1a0b8;
+    int stepTime;
     int pad5;
-    int f1a0c0;
+    int duckTime;
     int pad6;
-    int f1a0c8;
+    int landTime;
     char pad7[0x1a2b0 - 0x1a0cc];
-    int f1a2b0;
+    int zoomTime;
     char pad8[0x1a6cc - 0x1a2b4];
     int centerPrintTime;
     void *centerPrintFont;
     int centerPrintCharWidth;
     char centerPrint[0x1a718 - 0x1a6d8];
-    int f1a718;
-    int f1a71c;
-    unsigned int f1a720;
-    unsigned int f1a724;
-    int f1a728;
+    int centerPrintLines;
+    int centerPrintFlags;
+    unsigned int centerPrintColor;
+    unsigned int centerPrintColor2;
+    int lowAmmoWarning;
     int f1a72c;
     int pad9;
-    int f1a734;
+    int crosshairClientTime;
     int pad10;
-    int f1a73c;
-    int f1a740;
-    int f1a744;
+    int powerupTime;
+    int attackerTime;
+    int rewardTime;
     char pad11[0x1a754 - 0x1a748];
     int warmup;
     int warmupCount;
-    int f1a75c;
+    int warmupStartTime;
     int pad12;
-    int f1a764;
-    int f1a768;
-    int f1a76c;
+    int itemPickupTime;
+    int itemPickupBlendTime;
+    int weaponSelectTime;
     int pad13;
-    int f1a774;
-    float f1a778;
+    int weaponAnimationTime;
+    float damageTime;
     char pad14[0x1a794 - 0x1a77c];
-    int f1a794;
+    int headEndTime;
     char pad15[0x1a7a0 - 0x1a798];
-    int f1a7a0;
-    float f1a7a4;
+    int headStartTime;
+    float v_dmg_time;
 } cg_t;
 
 typedef struct {
-    int f0;
+    int loading;
     int gametype;
     int dmflags;
     int teamflags;
@@ -148,18 +148,18 @@ typedef struct {
 
 typedef struct {
     char pad0[0x8f0];
-    int f8f0;
+    int serverId;
     char pad1[0x9e78c - 0x8f4];
-    int f9e78c;
+    int splitscreen;
     localClient_t local[MAX_SPLIT];
 } clientStatic_t;
 
 extern cg_t *g_client;
-extern cgs_t g_8c17d7a0;
-extern scores_t g_8c228d64;
-extern clientStatic_t g_8c232be0;
-extern int g_8c2d136c;
-extern char g_8c10d2a8[];
+extern cgs_t cgs;
+extern scores_t cgScoreboard;
+extern clientStatic_t cls;
+extern int numLocalViews;
+extern char fontProp_200x200[];
 
 int atoi(const char *s);
 int strcmp(const char *a, const char *b);
@@ -169,36 +169,36 @@ char *Info_ValueForKey(const char *s, const char *key);
 void Com_sprintf(char *dest, int size, const char *fmt, ...);
 void Com_Printf(const char *fmt, ...);
 void Q_strncpyz(char *dest, const char *src, int destsize);
-const char *fn_8c040c34(int index);
-void fn_8c040c68(void);
-void fn_8c046634(cg_t *cg);
-void fn_8c046740(cg_t *cg);
-void fn_8c050a88(sfxHandle_t sfx, int channel);
-void fn_8c0aea14(int a, int b);
+const char *CG_ConfigString(int index);
+void CG_StartMusic(void);
+void CG_ShowScoreboard(cg_t *cg);
+void CG_ResetScoreboard(cg_t *cg);
+void S_StartLocalSound(sfxHandle_t sfx, int channel);
+void UI_SetActiveMenu(int a, int b);
 qhandle_t RE_RegisterModel(const char *name, int flags);
-sfxHandle_t fn_8c0507cc(const char *sample);
+sfxHandle_t S_RegisterSound(const char *sample);
 void CG_NewClientInfo(int clientNum);
 void CG_InitLocalEntities(void);
 void CG_InitMarkPolys(void);
-void fn_8c038ae4(const char *str);
-int fn_8c04bb02(int localNum, int serverCommandNumber);
+void CG_CenterPrint(const char *str);
+int CL_GetServerCommand(int localNum, int serverCommandNumber);
 
 static void CG_ParseScores(void)
 {
     int i, j, powerups;
     score_t *score;
 
-    g_8c228d64.numScores = atoi(GetArg(1));
-    if (g_8c228d64.numScores > MAX_CLIENTS) {
-        g_8c228d64.numScores = MAX_CLIENTS;
+    cgScoreboard.numScores = atoi(GetArg(1));
+    if (cgScoreboard.numScores > MAX_CLIENTS) {
+        cgScoreboard.numScores = MAX_CLIENTS;
     }
 
-    g_8c228d64.teamScores[0] = atoi(GetArg(2));
-    g_8c228d64.teamScores[1] = atoi(GetArg(3));
+    cgScoreboard.teamScores[0] = atoi(GetArg(2));
+    cgScoreboard.teamScores[1] = atoi(GetArg(3));
 
-    score = g_8c228d64.scores;
+    score = cgScoreboard.scores;
     j = 4;
-    for (i = 0; i < g_8c228d64.numScores; i++, j += 6, score++) {
+    for (i = 0; i < cgScoreboard.numScores; i++, j += 6, score++) {
         score->client = atoi(GetArg(j));
         if (score->client < 0 || score->client >= MAX_CLIENTS) {
             score->client = 0;
@@ -209,11 +209,11 @@ static void CG_ParseScores(void)
         score->scoreFlags = atoi(GetArg(j + 4));
         powerups = atoi(GetArg(j + 5));
 
-        g_8c17d7a0.clientinfo[score->client].score = score->score;
-        g_8c17d7a0.clientinfo[score->client].powerups = powerups;
+        cgs.clientinfo[score->client].score = score->score;
+        cgs.clientinfo[score->client].powerups = powerups;
     }
 
-    fn_8c046634(g_client);
+    CG_ShowScoreboard(g_client);
 }
 
 void CG_ParseServerinfo(void)
@@ -221,16 +221,16 @@ void CG_ParseServerinfo(void)
     const char *info;
     char *mapname;
 
-    info = fn_8c040c34(CS_SERVERINFO);
-    g_8c17d7a0.gametype = atoi(Info_ValueForKey(info, "g_gametype"));
-    g_8c17d7a0.dmflags = atoi(Info_ValueForKey(info, "dmflags"));
-    g_8c17d7a0.teamflags = atoi(Info_ValueForKey(info, "teamflags"));
-    g_8c17d7a0.fraglimit = atoi(Info_ValueForKey(info, "fraglimit"));
-    g_8c17d7a0.capturelimit = atoi(Info_ValueForKey(info, "capturelimit"));
-    g_8c17d7a0.timelimit = atoi(Info_ValueForKey(info, "timelimit"));
-    g_8c17d7a0.maxclients = atoi(Info_ValueForKey(info, "sv_maxclients"));
+    info = CG_ConfigString(CS_SERVERINFO);
+    cgs.gametype = atoi(Info_ValueForKey(info, "g_gametype"));
+    cgs.dmflags = atoi(Info_ValueForKey(info, "dmflags"));
+    cgs.teamflags = atoi(Info_ValueForKey(info, "teamflags"));
+    cgs.fraglimit = atoi(Info_ValueForKey(info, "fraglimit"));
+    cgs.capturelimit = atoi(Info_ValueForKey(info, "capturelimit"));
+    cgs.timelimit = atoi(Info_ValueForKey(info, "timelimit"));
+    cgs.maxclients = atoi(Info_ValueForKey(info, "sv_maxclients"));
     mapname = Info_ValueForKey(info, "mapname");
-    Com_sprintf(g_8c17d7a0.mapname, sizeof(g_8c17d7a0.mapname), "maps/%s.bsp", mapname);
+    Com_sprintf(cgs.mapname, sizeof(cgs.mapname), "maps/%s.bsp", mapname);
 }
 
 static void CG_ParseWarmup(void)
@@ -238,7 +238,7 @@ static void CG_ParseWarmup(void)
     const char *info;
     int warmup;
 
-    info = fn_8c040c34(CS_WARMUP);
+    info = CG_ConfigString(CS_WARMUP);
 
     warmup = atoi(info);
     g_client->warmupCount = -1;
@@ -246,22 +246,22 @@ static void CG_ParseWarmup(void)
     if (warmup == 0 && g_client->warmup) {
 
     } else if (warmup > 0 && g_client->warmup <= 0) {
-        fn_8c050a88(g_8c17d7a0.countPrepareSound, CHAN_ANNOUNCER);
-        g_client->f1a75c = g_client->time;
+        S_StartLocalSound(cgs.countPrepareSound, CHAN_ANNOUNCER);
+        g_client->warmupStartTime = g_client->time;
     }
 
     g_client->warmup = warmup;
 
-    if (warmup == 0 && g_8c17d7a0.gametype == GT_TOURNAMENT) {
-        fn_8c050a88(g_8c17d7a0.countFightSound, CHAN_ANNOUNCER);
+    if (warmup == 0 && cgs.gametype == GT_TOURNAMENT) {
+        S_StartLocalSound(cgs.countFightSound, CHAN_ANNOUNCER);
         strcpy(g_client->centerPrint, "FIGHT!");
         g_client->centerPrintTime = g_client->time + 1000;
         g_client->centerPrintCharWidth = 120;
-        g_client->centerPrintFont = g_8c10d2a8;
-        g_client->f1a718 = 1;
-        g_client->f1a71c = 1;
-        g_client->f1a720 = 0xd0d000ff;
-        g_client->f1a724 = 0xff000000;
+        g_client->centerPrintFont = fontProp_200x200;
+        g_client->centerPrintLines = 1;
+        g_client->centerPrintFlags = 1;
+        g_client->centerPrintColor = 0xd0d000ff;
+        g_client->centerPrintColor2 = 0xff000000;
     }
 }
 
@@ -272,41 +272,41 @@ static void CG_ConfigStringModified(void)
 
     num = atoi(GetArg(1));
 
-    str = fn_8c040c34(num);
+    str = CG_ConfigString(num);
 
     if (num == CS_MUSIC) {
-        fn_8c040c68();
+        CG_StartMusic();
     } else if (num == CS_SERVERINFO) {
         CG_ParseServerinfo();
     } else if (num == CS_SCORES1) {
-        g_8c17d7a0.scores1 = atoi(str);
+        cgs.scores1 = atoi(str);
     } else if (num == CS_SCORES2) {
-        g_8c17d7a0.scores2 = atoi(str);
+        cgs.scores2 = atoi(str);
     } else if (num == CS_WARMUP) {
         CG_ParseWarmup();
     } else if (num == CS_LEVEL_START_TIME) {
-        g_8c17d7a0.levelStartTime = atoi(str);
+        cgs.levelStartTime = atoi(str);
     } else if (num == CS_VOTE_TIME) {
-        g_8c17d7a0.voteTime = atoi(str);
-        g_8c17d7a0.voteModified = qtrue;
-        if (g_8c17d7a0.voteTime) {
-            fn_8c0aea14(10, 1);
+        cgs.voteTime = atoi(str);
+        cgs.voteModified = qtrue;
+        if (cgs.voteTime) {
+            UI_SetActiveMenu(10, 1);
         }
     } else if (num == CS_VOTE_YES) {
-        g_8c17d7a0.voteYes = atoi(str);
-        g_8c17d7a0.voteModified = qtrue;
+        cgs.voteYes = atoi(str);
+        cgs.voteModified = qtrue;
     } else if (num == CS_VOTE_NO) {
-        g_8c17d7a0.voteNo = atoi(str);
-        g_8c17d7a0.voteModified = qtrue;
+        cgs.voteNo = atoi(str);
+        cgs.voteModified = qtrue;
     } else if (num == CS_VOTE_STRING) {
-        Q_strncpyz(g_8c17d7a0.voteString, str, sizeof(g_8c17d7a0.voteString));
+        Q_strncpyz(cgs.voteString, str, sizeof(cgs.voteString));
     } else if (num == CS_INTERMISSION) {
         g_client->intermissionStarted = atoi(str);
-    } else if (num >= CS_MODELS && num < CS_MODELS + MAX_MODELS && g_8c17d7a0.f0) {
-        g_8c17d7a0.gameModels[num - CS_MODELS] = RE_RegisterModel(str, 2);
+    } else if (num >= CS_MODELS && num < CS_MODELS + MAX_MODELS && cgs.loading) {
+        cgs.gameModels[num - CS_MODELS] = RE_RegisterModel(str, 2);
     } else if (num >= CS_SOUNDS && num < CS_SOUNDS + MAX_MODELS) {
-        if (str[0] != '*' && g_8c17d7a0.f0) {
-            g_8c17d7a0.gameSounds[num - CS_SOUNDS] = fn_8c0507cc(str);
+        if (str[0] != '*' && cgs.loading) {
+            cgs.gameSounds[num - CS_SOUNDS] = S_RegisterSound(str);
         }
     } else if (num >= CS_PLAYERS && num < CS_PLAYERS + MAX_CLIENTS) {
         CG_NewClientInfo(num - CS_PLAYERS);
@@ -320,38 +320,38 @@ static void CG_MapRestart(void)
     CG_InitLocalEntities();
     CG_InitMarkPolys();
 
-    g_client->f19c40 = 0;
-    g_client->f19c3c = 0;
+    g_client->fraglimitWarnings = 0;
+    g_client->timelimitWarnings = 0;
     g_client->intermissionStarted = qfalse;
     g_client->centerPrintTime = 0;
-    g_client->f1a0b8 = 0;
-    g_client->f1a0c0 = 0;
-    g_client->f1a0c8 = 0;
-    g_client->f1a2b0 = 0;
-    g_client->f1a728 = 0;
+    g_client->stepTime = 0;
+    g_client->duckTime = 0;
+    g_client->landTime = 0;
+    g_client->zoomTime = 0;
+    g_client->lowAmmoWarning = 0;
     g_client->f1a72c = 0;
-    g_client->f1a734 = 0;
-    g_client->f1a73c = 0;
-    g_client->f1a740 = 0;
-    g_client->f1a744 = 0;
-    g_client->f1a764 = 0;
-    g_client->f1a768 = 0;
-    g_client->f1a76c = 0;
-    g_client->f1a774 = 0;
-    g_client->f1a778 = 0;
-    g_client->f1a794 = 0;
-    g_client->f1a7a0 = 0;
-    g_client->f1a7a4 = 0;
-    fn_8c046740(g_client);
+    g_client->crosshairClientTime = 0;
+    g_client->powerupTime = 0;
+    g_client->attackerTime = 0;
+    g_client->rewardTime = 0;
+    g_client->itemPickupTime = 0;
+    g_client->itemPickupBlendTime = 0;
+    g_client->weaponSelectTime = 0;
+    g_client->weaponAnimationTime = 0;
+    g_client->damageTime = 0;
+    g_client->headEndTime = 0;
+    g_client->headStartTime = 0;
+    g_client->v_dmg_time = 0;
+    CG_ResetScoreboard(g_client);
 
     count = 0;
     for (i = 0; i < MAX_SPLIT; i++) {
-        if (g_8c232be0.local[i].state == CA_ACTIVE && *g_8c232be0.local[i].ptr == g_8c232be0.f8f0) {
+        if (cls.local[i].state == CA_ACTIVE && *cls.local[i].ptr == cls.serverId) {
             count++;
         }
     }
-    if (count >= g_8c232be0.f9e78c) {
-        fn_8c040c68();
+    if (count >= cls.splitscreen) {
+        CG_StartMusic();
     }
 }
 
@@ -366,7 +366,7 @@ static void CG_ServerCommand(void)
     }
 
     if (!strcmp(cmd, "cp")) {
-        fn_8c038ae4(GetArg(1));
+        CG_CenterPrint(GetArg(1));
         return;
     }
 
@@ -381,16 +381,16 @@ static void CG_ServerCommand(void)
     }
 
     if (!strcmp(cmd, "chat")) {
-        if (g_8c2d136c == 1) {
-            fn_8c050a88(g_8c17d7a0.talkSound, CHAN_LOCAL_SOUND);
+        if (numLocalViews == 1) {
+            S_StartLocalSound(cgs.talkSound, CHAN_LOCAL_SOUND);
             Com_Printf("%s\n", GetArg(1));
         }
         return;
     }
 
     if (!strcmp(cmd, "tchat")) {
-        if (g_8c2d136c == 1) {
-            fn_8c050a88(g_8c17d7a0.talkSound, CHAN_LOCAL_SOUND);
+        if (numLocalViews == 1) {
+            S_StartLocalSound(cgs.talkSound, CHAN_LOCAL_SOUND);
             Com_Printf("%s\n", GetArg(1));
         }
         return;
@@ -410,7 +410,7 @@ static void CG_ServerCommand(void)
 void CG_ExecuteNewServerCommands(int latestSequence)
 {
     while (g_client->serverCommandSequence < latestSequence) {
-        if (fn_8c04bb02(g_client->localNum, ++g_client->serverCommandSequence)) {
+        if (CL_GetServerCommand(g_client->localNum, ++g_client->serverCommandSequence)) {
             CG_ServerCommand();
         }
     }

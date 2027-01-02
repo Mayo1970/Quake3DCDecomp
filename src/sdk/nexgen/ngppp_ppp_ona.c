@@ -1,8 +1,8 @@
 typedef struct NGbuf {
     struct NGbuf *prev;
     struct NGbuf *next;
-    int f8;
-    int f12;
+    int chain;
+    int buf_ifnetp;
     int flags;
     unsigned char *data;
     int len;
@@ -94,8 +94,8 @@ extern void *memmove(void *, const void *, unsigned long);
     ngOSIntrCtl(s); \
     if (m) { \
         m->flags = 0; \
-        m->f12 = 0; \
-        m->f8 = 0; \
+        m->buf_ifnetp = 0; \
+        m->chain = 0; \
     } \
 }
 
@@ -117,14 +117,14 @@ extern void *memmove(void *, const void *, unsigned long);
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-static void fn_8c0d4e88(PPPCtx *pp, NGbuf *m, int id);
-static void fn_8c0d4fc2(PPPCtx *pp, int retransmit);
-static void fn_8c0d50f0(PPPCtx *pp, NGbuf *m, int id);
-static void fn_8c0d520e(PPPCtx *pp, NGbuf *m, int id, int code);
-static void fn_8c0d5314(PPPCtx *pp, NGbuf *m, int id);
-static void fn_8c0d5374(PPPCtx *pp, NGbuf *m);
-static void fn_8c0d5434(PPPCtx *pp, NGbuf *m);
-static void fn_8c0d547e(PPPCtx *pp, NGbuf *m);
+static void NG_OnaRecvConfReq(PPPCtx *pp, NGbuf *m, int id);
+static void NG_OnaSendConfReq(PPPCtx *pp, int retransmit);
+static void NG_OnaRecvConfAck(PPPCtx *pp, NGbuf *m, int id);
+static void NG_OnaRecvConfNakRej(PPPCtx *pp, NGbuf *m, int id, int code);
+static void NG_OnaRecvTermReq(PPPCtx *pp, NGbuf *m, int id);
+static void NG_OnaRecvTermAck(PPPCtx *pp, NGbuf *m);
+static void NG_OnaRecvCodeRej(PPPCtx *pp, NGbuf *m);
+static void NG_OnaSendCodeRej(PPPCtx *pp, NGbuf *m);
 static void ngOnaSend(PPPCtx *pp, NGbuf *m, int code, int id);
 
 void ngOnaInit(PPPCtx *pp)
@@ -149,7 +149,7 @@ void ngOnaUp(PPPCtx *pp)
         if (f->flags & 4) {
             f->state = 3;
         } else {
-            fn_8c0d4fc2(pp, 0);
+            NG_OnaSendConfReq(pp, 0);
             f->state = 6;
         }
         break;
@@ -198,7 +198,7 @@ void ngOnaOpen(PPPCtx *pp)
         if (f->flags & 4) {
             f->state = 3;
         } else {
-            fn_8c0d4fc2(pp, 0);
+            NG_OnaSendConfReq(pp, 0);
             f->state = 6;
         }
         break;
@@ -276,7 +276,7 @@ void ngOnaTimer(PPPCtx *pp)
             if (!(f->flags & 1) && f->cb->finished)
                 f->cb->finished(pp);
         } else {
-            fn_8c0d4fc2(pp, 1);
+            NG_OnaSendConfReq(pp, 1);
             if (f->state == 7)
                 f->state = 6;
         }
@@ -300,31 +300,31 @@ void ngOnaInput(PPPCtx *pp, NGbuf *m)
     }
     switch (h->code) {
     case 1:
-        fn_8c0d4e88(pp, m, h->id);
+        NG_OnaRecvConfReq(pp, m, h->id);
         break;
     case 2:
-        fn_8c0d50f0(pp, m, h->id);
+        NG_OnaRecvConfAck(pp, m, h->id);
         break;
     case 3:
     case 4:
-        fn_8c0d520e(pp, m, h->id, h->code);
+        NG_OnaRecvConfNakRej(pp, m, h->id, h->code);
         break;
     case 5:
-        fn_8c0d5314(pp, m, h->id);
+        NG_OnaRecvTermReq(pp, m, h->id);
         break;
     case 6:
-        fn_8c0d5374(pp, m);
+        NG_OnaRecvTermAck(pp, m);
         break;
     case 7:
-        fn_8c0d5434(pp, m);
+        NG_OnaRecvCodeRej(pp, m);
         break;
     default:
-        fn_8c0d547e(pp, m);
+        NG_OnaSendCodeRej(pp, m);
         break;
     }
 }
 
-static void fn_8c0d4e88(PPPCtx *pp, NGbuf *m, int id)
+static void NG_OnaRecvConfReq(PPPCtx *pp, NGbuf *m, int id)
 {
     Fsm *f = &pp->fsm;
     int code;
@@ -342,10 +342,10 @@ static void fn_8c0d4e88(PPPCtx *pp, NGbuf *m, int id)
             f->cb->down(pp);
         f->state = 1;
         pp->phase = 2;
-        fn_8c0d4fc2(pp, 0);
+        NG_OnaSendConfReq(pp, 0);
         break;
     case 3:
-        fn_8c0d4fc2(pp, 0);
+        NG_OnaSendConfReq(pp, 0);
         f->state = 6;
         break;
     }
@@ -369,7 +369,7 @@ static void fn_8c0d4e88(PPPCtx *pp, NGbuf *m, int id)
     }
 }
 
-static void fn_8c0d4fc2(PPPCtx *pp, int retransmit)
+static void NG_OnaSendConfReq(PPPCtx *pp, int retransmit)
 {
     Fsm *f = &pp->fsm;
     NGbuf *m;
@@ -400,7 +400,7 @@ static void fn_8c0d4fc2(PPPCtx *pp, int retransmit)
     f->timer = pp->timeout;
 }
 
-static void fn_8c0d50f0(PPPCtx *pp, NGbuf *m, int id)
+static void NG_OnaRecvConfAck(PPPCtx *pp, NGbuf *m, int id)
 {
     Fsm *f = &pp->fsm;
     int ret;
@@ -424,7 +424,7 @@ static void fn_8c0d50f0(PPPCtx *pp, NGbuf *m, int id)
         break;
     case 7:
         f->flags &= ~8;
-        fn_8c0d4fc2(pp, 0);
+        NG_OnaSendConfReq(pp, 0);
         f->state = 6;
         break;
     case 8:
@@ -437,7 +437,7 @@ static void fn_8c0d50f0(PPPCtx *pp, NGbuf *m, int id)
     case 9:
         if (f->cb->down)
             f->cb->down(pp);
-        fn_8c0d4fc2(pp, 0);
+        NG_OnaSendConfReq(pp, 0);
         f->state = 6;
         break;
     }
@@ -445,7 +445,7 @@ discard:
     NG_BUFFREE(m)
 }
 
-static void fn_8c0d520e(PPPCtx *pp, NGbuf *m, int id, int code)
+static void NG_OnaRecvConfNakRej(PPPCtx *pp, NGbuf *m, int id, int code)
 {
     Fsm *f = &pp->fsm;
     int (*proc)(PPPCtx *, NGbuf *);
@@ -468,17 +468,17 @@ static void fn_8c0d520e(PPPCtx *pp, NGbuf *m, int id, int code)
         if (ret < 0)
             f->state = 3;
         else
-            fn_8c0d4fc2(pp, 0);
+            NG_OnaSendConfReq(pp, 0);
         break;
     case 7:
         f->flags &= ~8;
-        fn_8c0d4fc2(pp, 0);
+        NG_OnaSendConfReq(pp, 0);
         f->state = 6;
         break;
     case 9:
         if (f->cb->down)
             f->cb->down(pp);
-        fn_8c0d4fc2(pp, 0);
+        NG_OnaSendConfReq(pp, 0);
         f->state = 6;
         break;
     }
@@ -486,7 +486,7 @@ discard:
     NG_BUFFREE(m)
 }
 
-static void fn_8c0d5314(PPPCtx *pp, NGbuf *m, int id)
+static void NG_OnaRecvTermReq(PPPCtx *pp, NGbuf *m, int id)
 {
     Fsm *f = &pp->fsm;
 
@@ -507,7 +507,7 @@ static void fn_8c0d5314(PPPCtx *pp, NGbuf *m, int id)
     ngOnaSend(pp, m, 6, id);
 }
 
-static void fn_8c0d5374(PPPCtx *pp, NGbuf *m)
+static void NG_OnaRecvTermAck(PPPCtx *pp, NGbuf *m)
 {
     Fsm *f = &pp->fsm;
 
@@ -530,13 +530,13 @@ static void fn_8c0d5374(PPPCtx *pp, NGbuf *m)
     case 9:
         if (f->cb->down)
             f->cb->down(pp);
-        fn_8c0d4fc2(pp, 0);
+        NG_OnaSendConfReq(pp, 0);
         break;
     }
     NG_BUFFREE(m)
 }
 
-static void fn_8c0d5434(PPPCtx *pp, NGbuf *m)
+static void NG_OnaRecvCodeRej(PPPCtx *pp, NGbuf *m)
 {
     Fsm *f = &pp->fsm;
 
@@ -545,7 +545,7 @@ static void fn_8c0d5434(PPPCtx *pp, NGbuf *m)
     NG_BUFFREE(m)
 }
 
-static void fn_8c0d547e(PPPCtx *pp, NGbuf *m)
+static void NG_OnaSendCodeRej(PPPCtx *pp, NGbuf *m)
 {
     LcpOpts *ho = &pp->his;
     Fsm *f = &pp->fsm;

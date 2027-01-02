@@ -287,7 +287,7 @@ extern bot_goal_t ctf_blueflag;
 int rand(void);
 char *strcpy(char *d, const char *s);
 char *strcat(char *d, const char *s);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 void BotAIBlocked(bot_state_t *bs, bot_moveresult_t *moveresult, int activate);
 void BotAI_BotInitialChat( bot_state_t *bs, char *type, ... );
 void BotAI_Print(int type, char *fmt, ...);
@@ -597,7 +597,7 @@ int BotGetLongTermGoal(bot_state_t *bs, int tfl, int retreat, bot_goal_t *goal) 
 				VectorSet(bs->teamgoal.maxs, 8, 8, 8);
 			}
 		}
-		fn_8c055d78(goal, &bs->teamgoal, sizeof(bot_goal_t));
+		Com_Memcpy(goal, &bs->teamgoal, sizeof(bot_goal_t));
 		return 1;
 	}
 
@@ -689,7 +689,7 @@ int BotGetLongTermGoal(bot_state_t *bs, int tfl, int retreat, bot_goal_t *goal) 
 			}
 		}
 
-		fn_8c055d78(goal, &bs->teamgoal, sizeof(bot_goal_t));
+		Com_Memcpy(goal, &bs->teamgoal, sizeof(bot_goal_t));
 
 		if (bs->teammatevisible_time < AAS_Time() - 60) {
 			BotAI_BotInitialChat(bs, "accompany_cannotfind", EasyClientName(bs->teammate, netname, sizeof(netname)), NULL);
@@ -716,7 +716,7 @@ int BotGetLongTermGoal(bot_state_t *bs, int tfl, int retreat, bot_goal_t *goal) 
 			bs->teammessage_time = 0;
 		}
 
-		fn_8c055d78(goal, &bs->teamgoal, sizeof(bot_goal_t));
+		Com_Memcpy(goal, &bs->teamgoal, sizeof(bot_goal_t));
 
 		if (bs->teamgoal_time < AAS_Time()) {
 			BotGoalName(bs->teamgoal.number, buf, sizeof(buf));
@@ -767,7 +767,7 @@ int BotGetLongTermGoal(bot_state_t *bs, int tfl, int retreat, bot_goal_t *goal) 
 			bs->teammessage_time = 0;
 		}
 
-		fn_8c055d78(goal, &bs->teamgoal, sizeof(bot_goal_t));
+		Com_Memcpy(goal, &bs->teamgoal, sizeof(bot_goal_t));
 
 		if (bs->teamgoal_time < AAS_Time()) {
 			bs->ltgtype = 0;
@@ -798,7 +798,7 @@ int BotGetLongTermGoal(bot_state_t *bs, int tfl, int retreat, bot_goal_t *goal) 
 			bs->teammessage_time = 0;
 		}
 
-		fn_8c055d78(goal, &bs->teamgoal, sizeof(bot_goal_t));
+		Com_Memcpy(goal, &bs->teamgoal, sizeof(bot_goal_t));
 
 		if (bs->teamgoal_time < AAS_Time()) {
 			if (bs->ltgtype == LTG_CAMPORDER) {
@@ -906,7 +906,7 @@ int BotGetLongTermGoal(bot_state_t *bs, int tfl, int retreat, bot_goal_t *goal) 
 			bs->ltgtype = 0;
 			return 0;
 		}
-		fn_8c055d78(goal, &bs->curpatrolpoint->goal, sizeof(bot_goal_t));
+		Com_Memcpy(goal, &bs->curpatrolpoint->goal, sizeof(bot_goal_t));
 		return 1;
 	}
 
@@ -1030,7 +1030,7 @@ int BotLongTermGoal(bot_state_t *bs, int tfl, int retreat, bot_goal_t *goal) {
 				bs->leadbackup_time = 0;
 			}
 
-			fn_8c055d78(goal, &bs->lead_teamgoal, sizeof(bot_goal_t));
+			Com_Memcpy(goal, &bs->lead_teamgoal, sizeof(bot_goal_t));
 			return 1;
 		}
 		else {

@@ -220,14 +220,14 @@ typedef struct {
 } gitem_t;
 
 extern cg_t *g_client;
-extern cgs_t g_8c17d7a0;
+extern cgs_t cgs;
 extern centity_t cg_entities[];
-extern int g_8c2334ac;
-extern cvar_t *g_8c228d30;
-extern cvar_t *g_8c228d34;
-extern cvar_t *g_8c228d38;
-extern cvar_t *g_8c228d40;
-extern cvar_t *g_8c228d48;
+extern int clsDemoPlayback;
+extern cvar_t *cg_errorDecay;
+extern cvar_t *cg_nopredict;
+extern cvar_t *cg_showmiss;
+extern cvar_t *cg_synchronousClients;
+extern cvar_t *cg_predictItems;
 extern gitem_t bg_itemlist[];
 extern vec3_t vec3_origin;
 
@@ -446,7 +446,7 @@ static void CG_TouchItem(centity_t *cent)
 {
     gitem_t *item;
 
-    if (!g_8c228d48->integer) {
+    if (!cg_predictItems->integer) {
         return;
     }
     if (!BG_PlayerTouchesItem(&g_client->predictedPlayerState, &cent->currentState, g_client->time)) {
@@ -566,12 +566,12 @@ void CG_PredictPlayerState(void)
         g_client->predictedPlayerState = g_client->snap->ps;
     }
 
-    if (g_8c2334ac || (g_client->snap->ps.pm_flags & PMF_FOLLOW)) {
+    if (clsDemoPlayback || (g_client->snap->ps.pm_flags & PMF_FOLLOW)) {
         CG_InterpolatePlayerState(qfalse);
         return;
     }
 
-    if (g_8c228d34->integer || g_8c228d40->integer) {
+    if (cg_nopredict->integer || cg_synchronousClients->integer) {
         CG_InterpolatePlayerState(qtrue);
         return;
     }
@@ -587,7 +587,7 @@ void CG_PredictPlayerState(void)
     if (g_client->snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR) {
         cg_pmove.tracemask &= ~CONTENTS_BODY;
     }
-    cg_pmove.noFootsteps = (g_8c17d7a0.dmflags & DF_NO_FOOTSTEPS) > 0;
+    cg_pmove.noFootsteps = (cgs.dmflags & DF_NO_FOOTSTEPS) > 0;
 
     oldPlayerState = g_client->predictedPlayerState;
 
@@ -597,7 +597,7 @@ void CG_PredictPlayerState(void)
     CL_GetUserCmd(g_client->localNum, cmdNum, &oldestCmd);
     if (oldestCmd.serverTime > g_client->snap->ps.commandTime
         && oldestCmd.serverTime < g_client->time) {
-        if (g_8c228d38->integer) {
+        if (cg_showmiss->integer) {
             Com_DPrintf("exceeded PACKET_BACKUP on commands\n");
         }
         return;
@@ -631,7 +631,7 @@ void CG_PredictPlayerState(void)
 
             if (g_client->thisFrameTeleport) {
                 VectorClear(g_client->predictedError);
-                if (g_8c228d38->integer) {
+                if (cg_showmiss->integer) {
                     Com_DPrintf("PredictionTeleport\n");
                 }
                 g_client->thisFrameTeleport = qfalse;
@@ -644,19 +644,19 @@ void CG_PredictPlayerState(void)
                 VectorSubtract(oldPlayerState.origin, adjusted, delta);
                 len = VectorLength(delta);
                 if (len > 0.1) {
-                    if (g_8c228d38->integer) {
+                    if (cg_showmiss->integer) {
                         Com_DPrintf("Prediction miss: %f\n", len);
                     }
-                    if (g_8c228d30->integer) {
+                    if (cg_errorDecay->integer) {
                         int t;
                         float f;
 
                         t = g_client->time - g_client->predictedErrorTime;
-                        f = (g_8c228d30->value - t) / g_8c228d30->value;
+                        f = (cg_errorDecay->value - t) / cg_errorDecay->value;
                         if (f < 0) {
                             f = 0;
                         }
-                        if (f > 0 && g_8c228d38->integer) {
+                        if (f > 0 && cg_showmiss->integer) {
                             Com_DPrintf("Double prediction decay: %f\n", f);
                         }
                         VectorScale(g_client->predictedError, f, g_client->predictedError)
@@ -678,12 +678,12 @@ void CG_PredictPlayerState(void)
         CG_TouchTriggerPrediction();
     }
 
-    if (g_8c228d38->integer > 1) {
+    if (cg_showmiss->integer > 1) {
         Com_DPrintf("[%i : %i] ", cg_pmove.cmd.serverTime, g_client->time);
     }
 
     if (!moved) {
-        if (g_8c228d38->integer) {
+        if (cg_showmiss->integer) {
             Com_DPrintf("not moved\n");
         }
         return;

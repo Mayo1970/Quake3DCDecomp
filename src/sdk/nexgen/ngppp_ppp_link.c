@@ -30,9 +30,9 @@ void ngOnaClose(PPPCtx *);
 void ngChapInit(PPPCtx *);
 void ngPapInit(PPPCtx *);
 
-static void fn_8c0d4a90(PPPCtx *pp);
-static void fn_8c0d4aac(PPPCtx *pp);
-static void fn_8c0d4ac6(PPPCtx *pp);
+static void NG_PppLinkTerminate(PPPCtx *pp);
+static void NG_PppLinkNetwork(PPPCtx *pp);
+static void NG_PppLinkDead(PPPCtx *pp);
 
 void ngPppLinkProgress(PPPCtx *pp, unsigned long ev)
 {
@@ -44,11 +44,11 @@ void ngPppLinkProgress(PPPCtx *pp, unsigned long ev)
     if (ev & 0x100) {
         if (pp->state != 1 && pp->down_cb)
             pp->down_cb(pp);
-        fn_8c0d4ac6(pp);
+        NG_PppLinkDead(pp);
         return;
     }
     if (ev & 0x18) {
-        fn_8c0d4a90(pp);
+        NG_PppLinkTerminate(pp);
         return;
     }
     if (ev & 0x20) {
@@ -67,7 +67,7 @@ void ngPppLinkProgress(PPPCtx *pp, unsigned long ev)
     }
     if (ev & 2) {
         if ((pp->want.flags & 8) && !(pp->cur.flags & 8)) {
-            fn_8c0d4a90(pp);
+            NG_PppLinkTerminate(pp);
             return;
         } else if ((pp->cur.flags & 8) || (pp->his.flags & 8)) {
             if ((pp->cur.flags & 0x2000) || (pp->his.flags & 0x2000))
@@ -77,25 +77,25 @@ void ngPppLinkProgress(PPPCtx *pp, unsigned long ev)
             pp->state = 8;
             return;
         }
-        fn_8c0d4aac(pp);
+        NG_PppLinkNetwork(pp);
     } else if (ev & 4)
-        fn_8c0d4aac(pp);
+        NG_PppLinkNetwork(pp);
 }
 
-static void fn_8c0d4a90(PPPCtx *pp)
+static void NG_PppLinkTerminate(PPPCtx *pp)
 {
     ngLcpRestore(pp);
     ngOnaClose(pp);
     pp->state = 16;
 }
 
-static void fn_8c0d4aac(PPPCtx *pp)
+static void NG_PppLinkNetwork(PPPCtx *pp)
 {
     ngIpcpInit(pp);
     pp->state = 4;
 }
 
-static void fn_8c0d4ac6(PPPCtx *pp)
+static void NG_PppLinkDead(PPPCtx *pp)
 {
     pp->state = 1;
 }

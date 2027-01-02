@@ -5,8 +5,8 @@ extern void *memcpy(void *d, const void *s, size_t n);
 typedef struct NGbuf {
     struct NGbuf *prev;
     struct NGbuf *next;
-    int f8;
-    int f12;
+    int chain;
+    int buf_ifnetp;
     int flags;
     unsigned char *data;
     int len;
@@ -29,7 +29,7 @@ typedef struct NGpppif {
     char pad92[44];
     int drops;
     char pad140[260];
-    int f400;
+    int pif_ipcp_opt;
     int pad404;
     char vj[4];
 } NGpppif;
@@ -68,7 +68,7 @@ int ngPppifOutput(NGpppif *pif, NGbuf *bufp)
         return -35;
     }
     if (!(bufp->flags & 0x10)) {
-        if ((p = bufp->data, p[9]) == 6 && (pif->f400 & 4)) {
+        if ((p = bufp->data, p[9]) == 6 && (pif->pif_ipcp_opt & 4)) {
             proto = ngPppVJCompressTcp(bufp, pif->vj);
             proto = ngBSwap16(proto);
         }

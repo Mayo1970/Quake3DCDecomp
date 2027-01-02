@@ -5,78 +5,78 @@ typedef struct NGmdmcfg {
 
 typedef struct DialCfg DialCfg;
 
-int g_8c10f8e8 = 0;
-int g_8c10f8ec = 0;
-int (*g_8c10f8f0)(void) = 0;
-int g_8c10f8f4 = 0;
-int fn_8c0d74c4(NGmdmcfg *);
-int fn_8c0d6f9a(NGmdmcfg *);
-int fn_8c0d7604(DialCfg *c);
-int fn_8c0d83da(void);
-int fn_8c0d864c(void);
-int fn_8c0d8694(int);
+int signupReady = 0;
+int signupRunning = 0;
+int (*signupTextAlloc)(void) = 0;
+int signupTextFree = 0;
+int Signup_Init(NGmdmcfg *);
+int FlashCfg_Init(NGmdmcfg *);
+int Signup_Start(DialCfg *c);
+int Signup_Run(void);
+int Signup_GetResult(void);
+int Signup_GetErrorText(int);
 
-int fn_8c0c506c(NGmdmcfg *cfg)
+int NG_SignupInit(NGmdmcfg *cfg)
 {
     int err;
 
-    if (g_8c10f8e8) {
+    if (signupReady) {
         return -10038;
     }
-    g_8c10f8f0 = cfg->getc;
-    g_8c10f8f4 = cfg->arg;
-    err = fn_8c0d74c4(cfg);
+    signupTextAlloc = cfg->getc;
+    signupTextFree = cfg->arg;
+    err = Signup_Init(cfg);
     if (err == 0) {
-        err = fn_8c0d6f9a(cfg);
+        err = FlashCfg_Init(cfg);
         if (err == 0) {
-            g_8c10f8e8 = 1;
+            signupReady = 1;
         }
     }
     return err;
 }
 
-int fn_8c0c50b4(DialCfg *c)
+int NG_SignupStart(DialCfg *c)
 {
     int err;
 
-    if (!g_8c10f8e8) {
+    if (!signupReady) {
         return -10005;
     }
-    if (g_8c10f8ec) {
+    if (signupRunning) {
         return -10004;
     }
-    err = fn_8c0d7604(c);
+    err = Signup_Start(c);
     if (err >= 0) {
-        g_8c10f8ec = 1;
+        signupRunning = 1;
     }
     return err;
 }
 
-int fn_8c0c50f0(int *out)
+int NG_SignupPoll(int *out)
 {
     int err;
     int r;
 
-    if (!g_8c10f8ec) {
+    if (!signupRunning) {
         *out = 0;
         return -10006;
     }
-    switch (err = fn_8c0d83da()) {
+    switch (err = Signup_Run()) {
     case 10004:
-        *out = fn_8c0d864c();
-        g_8c10f8ec = 0;
+        *out = Signup_GetResult();
+        signupRunning = 0;
         return err;
         break;
     default:
         if (err < 0) {
-            r = fn_8c0d8694(0);
+            r = Signup_GetErrorText(0);
             if (r) {
-                *out = g_8c10f8f0();
-                fn_8c0d8694(*out);
+                *out = signupTextAlloc();
+                Signup_GetErrorText(*out);
             } else {
                 *out = 0;
             }
-            g_8c10f8ec = 0;
+            signupRunning = 0;
         } else {
             *out = 0;
         }

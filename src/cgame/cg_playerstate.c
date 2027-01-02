@@ -207,16 +207,16 @@ typedef struct {
 } rumble_t;
 
 extern cg_t *g_client;
-extern cgs_t g_8c17d7a0;
+extern cgs_t cgs;
 extern centity_t cg_entities[];
-extern cg_t *g_8c180a54[];
-extern int g_8c2334ac;
+extern cg_t *cgsCgByClientNum[];
+extern int clsDemoPlayback;
 extern cvar_t *cl_paused;
-extern clientStatic_t g_8c232be0;
-extern int g_8c2d136c;
+extern clientStatic_t cls;
+extern int numLocalViews;
 extern vec3_t vec3_origin;
 
-rumble_t g_8c100530[] = {
+rumble_t rumbleEffects[] = {
     {2, 15, 1, 8},
     {4, 15, 1, 128},
     {7, 15, 0, 0},
@@ -230,25 +230,25 @@ rumble_t g_8c100530[] = {
 };
 
 void ErrorDrop(const char *fmt, ...);
-void fn_8c050a88(sfxHandle_t sfx, int channelNum);
-void fn_8c053224(int port, rumble_t *r);
-const char *fn_8c040c34(int index);
+void S_StartLocalSound(sfxHandle_t sfx, int channelNum);
+void DC_StartVibration(int port, rumble_t *r);
+const char *CG_ConfigString(int index);
 void AngleVectors(const vec3_t angles, vec3_t forward, vec3_t right, vec3_t up);
 vec_t VectorLength(const vec3_t v);
 void CG_EntityEvent(centity_t *cent, vec3_t position);
 void CG_PainEvent(centity_t *cent, int health);
 
-void fn_8c043764(int clientNum, int type)
+void CG_RumbleClient(int clientNum, int type)
 {
     int localNum;
     int i;
 
-    if (g_8c180a54[clientNum] && !g_8c2334ac && !cl_paused->integer) {
-        localNum = g_8c180a54[clientNum]->localNum;
-        if (g_8c232be0.local[localNum].rumble->integer) {
+    if (cgsCgByClientNum[clientNum] && !clsDemoPlayback && !cl_paused->integer) {
+        localNum = cgsCgByClientNum[clientNum]->localNum;
+        if (cls.local[localNum].rumble->integer) {
             for (i = 0; i < 4; i++) {
-                if (g_8c232be0.portLocal[i] == localNum) {
-                    fn_8c053224(i, &g_8c100530[type]);
+                if (cls.portLocal[i] == localNum) {
+                    DC_StartVibration(i, &rumbleEffects[type]);
                 }
             }
         }
@@ -287,7 +287,7 @@ void CG_CheckAmmo(void)
     }
 
     if (!g_client->lowAmmoWarning) {
-        fn_8c050a88(g_8c17d7a0.noAmmoSound, CHAN_LOCAL_SOUND);
+        S_StartLocalSound(cgs.noAmmoSound, CHAN_LOCAL_SOUND);
     }
 
     if (total == 0) {
@@ -428,13 +428,13 @@ void CG_CheckLocalSounds(playerState_t *ps, playerState_t *ops)
     const char *s;
 
     if (ps->persistant[PERS_HITS] > ops->persistant[PERS_HITS]) {
-        fn_8c050a88(g_8c17d7a0.hitSound, CHAN_LOCAL_SOUND);
+        S_StartLocalSound(cgs.hitSound, CHAN_LOCAL_SOUND);
     } else if (ps->persistant[PERS_HITS] < ops->persistant[PERS_HITS]) {
-        fn_8c050a88(g_8c17d7a0.hitTeamSound, CHAN_LOCAL_SOUND);
+        S_StartLocalSound(cgs.hitTeamSound, CHAN_LOCAL_SOUND);
     }
 
     if (ps->stats[STAT_HEALTH] < ops->stats[STAT_HEALTH] - 1) {
-        fn_8c043764(ps->clientNum, 8);
+        CG_RumbleClient(ps->clientNum, 8);
         if (ps->stats[STAT_HEALTH] > 0) {
             CG_PainEvent(&g_client->predictedPlayerEntity, ps->stats[STAT_HEALTH]);
         }
@@ -447,91 +447,91 @@ void CG_CheckLocalSounds(playerState_t *ps, playerState_t *ops)
     if (ps->persistant[PERS_REWARD_COUNT] > ops->persistant[PERS_REWARD_COUNT]) {
         switch (ps->persistant[PERS_REWARD]) {
         case REWARD_IMPRESSIVE:
-            fn_8c050a88(g_8c17d7a0.impressiveSound, CHAN_ANNOUNCER);
+            S_StartLocalSound(cgs.impressiveSound, CHAN_ANNOUNCER);
             g_client->rewardTime = g_client->time + 2000;
-            g_client->rewardShader = g_8c17d7a0.medalImpressive;
+            g_client->rewardShader = cgs.medalImpressive;
             g_client->rewardCount = ps->persistant[PERS_IMPRESSIVE_COUNT];
-            g_client->rewardModel = g_8c17d7a0.medalImpressiveModel;
+            g_client->rewardModel = cgs.medalImpressiveModel;
             break;
         case REWARD_EXCELLENT:
-            fn_8c050a88(g_8c17d7a0.excellentSound, CHAN_ANNOUNCER);
+            S_StartLocalSound(cgs.excellentSound, CHAN_ANNOUNCER);
             g_client->rewardTime = g_client->time + 2000;
-            g_client->rewardShader = g_8c17d7a0.medalExcellent;
+            g_client->rewardShader = cgs.medalExcellent;
             g_client->rewardCount = ps->persistant[PERS_EXCELLENT_COUNT];
-            g_client->rewardModel = g_8c17d7a0.medalExcellentModel;
+            g_client->rewardModel = cgs.medalExcellentModel;
             break;
         case REWARD_DENIED:
-            fn_8c050a88(g_8c17d7a0.deniedSound, CHAN_ANNOUNCER);
+            S_StartLocalSound(cgs.deniedSound, CHAN_ANNOUNCER);
             break;
         case REWARD_GAUNTLET:
-            fn_8c050a88(g_8c17d7a0.humiliationSound, CHAN_ANNOUNCER);
+            S_StartLocalSound(cgs.humiliationSound, CHAN_ANNOUNCER);
             if (ps->stats[STAT_HEALTH] > 0) {
                 g_client->rewardTime = g_client->time + 2000;
-                g_client->rewardShader = g_8c17d7a0.medalGauntlet;
+                g_client->rewardShader = cgs.medalGauntlet;
                 g_client->rewardCount = ps->persistant[PERS_GAUNTLET_FRAG_COUNT];
-                g_client->rewardModel = g_8c17d7a0.medalGauntletModel;
+                g_client->rewardModel = cgs.medalGauntletModel;
             }
             break;
         default:
             ErrorDrop("Bad reward_t");
         }
     } else {
-        s = fn_8c040c34(CS_WARMUP);
+        s = CG_ConfigString(CS_WARMUP);
         if (!s[0]) {
             if (ps->persistant[PERS_RANK] != ops->persistant[PERS_RANK]) {
-                if (g_8c17d7a0.gametype >= GT_TEAM) {
+                if (cgs.gametype >= GT_TEAM) {
                     if (ps->persistant[PERS_RANK] == 2) {
-                        fn_8c050a88(g_8c17d7a0.teamsTiedSound, CHAN_ANNOUNCER);
+                        S_StartLocalSound(cgs.teamsTiedSound, CHAN_ANNOUNCER);
                     } else if (ps->persistant[PERS_RANK] == 0) {
-                        fn_8c050a88(g_8c17d7a0.redLeadsSound, CHAN_ANNOUNCER);
+                        S_StartLocalSound(cgs.redLeadsSound, CHAN_ANNOUNCER);
                     } else if (ps->persistant[PERS_RANK] == 1) {
-                        fn_8c050a88(g_8c17d7a0.blueLeadsSound, CHAN_ANNOUNCER);
+                        S_StartLocalSound(cgs.blueLeadsSound, CHAN_ANNOUNCER);
                     }
-                } else if (g_8c2d136c == 1) {
+                } else if (numLocalViews == 1) {
                     if (ps->persistant[PERS_RANK] == 0) {
-                        fn_8c050a88(g_8c17d7a0.takenLeadSound, CHAN_ANNOUNCER);
+                        S_StartLocalSound(cgs.takenLeadSound, CHAN_ANNOUNCER);
                     } else if (ps->persistant[PERS_RANK] == RANK_TIED_FLAG) {
-                        fn_8c050a88(g_8c17d7a0.tiedLeadSound, CHAN_ANNOUNCER);
+                        S_StartLocalSound(cgs.tiedLeadSound, CHAN_ANNOUNCER);
                     } else if ((ops->persistant[PERS_RANK] & ~RANK_TIED_FLAG) == 0) {
-                        fn_8c050a88(g_8c17d7a0.lostLeadSound, CHAN_ANNOUNCER);
+                        S_StartLocalSound(cgs.lostLeadSound, CHAN_ANNOUNCER);
                     }
                 }
             }
         }
     }
 
-    if (g_8c17d7a0.timelimit > 0) {
+    if (cgs.timelimit > 0) {
         int msec;
 
-        msec = g_client->time - g_8c17d7a0.levelStartTime;
+        msec = g_client->time - cgs.levelStartTime;
 
-        if (g_8c17d7a0.timelimit > 5 && !(g_client->timelimitWarnings & 1) && msec > (g_8c17d7a0.timelimit - 5) * 60 * 1000) {
+        if (cgs.timelimit > 5 && !(g_client->timelimitWarnings & 1) && msec > (cgs.timelimit - 5) * 60 * 1000) {
             g_client->timelimitWarnings |= 1;
-            fn_8c050a88(g_8c17d7a0.fiveMinuteSound, CHAN_ANNOUNCER);
+            S_StartLocalSound(cgs.fiveMinuteSound, CHAN_ANNOUNCER);
         }
-        if (!(g_client->timelimitWarnings & 2) && msec > (g_8c17d7a0.timelimit - 1) * 60 * 1000) {
+        if (!(g_client->timelimitWarnings & 2) && msec > (cgs.timelimit - 1) * 60 * 1000) {
             g_client->timelimitWarnings |= 2;
-            fn_8c050a88(g_8c17d7a0.oneMinuteSound, CHAN_ANNOUNCER);
+            S_StartLocalSound(cgs.oneMinuteSound, CHAN_ANNOUNCER);
         }
-        if (!(g_client->timelimitWarnings & 4) && msec > (g_8c17d7a0.timelimit * 60 + 2) * 1000) {
+        if (!(g_client->timelimitWarnings & 4) && msec > (cgs.timelimit * 60 + 2) * 1000) {
             g_client->timelimitWarnings |= 4;
-            fn_8c050a88(g_8c17d7a0.suddenDeathSound, CHAN_ANNOUNCER);
+            S_StartLocalSound(cgs.suddenDeathSound, CHAN_ANNOUNCER);
         }
     }
 
-    if (g_8c17d7a0.fraglimit > 0 && g_8c17d7a0.gametype != GT_CTF) {
-        highScore = g_8c17d7a0.scores1;
-        if (g_8c17d7a0.fraglimit > 3 && !(g_client->fraglimitWarnings & 1) && highScore == (g_8c17d7a0.fraglimit - 3)) {
+    if (cgs.fraglimit > 0 && cgs.gametype != GT_CTF) {
+        highScore = cgs.scores1;
+        if (cgs.fraglimit > 3 && !(g_client->fraglimitWarnings & 1) && highScore == (cgs.fraglimit - 3)) {
             g_client->fraglimitWarnings |= 1;
-            fn_8c050a88(g_8c17d7a0.threeFragSound, CHAN_ANNOUNCER);
+            S_StartLocalSound(cgs.threeFragSound, CHAN_ANNOUNCER);
         }
-        if (g_8c17d7a0.fraglimit > 2 && !(g_client->fraglimitWarnings & 2) && highScore == (g_8c17d7a0.fraglimit - 2)) {
+        if (cgs.fraglimit > 2 && !(g_client->fraglimitWarnings & 2) && highScore == (cgs.fraglimit - 2)) {
             g_client->fraglimitWarnings |= 2;
-            fn_8c050a88(g_8c17d7a0.twoFragSound, CHAN_ANNOUNCER);
+            S_StartLocalSound(cgs.twoFragSound, CHAN_ANNOUNCER);
         }
-        if (!(g_client->fraglimitWarnings & 4) && highScore == (g_8c17d7a0.fraglimit - 1)) {
+        if (!(g_client->fraglimitWarnings & 4) && highScore == (cgs.fraglimit - 1)) {
             g_client->fraglimitWarnings |= 4;
-            fn_8c050a88(g_8c17d7a0.oneFragSound, CHAN_ANNOUNCER);
+            S_StartLocalSound(cgs.oneFragSound, CHAN_ANNOUNCER);
         }
     }
 }

@@ -5,19 +5,19 @@ struct NGdrv {
     int pad0[19];
     int (*ioctl)(NGdrv *drv, int set, int opt, int *val);
     int pad80[10];
-    int f120;
+    int dev_ibuf_cc;
     int pad124[3];
-    int f136;
-    int f140;
+    int dev_obuf_len;
+    int dev_obuf_cc;
 };
 
 typedef struct {
     int pad0[3];
     NGdrv *drv;
-    int f16;
+    int dcb_flags;
     int pad20;
-    int f24;
-    int f28;
+    int dcb_vmin;
+    int dcb_vtimeo;
 } NGdev;
 
 extern unsigned long ngOS_clock_freq;
@@ -46,30 +46,30 @@ int ngIofDevIoctl(register NGdev *dev, int cmd, int opt, int *val, int *len)
         default:
             return -26;
         case 3:
-            *val = dev->f16;
+            *val = dev->dcb_flags;
             break;
         case 5:
             *val = 0;
             s = ngOSIntrCtl(0x1001);
-            a = dev->drv->f120;
-            b = dev->drv->f140;
+            a = dev->drv->dev_ibuf_cc;
+            b = dev->drv->dev_obuf_cc;
             ngOSIntrCtl(s);
-            if (a >= dev->f24) {
+            if (a >= dev->dcb_vmin) {
                 *val |= 1;
             }
-            b = dev->drv->f136 - b;
+            b = dev->drv->dev_obuf_len - b;
             if (b >= 16) {
                 *val |= 2;
             }
             break;
         case 6:
             s = ngOSIntrCtl(0x1001);
-            a = dev->drv->f120;
+            a = dev->drv->dev_ibuf_cc;
             ngOSIntrCtl(s);
             *val = (int)a;
             break;
         case 4:
-            dev->f16 = *val & 4;
+            dev->dcb_flags = *val & 4;
             break;
         }
         break;
@@ -81,10 +81,10 @@ int ngIofDevIoctl(register NGdev *dev, int cmd, int opt, int *val, int *len)
         }
         switch (opt) {
         case 2:
-            *val = dev->f24;
+            *val = dev->dcb_vmin;
             break;
         case 4:
-            *val = dev->f28 * 1000 / ngOS_clock_freq;
+            *val = dev->dcb_vtimeo * 1000 / ngOS_clock_freq;
             break;
         case 6:
             return DRV_IOCTL(0, 10);
@@ -95,10 +95,10 @@ int ngIofDevIoctl(register NGdev *dev, int cmd, int opt, int *val, int *len)
         case 12:
             return DRV_IOCTL(0, 12);
         case 1:
-            dev->f24 = *val;
+            dev->dcb_vmin = *val;
             break;
         case 3:
-            dev->f28 = *val * ngOS_clock_freq / 1000;
+            dev->dcb_vtimeo = *val * ngOS_clock_freq / 1000;
             break;
         case 5:
             return DRV_IOCTL(1, 10);

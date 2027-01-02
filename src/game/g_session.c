@@ -56,7 +56,7 @@ typedef struct {
 } level_locals_t;
 
 extern level_locals_t level;
-extern cvar_t *g_8c316948;
+extern cvar_t *g_gametype;
 extern cvar_t *g_maxGameClients;
 
 int atoi(const char *s);
@@ -111,7 +111,7 @@ void G_InitSessionData(gclient_t *client, char *userinfo) {
 
     sess = &client->sess;
 
-    if (g_8c316948->integer >= GT_TEAM) {
+    if (g_gametype->integer >= GT_TEAM) {
         value = Info_ValueForKey(userinfo, "team");
         if (value[0] == 'r') {
             sess->sessionTeam = TEAM_RED;
@@ -134,7 +134,7 @@ void G_InitSessionData(gclient_t *client, char *userinfo) {
         if (value[0] == 's') {
             sess->sessionTeam = TEAM_SPECTATOR;
         } else {
-            switch (g_8c316948->integer) {
+            switch (g_gametype->integer) {
             default:
             case GT_FFA:
             case GT_SINGLE_PLAYER:
@@ -169,7 +169,7 @@ void G_InitWorldSession(void) {
     Cvar_VariableStringBuffer("session", s, sizeof(s));
     gt = atoi(s);
 
-    if (g_8c316948->integer != gt) {
+    if (g_gametype->integer != gt) {
         level.newSession = qtrue;
     }
 }
@@ -177,7 +177,7 @@ void G_InitWorldSession(void) {
 void G_WriteSessionData(void) {
     int i;
 
-    Cvar_Set("session", va("%i", g_8c316948->integer));
+    Cvar_Set("session", va("%i", g_gametype->integer));
 
     for (i = 0; i < level.maxclients; i++) {
         if (level.clients[i].connected == CON_CONNECTED) {

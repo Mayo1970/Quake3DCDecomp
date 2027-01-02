@@ -59,12 +59,12 @@ void ngLcpInit(NGpppcp *cp)
     ngOnaUp(cp);
 }
 
-void fn_8c0d43fa(NGpppcp *cp)
+void NG_LcpFinished(NGpppcp *cp)
 {
     cp->state |= 0x20;
 }
 
-void fn_8c0d4406(NGpppcp *cp)
+void NG_LcpUp(NGpppcp *cp)
 {
     cp->his = cp->allow;
     if (!(cp->got.flags & 8)) {
@@ -78,21 +78,21 @@ void fn_8c0d4406(NGpppcp *cp)
     cp->state |= 2;
 }
 
-void fn_8c0d444c(NGpppcp *cp)
+void NG_LcpDown(NGpppcp *cp)
 {
     (void)cp;
 }
 
-void fn_8c0d4450(NGpppcp *cp)
+void NG_LcpResetCI(NGpppcp *cp)
 {
     cp->got = cp->want;
 }
 
-extern int fn_8c0d4494();
-extern int fn_8c0d48a4();
-extern void fn_8c0d4750();
+extern int NG_LcpReqCI();
+extern int NG_LcpNakRejCI();
+extern void NG_LcpAddCI();
 
 NGfn lcp_pfuncs[10] = {
-    (NGfn)fn_8c0d43fa, (NGfn)fn_8c0d4406, (NGfn)fn_8c0d444c, (NGfn)fn_8c0d4450,
-    (NGfn)fn_8c0d4494, 0, (NGfn)fn_8c0d48a4, (NGfn)fn_8c0d48a4, (NGfn)fn_8c0d4750, 0
+    (NGfn)NG_LcpFinished, (NGfn)NG_LcpUp, (NGfn)NG_LcpDown, (NGfn)NG_LcpResetCI,
+    (NGfn)NG_LcpReqCI, 0, (NGfn)NG_LcpNakRejCI, (NGfn)NG_LcpNakRejCI, (NGfn)NG_LcpAddCI, 0
 };

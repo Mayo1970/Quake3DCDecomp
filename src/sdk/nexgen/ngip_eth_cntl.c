@@ -4,10 +4,10 @@ extern void *memcpy(void *d, const void *s, size_t n);
 typedef struct NGifnet {
     char pad[164];
     unsigned char hwaddr[8];
-    int f172;
-    int f176;
-    int f180;
-    int f184;
+    int eif_irq;
+    int eif_iobase;
+    int eif_base;
+    int eif_physbase;
 } NGifnet;
 
 extern int ngIfGenCntl(NGifnet *netp, int set, int opt, int *val);
@@ -20,14 +20,14 @@ int ngEtherCntl(NGifnet *netp, int set, int opt, int *val)
             memcpy(netp->hwaddr, (void *)(long)*val, 6);
             break;
         case 515:
-            netp->f172 = *val;
+            netp->eif_irq = *val;
             break;
         case 516:
-            netp->f176 = *val;
+            netp->eif_iobase = *val;
             break;
         case 517:
-            netp->f184 = *val;
-            netp->f180 = netp->f184;
+            netp->eif_physbase = *val;
+            netp->eif_base = netp->eif_physbase;
             break;
         default:
             return ngIfGenCntl(netp, set, opt, val);
@@ -38,13 +38,13 @@ int ngEtherCntl(NGifnet *netp, int set, int opt, int *val)
             memcpy((void *)(long)*val, netp->hwaddr, 6);
             break;
         case 515:
-            *val = netp->f172;
+            *val = netp->eif_irq;
             break;
         case 516:
-            *val = netp->f176;
+            *val = netp->eif_iobase;
             break;
         case 517:
-            *val = netp->f184;
+            *val = netp->eif_physbase;
             break;
         default:
             return ngIfGenCntl(netp, set, opt, val);

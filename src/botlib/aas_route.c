@@ -58,15 +58,15 @@ void *GetClearedMemory(unsigned long size);
 float VectorLength(const vec3_t v);
 int AAS_AreaCrouch(int areanum);
 int AAS_AreaSwim(int areanum);
-int fn_8c057fb0(void);
-void fn_8c0339dc(void *ptr);
-void *fn_8c033994(unsigned long size);
+int Sys_Milliseconds(void);
+void BotLib_FreeRouteMemory(void *ptr);
+void *BotLib_GetRouteMemory(unsigned long size);
 
-extern int *g_8c15800c;
+extern int *portalmaxtraveltimes;
 extern int bot_developer;
 typedef struct { int startsolid; float fraction; vec3_t endpos; int ent; int lastarea; int area; int planenum; } aas_trace_t;
 void *memset(void *dest, int c, unsigned long count);
-void fn_8c055d78(void *dest, const void *src, unsigned long count);
+void Com_Memcpy(void *dest, const void *src, unsigned long count);
 int rand(void);
 int AAS_PointAreaNum(vec3_t point);
 aas_trace_t AAS_TraceClientBBox(vec3_t start, vec3_t end, int presencetype, int passent);
@@ -191,7 +191,7 @@ void AAS_CalculateAreaTravelTimes(void)
     aas_areasettings_t *settings;
     int starttime;
 
-    starttime = fn_8c057fb0();
+    starttime = Sys_Milliseconds();
     (void)starttime;
     if (aasworld.areatraveltimes)
         FreeMemory(aasworld.areatraveltimes);
@@ -254,16 +254,16 @@ void AAS_InitPortalMaxTravelTimes(void)
 {
     int i;
 
-    if (g_8c15800c)
-        FreeMemory(g_8c15800c);
-    g_8c15800c = (int *)GetClearedMemory(aasworld.numportals * sizeof(int));
+    if (portalmaxtraveltimes)
+        FreeMemory(portalmaxtraveltimes);
+    portalmaxtraveltimes = (int *)GetClearedMemory(aasworld.numportals * sizeof(int));
     for (i = 0; i < aasworld.numportals; i++)
-        g_8c15800c[i] = AAS_PortalMaxTravelTime(i);
+        portalmaxtraveltimes[i] = AAS_PortalMaxTravelTime(i);
 }
 
 void AAS_FreeRoutingCache(aas_routingcache_t *cache)
 {
-    fn_8c0339dc(cache);
+    BotLib_FreeRouteMemory(cache);
 }
 
 int AAS_FreeOldestCache(void)
@@ -336,7 +336,7 @@ aas_routingcache_t *AAS_AllocRoutingCache(int numtraveltimes)
     size = sizeof(aas_routingcache_t)
            + numtraveltimes * sizeof(unsigned short)
            + numtraveltimes * sizeof(unsigned char);
-    cache = (aas_routingcache_t *)fn_8c033994(size);
+    cache = (aas_routingcache_t *)BotLib_GetRouteMemory(size);
     if (!cache)
         return 0;
     cache->reachabilities = (unsigned char *)cache + sizeof(aas_routingcache_t)
@@ -460,9 +460,9 @@ void AAS_FreeRoutingCaches(void)
     if (aasworld.areatraveltimes)
         FreeMemory(aasworld.areatraveltimes);
     aasworld.areatraveltimes = 0;
-    if (g_8c15800c)
-        FreeMemory(g_8c15800c);
-    g_8c15800c = 0;
+    if (portalmaxtraveltimes)
+        FreeMemory(portalmaxtraveltimes);
+    portalmaxtraveltimes = 0;
     if (aasworld.reversedreachability)
         FreeMemory(aasworld.reversedreachability);
     aasworld.reversedreachability = 0;
@@ -662,7 +662,7 @@ int AAS_UpdatePortalRoutingCache(aas_routingcache_t *portalcache)
                 else
                     nextupdate->cluster = portal->frontcluster;
                 nextupdate->areanum = portal->areanum;
-                nextupdate->tmptraveltime = t + g_8c15800c[portalnum];
+                nextupdate->tmptraveltime = t + portalmaxtraveltimes[portalnum];
                 if (!nextupdate->inlist) {
                     nextupdate->next = 0;
                     nextupdate->prev = updatelistend;
@@ -834,7 +834,7 @@ again:
         if (!areacache->traveltimes[clusterareanum])
             continue;
         t = portalcache->traveltimes[portalnum] + areacache->traveltimes[clusterareanum];
-        t += g_8c15800c[portalnum];
+        t += portalmaxtraveltimes[portalnum];
         if (origin) {
             reach = &aasworld.reachability[areacache->reachabilities[clusterareanum] +
                                            aasworld.areasettings[areanum].firstreachablearea];
@@ -856,7 +856,7 @@ void AAS_ReachabilityFromNum(int num, aas_reachability_t *reach)
         memset(reach, 0, sizeof(aas_reachability_t));
         return;
     }
-    fn_8c055d78(reach, &aasworld.reachability[num], sizeof(aas_reachability_t));
+    Com_Memcpy(reach, &aasworld.reachability[num], sizeof(aas_reachability_t));
 }
 
 int AAS_NextAreaReachability(int areanum, int reachnum)

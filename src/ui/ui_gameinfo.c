@@ -74,7 +74,7 @@ void UI_SetBestScore(int level, int score)
 }
 
 /* DC only: the tier (1 to 5) of the highest-numbered level won with first place at a skill, or 1 if there is none. */
-int fn_8c09e974(int skill)
+int UI_GetHighestTier(int skill)
 {
     int last;
     char scores[MAX_INFO_VALUE];

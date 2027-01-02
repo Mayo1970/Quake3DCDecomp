@@ -164,11 +164,9 @@ typedef struct {
     int frontEndMsec;
 } trGlobals_t;
 
-extern trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
+extern trGlobals_t tr;
 
-extern backEndData_t g_8c3ef54c;
-#define backEndData g_8c3ef54c
+extern backEndData_t backEndData;
 
 extern cvar_t *r_norefresh;
 extern cvar_t *r_dynamiclight;
@@ -187,9 +185,9 @@ int r_firstScenePoly;
 
 int r_numpolyverts;
 
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 void *memset(void *dest, int c, unsigned long count);
-int fn_8c057fb0(void);
+int Sys_Milliseconds(void);
 void Com_Error(int code, const char *fmt, ...);
 void Com_DPrintf(const char *fmt, ...);
 shader_t *R_GetShaderByHandle(qhandle_t hShader);
@@ -260,7 +258,7 @@ void RE_AddPolyToScene(qhandle_t hShader, int numVerts, const polyVert_t *verts)
     poly->numVerts = numVerts;
     poly->verts = &backEndData.polyVerts[r_numpolyverts];
 
-    fn_8c055d78(poly->verts, verts, numVerts * sizeof(*verts));
+    Com_Memcpy(poly->verts, verts, numVerts * sizeof(*verts));
     r_numpolys++;
     r_numpolyverts += numVerts;
 
@@ -347,13 +345,13 @@ void RE_RenderScene(const refdef_t *fd)
         return;
     }
 
-    startTime = fn_8c057fb0();
+    startTime = Sys_Milliseconds();
 
     if (!tr.world && !(fd->rdflags & RDF_NOWORLDMODEL)) {
         Com_Error(ERR_DROP, "R_RenderScene: NULL worldmodel");
     }
 
-    fn_8c055d78(tr.refdef.text, fd->text, sizeof(tr.refdef.text));
+    Com_Memcpy(tr.refdef.text, fd->text, sizeof(tr.refdef.text));
 
     tr.refdef.x = fd->x;
     tr.refdef.y = fd->y;
@@ -432,5 +430,5 @@ void RE_RenderScene(const refdef_t *fd)
     r_firstSceneDlight = r_numdlights;
     r_firstScenePoly = r_numpolys;
 
-    tr.frontEndMsec += fn_8c057fb0() - startTime;
+    tr.frontEndMsec += Sys_Milliseconds() - startTime;
 }

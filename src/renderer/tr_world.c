@@ -198,8 +198,7 @@ typedef struct {
     frontEndCounters_t pc;
 } trGlobals_t;
 
-extern trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
+extern trGlobals_t tr;
 
 extern cvar_t *r_drawworld;
 extern cvar_t *r_novis;

@@ -73,11 +73,11 @@ struct NGpif {
 };
 
 extern NGdrv *ngProtoList;
-extern void (*g_8c5272e4)(NGbuf *);
+extern void (*nexgenPppIpInput)(NGbuf *);
 extern NGpif *ngIfList;
 extern NGqueue ngBuf_freeq;
 extern unsigned long ngBufDataMax;
-int g_8c10f87c = 1;
+int nexgenPppProtRejId = 1;
 
 int ngOSIntrCtl(int);
 void ngPppLinkProgress(NGpif *, void *);
@@ -94,7 +94,7 @@ void ngChapInput(NGbuf *);
 unsigned short ngBSwap16(unsigned short);
 void *memmove(void *, const void *, unsigned long);
 
-void fn_8c0c2dc4(NGbuf *m, unsigned short proto);
+void NG_PppSendProtocolReject(NGbuf *m, unsigned short proto);
 
 #define NG_BUF_FREE(b) { \
     int s; \
@@ -112,7 +112,7 @@ void fn_8c0c2dc4(NGbuf *m, unsigned short proto);
     ngOSIntrCtl(s); \
 }
 
-void fn_8c0c2a68(void)
+void NG_PppInit(void)
 {
     NGdrv *d;
     d = ngProtoList;
@@ -120,11 +120,11 @@ void fn_8c0c2a68(void)
         if (d->type != 1) {
             continue;
         }
-        g_8c5272e4 = d->input;
+        nexgenPppIpInput = d->input;
     }
 }
 
-void fn_8c0c2a84(void)
+void NG_PppTimer(void)
 {
     NGpif *ifp;
     ifp = ngIfList;
@@ -140,7 +140,7 @@ void fn_8c0c2a84(void)
     }
 }
 
-void fn_8c0c2ad8(NGbuf *m)
+void NG_PppInput(NGbuf *m)
 {
     NGpif *ifp;
     unsigned short proto;
@@ -179,7 +179,7 @@ void fn_8c0c2ad8(NGbuf *m)
                 NG_BUF_FREE(m);
                 return;
             }
-            g_8c5272e4(m);
+            nexgenPppIpInput(m);
             return;
         case 0x21c0:
             if (ifp->phase != 2 && ifp->phase != 16) {
@@ -214,7 +214,7 @@ void fn_8c0c2ad8(NGbuf *m)
             if (ifp->lcp.proto == 0x21c0 && ifp->lcp.state != 9) {
                 goto drop;
             }
-            fn_8c0c2dc4(m, proto);
+            NG_PppSendProtocolReject(m, proto);
             return;
         }
     }
@@ -222,7 +222,7 @@ drop:
     NG_BUF_FREE(m);
 }
 
-void fn_8c0c2dc4(NGbuf *m, unsigned short proto)
+void NG_PppSendProtocolReject(NGbuf *m, unsigned short proto)
 {
     NGpif *ifp;
     NGneg *neg;
@@ -237,7 +237,7 @@ void fn_8c0c2dc4(NGbuf *m, unsigned short proto)
     m->len = n;
     p = m->data;
     p[0] = 8;
-    p[1] = g_8c10f87c++;
+    p[1] = nexgenPppProtRejId++;
     *(unsigned short *)(p + 2) = ngBSwap16(n);
     m->data -= 2;
     m->len += 2;
@@ -249,7 +249,7 @@ void fn_8c0c2dc4(NGbuf *m, unsigned short proto)
 typedef void (*NGfn)(void);
 
 typedef struct {
-    void *f0;
+    void *pr_next;
     char *name;
     int type;
     int protocol;
@@ -265,5 +265,5 @@ typedef struct {
 
 NGprotosw ngProto_PPP = {
     0, "PPP", 0, 0, 7,
-    (NGfn)fn_8c0c2a68, 0, (NGfn)fn_8c0c2a84, (NGfn)fn_8c0c2ad8, 0, 0, 0
+    (NGfn)NG_PppInit, 0, (NGfn)NG_PppTimer, (NGfn)NG_PppInput, 0, 0, 0
 };

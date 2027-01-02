@@ -54,7 +54,7 @@ void *memcpy(void *, const void *, unsigned long);
 
 #define NEXT(p) ((PPPOpt *)((unsigned char *)(p) + (p)->len))
 
-int fn_8c0d4494(PPPCtx *pp, NGbuf *bufp)
+int NG_LcpReqCI(PPPCtx *pp, NGbuf *bufp)
 {
     PPPHdr *hdr;
     PPPOpt *opt, *ackp, *rejp;

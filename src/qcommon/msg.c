@@ -72,24 +72,24 @@ typedef struct {
 
 void *memset(void *s, int c, unsigned long n);
 unsigned long strlen(const char *s);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 void Q_strncpyz(char *dest, const char *src, int destsize);
 void Com_DPrintf(const char *fmt, ...);
 void Com_Error(int code, const char *fmt, ...);
-void fn_8c054f68(const char *file, int line);
+void DC_AssertFailed(const char *file, int line);
 
-extern cvar_t *g_8c2d4678;
+extern cvar_t *cl_shownet;
 
 int overflows;
 
-void fn_8c07673c(msg_t *buf, byte *data, int length)
+void MSG_Init(msg_t *buf, byte *data, int length)
 {
     memset(buf, 0, sizeof(*buf));
     buf->data = data;
     buf->maxsize = length;
 }
 
-void fn_8c076762(msg_t *buf, byte *data, int length)
+void MSG_InitFilled(msg_t *buf, byte *data, int length)
 {
     memset(buf, 0, sizeof(*buf));
     buf->data = data;
@@ -142,12 +142,12 @@ void *MSG_GetSpace(msg_t *buf, int length)
     return data;
 }
 
-void fn_8c07682c(msg_t *buf, const void *data, int length)
+void MSG_WriteData(msg_t *buf, const void *data, int length)
 {
-    fn_8c055d78(MSG_GetSpace(buf, length), data, length);
+    Com_Memcpy(MSG_GetSpace(buf, length), data, length);
 }
 
-void fn_8c07684a(msg_t *msg, int value, int bits)
+void MSG_WriteBits(msg_t *msg, int value, int bits)
 {
     int put;
     int fraction;
@@ -193,7 +193,7 @@ void fn_8c07684a(msg_t *msg, int value, int bits)
     }
 }
 
-int fn_8c07692a(msg_t *msg, int bits)
+int MSG_ReadBits(msg_t *msg, int bits)
 {
     int value;
     int get;
@@ -234,22 +234,22 @@ int fn_8c07692a(msg_t *msg, int bits)
 
 void MSG_WriteChar(msg_t *sb, int c)
 {
-    fn_8c07684a(sb, c, 8);
+    MSG_WriteBits(sb, c, 8);
 }
 
 void MSG_WriteByte(msg_t *sb, int c)
 {
-    fn_8c07684a(sb, c, 8);
+    MSG_WriteBits(sb, c, 8);
 }
 
-void fn_8c0769e0(msg_t *sb, int c)
+void MSG_WriteShort(msg_t *sb, int c)
 {
-    fn_8c07684a(sb, c, 16);
+    MSG_WriteBits(sb, c, 16);
 }
 
-void fn_8c0769e4(msg_t *sb, int c)
+void MSG_WriteLong(msg_t *sb, int c)
 {
-    fn_8c07684a(sb, c, 32);
+    MSG_WriteBits(sb, c, 32);
 }
 
 void MSG_WriteFloat(msg_t *sb, float f)
@@ -260,13 +260,13 @@ void MSG_WriteFloat(msg_t *sb, float f)
     } dat;
 
     dat.f = f;
-    fn_8c07684a(sb, dat.l, 32);
+    MSG_WriteBits(sb, dat.l, 32);
 }
 
 void MSG_WriteString(msg_t *sb, const char *s)
 {
     if (!s) {
-        fn_8c07682c(sb, "", 1);
+        MSG_WriteData(sb, "", 1);
     } else {
         int l, i;
         char string[MAX_STRING_CHARS];
@@ -274,7 +274,7 @@ void MSG_WriteString(msg_t *sb, const char *s)
         l = strlen(s);
         if (l >= MAX_STRING_CHARS) {
             Com_DPrintf("MSG_WriteString: MAX_STRING_CHARS");
-            fn_8c07682c(sb, "", 1);
+            MSG_WriteData(sb, "", 1);
             return;
         }
         Q_strncpyz(string, s, sizeof(string));
@@ -283,7 +283,7 @@ void MSG_WriteString(msg_t *sb, const char *s)
                 string[i] = '.';
             }
         }
-        fn_8c07682c(sb, string, l + 1);
+        MSG_WriteData(sb, string, l + 1);
     }
 }
 
@@ -294,7 +294,7 @@ void MSG_WriteAngle(msg_t *sb, float f)
 
 void MSG_WriteAngle16(msg_t *sb, float f)
 {
-    fn_8c0769e0(sb, (int)(f * 65536 / 360) & 65535);
+    MSG_WriteShort(sb, (int)(f * 65536 / 360) & 65535);
 }
 
 int MSG_ReadChar(msg_t *msg)
@@ -304,7 +304,7 @@ int MSG_ReadChar(msg_t *msg)
     if (msg->readcount + 1 > msg->cursize) {
         c = -1;
     } else {
-        c = (signed char)fn_8c07692a(msg, 8);
+        c = (signed char)MSG_ReadBits(msg, 8);
     }
     return c;
 }
@@ -316,19 +316,19 @@ int MSG_ReadByte(msg_t *msg)
     if (msg->readcount + 1 > msg->cursize) {
         c = -1;
     } else {
-        c = (unsigned char)fn_8c07692a(msg, 8);
+        c = (unsigned char)MSG_ReadBits(msg, 8);
     }
     return c;
 }
 
-int fn_8c076b54(msg_t *msg)
+int MSG_ReadShort(msg_t *msg)
 {
     int c;
 
     if (msg->readcount + 2 > msg->cursize) {
         c = -1;
     } else {
-        c = (short)fn_8c07692a(msg, 16);
+        c = (short)MSG_ReadBits(msg, 16);
     }
     return c;
 }
@@ -340,7 +340,7 @@ int MSG_ReadLong(msg_t *msg)
     if (msg->readcount + 4 > msg->cursize) {
         c = -1;
     } else {
-        c = fn_8c07692a(msg, 32);
+        c = MSG_ReadBits(msg, 32);
     }
     return c;
 }
@@ -355,7 +355,7 @@ float MSG_ReadFloat(msg_t *msg)
     if (msg->readcount + 4 > msg->cursize) {
         dat.f = -1;
     } else {
-        dat.l = fn_8c07692a(msg, 32);
+        dat.l = MSG_ReadBits(msg, 32);
     }
     return dat.f;
 }
@@ -408,10 +408,10 @@ char *MSG_ReadStringLine(msg_t *msg)
 
 float MSG_ReadAngle16(msg_t *msg)
 {
-    return fn_8c076b54(msg) * (360.0f / 65536);
+    return MSG_ReadShort(msg) * (360.0f / 65536);
 }
 
-void fn_8c076cb4(msg_t *msg, void *data, int len)
+void MSG_ReadData(msg_t *msg, void *data, int len)
 {
     int i;
 
@@ -424,17 +424,17 @@ void fn_8c076cb4(msg_t *msg, void *data, int len)
 void MSG_WriteDelta(msg_t *msg, int oldV, int newV, int bits)
 {
     if (oldV == newV) {
-        fn_8c07684a(msg, 0, 1);
+        MSG_WriteBits(msg, 0, 1);
         return;
     }
-    fn_8c07684a(msg, 1, 1);
-    fn_8c07684a(msg, newV, bits);
+    MSG_WriteBits(msg, 1, 1);
+    MSG_WriteBits(msg, newV, bits);
 }
 
 int MSG_ReadDelta(msg_t *msg, int oldV, int bits)
 {
-    if (fn_8c07692a(msg, 1)) {
-        return fn_8c07692a(msg, bits);
+    if (MSG_ReadBits(msg, 1)) {
+        return MSG_ReadBits(msg, bits);
     }
     return oldV;
 }
@@ -442,19 +442,19 @@ int MSG_ReadDelta(msg_t *msg, int oldV, int bits)
 void MSG_WriteDeltaFloat(msg_t *msg, float oldV, float newV)
 {
     if (oldV == newV) {
-        fn_8c07684a(msg, 0, 1);
+        MSG_WriteBits(msg, 0, 1);
         return;
     }
-    fn_8c07684a(msg, 1, 1);
-    fn_8c07684a(msg, *(int *)&newV, 32);
+    MSG_WriteBits(msg, 1, 1);
+    MSG_WriteBits(msg, *(int *)&newV, 32);
 }
 
 float MSG_ReadDeltaFloat(msg_t *msg, float oldV)
 {
-    if (fn_8c07692a(msg, 1)) {
+    if (MSG_ReadBits(msg, 1)) {
         float newV;
 
-        *(int *)&newV = fn_8c07692a(msg, 32);
+        *(int *)&newV = MSG_ReadBits(msg, 32);
         return newV;
     }
     return oldV;
@@ -463,11 +463,11 @@ float MSG_ReadDeltaFloat(msg_t *msg, float oldV)
 void MSG_WriteDeltaUsercmd(msg_t *msg, usercmd_t *from, usercmd_t *to)
 {
     if (to->serverTime - from->serverTime < 256) {
-        fn_8c07684a(msg, 1, 1);
-        fn_8c07684a(msg, to->serverTime - from->serverTime, 8);
+        MSG_WriteBits(msg, 1, 1);
+        MSG_WriteBits(msg, to->serverTime - from->serverTime, 8);
     } else {
-        fn_8c07684a(msg, 0, 1);
-        fn_8c07684a(msg, to->serverTime, 32);
+        MSG_WriteBits(msg, 0, 1);
+        MSG_WriteBits(msg, to->serverTime, 32);
     }
     MSG_WriteDelta(msg, from->angles[0], to->angles[0], 16);
     MSG_WriteDelta(msg, from->angles[1], to->angles[1], 16);
@@ -481,10 +481,10 @@ void MSG_WriteDeltaUsercmd(msg_t *msg, usercmd_t *from, usercmd_t *to)
 
 void MSG_ReadDeltaUsercmd(msg_t *msg, usercmd_t *from, usercmd_t *to)
 {
-    if (fn_8c07692a(msg, 1)) {
-        to->serverTime = from->serverTime + fn_8c07692a(msg, 8);
+    if (MSG_ReadBits(msg, 1)) {
+        to->serverTime = from->serverTime + MSG_ReadBits(msg, 8);
     } else {
-        to->serverTime = fn_8c07692a(msg, 32);
+        to->serverTime = MSG_ReadBits(msg, 32);
     }
     to->angles[0] = MSG_ReadDelta(msg, from->angles[0], 16);
     to->angles[1] = MSG_ReadDelta(msg, from->angles[1], 16);
@@ -623,7 +623,7 @@ void MSG_WriteDeltaEntity(msg_t *msg, entityState_t *from, entityState_t *to, qb
 
     numFields = sizeof(entityStateFields) / sizeof(entityStateFields[0]);
     if (!(numFields + 1 == sizeof(*from) / 4)) {
-        fn_8c054f68("qcommon/msg.c", 700);
+        DC_AssertFailed("qcommon/msg.c", 700);
     }
     /* c is never read, as in upstream. SHC drops the assignment, but removing it changes SHC's register choice. */
     c = msg->cursize;
@@ -631,8 +631,8 @@ void MSG_WriteDeltaEntity(msg_t *msg, entityState_t *from, entityState_t *to, qb
         if (from == NULL) {
             return;
         }
-        fn_8c07684a(msg, from->number, GENTITYNUM_BITS);
-        fn_8c07684a(msg, 1, 1);
+        MSG_WriteBits(msg, from->number, GENTITYNUM_BITS);
+        MSG_WriteBits(msg, 1, 1);
         return;
     }
     if (to->number < 0 || to->number >= MAX_GENTITIES) {
@@ -655,21 +655,21 @@ void MSG_WriteDeltaEntity(msg_t *msg, entityState_t *from, entityState_t *to, qb
         if (!force) {
             return;
         }
-        fn_8c07684a(msg, to->number, GENTITYNUM_BITS);
-        fn_8c07684a(msg, 0, 1);
-        fn_8c07684a(msg, 0, 1);
+        MSG_WriteBits(msg, to->number, GENTITYNUM_BITS);
+        MSG_WriteBits(msg, 0, 1);
+        MSG_WriteBits(msg, 0, 1);
         return;
     }
     vec = MSG_FindChangeVector(changeVector);
-    fn_8c07684a(msg, to->number, GENTITYNUM_BITS);
-    fn_8c07684a(msg, 0, 1);
-    fn_8c07684a(msg, 1, 1);
-    fn_8c07684a(msg, vec, 5);
+    MSG_WriteBits(msg, to->number, GENTITYNUM_BITS);
+    MSG_WriteBits(msg, 0, 1);
+    MSG_WriteBits(msg, 1, 1);
+    MSG_WriteBits(msg, vec, 5);
     if (vec == -1) {
         for (i = 0; i + 8 <= numFields; i += 8) {
             MSG_WriteByte(msg, changeVector[i >> 3]);
         }
-        fn_8c07684a(msg, changeVector[i >> 3], numFields & 7);
+        MSG_WriteBits(msg, changeVector[i >> 3], numFields & 7);
     }
     for (i = 0, field = entityStateFields; i < numFields; i++, field++) {
         fromF = (int *)((byte *)from + field->offset);
@@ -682,19 +682,19 @@ void MSG_WriteDeltaEntity(msg_t *msg, entityState_t *from, entityState_t *to, qb
             trunc = (int)fullFloat;
             if (trunc == fullFloat && trunc + FLOAT_INT_BIAS >= 0
                 && trunc + FLOAT_INT_BIAS < (1 << FLOAT_INT_BITS)) {
-                fn_8c07684a(msg, 0, 1);
-                fn_8c07684a(msg, trunc + FLOAT_INT_BIAS, FLOAT_INT_BITS);
+                MSG_WriteBits(msg, 0, 1);
+                MSG_WriteBits(msg, trunc + FLOAT_INT_BIAS, FLOAT_INT_BITS);
             } else {
-                fn_8c07684a(msg, 1, 1);
-                fn_8c07684a(msg, *toF, 32);
+                MSG_WriteBits(msg, 1, 1);
+                MSG_WriteBits(msg, *toF, 32);
             }
         } else {
-            fn_8c07684a(msg, *toF, field->bits);
+            MSG_WriteBits(msg, *toF, field->bits);
         }
     }
 }
 
-void fn_8c077182(msg_t *msg, entityState_t *from, entityState_t *to, int number)
+void MSG_ReadDeltaEntity(msg_t *msg, entityState_t *from, entityState_t *to, int number)
 {
     int i;
     int numFields;
@@ -715,33 +715,33 @@ void fn_8c077182(msg_t *msg, entityState_t *from, entityState_t *to, int number)
     } else {
         startBit = (msg->readcount - 1) * 8 + msg->bit - GENTITYNUM_BITS;
     }
-    if (fn_8c07692a(msg, 1) == 1) {
+    if (MSG_ReadBits(msg, 1) == 1) {
         memset(to, 0, sizeof(*to));
         to->number = MAX_GENTITIES - 1;
-        if (g_8c2d4678->integer >= 2 || g_8c2d4678->integer == -1) {
+        if (cl_shownet->integer >= 2 || cl_shownet->integer == -1) {
             Com_DPrintf("%3i: #%-3i remove\n", msg->readcount, number);
         }
         return;
     }
-    if (fn_8c07692a(msg, 1) == 0) {
+    if (MSG_ReadBits(msg, 1) == 0) {
         *to = *from;
         to->number = number;
         return;
     }
     numFields = sizeof(entityStateFields) / sizeof(entityStateFields[0]);
-    if (g_8c2d4678->integer >= 2 || g_8c2d4678->integer == -1) {
+    if (cl_shownet->integer >= 2 || cl_shownet->integer == -1) {
         print = 1;
         Com_DPrintf("%3i: #%-3i ", msg->readcount, to->number);
     } else {
         print = 0;
     }
-    vec = fn_8c07692a(msg, 5);
+    vec = MSG_ReadBits(msg, 5);
     if (vec == 31) {
         c_uncompressed++;
         for (i = 0; i + 8 < numFields; i += 8) {
             expandedVector[i >> 3] = MSG_ReadByte(msg);
         }
-        expandedVector[i >> 3] = fn_8c07692a(msg, numFields & 7);
+        expandedVector[i >> 3] = MSG_ReadBits(msg, numFields & 7);
         changeVector = expandedVector;
         if (print) {
             Com_DPrintf("<uc> ");
@@ -760,21 +760,21 @@ void fn_8c077182(msg_t *msg, entityState_t *from, entityState_t *to, int number)
         if (!(changeVector[i >> 3] & (1 << (i & 7)))) {
             *toF = *fromF;
         } else if (field->bits == 0) {
-            if (fn_8c07692a(msg, 1) == 0) {
-                trunc = fn_8c07692a(msg, FLOAT_INT_BITS);
+            if (MSG_ReadBits(msg, 1) == 0) {
+                trunc = MSG_ReadBits(msg, FLOAT_INT_BITS);
                 trunc -= FLOAT_INT_BIAS;
                 *(float *)toF = trunc;
                 if (print) {
                     Com_DPrintf("%s:%i ", field->name, trunc);
                 }
             } else {
-                *toF = fn_8c07692a(msg, 32);
+                *toF = MSG_ReadBits(msg, 32);
                 if (print) {
                     Com_DPrintf("%s:%f ", field->name, *(float *)toF);
                 }
             }
         } else {
-            *toF = fn_8c07692a(msg, field->bits);
+            *toF = MSG_ReadBits(msg, field->bits);
             if (print) {
                 Com_DPrintf("%s:%i ", field->name, *toF);
             }
@@ -838,7 +838,7 @@ netField_t playerStateFields[] = {
     { "grapplePoint[2]", 100, 0 },
 };
 
-void fn_8c077418(msg_t *msg, playerState_t *from, playerState_t *to)
+void MSG_ReadDeltaPlayerstate(msg_t *msg, playerState_t *from, playerState_t *to)
 {
     int i;
     playerState_t dummy;
@@ -861,23 +861,23 @@ void fn_8c077418(msg_t *msg, playerState_t *from, playerState_t *to)
         fromF = (int *)((byte *)from + field->offset);
         toF = (int *)((byte *)to + field->offset);
         if (*fromF == *toF) {
-            fn_8c07684a(msg, 0, 1);
+            MSG_WriteBits(msg, 0, 1);
             continue;
         }
-        fn_8c07684a(msg, 1, 1);
+        MSG_WriteBits(msg, 1, 1);
         if (field->bits == 0) {
             fullFloat = *(float *)toF;
             trunc = (int)fullFloat;
             if (trunc == fullFloat && trunc + FLOAT_INT_BIAS >= 0
                 && trunc + FLOAT_INT_BIAS < (1 << FLOAT_INT_BITS)) {
-                fn_8c07684a(msg, 0, 1);
-                fn_8c07684a(msg, trunc + FLOAT_INT_BIAS, FLOAT_INT_BITS);
+                MSG_WriteBits(msg, 0, 1);
+                MSG_WriteBits(msg, trunc + FLOAT_INT_BIAS, FLOAT_INT_BITS);
             } else {
-                fn_8c07684a(msg, 1, 1);
-                fn_8c07684a(msg, *toF, 32);
+                MSG_WriteBits(msg, 1, 1);
+                MSG_WriteBits(msg, *toF, 32);
             }
         } else {
-            fn_8c07684a(msg, *toF, field->bits);
+            MSG_WriteBits(msg, *toF, field->bits);
         }
     }
 
@@ -888,15 +888,15 @@ void fn_8c077418(msg_t *msg, playerState_t *from, playerState_t *to)
         }
     }
     if (statsbits) {
-        fn_8c07684a(msg, 1, 1);
-        fn_8c0769e0(msg, statsbits);
+        MSG_WriteBits(msg, 1, 1);
+        MSG_WriteShort(msg, statsbits);
         for (i = 0; i < 16; i++) {
             if (statsbits & (1 << i)) {
-                fn_8c0769e0(msg, to->stats[i]);
+                MSG_WriteShort(msg, to->stats[i]);
             }
         }
     } else {
-        fn_8c07684a(msg, 0, 1);
+        MSG_WriteBits(msg, 0, 1);
     }
 
     persistantbits = 0;
@@ -906,15 +906,15 @@ void fn_8c077418(msg_t *msg, playerState_t *from, playerState_t *to)
         }
     }
     if (persistantbits) {
-        fn_8c07684a(msg, 1, 1);
-        fn_8c0769e0(msg, persistantbits);
+        MSG_WriteBits(msg, 1, 1);
+        MSG_WriteShort(msg, persistantbits);
         for (i = 0; i < 16; i++) {
             if (persistantbits & (1 << i)) {
-                fn_8c0769e0(msg, to->persistant[i]);
+                MSG_WriteShort(msg, to->persistant[i]);
             }
         }
     } else {
-        fn_8c07684a(msg, 0, 1);
+        MSG_WriteBits(msg, 0, 1);
     }
 
     ammobits = 0;
@@ -924,15 +924,15 @@ void fn_8c077418(msg_t *msg, playerState_t *from, playerState_t *to)
         }
     }
     if (ammobits) {
-        fn_8c07684a(msg, 1, 1);
-        fn_8c0769e0(msg, ammobits);
+        MSG_WriteBits(msg, 1, 1);
+        MSG_WriteShort(msg, ammobits);
         for (i = 0; i < 16; i++) {
             if (ammobits & (1 << i)) {
-                fn_8c0769e0(msg, to->ammo[i]);
+                MSG_WriteShort(msg, to->ammo[i]);
             }
         }
     } else {
-        fn_8c07684a(msg, 0, 1);
+        MSG_WriteBits(msg, 0, 1);
     }
 
     powerupbits = 0;
@@ -942,19 +942,19 @@ void fn_8c077418(msg_t *msg, playerState_t *from, playerState_t *to)
         }
     }
     if (powerupbits) {
-        fn_8c07684a(msg, 1, 1);
-        fn_8c0769e0(msg, powerupbits);
+        MSG_WriteBits(msg, 1, 1);
+        MSG_WriteShort(msg, powerupbits);
         for (i = 0; i < 16; i++) {
             if (powerupbits & (1 << i)) {
-                fn_8c0769e4(msg, to->powerups[i]);
+                MSG_WriteLong(msg, to->powerups[i]);
             }
         }
     } else {
-        fn_8c07684a(msg, 0, 1);
+        MSG_WriteBits(msg, 0, 1);
     }
 }
 
-void fn_8c0779fc(msg_t *msg, playerState_t *from, playerState_t *to)
+void MSG_WriteDeltaPlayerstate(msg_t *msg, playerState_t *from, playerState_t *to)
 {
     int i;
     int bits;
@@ -976,7 +976,7 @@ void fn_8c0779fc(msg_t *msg, playerState_t *from, playerState_t *to)
     } else {
         startBit = (msg->readcount - 1) * 8 + msg->bit - GENTITYNUM_BITS;
     }
-    if (g_8c2d4678->integer >= 2 || g_8c2d4678->integer == -2) {
+    if (cl_shownet->integer >= 2 || cl_shownet->integer == -2) {
         print = 1;
         Com_DPrintf("%3i: playerstate ", msg->readcount);
     } else {
@@ -986,68 +986,68 @@ void fn_8c0779fc(msg_t *msg, playerState_t *from, playerState_t *to)
     for (i = 0, field = playerStateFields; i < numFields; i++, field++) {
         fromF = (int *)((byte *)from + field->offset);
         toF = (int *)((byte *)to + field->offset);
-        if (!fn_8c07692a(msg, 1)) {
+        if (!MSG_ReadBits(msg, 1)) {
             *toF = *fromF;
         } else if (field->bits == 0) {
-            if (fn_8c07692a(msg, 1) == 0) {
-                trunc = fn_8c07692a(msg, FLOAT_INT_BITS);
+            if (MSG_ReadBits(msg, 1) == 0) {
+                trunc = MSG_ReadBits(msg, FLOAT_INT_BITS);
                 trunc -= FLOAT_INT_BIAS;
                 *(float *)toF = trunc;
                 if (print) {
                     Com_DPrintf("%s:%i ", field->name, trunc);
                 }
             } else {
-                *toF = fn_8c07692a(msg, 32);
+                *toF = MSG_ReadBits(msg, 32);
                 if (print) {
                     Com_DPrintf("%s:%f ", field->name, *(float *)toF);
                 }
             }
         } else {
-            *toF = fn_8c07692a(msg, field->bits);
+            *toF = MSG_ReadBits(msg, field->bits);
             if (print) {
                 Com_DPrintf("%s:%i ", field->name, *toF);
             }
         }
     }
 
-    if (fn_8c07692a(msg, 1)) {
-        if (g_8c2d4678->integer == 4) {
+    if (MSG_ReadBits(msg, 1)) {
+        if (cl_shownet->integer == 4) {
             Com_DPrintf("%s ", "PS_STATS");
         }
-        bits = fn_8c076b54(msg);
+        bits = MSG_ReadShort(msg);
         for (i = 0; i < 16; i++) {
             if (bits & (1 << i)) {
-                to->stats[i] = fn_8c076b54(msg);
+                to->stats[i] = MSG_ReadShort(msg);
             }
         }
     }
-    if (fn_8c07692a(msg, 1)) {
-        if (g_8c2d4678->integer == 4) {
+    if (MSG_ReadBits(msg, 1)) {
+        if (cl_shownet->integer == 4) {
             Com_DPrintf("%s ", "PS_PERSISTANT");
         }
-        bits = fn_8c076b54(msg);
+        bits = MSG_ReadShort(msg);
         for (i = 0; i < 16; i++) {
             if (bits & (1 << i)) {
-                to->persistant[i] = fn_8c076b54(msg);
+                to->persistant[i] = MSG_ReadShort(msg);
             }
         }
     }
-    if (fn_8c07692a(msg, 1)) {
-        if (g_8c2d4678->integer == 4) {
+    if (MSG_ReadBits(msg, 1)) {
+        if (cl_shownet->integer == 4) {
             Com_DPrintf("%s ", "PS_AMMO");
         }
-        bits = fn_8c076b54(msg);
+        bits = MSG_ReadShort(msg);
         for (i = 0; i < 16; i++) {
             if (bits & (1 << i)) {
-                to->ammo[i] = fn_8c076b54(msg);
+                to->ammo[i] = MSG_ReadShort(msg);
             }
         }
     }
-    if (fn_8c07692a(msg, 1)) {
-        if (g_8c2d4678->integer == 4) {
+    if (MSG_ReadBits(msg, 1)) {
+        if (cl_shownet->integer == 4) {
             Com_DPrintf("%s ", "PS_POWERUPS");
         }
-        bits = fn_8c076b54(msg);
+        bits = MSG_ReadShort(msg);
         for (i = 0; i < 16; i++) {
             if (bits & (1 << i)) {
                 to->powerups[i] = MSG_ReadLong(msg);

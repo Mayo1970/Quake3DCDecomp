@@ -55,7 +55,7 @@ void Info_SetValueForKey(char *s, const char *key, const char *value);
 int Cmd_Argc(void);
 char *Cmd_Argv(int arg);
 void Cmd_AddCommand(const char *cmd_name, xcommand_t function);
-extern cvar_t *g_8c3e9e18;
+extern cvar_t *com_raster;
 
 cvar_t *Cvar_Set2(const char *var_name, const char *value, qboolean force);
 
@@ -88,7 +88,7 @@ cvar_t *Cvar_FindVar(const char *var_name)
 
     check = 1;
     if (*var_name == '\\') {
-        if (g_8c3e9e18 && !g_8c3e9e18->integer) {
+        if (com_raster && !com_raster->integer) {
             check = 0;
         }
         var_name++;
@@ -157,7 +157,7 @@ void Cvar_CommandCompletion(void (*callback)(const char *s))
     cvar_t *var;
     int dev;
 
-    dev = g_8c3e9e18 && g_8c3e9e18->integer;
+    dev = com_raster && com_raster->integer;
     for (var = cvar_vars; var; var = var->next) {
         if (!dev && !(var->flags & CVAR_PUBLIC)) {
             continue;
@@ -410,7 +410,7 @@ void Cvar_List_f(void)
         match = NULL;
     }
 
-    dev = g_8c3e9e18 && g_8c3e9e18->integer;
+    dev = com_raster && com_raster->integer;
     i = 0;
     for (var = cvar_vars; var; var = var->next) {
         if (!dev && !(var->flags & CVAR_PUBLIC)) {
@@ -479,7 +479,7 @@ char *Cvar_InfoString(int bit)
 }
 
 /* Builds userinfo for one split-screen player, preferring the "<name><player>" cvar when it exists. */
-void fn_8c07525c(int player, char *info)
+void Cvar_UserinfoForPlayer(int player, char *info)
 {
     cvar_t *var, *v;
     char key[32];
@@ -503,7 +503,7 @@ void fn_8c07525c(int player, char *info)
 
 /* Writes archived cvars as name/value strings, then 0xff 0xff 0 once. A name ending in 0-3 goes only to that
    player, with the digit set to 0; all other names go to every player. */
-char *fn_8c0752d0(int player, char *out)
+char *Cvar_PackPlayerVars(int player, char *out)
 {
     cvar_t *var;
     char name[64];

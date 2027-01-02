@@ -1,8 +1,8 @@
 typedef struct NGbuf {
     struct NGbuf *prev;
     struct NGbuf *next;
-    int f8;
-    int f12;
+    int chain;
+    int buf_ifnetp;
     int flags;
     unsigned char *data;
     int len;

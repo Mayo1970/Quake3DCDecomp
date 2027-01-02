@@ -1,5 +1,5 @@
 /* Start-up title screen: loads a PVR and fades it in through Kamui2. */
-#define DC_ASSERT(x) if (!(x)) fn_8c054f68(__FILE__, __LINE__)
+#define DC_ASSERT(x) if (!(x)) DC_AssertFailed(__FILE__, __LINE__)
 
 typedef struct {
     unsigned long words[15];
@@ -30,39 +30,39 @@ typedef struct {
     unsigned long offsetRGB;
 } kmVertex3_t;
 
-kmStripContext_t g_8c101030 = {
+kmStripContext_t dc_stripContext = {
     { 0x90, 2, 0, 0, 0, 0, 1, 7, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { { { 10, 11, 0, 0, 2, 0, 1, 0, 0, 0, 1, 0, 4, 3, 0 }, 0 } }
 };
 
-extern int g_8c2e52a0;
-extern int g_8c2e52ac;
-extern int g_8c2e54a4;
+extern int dc_renderBusy;
+extern int dc_kmConfig;
+extern int dc_vertexBuffDesc;
 
-void fn_8c054f68(const char *file, int line);
-int fn_8c054a02(const char *name, int mode);
-int fn_8c054cc4(int f, int offset, int whence);
-int fn_8c054b00(int f, void *buf, int len);
-int fn_8c054a9a(int f);
+void DC_AssertFailed(const char *file, int line);
+int DC_open(const char *name, int mode);
+int DC_lseek(int f, int offset, int whence);
+int DC_read(int f, void *buf, int len);
+int DC_close(int f);
 void *Hunk_AllocateTempMemory(int size);
 void Hunk_FreeTempMemory(void *buf);
-int fn_8c057fb0(void);
-void fn_8c055e60(void);
+int Sys_Milliseconds(void);
+void DC_WaitForRender(void);
 void *memset(void *dst, int c, unsigned long n);
 
-int fn_8c0b8764(kmSurface_t *surf, int width, int height, int type);
-int fn_8c0b899c(kmSurface_t *surf, char *src);
+int kmCreateTextureSurface(kmSurface_t *surf, int width, int height, int type);
+int kmLoadTexture(kmSurface_t *surf, char *src);
 int kmGenerateStripHead03(kmStripHead_t *head, kmStripContext_t *ctx);
-int fn_8c0b8094(void *config);
-int fn_8c0b7f3c(void *desc);
+int kmBeginScene(void *config);
+int kmBeginPass(void *desc);
 int kmStartStrip(void *desc, kmStripHead_t *head);
-int fn_8c0b8acc(void *desc, void *vertex, int type, int size);
-int fn_8c0b8260(void *desc);
-int fn_8c0b8478(int flag);
+int kmSetVertex(void *desc, void *vertex, int type, int size);
+int kmEndPass(void *desc);
+int kmRender(int flag);
 int kmEndScene(void *config);
 int kmFreeTexture(kmSurface_t *surf);
 
-void fn_8c053be8(void)
+void DC_ShowTitleScreen(void)
 {
     kmVertex3_t verts[4];
     kmSurface_t tex;
@@ -77,26 +77,26 @@ void fn_8c053be8(void)
     kmVertex3_t *v;
     unsigned long color;
 
-    f = fn_8c054a02("A:\\QUAKE3\\BASEQ3\\LOADING\\TITLELOADING.PVR", 512);
+    f = DC_open("A:\\QUAKE3\\BASEQ3\\LOADING\\TITLELOADING.PVR", 512);
 #line 30 "dc/dc_logo.c"
     DC_ASSERT(f >= 0);
-    size = fn_8c054cc4(f, 0, 2);
-    fn_8c054cc4(f, 0, 0);
+    size = DC_lseek(f, 0, 2);
+    DC_lseek(f, 0, 0);
     buf = Hunk_AllocateTempMemory(size);
-    fn_8c054b00(f, buf, size);
-    fn_8c054a9a(f);
+    DC_read(f, buf, size);
+    DC_close(f);
 
-    stat = fn_8c0b8764(&tex, 512, 512, 257);
+    stat = kmCreateTextureSurface(&tex, 512, 512, 257);
 #line 44 "dc/dc_logo.c"
     DC_ASSERT(stat == 0);
-    stat = fn_8c0b899c(&tex, buf + 16);
+    stat = kmLoadTexture(&tex, buf + 16);
 #line 47 "dc/dc_logo.c"
     DC_ASSERT(stat == 0);
     Hunk_FreeTempMemory(buf);
 
-    g_8c101030.image[0].texture = &tex;
+    dc_stripContext.image[0].texture = &tex;
     memset(&head, 0, sizeof(head));
-    stat = kmGenerateStripHead03(&head, &g_8c101030);
+    stat = kmGenerateStripHead03(&head, &dc_stripContext);
 #line 57 "dc/dc_logo.c"
     DC_ASSERT(stat == 0);
 
@@ -125,26 +125,26 @@ void fn_8c053be8(void)
     verts[3].u = 1.0f;
     verts[3].v = 0.0f;
 
-    start = fn_8c057fb0();
+    start = Sys_Milliseconds();
     do {
-        t = (int)(255 * 0.001f * (fn_8c057fb0() - start));
+        t = (int)(255 * 0.001f * (Sys_Milliseconds() - start));
         if (t > 255) {
             t = 255;
         }
         color = (t << 16) | (t << 8) | t | 0xff000000;
-        fn_8c0b8094(&g_8c2e52ac);
-        fn_8c0b7f3c(&g_8c2e54a4);
-        kmStartStrip(&g_8c2e54a4, &head);
+        kmBeginScene(&dc_kmConfig);
+        kmBeginPass(&dc_vertexBuffDesc);
+        kmStartStrip(&dc_vertexBuffDesc, &head);
         for (v = verts, i = 0; i < 4; i++, v++) {
             v->baseRGB = color;
-            fn_8c0b8acc(&g_8c2e54a4, v, 3, 32);
+            kmSetVertex(&dc_vertexBuffDesc, v, 3, 32);
         }
-        fn_8c0b8260(&g_8c2e54a4);
-        g_8c2e52a0 = 1;
-        fn_8c0b8478(0);
-        kmEndScene(&g_8c2e52ac);
+        kmEndPass(&dc_vertexBuffDesc);
+        dc_renderBusy = 1;
+        kmRender(0);
+        kmEndScene(&dc_kmConfig);
     } while (color != 0xffffffff);
 
-    fn_8c055e60();
+    DC_WaitForRender();
     kmFreeTexture(&tex);
 }

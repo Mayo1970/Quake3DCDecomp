@@ -40,7 +40,7 @@ extern cvar_t *r_subdivisions;
 void *Hunk_Alloc(int size, const char *name);
 void *Hunk_AllocateTempMemory(int size);
 void Hunk_FreeTempMemory(void *buf);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 void ClearBounds(vec3_t mins, vec3_t maxs);
 void AddPointToBounds(const vec3_t v, vec3_t mins, vec3_t maxs);
 vec_t VectorLength(const vec3_t v);
@@ -222,7 +222,7 @@ static void InvertErrorTable(float errorTable[2][MAX_GRID_SIZE], int width, int 
     int i;
     float copy[2][MAX_GRID_SIZE];
 
-    fn_8c055d78(copy, errorTable, sizeof(copy));
+    Com_Memcpy(copy, errorTable, sizeof(copy));
 
     for (i = 0; i < width; i++) {
         errorTable[1][i] = copy[0][i];
@@ -254,7 +254,7 @@ static void PutPointsOnCurve(drawVert_t ctrl[MAX_GRID_SIZE][MAX_GRID_SIZE], int 
     }
 }
 
-static srfGridMesh_t *fn_8c07f808(int width, int height, drawVert_t ctrl[MAX_GRID_SIZE][MAX_GRID_SIZE]) {
+static srfGridMesh_t *R_SubdivideCtrlToGrid(int width, int height, drawVert_t ctrl[MAX_GRID_SIZE][MAX_GRID_SIZE]) {
     int i, j, k, l;
     drawVert_t prev, next, mid;
     float len, maxLen;
@@ -379,10 +379,10 @@ static srfGridMesh_t *fn_8c07f808(int width, int height, drawVert_t ctrl[MAX_GRI
     grid = Hunk_Alloc((width * height - 1) * sizeof(drawVert_t) + sizeof(*grid), "patch");
 
     grid->widthLodError = Hunk_Alloc(width * 4, "patch");
-    fn_8c055d78(grid->widthLodError, errorTable[0], width * 4);
+    Com_Memcpy(grid->widthLodError, errorTable[0], width * 4);
 
     grid->heightLodError = Hunk_Alloc(height * 4, "patch");
-    fn_8c055d78(grid->heightLodError, errorTable[1], height * 4);
+    Com_Memcpy(grid->heightLodError, errorTable[1], height * 4);
 
     grid->width = width;
     grid->height = height;
@@ -419,7 +419,7 @@ srfGridMesh_t *R_SubdividePatchToGrid(int width, int height, drawVert_t *points)
         }
     }
 
-    grid = fn_8c07f808(width, height, (drawVert_t (*)[MAX_GRID_SIZE])ctrl);
+    grid = R_SubdivideCtrlToGrid(width, height, (drawVert_t (*)[MAX_GRID_SIZE])ctrl);
     Hunk_FreeTempMemory(ctrl);
     return grid;
 }

@@ -2,7 +2,7 @@
 typedef struct NGbuf {
     struct NGbuf *prev;
     struct NGbuf *next;
-    int f8;
+    int chain;
     struct NGifnet *ifp;
     unsigned int flags;
     unsigned char *data;
@@ -87,7 +87,7 @@ extern void ngArpRequest(NGifnet *, unsigned long);
     ngOSIntrCtl(s); \
 }
 
-void fn_8c0bd644(void)
+void NG_ArpInit(void)
 {
     ngArp_max = 0;
     ngArp_table = 0;
@@ -97,7 +97,7 @@ void fn_8c0bd644(void)
     ngArp_reject = 75;
 }
 
-int fn_8c0bd666(int cmd, int opt, void *arg)
+int NG_ArpCntl(int cmd, int opt, void *arg)
 {
     int i;
     unsigned long addr;
@@ -185,7 +185,7 @@ int fn_8c0bd666(int cmd, int opt, void *arg)
     return 0;
 }
 
-void fn_8c0bd90c(void)
+void NG_ArpTimer(void)
 {
     NGarp *e;
     int i;
@@ -209,7 +209,7 @@ void fn_8c0bd90c(void)
     }
 }
 
-void fn_8c0bda24(NGbuf *m)
+void NG_ArpInput(NGbuf *m)
 {
     NGarphdr *ah;
     NGifnet *ifp;
@@ -269,7 +269,7 @@ drop:
 typedef void (*NGfn)(void);
 
 typedef struct {
-    void *f0;
+    void *pr_next;
     char *name;
     int type;
     int protocol;
@@ -285,5 +285,5 @@ typedef struct {
 
 NGprotosw ngProto_ARP = {
     0, "ARP", 0, 0, 5,
-    (NGfn)fn_8c0bd644, (NGfn)fn_8c0bd666, (NGfn)fn_8c0bd90c, (NGfn)fn_8c0bda24, 0, 0, 0
+    (NGfn)NG_ArpInit, (NGfn)NG_ArpCntl, (NGfn)NG_ArpTimer, (NGfn)NG_ArpInput, 0, 0, 0
 };

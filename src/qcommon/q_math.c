@@ -31,12 +31,12 @@ typedef struct {
 } cplane_t;
 
 void *memset(void *dest, int c, unsigned long count);
-void fn_8c055d78(void *dest, const void *src, unsigned long count);
+void Com_Memcpy(void *dest, const void *src, unsigned long count);
 void _builtin_fsca(long angle, float *sinv, float *cosv);
 float _builtin_sqrtf(float);
 float _builtin_fabsf(float);
 vec_t VectorLength(const vec3_t v);
-float fn_8c0b7198(float y, float x);
+float atan2f(float y, float x);
 void CrossProduct(const vec3_t v1, const vec3_t v2, vec3_t cross);
 vec_t VectorNormalize(vec3_t v);
 void MatrixMultiply(float in1[3][3], float in2[3][3], float out[3][3]);
@@ -250,7 +250,7 @@ void RotatePointAroundVector(vec3_t dst, const vec3_t dir, const vec3_t point, f
     m[1][2] = vf[1];
     m[2][2] = vf[2];
 
-    fn_8c055d78(im, m, sizeof(im));
+    Com_Memcpy(im, m, sizeof(im));
 
     im[0][1] = m[1][0];
     im[0][2] = m[2][0];
@@ -305,7 +305,7 @@ void vectoangles(const vec3_t value1, vec3_t angles)
         }
     } else {
         if (value1[0]) {
-            yaw = (fn_8c0b7198(value1[1], value1[0]) * 180 / M_PI);
+            yaw = (atan2f(value1[1], value1[0]) * 180 / M_PI);
         } else if (value1[1] > 0) {
             yaw = 90;
         } else {
@@ -316,7 +316,7 @@ void vectoangles(const vec3_t value1, vec3_t angles)
         }
 
         forward = _builtin_sqrtf(value1[0] * value1[0] + value1[1] * value1[1]);
-        pitch = (fn_8c0b7198(value1[2], forward) * 180 / M_PI);
+        pitch = (atan2f(value1[2], forward) * 180 / M_PI);
         if (pitch < 0) {
             pitch += 360;
         }

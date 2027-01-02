@@ -11,8 +11,8 @@ static int s_noise_perm[NOISE_SIZE];
 #define LERP(a, b, w) (a * (1.0f - w) + b * w)
 
 int rand(void);
-float fn_8c0b72a0(float x);
-#define floor fn_8c0b72a0
+float floorf(float x);
+#define floor floorf
 
 static float GetNoiseValue(int x, int y, int z, int t)
 {

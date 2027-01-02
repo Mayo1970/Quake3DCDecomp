@@ -3,7 +3,7 @@ typedef struct NGent {
     unsigned char flags;
 } NGent;
 
-extern NGent *g_8c5272fc;
+extern NGent *nexgenDhcpcCurClient;
 typedef struct {
     char pad0[24];
     int (*cntl)(int, int, int);
@@ -24,7 +24,7 @@ int ngDhcpcSetOption(int id, int a, int b)
     if (!(ep->flags & 1)) {
         return -26;
     }
-    g_8c5272fc = ep;
+    nexgenDhcpcCurClient = ep;
     err = ngProto_DHCPC.cntl(1, a, b);
     return err;
 }

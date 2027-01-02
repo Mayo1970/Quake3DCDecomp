@@ -82,82 +82,82 @@ typedef struct {
 } cgs_t;
 
 extern cvar_t *cl_paused;
-extern clientStatic_t g_8c232be0;
-extern cgs_t g_8c17d7a0;
-extern int g_8c525aa0;
-extern int g_8c525b04;
-extern int g_8c525b08;
-extern int g_8c525b24;
-extern int g_8c525b28;
-extern int g_8c525b8c;
-extern int g_8c525b90;
-extern menu_t *g_8c525b44[];
-extern font_t g_8c10d0f0;
-extern font_t g_8c10d7d0;
+extern clientStatic_t cls;
+extern cgs_t cgs;
+extern int uiShader_white;
+extern int uiShader_bracket_left;
+extern int uiShader_bracket_right;
+extern int uiShader_back_layer02;
+extern int uiShader_back_layer03;
+extern int uiShader_setup_bar;
+extern int uiShader_setup_thumb;
+extern menu_t *menuStack[];
+extern font_t fontProp_67x50;
+extern font_t fontFixed_200x200;
 
 void Cvar_SetValue(const char *name, float value);
 float Cvar_VariableValue(const char *name);
 char *va(char *format, ...);
-void fn_8c054018(float volume, float music, int stereo);
-int fn_8c053fea(void);
-void fn_8c054012(int track);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0a029a(void);
-void fn_8c0a0202(int a);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *text);
-void fn_8c0af296(int x, int y, int w, int h, int color, int shader);
-int fn_8c0aed34(int from, int to, float frac);
-void fn_8c0ae4ec(int x, int y, int size, int color, int focus, char *text);
-void fn_8c0ada14(helpbox_t *box);
-void fn_8c0adac8(helpbox_t *box);
-void fn_8c0b65a4(void);
-void fn_8c0adee0(char *title);
-void fn_8c0ae408(int a, int b, int c, int d, int e, int f, char *text);
-void fn_8c0adf18(menu_t *m);
-void fn_8c09fecc(int x, int y, int w, int h, char *text);
-int fn_8c0ae092(menu_t *m, void *item, int key);
-void fn_8c0ae940(shaderinfo_t *shaders);
-void fn_8c0ae7a0(menu_t *m, int a);
-void fn_8c0ae066(menu_t *m, int id);
+void DC_SetVolumes(float volume, float music, int stereo);
+int DC_GetCDTrack(void);
+void DC_QueueCDTrack(int track);
+void UI2_PopMenu(int a, int b);
+void ListMenu_Pop(void);
+void ListMenu_Push(int a);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *text);
+void UI2_DrawPic(int x, int y, int w, int h, int color, int shader);
+int UI2_LerpColor(int from, int to, float frac);
+void UI2_DrawTextButton(int x, int y, int size, int color, int focus, char *text);
+void UI2_InitHelpBox(helpbox_t *box);
+void UI2_DrawHelpBox(helpbox_t *box);
+void UI2_DrawWeaponBackdrop(void);
+void UI2_DrawTitle(char *title);
+void UI2_DrawBracketFrame(int a, int b, int c, int d, int e, int f, char *text);
+void UI2_DrawMenu(menu_t *m);
+void UI2_DrawPopupFrame(int x, int y, int w, int h, char *text);
+int UI2_DefaultKey(menu_t *m, void *item, int key);
+void UI2_RegisterShaders(shaderinfo_t *shaders);
+void UI2_PushMenu(menu_t *m, int a);
+void UI2_SetCursorToId(menu_t *m, int id);
 
-static slider_t g_8c10c3a4;
-static slider_t g_8c10c3d8;
-static slider_t g_8c10c40c;
-static radio_t g_8c10c440;
-static item_t g_8c10c464;
-static helpbox_t g_8c10c484;
-static menu_t g_8c10c4d4;
-static char *g_8c10c500[4];
+static slider_t soundTrackSlider;
+static slider_t soundMusicSlider;
+static slider_t soundEffectsSlider;
+static radio_t soundStereoRadio;
+static item_t soundDoneItem;
+static helpbox_t soundHelpBox;
+static menu_t soundMenu;
+static char *soundHelpText[4];
 
-static int g_8c522ea4;
-static int g_8c522ea8;
+static int soundMenuSlideTime;
+static int soundMenuSlideX;
 
-static void fn_8c0a8fc4(void)
+static void SoundMenu_Apply(void)
 {
-    Cvar_SetValue("s_musicvolume", g_8c10c3d8.curvalue);
-    Cvar_SetValue("s_volume", g_8c10c40c.curvalue);
-    Cvar_SetValue("s_stereo", g_8c10c440.curvalue);
-    fn_8c054018(g_8c10c40c.curvalue, g_8c10c3d8.curvalue, g_8c10c440.curvalue);
+    Cvar_SetValue("s_musicvolume", soundMusicSlider.curvalue);
+    Cvar_SetValue("s_volume", soundEffectsSlider.curvalue);
+    Cvar_SetValue("s_stereo", soundStereoRadio.curvalue);
+    DC_SetVolumes(soundEffectsSlider.curvalue, soundMusicSlider.curvalue, soundStereoRadio.curvalue);
 }
 
-static void fn_8c0a8ffc(void)
+static void SoundMenu_Close(void)
 {
     int t;
 
     if (!cl_paused->integer) {
-        fn_8c0ae69c(0, -1);
+        UI2_PopMenu(0, -1);
         return;
     }
-    t = fn_8c053fea();
-    if (t != (int)g_8c10c3a4.curvalue) {
-        g_8c17d7a0.track = g_8c10c3a4.curvalue + 1;
-        fn_8c054012(g_8c10c3a4.curvalue);
+    t = DC_GetCDTrack();
+    if (t != (int)soundTrackSlider.curvalue) {
+        cgs.track = soundTrackSlider.curvalue + 1;
+        DC_QueueCDTrack(soundTrackSlider.curvalue);
     }
-    fn_8c0a029a();
-    g_8c522ea4 = -g_8c232be0.realtime;
+    ListMenu_Pop();
+    soundMenuSlideTime = -cls.realtime;
 }
 
-static void fn_8c0a9052(slider_t *s, int focus)
+static void SoundMenu_DrawSlider(slider_t *s, int focus)
 {
     char *text;
     int color;
@@ -187,23 +187,23 @@ static void fn_8c0a9052(slider_t *s, int focus)
         color = 0x707070ff;
         style = 8;
     }
-    fn_8c0aef24(g_8c522ea8 + 320, s->generic.y - 20, &g_8c10d0f0, color, style, text);
+    UI2_DrawString(soundMenuSlideX + 320, s->generic.y - 20, &fontProp_67x50, color, style, text);
 
-    x = s->generic.x + g_8c522ea8;
+    x = s->generic.x + soundMenuSlideX;
     y = s->generic.y;
     frac = s->curvalue / s->maxvalue;
 
     if (s->generic.id != 100) {
-        color = fn_8c0aed34(0xff000020, 0x00ff0070, frac);
+        color = UI2_LerpColor(0xff000020, 0x00ff0070, frac);
     } else {
         color = 0xff30;
     }
-    fn_8c0af296(x + 10, y + 4, 225, 12, color, g_8c525aa0);
-    fn_8c0af296(x, y, 245, 21, -1, g_8c525b8c);
-    fn_8c0af296(x + 21 + frac * 195, y - 2, 9, 25, -1, g_8c525b90);
+    UI2_DrawPic(x + 10, y + 4, 225, 12, color, uiShader_white);
+    UI2_DrawPic(x, y, 245, 21, -1, uiShader_setup_bar);
+    UI2_DrawPic(x + 21 + frac * 195, y - 2, 9, 25, -1, uiShader_setup_thumb);
 }
 
-static void fn_8c0a91ba(void *item, int focus)
+static void SoundMenu_DrawStereo(void *item, int focus)
 {
     int color;
     int style;
@@ -216,22 +216,24 @@ static void fn_8c0a91ba(void *item, int focus)
         color = 0x707070ff;
         style = 2;
     }
-    if (g_8c10c440.curvalue) {
-        fn_8c0aef24(g_8c522ea8 + 246, g_8c10c440.generic.y, &g_8c10d0f0, color, style, "STEREO");
-        fn_8c0aef24(g_8c522ea8 + 211, g_8c10c440.generic.y - 10, &g_8c10d7d0, color, style, "\016     \015");
+    if (soundStereoRadio.curvalue) {
+        UI2_DrawString(soundMenuSlideX + 246, soundStereoRadio.generic.y, &fontProp_67x50, color, style, "STEREO");
+        UI2_DrawString(soundMenuSlideX + 211, soundStereoRadio.generic.y - 10, &fontFixed_200x200, color, style,
+            "\016     \015");
     } else {
-        fn_8c0aef24(g_8c522ea8 + 270, g_8c10c440.generic.y, &g_8c10d0f0, color, style, "MONO");
-        fn_8c0aef24(g_8c522ea8 + 235, g_8c10c440.generic.y - 10, &g_8c10d7d0, color, style, "\016    ");
+        UI2_DrawString(soundMenuSlideX + 270, soundStereoRadio.generic.y, &fontProp_67x50, color, style, "MONO");
+        UI2_DrawString(soundMenuSlideX + 235, soundStereoRadio.generic.y - 10, &fontFixed_200x200, color, style,
+            "\016    ");
     }
 }
 
-static void fn_8c0a9294(void *item, int focus)
+static void SoundMenu_DrawDone(void *item, int focus)
 {
     (void)item;
-    fn_8c0ae4ec(g_8c10c464.x + g_8c522ea8, g_8c10c464.y, 6, 0x202020ff, focus, " DONE ");
+    UI2_DrawTextButton(soundDoneItem.x + soundMenuSlideX, soundDoneItem.y, 6, 0x202020ff, focus, " DONE ");
 }
 
-static int fn_8c0a92c0(item_t *item, int key)
+static int SoundMenu_ItemKey(item_t *item, int key)
 {
     int next;
     char *help;
@@ -249,100 +251,100 @@ static int fn_8c0a92c0(item_t *item, int key)
     case 101:
         if (key == 101) {
             if (!cl_paused->integer) {
-                help = g_8c10c500[3];
+                help = soundHelpText[3];
                 next = 104;
             } else {
                 next = 100;
             }
         } else if (key == 102) {
-            help = g_8c10c500[1];
+            help = soundHelpText[1];
             next = 102;
         } else if (key == 100) {
-            fn_8c0a8fc4();
+            SoundMenu_Apply();
         }
         break;
     case 102:
         if (key == 101) {
-            help = g_8c10c500[0];
+            help = soundHelpText[0];
             next = 101;
         } else if (key == 102) {
-            help = g_8c10c500[2];
+            help = soundHelpText[2];
             next = 103;
         } else if (key == 100) {
-            fn_8c0a8fc4();
+            SoundMenu_Apply();
         }
         break;
     case 103:
         if (key == 101) {
-            help = g_8c10c500[1];
+            help = soundHelpText[1];
             next = 102;
         } else if (key == 102) {
-            help = g_8c10c500[3];
+            help = soundHelpText[3];
             next = 104;
         } else if (key == 100) {
-            fn_8c0a8fc4();
+            SoundMenu_Apply();
         }
         break;
     case 104:
         if (key == 101) {
-            help = g_8c10c500[2];
+            help = soundHelpText[2];
             next = 103;
         } else if (key == 102) {
             if (!cl_paused->integer) {
-                help = g_8c10c500[0];
+                help = soundHelpText[0];
                 next = 101;
             } else {
                 next = 100;
             }
         } else if (key == 100) {
-            fn_8c0a8ffc();
+            SoundMenu_Close();
         }
         break;
     }
     if (help) {
-        g_8c10c484.text = help;
-        fn_8c0ada14(&g_8c10c484);
+        soundHelpBox.text = help;
+        UI2_InitHelpBox(&soundHelpBox);
     }
     return next;
 }
 
-static void fn_8c0a93e0(void)
+static void SoundMenu_Draw(void)
 {
     float t;
 
     if (!cl_paused->integer) {
-        fn_8c0b65a4();
-        fn_8c0adee0("SETUP");
-        fn_8c0ae408(85, 100, 89, 280, 470, 90, "SOUND");
-        fn_8c0adf18(&g_8c10c4d4);
-        fn_8c0adac8(&g_8c10c484);
+        UI2_DrawWeaponBackdrop();
+        UI2_DrawTitle("SETUP");
+        UI2_DrawBracketFrame(85, 100, 89, 280, 470, 90, "SOUND");
+        UI2_DrawMenu(&soundMenu);
+        UI2_DrawHelpBox(&soundHelpBox);
     } else {
-        g_8c525b44[g_8c10c4d4.depth - 1]->draw();
-        if (g_8c522ea4 > 0) {
-            t = (g_8c232be0.realtime - g_8c522ea4) * 0.003f;
+        menuStack[soundMenu.depth - 1]->draw();
+        if (soundMenuSlideTime > 0) {
+            t = (cls.realtime - soundMenuSlideTime) * 0.003f;
             if (t > 1.0f) {
                 t = 1.0f;
-                g_8c522ea4 = 0;
+                soundMenuSlideTime = 0;
             }
-        } else if (g_8c522ea4 < 0) {
-            t = 1 - (g_8c232be0.realtime + g_8c522ea4) * 0.003f;
+        } else if (soundMenuSlideTime < 0) {
+            t = 1 - (cls.realtime + soundMenuSlideTime) * 0.003f;
             if (t < 0) {
-                g_8c522ea4 = 0;
-                fn_8c0ae69c(1, -1);
+                soundMenuSlideTime = 0;
+                UI2_PopMenu(1, -1);
                 return;
             }
         } else {
             t = 1.0f;
         }
-        g_8c522ea8 = 485 - t * 485;
-        fn_8c09fecc(g_8c522ea8 + 155, 110, 330, 260, "SOUND");
-        fn_8c0adf18(&g_8c10c4d4);
+        soundMenuSlideX = 485 - t * 485;
+        UI2_DrawPopupFrame(soundMenuSlideX + 155, 110, 330, 260, "SOUND");
+        UI2_DrawMenu(&soundMenu);
     }
 }
 
-static int fn_8c0a94ee(void *item, int key)
+static int SoundMenu_Key(void *item, int key)
 {
-    if (g_8c522ea4) {
+    if (soundMenuSlideTime) {
         return 0;
     }
     switch (key) {
@@ -354,69 +356,74 @@ static int fn_8c0a94ee(void *item, int key)
     case 207:
     case 192:
     case 27:
-        fn_8c0a8ffc();
+        SoundMenu_Close();
         return 0;
     }
-    return fn_8c0ae092(&g_8c10c4d4, item, key);
+    return UI2_DefaultKey(&soundMenu, item, key);
 }
 
-static shaderinfo_t g_8c10c36c[] = {
-    { &g_8c525b24, "ui/back_layer02" },
-    { &g_8c525b28, "ui/back_layer03" },
-    { &g_8c525b04, "bracket_left" },
-    { &g_8c525b08, "bracket_right" },
-    { &g_8c525b8c, "ui/setup/bar" },
-    { &g_8c525b90, "ui/setup/thumb" },
+static shaderinfo_t soundMenuShaders[] = {
+    { &uiShader_back_layer02, "ui/back_layer02" },
+    { &uiShader_back_layer03, "ui/back_layer03" },
+    { &uiShader_bracket_left, "bracket_left" },
+    { &uiShader_bracket_right, "bracket_right" },
+    { &uiShader_setup_bar, "ui/setup/bar" },
+    { &uiShader_setup_thumb, "ui/setup/thumb" },
     { NULL, NULL }
 };
 
-static slider_t g_8c10c3a4 = { { 106, 100, 197, 0, 0, (int (*)(void *, int))fn_8c0a92c0, 0, (void (*)(void *, int))fn_8c0a9052 }, 245, 0, 14.0f, 1.0f, 0 };
-static slider_t g_8c10c3d8 = { { 106, 101, 197, 0, 0, (int (*)(void *, int))fn_8c0a92c0, 0, (void (*)(void *, int))fn_8c0a9052 }, 245, 0, 1.0f, 0.05f, 0 };
-static slider_t g_8c10c40c = { { 106, 102, 197, 0, 0, (int (*)(void *, int))fn_8c0a92c0, 0, (void (*)(void *, int))fn_8c0a9052 }, 245, 0, 1.0f, 0.05f, 0 };
-static radio_t g_8c10c440 = { { 107, 103, 0, 0, 0, (int (*)(void *, int))fn_8c0a92c0, 0, fn_8c0a91ba }, 0 };
-static item_t g_8c10c464 = { 105, 104, 320, 0, 0, (int (*)(void *, int))fn_8c0a92c0, 0, fn_8c0a9294 };
-static helpbox_t g_8c10c484 = { 102, 105, 0, 415, 16, { 0, 0, 0 }, NULL, 0, 26 };
-static void *g_8c10c4c0[] = { &g_8c10c3a4, &g_8c10c3d8, &g_8c10c40c, &g_8c10c440, &g_8c10c464 };
-static menu_t g_8c10c4d4 = { 1, 5, g_8c10c4c0, 0, fn_8c0a93e0, fn_8c0a94ee };
-static char *g_8c10c500[4] = {
+static slider_t soundTrackSlider = { { 106, 100, 197, 0, 0, (int (*)(void *, int))SoundMenu_ItemKey, 0,
+    (void (*)(void *, int))SoundMenu_DrawSlider }, 245, 0, 14.0f, 1.0f, 0 };
+static slider_t soundMusicSlider = { { 106, 101, 197, 0, 0, (int (*)(void *, int))SoundMenu_ItemKey, 0,
+    (void (*)(void *, int))SoundMenu_DrawSlider }, 245, 0, 1.0f, 0.05f, 0 };
+static slider_t soundEffectsSlider = { { 106, 102, 197, 0, 0, (int (*)(void *, int))SoundMenu_ItemKey, 0,
+    (void (*)(void *, int))SoundMenu_DrawSlider }, 245, 0, 1.0f, 0.05f, 0 };
+static radio_t soundStereoRadio = { { 107, 103, 0, 0, 0, (int (*)(void *, int))SoundMenu_ItemKey, 0,
+    SoundMenu_DrawStereo }, 0 };
+static item_t soundDoneItem = { 105, 104, 320, 0, 0, (int (*)(void *, int))SoundMenu_ItemKey, 0, SoundMenu_DrawDone };
+static helpbox_t soundHelpBox = { 102, 105, 0, 415, 16, { 0, 0, 0 }, NULL, 0, 26 };
+static void *soundMenuItems[] = { &soundTrackSlider, &soundMusicSlider, &soundEffectsSlider, &soundStereoRadio,
+    &soundDoneItem };
+static menu_t soundMenu = { 1, 5, soundMenuItems, 0, SoundMenu_Draw, SoundMenu_Key };
+static char *soundHelpText[4] = {
     "^/USE \002\003 TO ADJUST THE MUSIC VOLUME. ",
     "^/USE \002\003 TO ADJUST THE SOUND EFFECTS VOLUME. ",
     "^/USE \002\003 TO SET THE DESIRED AUDIO MODE. ",
     "^/PRESS ^1\023^/ OR ENTER TO RETURN TO THE PREVIOUS MENU. "
 };
 
-void fn_8c0a9588(void)
+void SoundMenu_Open(void)
 {
     int id;
 
-    g_8c10c484.text = g_8c10c500[0];
-    fn_8c0ada14(&g_8c10c484);
-    g_8c10c3d8.curvalue = Cvar_VariableValue("s_musicvolume");
-    g_8c10c40c.curvalue = Cvar_VariableValue("s_volume");
-    g_8c10c440.curvalue = Cvar_VariableValue("s_stereo");
-    g_8c10c3a4.curvalue = fn_8c053fea();
+    soundHelpBox.text = soundHelpText[0];
+    UI2_InitHelpBox(&soundHelpBox);
+    soundMusicSlider.curvalue = Cvar_VariableValue("s_musicvolume");
+    soundEffectsSlider.curvalue = Cvar_VariableValue("s_volume");
+    soundStereoRadio.curvalue = Cvar_VariableValue("s_stereo");
+    soundTrackSlider.curvalue = DC_GetCDTrack();
     if (!cl_paused->integer) {
-        fn_8c0ae940(g_8c10c36c);
-        g_8c522ea4 = 0;
-        g_8c522ea8 = 0;
-        g_8c10c3d8.generic.y = 170;
-        g_8c10c40c.generic.y = 235;
-        g_8c10c440.generic.y = 295;
-        g_8c10c464.y = 340;
+        UI2_RegisterShaders(soundMenuShaders);
+        soundMenuSlideTime = 0;
+        soundMenuSlideX = 0;
+        soundMusicSlider.generic.y = 170;
+        soundEffectsSlider.generic.y = 235;
+        soundStereoRadio.generic.y = 295;
+        soundDoneItem.y = 340;
     } else {
-        g_8c10c3a4.generic.y = 150;
-        g_8c10c3d8.generic.y = 205;
-        g_8c10c40c.generic.y = 260;
-        g_8c10c440.generic.y = 310;
-        g_8c10c464.y = 355;
-        fn_8c0a0202(0);
-        g_8c522ea4 = g_8c232be0.realtime;
+        soundTrackSlider.generic.y = 150;
+        soundMusicSlider.generic.y = 205;
+        soundEffectsSlider.generic.y = 260;
+        soundStereoRadio.generic.y = 310;
+        soundDoneItem.y = 355;
+        ListMenu_Push(0);
+        soundMenuSlideTime = cls.realtime;
     }
-    fn_8c0ae7a0(&g_8c10c4d4, 0);
+    UI2_PushMenu(&soundMenu, 0);
     if (!cl_paused->integer) {
         id = 101;
     } else {
         id = 100;
     }
-    fn_8c0ae066(&g_8c10c4d4, id);
+    UI2_SetCursorToId(&soundMenu, id);
 }

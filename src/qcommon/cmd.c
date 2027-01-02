@@ -1,4 +1,4 @@
-/* cmd.c; the DC build has no exec, vstr or echo commands. While g_8c3e9e18 is 0, only names registered with a
+/* cmd.c; the DC build has no exec, vstr or echo commands. While com_raster is 0, only names registered with a
    '!' prefix are listed, completed or accepted after a backslash. */
 #define strcmp _builtin_strcmp
 #ifdef __GNUC__
@@ -56,22 +56,22 @@ char *strcat(char *dest, const char *src);
 int _builtin_strcmp(const char *s1, const char *s2);
 int atoi(const char *s);
 void *memmove(void *dest, const void *src, unsigned long n);
-void fn_8c055d78(void *dest, const void *src, int count);
-void fn_8c07673c(msg_t *msg, byte *data, int length);
-void fn_8c07682c(msg_t *msg, const void *data, int length);
+void Com_Memcpy(void *dest, const void *src, int count);
+void MSG_Init(msg_t *msg, byte *data, int length);
+void MSG_WriteData(msg_t *msg, const void *data, int length);
 void Com_Error(int level, const char *error, ...);
 void Com_Printf(const char *msg, ...);
 void Com_DPrintf(const char *msg, ...);
 void *Z_Malloc(int size);
-void fn_8c07444e(void *ptr);
+void Z_FreeBlock(void *ptr);
 void Q_strncpyz(char *dest, const char *src, int destsize);
 int Q_stricmp(const char *s1, const char *s2);
 int Com_Filter(char *filter, char *name, int casesensitive);
 qboolean Cvar_Command(void);
 qboolean SV_GameCommand(void);
-qboolean fn_8c0ae5e0(void);
-void fn_8c04daa8(void);
-extern cvar_t *g_8c3e9e18;
+qboolean UI_ConsoleCommand(void);
+void CL_ForwardCommandToServer(void);
+extern cvar_t *com_raster;
 
 void Cmd_ExecuteString(const char *text);
 char *Cmd_Argv(int arg);
@@ -89,10 +89,10 @@ static cmd_function_t *cmd_functions;
 
 void Cbuf_Init(void)
 {
-    fn_8c07673c(&cmd_text, cmd_text_buf, sizeof(cmd_text_buf));
+    MSG_Init(&cmd_text, cmd_text_buf, sizeof(cmd_text_buf));
 }
 
-qboolean fn_8c06cb44(void)
+qboolean Cbuf_IsEmpty(void)
 {
     return !cmd_text.cursize;
 }
@@ -106,7 +106,7 @@ void Cbuf_AddText(const char *text)
         Com_DPrintf("Cbuf_AddText: overflow\n");
         return;
     }
-    fn_8c07682c(&cmd_text, text, strlen(text));
+    MSG_WriteData(&cmd_text, text, strlen(text));
 }
 
 void Cbuf_InsertText(const char *text)
@@ -124,7 +124,7 @@ void Cbuf_InsertText(const char *text)
         cmd_text.data[i + len] = cmd_text.data[i];
     }
 
-    fn_8c055d78(cmd_text.data, text, len - 1);
+    Com_Memcpy(cmd_text.data, text, len - 1);
     cmd_text.data[len - 1] = '\n';
     cmd_text.cursize += len;
 }
@@ -174,7 +174,7 @@ void Cbuf_Execute(void)
             }
         }
 
-        fn_8c055d78(line, text, i);
+        Com_Memcpy(line, text, i);
         line[i] = 0;
 
         if (i == cmd_text.cursize) {
@@ -347,7 +347,7 @@ void Cmd_RemoveCommand(const char *cmd_name)
         }
         if (!strcmp(cmd_name, cmd->name)) {
             *back = cmd->next;
-            fn_8c07444e(cmd);
+            Z_FreeBlock(cmd);
             return;
         }
         back = &cmd->next;
@@ -360,7 +360,7 @@ void Cmd_CommandCompletion(void (*callback)(const char *s))
     char *name;
     int dev;
 
-    dev = g_8c3e9e18 && g_8c3e9e18->integer;
+    dev = com_raster && com_raster->integer;
     for (cmd = cmd_functions; cmd; cmd = cmd->next) {
         name = cmd->name;
         if (*name == '!') {
@@ -386,7 +386,7 @@ void Cmd_ExecuteString(const char *text)
     name = cmd_argv[0];
     check = 1;
     if (*name == '\\') {
-        if (g_8c3e9e18 && !g_8c3e9e18->integer) {
+        if (com_raster && !com_raster->integer) {
             check = 0;
         }
         name++;
@@ -425,10 +425,10 @@ void Cmd_ExecuteString(const char *text)
     if (SV_GameCommand()) {
         return;
     }
-    if (fn_8c0ae5e0()) {
+    if (UI_ConsoleCommand()) {
         return;
     }
-    fn_8c04daa8();
+    CL_ForwardCommandToServer();
 }
 
 void Cmd_List_f(void)
@@ -445,7 +445,7 @@ void Cmd_List_f(void)
         match = NULL;
     }
 
-    dev = g_8c3e9e18 && g_8c3e9e18->integer;
+    dev = com_raster && com_raster->integer;
     i = 0;
     for (cmd = cmd_functions; cmd; cmd = cmd->next) {
         name = cmd->name;

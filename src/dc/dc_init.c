@@ -1,5 +1,5 @@
 /* DC system start-up and shutdown over Shinobi and Kamui2. */
-#define DC_ASSERT(x) if (!(x)) fn_8c054f68(__FILE__, __LINE__)
+#define DC_ASSERT(x) if (!(x)) DC_AssertFailed(__FILE__, __LINE__)
 
 typedef unsigned char Uint8;
 typedef long Sint32;
@@ -31,29 +31,29 @@ typedef struct {
 } kmConfig_t;
 
 extern Uint8 *_BSG_END;
-extern void *g_8c2e52a4[2];
-extern kmConfig_t g_8c2e52ac;
-extern int g_8c2e54a4;
-extern int g_8c2e54c4;
-extern int g_8c2e54e4;
-extern Uint32 g_8c2e5504;
-extern char g_8c2e5508[];
-extern char g_8c2f1528[];
-extern char g_8c2fd560[];
-extern int g_8c102154;
+extern void *dc_frameBuffers[2];
+extern kmConfig_t dc_kmConfig;
+extern int dc_vertexBuffDesc;
+extern int dc_frameBuffer0;
+extern int dc_frameBuffer1;
+extern Uint32 dc_vblankHandlerId;
+extern char dc_mapleRecvBuf[];
+extern char dc_mapleSendBuf[];
+extern char dc_textureWork[];
+extern int randSeed;
 
 static int s_vblankCount;
 
-void fn_8c05597c(const char *fmt, ...);
-void fn_8c057fa4(const char *fmt, ...);
-void fn_8c0540ce(float volume);
-void fn_8c05802c(void);
-void fn_8c057990(void);
-void fn_8c05593a(void);
-void fn_8c054760(void);
-void fn_8c053be8(void);
-void fn_8c0544e0(void);
-int fn_8c057fb0(void);
+void Sys_Error(const char *fmt, ...);
+void DC_Printf(const char *fmt, ...);
+void DC_SetMasterVolume(float volume);
+void DC_InitTimer(void);
+void DC_RenderDoneCallback(void);
+void DC_InitInput(void);
+void DC_InitFileSystem(void);
+void DC_ShowTitleScreen(void);
+void DC_InitAudio(void);
+int Sys_Milliseconds(void);
 void Hunk_Init(void *buf, int size);
 
 Sint32 gdFsGetDrvStat(void);
@@ -70,21 +70,21 @@ void syMallocInit(void *mem, Uint32 size);
 void syStartGlobalConstructor(void);
 void pdInitPeripheral(Sint32 logic, void *recvbuf, void *sendbuf);
 Uint32 syChainAddHandler(int ev, void (*fn)(void *), Uint32 prio, void *arg);
-int fn_8c0b7c52(unsigned long mode);
+int kmInitDevice(unsigned long mode);
 int kmSetDisplayMode(int mode, int bpp, int dither, int aa);
-int fn_8c0b8420(long n);
-int fn_8c0b79c0(void (*fn)(void *), long a);
-int fn_8c0b79a8(void (*fn)(void), long b);
-int fn_8c0b8568(kmConfig_t *config);
-int fn_8c0b8448(KMPACKEDARGB color);
+int kmSetWaitVsyncCount(long n);
+int kmSetPALEXTCallback(void (*fn)(void *), long a);
+int kmSetEORCallback(void (*fn)(void), long b);
+int kmSetSystemConfiguration(kmConfig_t *config);
+int kmSetBorderColor(KMPACKEDARGB color);
 
-#pragma inline(fn_8c054f68)
-void fn_8c054f68(const char *file, int line)
+#pragma inline(DC_AssertFailed)
+void DC_AssertFailed(const char *file, int line)
 {
-    fn_8c05597c("FAILURE:\nFile: %s\nLine: %d", file, line);
+    Sys_Error("FAILURE:\nFile: %s\nLine: %d", file, line);
 }
 
-void fn_8c054f7e(void *arg)
+void DC_VBlankHandler(void *arg)
 {
     int stat;
 
@@ -98,14 +98,14 @@ void fn_8c054f7e(void *arg)
     s_vblankCount++;
 }
 
-void fn_8c054fb2(int *p)
+void DC_PALExtCallback(int *p)
 {
     p[1] = 1;
 }
 
-void fn_8c054fb8(void)
+void Sys_Quit(void)
 {
-    fn_8c0540ce(0.0f);
+    DC_SetMasterVolume(0.0f);
     gdFsFinish();
     pdExitPeripheral();
     syMallocFinish();
@@ -116,7 +116,7 @@ void fn_8c054fb8(void)
     }
 }
 
-void fn_8c054fea(void)
+void DC_InitSystem(void)
 {
     int mode;
     Uint8 *heap;
@@ -148,52 +148,52 @@ void fn_8c054fea(void)
     heap += 0x4000;
     size += -0x4000;
     syStartGlobalConstructor();
-    fn_8c0b7c52(0);
+    kmInitDevice(0);
     kmSetDisplayMode(mode, 0, 1, 0);
-    fn_8c0b8420(1);
+    kmSetWaitVsyncCount(1);
     syHwInit2();
-    pdInitPeripheral(0, g_8c2e5508, g_8c2f1528);
+    pdInitPeripheral(0, dc_mapleRecvBuf, dc_mapleSendBuf);
     _builtin_set_imask(0);
 
     if (mode == 122) {
-        fn_8c0b79c0((void (*)(void *))fn_8c054fb2, 0);
+        kmSetPALEXTCallback((void (*)(void *))DC_PALExtCallback, 0);
         kmSetDisplayMode(122, 0, 1, 0);
     }
 
-    fn_8c057fa4("\n**** QUAKE3 DREAMCAST ****\n");
-    fn_8c057fa4("Code Size:  %d\n", (Uint32)heap - 0x8c000000);
-    fn_8c057fa4("Heap Start: 0x%x\n", heap);
-    fn_8c057fa4("Heap Size:  %d\n", size);
+    DC_Printf("\n**** QUAKE3 DREAMCAST ****\n");
+    DC_Printf("Code Size:  %d\n", (Uint32)heap - 0x8c000000);
+    DC_Printf("Heap Start: 0x%x\n", heap);
+    DC_Printf("Heap Size:  %d\n", size);
     Hunk_Init(heap, size);
-    fn_8c05802c();
-    fn_8c0b79a8(fn_8c057990, 0);
+    DC_InitTimer();
+    kmSetEORCallback(DC_RenderDoneCallback, 0);
 
-    g_8c2e52a4[0] = &g_8c2e54c4;
-    g_8c2e52a4[1] = &g_8c2e54e4;
-    g_8c2e52ac.size = 504;
-    g_8c2e52ac.flags = 48;
-    g_8c2e52ac.surfaces = g_8c2e52a4;
-    g_8c2e52ac.numFrameBuffers = 2;
-    g_8c2e52ac.textureMemory = 0x408000;
-    g_8c2e52ac.numTextures = 512;
-    g_8c2e52ac.numSmallVQ = 48;
-    g_8c2e52ac.vertexBuffer = g_8c2fd560;
-    g_8c2e52ac.bufferDesc = &g_8c2e54a4;
-    g_8c2e52ac.numBanks = 2;
-    g_8c2e52ac.opaque = 1;
-    g_8c2e52ac.opaqueMod = 1;
-    g_8c2e52ac.transMod = 2;
-    stat = fn_8c0b8568(&g_8c2e52ac);
+    dc_frameBuffers[0] = &dc_frameBuffer0;
+    dc_frameBuffers[1] = &dc_frameBuffer1;
+    dc_kmConfig.size = 504;
+    dc_kmConfig.flags = 48;
+    dc_kmConfig.surfaces = dc_frameBuffers;
+    dc_kmConfig.numFrameBuffers = 2;
+    dc_kmConfig.textureMemory = 0x408000;
+    dc_kmConfig.numTextures = 512;
+    dc_kmConfig.numSmallVQ = 48;
+    dc_kmConfig.vertexBuffer = dc_textureWork;
+    dc_kmConfig.bufferDesc = &dc_vertexBuffDesc;
+    dc_kmConfig.numBanks = 2;
+    dc_kmConfig.opaque = 1;
+    dc_kmConfig.opaqueMod = 1;
+    dc_kmConfig.transMod = 2;
+    stat = kmSetSystemConfiguration(&dc_kmConfig);
 #line 266 "dc/dc_init.c"
     DC_ASSERT(stat == 0);
 
     border.packed = 0;
-    fn_8c0b8448(border);
-    fn_8c05593a();
-    fn_8c054760();
-    g_8c2e5504 = syChainAddHandler(2304, fn_8c054f7e, 144, 0);
-    fn_8c053be8();
-    fn_8c0544e0();
-    g_8c102154 = fn_8c057fb0();
-    fn_8c057fa4("DC_InitSystem: End\n");
+    kmSetBorderColor(border);
+    DC_InitInput();
+    DC_InitFileSystem();
+    dc_vblankHandlerId = syChainAddHandler(2304, DC_VBlankHandler, 144, 0);
+    DC_ShowTitleScreen();
+    DC_InitAudio();
+    randSeed = Sys_Milliseconds();
+    DC_Printf("DC_InitSystem: End\n");
 }

@@ -340,11 +340,11 @@ typedef struct {
 extern level_locals_t level;
 extern gentity_t g_entities[];
 extern vec3_t vec3_origin;
-extern cvar_t *g_8c316948;
-extern cvar_t *g_8c31696c;
-extern cvar_t *g_8c31697c;
-extern cvar_t *g_8c316994;
-extern cvar_t *g_8c3169a8;
+extern cvar_t *g_gametype;
+extern cvar_t *g_friendlyFire;
+extern cvar_t *g_knockback;
+extern cvar_t *g_debugDamage;
+extern cvar_t *g_blood;
 
 void *memset(void *dest, int c, unsigned long count);
 double ceil(double x);
@@ -377,7 +377,7 @@ void AddScore(gentity_t *ent, int score) {
         return;
     }
     ent->client->ps.persistant[PERS_SCORE] += score;
-    if (g_8c316948->integer == GT_TEAM)
+    if (g_gametype->integer == GT_TEAM)
         level.teamScores[ent->client->ps.persistant[PERS_TEAM]] += score;
     CalculateRanks();
 }
@@ -407,7 +407,7 @@ void TossClientItems(gentity_t *self) {
         Drop_Item(self, item, 0);
     }
 
-    if (g_8c316948->integer != GT_TEAM) {
+    if (g_gametype->integer != GT_TEAM) {
         angle = 45;
         for (i = 1; i < PW_NUM_POWERUPS; i++) {
             if (self->client->ps.powerups[i] > level.time) {
@@ -462,7 +462,7 @@ void body_die(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int da
     if (self->health > GIB_HEALTH) {
         return;
     }
-    if (!g_8c3169a8->integer) {
+    if (!g_blood->integer) {
         self->health = GIB_HEALTH + 1;
         return;
     }
@@ -589,7 +589,7 @@ void player_die(gentity_t *self, gentity_t *inflictor, gentity_t *attacker, int 
 
     memset(self->client->ps.powerups, 0, sizeof(self->client->ps.powerups));
 
-    if (self->health <= GIB_HEALTH && !(contents & CONTENTS_NODROP) && g_8c3169a8->integer) {
+    if (self->health <= GIB_HEALTH && !(contents & CONTENTS_NODROP) && g_blood->integer) {
         GibEntity(self, killer);
     } else {
         static int i;
@@ -721,7 +721,7 @@ void G_Damage(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 
         mass = 200;
 
-        VectorScale(dir, g_8c31697c->value * (float)knockback / mass, kvel);
+        VectorScale(dir, g_knockback->value * (float)knockback / mass, kvel);
         VectorAdd(targ->client->ps.velocity, kvel, targ->client->ps.velocity);
 
         if (!targ->client->ps.pm_time) {
@@ -741,7 +741,7 @@ void G_Damage(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
 
     if (!(dflags & DAMAGE_NO_PROTECTION)) {
         if (targ != attacker && OnSameTeam(targ, attacker)) {
-            if (!g_8c31696c->integer) {
+            if (!g_friendlyFire->integer) {
                 return;
             }
         }
@@ -780,7 +780,7 @@ void G_Damage(gentity_t *targ, gentity_t *inflictor, gentity_t *attacker,
     asave = CheckArmor(targ, take, dflags);
     take -= asave;
 
-    if (g_8c316994->integer) {
+    if (g_debugDamage->integer) {
         Com_DPrintf("client:%i health:%i damage:%i armor:%i\n", targ->s.number,
                     targ->health, take, asave);
     }

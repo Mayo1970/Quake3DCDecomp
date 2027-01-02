@@ -136,7 +136,7 @@ typedef struct {
 } cgs_t;
 
 extern cg_t *g_client;
-extern cgs_t g_8c17d7a0;
+extern cgs_t cgs;
 extern vec3_t vec3_origin;
 
 void *memset(void *dest, int c, unsigned long count);
@@ -155,7 +155,7 @@ localEntity_t *CG_SmokePuff(const vec3_t p, const vec3_t vel, float radius,
                            int startTime, int leFlags, qhandle_t hShader);
 void CG_Trace(trace_t *result, const vec3_t start, const vec3_t mins, const vec3_t maxs,
                  const vec3_t end, int skipNumber, int mask);
-void fn_8c050994(vec3_t origin, int entityNum, int entchannel, sfxHandle_t sfx);
+void S_StartSound(vec3_t origin, int entityNum, int entchannel, sfxHandle_t sfx);
 void RE_AddRefEntityToScene(const refEntity_t *re);
 void RE_AddDynamicLightToScene(const vec3_t org, float intensity, float r, float g, float b);
 
@@ -230,7 +230,7 @@ void CG_BloodTrail(localEntity_t *le)
                             2000,
                             t,
                             0,
-                            g_8c17d7a0.bloodTrailShader);
+                            cgs.bloodTrailShader);
         blood->leType = LE_FALL_SCALE_FADE;
         blood->pos.trDelta[2] = 40;
     }
@@ -242,7 +242,7 @@ void CG_FragmentBounceMark(localEntity_t *le, trace_t *trace)
 
     if (le->leMarkType == LEMT_BLOOD) {
         radius = 16 + (rand() & 31);
-        CG_ImpactMark(g_8c17d7a0.bloodMarkShader, trace->endpos, trace->plane.normal, random() * 360,
+        CG_ImpactMark(cgs.bloodMarkShader, trace->endpos, trace->plane.normal, random() * 360,
                       1, 1, 1, 1, 1, radius, 0);
     }
 
@@ -257,13 +257,13 @@ void CG_FragmentBounceSound(localEntity_t *le, trace_t *trace)
             sfxHandle_t s;
 
             if (r < 2) {
-                s = g_8c17d7a0.gibBounce1Sound;
+                s = cgs.gibBounce1Sound;
             } else if (r == 2) {
-                s = g_8c17d7a0.gibBounce2Sound;
+                s = cgs.gibBounce2Sound;
             } else {
-                s = g_8c17d7a0.gibBounce3Sound;
+                s = cgs.gibBounce3Sound;
             }
-            fn_8c050994(trace->endpos, ENTITYNUM_WORLD, CHAN_AUTO, s);
+            S_StartSound(trace->endpos, ENTITYNUM_WORLD, CHAN_AUTO, s);
         }
     } else if (le->leBounceSoundType == LEBS_BRASS) {
     }

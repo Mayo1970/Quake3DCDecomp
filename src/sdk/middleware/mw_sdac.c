@@ -92,8 +92,8 @@ void mwSndResDestroy(MwSndRes *res);
 Uint32 mwSndResGetPno(MwSndRes *res);
 Uint32 mwSndResGetBuf(MwSndRes *res);
 Uint32 syTmrGetCount(void);
-void fn_8c0bb5ae(Uint32 count);
-Bool fn_8c0ce80c(Sint32 *mode);
+void acSystemDelay(Uint32 count);
+Bool acGetTransferMode(Sint32 *mode);
 Bool acSetTransferMode(Sint32 mode);
 Bool acTransfer(AcTransfer *request);
 Bool acG2Read(void *target, Uint32 source, Uint32 size);
@@ -228,7 +228,7 @@ MwSnd *mwAcOpenPort(Sint32 nch)
             if (ok == 1) {
                 break;
             }
-            fn_8c0bb5ae(TRY_WAIT);
+            acSystemDelay(TRY_WAIT);
         }
         if (try == TRIES) {
             mwRnaErrCallFunc("E1227:acDigiOpen fail in mwSndOpenPort");
@@ -240,7 +240,7 @@ MwSnd *mwAcOpenPort(Sint32 nch)
             if (ok == 1) {
                 break;
             }
-            fn_8c0bb5ae(TRY_WAIT);
+            acSystemDelay(TRY_WAIT);
         }
         if (try == TRIES) {
             mwRnaErrCallFunc("E1227:acDigiOpen fail in mwSndOpenPort");
@@ -274,7 +274,7 @@ void mwAcClosePort(MwSnd *snd)
                 if (ok == 1) {
                     break;
                 }
-                fn_8c0bb5ae(TRY_WAIT);
+                acSystemDelay(TRY_WAIT);
             }
             if (try == TRIES) {
                 mwRnaErrCallFunc("E1226:acDigiClose fail in mwSndOpenPort");
@@ -308,7 +308,7 @@ void mwAcPlay(MwSnd *snd)
         if (ok == 1) {
             break;
         }
-        fn_8c0bb5ae(TRY_WAIT);
+        acSystemDelay(TRY_WAIT);
     }
     if (try == TRIES) {
         mwRnaErrCallFunc("E1228:acDigiMultiPlay fail in mwSndPlay");
@@ -336,7 +336,7 @@ void mwAcStop(MwSnd *snd)
         if (ok == 1) {
             break;
         }
-        fn_8c0bb5ae(TRY_WAIT);
+        acSystemDelay(TRY_WAIT);
     }
     if (try == TRIES) {
         mwRnaErrCallFunc("E1229:acDigiMultiStop fail in mwSndStop");
@@ -367,7 +367,7 @@ Sint32 mwAcGetPlayPos(MwSnd *snd, Sint32 ch)
         if (ok == 1) {
             break;
         }
-        fn_8c0bb5ae(TRY_WAIT);
+        acSystemDelay(TRY_WAIT);
     }
     if (try == TRIES) {
         mwRnaErrCallFunc("E1231:acDigiGetCurrentReadPosition fail in mwSndGetPlayPos");
@@ -389,7 +389,7 @@ void mwAcSetSfreq(MwSnd *snd, Sint32 sfreq)
             if (ok == 1) {
                 break;
             }
-            fn_8c0bb5ae(TRY_WAIT);
+            acSystemDelay(TRY_WAIT);
         }
         if (try == TRIES) {
             mwRnaErrCallFunc("E1231:acDigiGetCurrentReadPosition fail in mwSndGetPlayPos");
@@ -427,7 +427,7 @@ void mwAcSetBitPerSmpl(MwSnd *snd, Sint32 bits)
             if (ok == 1) {
                 break;
             }
-            fn_8c0bb5ae(TRY_WAIT);
+            acSystemDelay(TRY_WAIT);
         }
         if (try == TRIES) {
             mwRnaErrCallFunc("E1238:acDigiOpen fail in mwSndSetBitPerSmpl");
@@ -437,7 +437,7 @@ void mwAcSetBitPerSmpl(MwSnd *snd, Sint32 bits)
             if (ok == 1) {
                 break;
             }
-            fn_8c0bb5ae(TRY_WAIT);
+            acSystemDelay(TRY_WAIT);
         }
         if (try == TRIES) {
             mwRnaErrCallFunc("E1238:acDigiOpen fail in mwSndSetBitPerSmpl");
@@ -479,7 +479,7 @@ void mwAcSetVol(MwSnd *snd, Sint32 vol)
             if (ok == 1) {
                 break;
             }
-            fn_8c0bb5ae(TRY_WAIT);
+            acSystemDelay(TRY_WAIT);
         }
         if (try == TRIES) {
             mwRnaErrCallFunc("E1232:acDigiSetVolume fail in mwSndSetVol");
@@ -512,7 +512,7 @@ void mwAcSetPan(MwSnd *snd, Sint32 ch, Sint32 pan)
         if (ok == 1) {
             break;
         }
-        fn_8c0bb5ae(TRY_WAIT);
+        acSystemDelay(TRY_WAIT);
     }
     if (try == TRIES) {
         mwRnaErrCallFunc("E1233:acDigiSetPan fail in mwSndSetPan");
@@ -763,7 +763,7 @@ Sint32 mwAcAdjstBufPause(MwSnd *snd, Sint32 nsmpl, Sint32 *adjusted)
     Sint32 num;
     Sint32 shift;
 
-    fn_8c0ce80c(&mode);
+    acGetTransferMode(&mode);
     acSetTransferMode(0);
     block = BLOCK_BYTES / ac->bits * 8;
     i = 0;
@@ -799,7 +799,7 @@ Sint32 mwAcAdjstBufDscrd(MwSnd *snd, Sint32 nsmpl)
     }
     ac->to_bound = block - nsmpl % block;
     mwlAcCalcNumTrans(nsmpl, nblock, &num);
-    fn_8c0ce80c(&mode);
+    acGetTransferMode(&mode);
     acSetTransferMode(0);
     for (i = 0; i < ac->num_chan; i++) {
         mwlAcReplaceDat(ac, i, nblock, num);

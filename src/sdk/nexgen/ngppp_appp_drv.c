@@ -12,7 +12,7 @@ typedef struct NGqueue {
 typedef struct NGbuf {
     struct NGbuf *prev;
     struct NGbuf *next;
-    int f8;
+    int chain;
     void *ifp;
     unsigned long flags;
     unsigned char *data;
@@ -38,9 +38,9 @@ struct NGpppdev {
     NGiocb *iocb;
     unsigned long flags;
     int unit;
-    int f456;
+    int apif_iflags;
     NGbuf *buf;
-    unsigned short f464;
+    unsigned short apif_icrc;
     short pad1;
     int pad2;
     NGbuf *outbuf;
@@ -56,7 +56,7 @@ int ngIofDevOpen(NGiocb **, NGdevif *, int, ...);
 int ngIofDevClose(NGiocb *);
 int ngApppDevioUpcall(NGiocb *, NGpppdev *, int, NGpppdev *, ...);
 
-int fn_8c0c2560(NGpppdev *p)
+int NG_ApppOpen(NGpppdev *p)
 {
     NGiocb *iocb;
     int err;
@@ -95,15 +95,15 @@ int fn_8c0c2560(NGpppdev *p)
     if (p->buf) {
         p->buf->flags = 0;
         p->buf->ifp = 0;
-        p->buf->f8 = 0;
+        p->buf->chain = 0;
     }
     if (!p->buf) {
         ngIofDevClose(iocb);
         ngPppifClose(p);
         return -39;
     }
-    p->f456 = 0;
-    p->f464 = 0xffff;
+    p->apif_iflags = 0;
+    p->apif_icrc = 0xffff;
     p->buf->data = (unsigned char *)p->buf + ngBufDataOffset - 4;
     p->buf->len = 0;
     p->outbuf = 0;
@@ -123,13 +123,13 @@ typedef struct {
 } NGnetdrv;
 
 extern int ngPppifInit();
-extern int fn_8c0c2684();
+extern int NG_ApppClose();
 extern int ngPppifOutput();
-extern void fn_8c0c2780();
-extern int fn_8c0c27b8();
+extern void NG_ApppStart();
+extern int NG_ApppCntl();
 
 const NGnetdrv ngNetDrv_AHDLC = {
     "PPP_AHDLC", 3, 0x10, 1500, 0,
-    {(NGfn)ngPppifInit, (NGfn)fn_8c0c2560, (NGfn)fn_8c0c2684, (NGfn)ngPppifOutput,
-     (NGfn)fn_8c0c2780, (NGfn)fn_8c0c27b8}
+    {(NGfn)ngPppifInit, (NGfn)NG_ApppOpen, (NGfn)NG_ApppClose, (NGfn)ngPppifOutput,
+     (NGfn)NG_ApppStart, (NGfn)NG_ApppCntl}
 };

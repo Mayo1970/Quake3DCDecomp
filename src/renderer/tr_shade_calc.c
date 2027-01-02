@@ -180,12 +180,9 @@ typedef struct {
     float inverseSawToothTable[FUNCTABLE_SIZE];
 } trGlobals_t;
 
-extern backEndState_t g_8c3ef03c;
-#define backEnd g_8c3ef03c
-extern shaderCommands_t g_8c4b49e0;
-#define tess g_8c4b49e0
-extern trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
+extern backEndState_t backEnd;
+extern shaderCommands_t tess;
+extern trGlobals_t tr;
 
 extern vec3_t vec3_origin;
 
@@ -198,14 +195,14 @@ void CrossProduct(const vec3_t v1, const vec3_t v2, vec3_t cross);
 int strlen(const char *s);
 float R_NoiseGet4f(float x, float y, float z, float t);
 float R_FogFactor(float s, float t);
-float fn_8c0b72a0(float x);
+float floorf(float x);
 void RB_AddQuadStampExt(vec3_t origin, vec3_t left, vec3_t up, byte *color, float s1, float t1, float s2, float t2);
 void RB_AddQuadStamp(vec3_t origin, vec3_t left, vec3_t up, byte *color);
 float _builtin_fsrra(float x);
 float _builtin_sqrtf(float x);
 #define sqrt _builtin_sqrtf
 
-#define floor fn_8c0b72a0
+#define floor floorf
 #define VectorNormalizeFast(v) VectorNormalize2(v, v)
 
 #define DotProduct(x, y) ((x)[0] * (y)[0] + (x)[1] * (y)[1] + (x)[2] * (y)[2])

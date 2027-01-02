@@ -53,56 +53,56 @@ typedef struct {
     unsigned int color[4];
 } quad_t;
 
-extern clientStatic_t g_8c232be0;
-extern int g_8c525be4;
-extern int g_8c525aa0;
-extern int g_8c525be0;
-extern int g_8c525c70;
-extern int g_8c525c74;
-extern int g_8c525c78;
-extern font_t g_8c10d578;
-extern font_t g_8c10d550;
-extern font_t g_8c10d1e0;
-extern font_t g_8c10d258;
-extern font_t g_8c10d7f8;
+extern clientStatic_t cls;
+extern int uiMenuCommand;
+extern int uiShader_white;
+extern int uiShader_popup;
+extern int uiSound_in;
+extern int uiSound_move;
+extern int uiSound_out;
+extern font_t fontBigGlow_200x200;
+extern font_t fontBig_200x200;
+extern font_t fontProp_67x70;
+extern font_t fontProp_54x50;
+extern font_t fontFixed_150x150;
 
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *str);
-void fn_8c0af296(int x, int y, int w, int h, int color, int shader);
-void fn_8c0af39c(int x, int y, int w, int h, unsigned int color1, unsigned int color2, int shader);
-void fn_8c0ae7a0(menu_t *menu, int flags);
-void fn_8c0a8732(int a, void (*fn)(void), int b);
-void fn_8c0a858c(void);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *str);
+void UI2_DrawPic(int x, int y, int w, int h, int color, int shader);
+void UI2_DrawPicGradientH(int x, int y, int w, int h, unsigned int color1, unsigned int color2, int shader);
+void UI2_PushMenu(menu_t *menu, int flags);
+void Fade_Start(int a, void (*fn)(void), int b);
+void Fade_ComError(void);
 int RE_RegisterShaderNoMip(char *name);
-void fn_8c07ca24(quad_t *q, int shader);
-void fn_8c07cc90(vert_t *v, int n, int shader, unsigned int color);
-void fn_8c07ce6e(vert_t *v, int n, float width, int color);
-void fn_8c0ae612(int sound);
-int fn_8c04c2d0(int a, int key);
+void RE_DrawQuad2D(quad_t *q, int shader);
+void RE_DrawPoly2D(vert_t *v, int n, int shader, unsigned int color);
+void RE_DrawLines2D(vert_t *v, int n, float width, int color);
+void UI2_PlaySound(int sound);
+int Key_IsDown(int a, int key);
 
-static void fn_8c09fd50(void);
-static int fn_8c09fe06(int down, int key);
+static void Alert_Draw(void);
+static int Alert_Key(int down, int key);
 
-static int g_8c51f0e8;
+static int alertShader_loading3;
 
-static menu_t g_8c109434 = {
-    {0, 0, 0}, NULL, fn_8c09fd50, fn_8c09fe06, {0, 0}, 0, 0, 0
+static menu_t alertMenu = {
+    {0, 0, 0}, NULL, Alert_Draw, Alert_Key, {0, 0}, 0, 0, 0
 };
 
-static int g_8c51f0ec;
-static listmenu_t *g_8c51f0f0[8];
-static listmenu_t *g_8c51f110;
-static listmenu_t *g_8c51f114;
+static int listMenuDepth;
+static listmenu_t *listMenuStack[8];
+static listmenu_t *listMenuUpper;
+static listmenu_t *listMenuLower;
 
-static void fn_8c09fd50(void)
+static void Alert_Draw(void)
 {
     char *s;
 
-    if (g_8c51f0e8) {
-        fn_8c0af296(0, 0, 640, 480, -1, g_8c51f0e8);
+    if (alertShader_loading3) {
+        UI2_DrawPic(0, 0, 640, 480, -1, alertShader_loading3);
     }
-    fn_8c0aef24(320, 55, &g_8c10d578, 0x400000ff, 24, "ALERT");
-    fn_8c0aef24(320, 55, &g_8c10d550, 255, 8, "ALERT");
-    switch (g_8c525be4) {
+    UI2_DrawString(320, 55, &fontBigGlow_200x200, 0x400000ff, 24, "ALERT");
+    UI2_DrawString(320, 55, &fontBig_200x200, 255, 8, "ALERT");
+    switch (uiMenuCommand) {
     case 7:
         s = "SERVER NOT RESPONDING.";
         break;
@@ -116,32 +116,32 @@ static void fn_8c09fd50(void)
         s = "CANCELED CONNECTION.";
         break;
     }
-    fn_8c0aef24(320, 180, &g_8c10d1e0, 0xff7700ff, 9, s);
-    fn_8c0aef24(320, 220, &g_8c10d1e0, 0xff7700ff, 137, "CONNECTION CLOSED.");
-    fn_8c0aef24(320, 420, &g_8c10d1e0, 0x88ffff, 25, "PRESS ANY KEY");
+    UI2_DrawString(320, 180, &fontProp_67x70, 0xff7700ff, 9, s);
+    UI2_DrawString(320, 220, &fontProp_67x70, 0xff7700ff, 137, "CONNECTION CLOSED.");
+    UI2_DrawString(320, 420, &fontProp_67x70, 0x88ffff, 25, "PRESS ANY KEY");
 }
 
-static int fn_8c09fe06(int down, int key)
+static int Alert_Key(int down, int key)
 {
     int sound;
 
     (void)down;
-    if (key && g_8c232be0.realtime - g_8c109434.time > 1000) {
-        fn_8c0a8732(3, fn_8c0a858c, 0);
-        sound = g_8c525c70;
+    if (key && cls.realtime - alertMenu.time > 1000) {
+        Fade_Start(3, Fade_ComError, 0);
+        sound = uiSound_in;
     } else {
         sound = 0;
     }
     return sound;
 }
 
-void fn_8c09fea0(void)
+void Alert_Open(void)
 {
-    g_8c51f0e8 = RE_RegisterShaderNoMip("loading/loading3");
-    fn_8c0ae7a0(&g_8c109434, 1);
+    alertShader_loading3 = RE_RegisterShaderNoMip("loading/loading3");
+    UI2_PushMenu(&alertMenu, 1);
 }
 
-void fn_8c09fecc(int x, int y, int w, int h, char *text)
+void UI2_DrawPopupFrame(int x, int y, int w, int h, char *text)
 {
     quad_t q;
     vert_t v[16];
@@ -163,8 +163,8 @@ void fn_8c09fecc(int x, int y, int w, int h, char *text)
     q.y[2] = y;
     q.x[3] = x;
     q.y[3] = y;
-    shader = g_8c525aa0;
-    fn_8c07ca24(&q, shader);
+    shader = uiShader_white;
+    RE_DrawQuad2D(&q, shader);
 
     v[0].s = v[5].s = 0;
     v[1].s = v[2].s = 1;
@@ -180,7 +180,7 @@ void fn_8c09fecc(int x, int y, int w, int h, char *text)
     v[0].y = v[1].y = y;
     v[2].y = v[5].y = y + h;
     v[3].y = v[4].y = y + h + 25;
-    fn_8c07cc90(v, 6, g_8c525be0, 0xc0c0c0b0);
+    RE_DrawPoly2D(v, 6, uiShader_popup, 0xc0c0c0b0);
 
     v[0].x = x + 25;
     v[0].y = y - 25;
@@ -204,12 +204,12 @@ void fn_8c09fecc(int x, int y, int w, int h, char *text)
     v[9].y = v[6].y;
     v[10].x = v[9].x;
     v[10].y = y;
-    fn_8c07ce6e(v, 11, 1.5f, 0xa0);
+    RE_DrawLines2D(v, 11, 1.5f, 0xa0);
 
-    fn_8c0aef24(x + w / 2, y - 18, &g_8c10d258, 255, 8, text);
+    UI2_DrawString(x + w / 2, y - 18, &fontProp_54x50, 255, 8, text);
 }
 
-static void fn_8c0a011a(listmenu_t *m)
+static void ListMenu_CursorUp(listmenu_t *m)
 {
     for (;;) {
         if (m->cursor == m->numitems && m->numitems > 4) {
@@ -225,7 +225,7 @@ static void fn_8c0a011a(listmenu_t *m)
     }
 }
 
-static void fn_8c0a0170(listmenu_t *m)
+static void ListMenu_CursorDown(listmenu_t *m)
 {
     for (;;) {
         if (m->cursor == m->numitems) {
@@ -243,19 +243,19 @@ static void fn_8c0a0170(listmenu_t *m)
     }
 }
 
-void fn_8c0a0202(listmenu_t *m)
+void ListMenu_Push(listmenu_t *m)
 {
-    if (g_8c51f0ec >= 1) {
-        g_8c51f114 = g_8c51f0f0[g_8c51f0ec - 1];
-        g_8c51f114->closetime = g_8c232be0.realtime;
+    if (listMenuDepth >= 1) {
+        listMenuLower = listMenuStack[listMenuDepth - 1];
+        listMenuLower->closetime = cls.realtime;
     } else {
-        g_8c51f114 = NULL;
+        listMenuLower = NULL;
     }
-    g_8c51f110 = m;
+    listMenuUpper = m;
     if (m) {
         m->top = 0;
         m->cursor = 0;
-        m->opentime = g_8c232be0.realtime;
+        m->opentime = cls.realtime;
         for (;;) {
             if (!m->items[m->cursor].disabled) break;
             m->cursor = (m->cursor + 1) % (m->numitems + 1);
@@ -264,53 +264,53 @@ void fn_8c0a0202(listmenu_t *m)
         if (m->cursor < m->numitems && m->top < m->cursor - 4) {
             m->top = m->cursor - 4;
         }
-        g_8c51f0f0[g_8c51f0ec++] = m;
+        listMenuStack[listMenuDepth++] = m;
     }
-    fn_8c0ae612(g_8c525c70);
+    UI2_PlaySound(uiSound_in);
 }
 
-void fn_8c0a029a(void)
+void ListMenu_Pop(void)
 {
-    if (!g_8c51f110 && !g_8c51f114) {
-        if (g_8c51f0ec >= 1) {
-            g_8c51f110 = g_8c51f0f0[g_8c51f0ec - 1];
-            g_8c51f110->opentime = g_8c232be0.realtime;
+    if (!listMenuUpper && !listMenuLower) {
+        if (listMenuDepth >= 1) {
+            listMenuUpper = listMenuStack[listMenuDepth - 1];
+            listMenuUpper->opentime = cls.realtime;
         }
     } else {
-        if (g_8c51f0ec >= 1) {
-            g_8c51f110 = g_8c51f0f0[g_8c51f0ec - 1];
-            g_8c51f110->closetime = g_8c232be0.realtime;
+        if (listMenuDepth >= 1) {
+            listMenuUpper = listMenuStack[listMenuDepth - 1];
+            listMenuUpper->closetime = cls.realtime;
         } else {
-            g_8c51f110 = NULL;
+            listMenuUpper = NULL;
         }
-        if (g_8c51f0ec >= 2) {
-            g_8c51f114 = g_8c51f0f0[g_8c51f0ec - 2];
-            g_8c51f114->opentime = g_8c232be0.realtime;
+        if (listMenuDepth >= 2) {
+            listMenuLower = listMenuStack[listMenuDepth - 2];
+            listMenuLower->opentime = cls.realtime;
         } else {
-            g_8c51f114 = NULL;
+            listMenuLower = NULL;
         }
-        g_8c51f0ec--;
+        listMenuDepth--;
     }
-    fn_8c0ae612(g_8c525c78);
+    UI2_PlaySound(uiSound_out);
 }
 
-void fn_8c0a0348(void)
+void ListMenu_CloseAll(void)
 {
-    fn_8c0a029a();
-    g_8c51f114 = NULL;
-    g_8c51f0ec = 0;
+    ListMenu_Pop();
+    listMenuLower = NULL;
+    listMenuDepth = 0;
 }
 
-static int fn_8c0a0370(listmenu_t *m, int down, int key)
+static int ListMenu_HandleKey(listmenu_t *m, int down, int key)
 {
     switch (key) {
     case 9:
-        if (fn_8c04c2d0(down, 137)) {
-            fn_8c0a011a(m);
+        if (Key_IsDown(down, 137)) {
+            ListMenu_CursorUp(m);
         } else {
-            fn_8c0a0170(m);
+            ListMenu_CursorDown(m);
         }
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     case 208:
     case 200:
@@ -318,8 +318,8 @@ static int fn_8c0a0370(listmenu_t *m, int down, int key)
     case 131:
     case 166:
     case 212:
-        fn_8c0a011a(m);
-        fn_8c0ae612(g_8c525c74);
+        ListMenu_CursorUp(m);
+        UI2_PlaySound(uiSound_move);
         break;
     case 209:
     case 201:
@@ -327,14 +327,14 @@ static int fn_8c0a0370(listmenu_t *m, int down, int key)
     case 132:
     case 172:
     case 213:
-        fn_8c0a0170(m);
-        fn_8c0ae612(g_8c525c74);
+        ListMenu_CursorDown(m);
+        UI2_PlaySound(uiSound_move);
         break;
     case 205:
     case 191:
     case 13:
         if (m->cursor == m->numitems) {
-            fn_8c0a029a();
+            ListMenu_Pop();
         } else if (m->callback) {
             m->callback(m, 100);
         }
@@ -343,13 +343,13 @@ static int fn_8c0a0370(listmenu_t *m, int down, int key)
     case 204:
     case 192:
     case 27:
-        fn_8c0a029a();
+        ListMenu_Pop();
         break;
     }
     return 1;
 }
 
-static void fn_8c0a0480(listmenu_t *m)
+static void ListMenu_DrawList(listmenu_t *m)
 {
     quad_t q;
     vert_t v[16];
@@ -367,19 +367,19 @@ static void fn_8c0a0480(listmenu_t *m)
     unsigned int color;
 
     if (m->opentime) {
-        frac = 1 - (g_8c232be0.realtime - m->opentime) * 0.003f;
+        frac = 1 - (cls.realtime - m->opentime) * 0.003f;
         if (frac < 0) {
             frac = 0;
             m->opentime = 0;
         }
     } else if (m->closetime) {
-        frac = (g_8c232be0.realtime - m->closetime) * 0.003f;
+        frac = (cls.realtime - m->closetime) * 0.003f;
         if (frac > 1) {
             m->closetime = 0;
-            if (m == g_8c51f114) {
-                g_8c51f114 = NULL;
-            } else if (m == g_8c51f110) {
-                g_8c51f110 = NULL;
+            if (m == listMenuLower) {
+                listMenuLower = NULL;
+            } else if (m == listMenuUpper) {
+                listMenuUpper = NULL;
             }
             return;
         }
@@ -411,8 +411,8 @@ static void fn_8c0a0480(listmenu_t *m)
     q.y[2] = y;
     q.x[3] = x;
     q.y[3] = fy = y;
-    shader = g_8c525aa0;
-    fn_8c07ca24(&q, shader);
+    shader = uiShader_white;
+    RE_DrawQuad2D(&q, shader);
 
     v[0].s = v[1].s = v[2].s = v[3].s = v[4].s = v[5].s = 0;
     v[0].t = v[1].t = v[2].t = v[3].t = v[4].t = v[5].t = 0;
@@ -425,9 +425,9 @@ static void fn_8c0a0480(listmenu_t *m)
     v[0].y = y;
     v[2].y = v[5].y = y + h;
     v[3].y = v[4].y = y + h + 25;
-    fn_8c07cc90(v, 6, g_8c525aa0, 0x101018d0);
+    RE_DrawPoly2D(v, 6, uiShader_white, 0x101018d0);
 
-    fn_8c0aef24(x + 140, y - 18, &g_8c10d258, 255, 8, m->title);
+    UI2_DrawString(x + 140, y - 18, &fontProp_54x50, 255, 8, m->title);
 
     iy = y + 20;
     for (i = 0; i < n; i++, iy += 36) {
@@ -438,59 +438,59 @@ static void fn_8c0a0480(listmenu_t *m)
                 color = 0x66ffff;
             }
             if (idx == m->cursor) {
-                fn_8c0af39c(x + 26, iy - 6, 258, 24, color, color & 0xffffff00, g_8c525aa0);
-                fn_8c0aef24(x, iy - 7, &g_8c10d7f8, color, 130, "\x03");
+                UI2_DrawPicGradientH(x + 26, iy - 6, 258, 24, color, color & 0xffffff00, uiShader_white);
+                UI2_DrawString(x, iy - 7, &fontFixed_150x150, color, 130, "\x03");
                 color = 255;
             }
         } else {
             color = 0x303030ff;
         }
-        fn_8c0aef24(x + 30, iy, &g_8c10d258, color, 2, m->items[idx].text);
+        UI2_DrawString(x + 30, iy, &fontProp_54x50, color, 2, m->items[idx].text);
     }
 
     x += 140;
     y += h - 8;
     if (m->cursor == m->numitems) {
-        fn_8c0aef24(x, y - 6, &g_8c10d7f8, 0x66ffff, 8, "\x08\t\t\t\t\t\n");
+        UI2_DrawString(x, y - 6, &fontFixed_150x150, 0x66ffff, 8, "\x08\t\t\t\t\t\n");
         color = 255;
     } else {
-        fn_8c0aef24(x, y - 6, &g_8c10d7f8, 0x66ffff, 8, "\x05\x06\x06\x06\x06\x06\x07");
+        UI2_DrawString(x, y - 6, &fontFixed_150x150, 0x66ffff, 8, "\x05\x06\x06\x06\x06\x06\x07");
         color = 0x66ffff;
     }
-    fn_8c0aef24(x, y, &g_8c10d258, color, 8, "RETURN");
+    UI2_DrawString(x, y, &fontProp_54x50, color, 8, "RETURN");
 }
 
-int fn_8c0a0810(void)
+int ListMenu_IsActive(void)
 {
-    if (!g_8c51f110 && !g_8c51f114 && !g_8c51f0ec) {
+    if (!listMenuUpper && !listMenuLower && !listMenuDepth) {
         return 0;
     }
     return 1;
 }
 
-void fn_8c0a0832(void)
+void ListMenu_Draw(void)
 {
-    if (g_8c51f114) {
-        fn_8c0a0480(g_8c51f114);
+    if (listMenuLower) {
+        ListMenu_DrawList(listMenuLower);
     }
-    if (g_8c51f110) {
-        fn_8c0a0480(g_8c51f110);
+    if (listMenuUpper) {
+        ListMenu_DrawList(listMenuUpper);
     }
 }
 
-int fn_8c0a0852(int down, int key)
+int ListMenu_Key(int down, int key)
 {
-    if (g_8c51f110 && !g_8c51f110->opentime && !g_8c51f110->closetime) {
-        fn_8c0a0370(g_8c51f110, down, key);
-    } else if (g_8c51f114 && !g_8c51f114->opentime && !g_8c51f114->closetime) {
-        fn_8c0a0370(g_8c51f114, down, key);
+    if (listMenuUpper && !listMenuUpper->opentime && !listMenuUpper->closetime) {
+        ListMenu_HandleKey(listMenuUpper, down, key);
+    } else if (listMenuLower && !listMenuLower->opentime && !listMenuLower->closetime) {
+        ListMenu_HandleKey(listMenuLower, down, key);
     }
     return 0;
 }
 
-void fn_8c0a089a(void)
+void ListMenu_Reset(void)
 {
-    g_8c51f110 = NULL;
-    g_8c51f114 = NULL;
-    g_8c51f0ec = 0;
+    listMenuUpper = NULL;
+    listMenuLower = NULL;
+    listMenuDepth = 0;
 }

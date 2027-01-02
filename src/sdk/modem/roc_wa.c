@@ -73,15 +73,15 @@ typedef struct {
     unsigned char loadV34 : 1;
     unsigned char fallbackLimits : 1;
     unsigned char f01 : 1;
-    unsigned char f00 : 1;
-    unsigned char f17 : 1;
+    unsigned char startedK56 : 1;
+    unsigned char startedV90 : 1;
     unsigned char k56AsV34 : 1;
     unsigned char v90AsV34 : 1;
     unsigned char v90Checked : 1;
     unsigned char k56Window : 1;
     unsigned char k56Equalizer : 1;
     unsigned char f11 : 1;
-    unsigned char f10 : 1;
+    unsigned char autoConfTaken : 1;
     unsigned char controlCleared : 1;
     unsigned char limitAdjusted : 1;
     unsigned char retrainCounted : 1;
@@ -183,8 +183,8 @@ static void WriteTrainTable(void)
 
 void _InitWaVariables__Fv(void)
 {
-    k56flags.f17 = 0;
-    k56flags.f00 = 0;
+    k56flags.startedV90 = 0;
+    k56flags.startedK56 = 0;
     k56flags.keepV34Limits = 0;
     k56flags.fallbackLimits = 0;
     k56flags.v90Checked = 0;
@@ -676,7 +676,7 @@ void _MonitorV34Train__Fv(void)
         k56flags.stallRecovery = 0;
         k56flags.stallCommand = 0;
     }
-    if (!k56flags.fallbackLimits && (k56flags.f17 || k56flags.f00)) {
+    if (!k56flags.fallbackLimits && (k56flags.startedV90 || k56flags.startedK56)) {
         k56flags.fallbackLimits = 1;
         POKE(0xafb, 0x7fff, 2);
         POKE(0xbfb, 0, 2);
@@ -684,7 +684,7 @@ void _MonitorV34Train__Fv(void)
     }
     if (rcdpi->txState.v > 0x21 && rcdpi->rxState.v > 0x22 && rcdpi->txState.v < 0x60)
         rcflags.progressed = 1;
-    if (!k56flags.controlCleared && !k56flags.f17 && !k56flags.f00 && rcdpi->txState.v >= 0x21 &&
+    if (!k56flags.controlCleared && !k56flags.startedV90 && !k56flags.startedK56 && rcdpi->txState.v >= 0x21 &&
         ((control = PEEK(RATE_CONTROL, 1)) & 0x04)) {
         k56flags.controlCleared = 1;
         POKE(RATE_CONTROL, control & 0xfffb, 1);

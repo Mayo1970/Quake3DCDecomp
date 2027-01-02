@@ -23,28 +23,27 @@ typedef struct memzone_s memzone_t;
 void Com_Error(int code, const char *fmt, ...);
 void *Hunk_AllocateTempMemory(int size);
 void Hunk_FreeTempMemory(void *buf);
-void *fn_8c06c816(memzone_t *zone, int size);
-void fn_8c06c86c(memzone_t *zone, void *ptr);
-memzone_t *fn_8c06cac2(void *buf, int size, const char *name);
+void *Zone_Alloc(memzone_t *zone, int size);
+void Zone_Free(memzone_t *zone, void *ptr);
+memzone_t *Z_CreateZone(void *buf, int size, const char *name);
 void *memset(void *s, int c, unsigned long n);
-void *fn_8c055d78(void *d, const void *s, int n);
+void *Com_Memcpy(void *d, const void *s, int n);
 void *memcpy(void *d, const void *s, unsigned long n);
 unsigned long strlen(const char *s);
 int strcmp(const char *s1, const char *s2);
-int fn_8c054e70(FILE *f);
-int fn_8c054ed6(void *buf, int size, int count, FILE *f);
-int fn_8c054f06(FILE *f, long offset, int origin);
-long fn_8c054f18(FILE *f);
-#define fclose fn_8c054e70
-#define fread fn_8c054ed6
-#define fseek fn_8c054f06
-#define ftell fn_8c054f18
+int DC_fclose(FILE *f);
+int DC_fread(void *buf, int size, int count, FILE *f);
+int DC_fseek(FILE *f, long offset, int origin);
+long DC_ftell(FILE *f);
+#define fclose DC_fclose
+#define fread DC_fread
+#define fseek DC_fseek
+#define ftell DC_ftell
 #define SEEK_SET 0
 #define SEEK_CUR 1
 #define SEEK_END 2
 #define LittleShort(x) (x)
 #define LittleLong(x) (x)
-#define Com_Memcpy fn_8c055d78
 #define Com_Memset memset
 #define strcmp _builtin_strcmp
 #define QDECL
@@ -1357,7 +1356,7 @@ static int zipCount;
 void Zip_InitZone(void)
 {
 	zipBuffer = Hunk_AllocateTempMemory(0x20000);
-	zipZone = fn_8c06cac2(zipBuffer, 0x20000, "zipzone");
+	zipZone = Z_CreateZone(zipBuffer, 0x20000, "zipzone");
 	return;
 }
 
@@ -1371,7 +1370,7 @@ void Zip_Free(void *p)
 {
 	if (!zipZone)
 		Zip_InitZone();
-	fn_8c06c86c(zipZone, p);
+	Zone_Free(zipZone, p);
 }
 
 void *Zip_Malloc(int size)
@@ -1380,7 +1379,7 @@ void *Zip_Malloc(int size)
 
 	if (!zipZone)
 		Zip_InitZone();
-	p = fn_8c06c816(zipZone, size);
+	p = Zone_Alloc(zipZone, size);
 	if (!p)
 		Com_Error(ERR_FATAL, "Zip_Malloc: failure on %d bytes", size);
 	memset(p, 0, size);

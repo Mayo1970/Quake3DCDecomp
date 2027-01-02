@@ -141,7 +141,7 @@ The full image is 1,316,164 bytes. Source accounts for 97.4% of it, including li
 
 The launcher, transfer and reset programs on the disc aren't decompiled.
 
-Matching bytes don't prove the original source text. Many names and types are inferred, and names such as `fn_8c0531d8` give only an address. Some units keep [inferred dead code](docs/history.md#status-2026-12-22-1606) that SHC needs to produce the same bytes. [What the verifier does](docs/recovery.md#what-the-verifier-does) explains the comparison.
+Matching bytes don't prove the original source text. Many names and types are inferred, and names such as `DC_IsStereo` give only an address. Some units keep [inferred dead code](docs/history.md#status-2026-12-22-1606) that SHC needs to produce the same bytes. [What the verifier does](docs/recovery.md#what-the-verifier-does) explains the comparison.
 
 ## Contributing and guides
 

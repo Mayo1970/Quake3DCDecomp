@@ -4,24 +4,24 @@ typedef struct NGpppif {
     unsigned long addr;
     unsigned long dstaddr;
     char pad24[140];
-    int f164;
-    int f168;
+    int pif_state;
+    int pif_event;
     char pad172[12];
-    int f184;
-    int f188;
+    int pif_ona_state;
+    int pif_ona_flags;
     char pad192[56];
-    unsigned char f248;
+    unsigned char pif_pap_reqtimeo;
     char pad249[3];
-    int f252;
+    int pif_chap_chtimeo;
     char pad256[8];
-    int f264;
+    int pif_chap_retimeo;
     char pad268[48];
-    int f316;
+    int pif_lcp_wopt_flags;
     char pad320[44];
-    unsigned long f364;
-    unsigned long f368;
+    unsigned long pif_init_addr;
+    unsigned long pif_init_dstaddr;
     char pad372[24];
-    int f396;
+    int pif_ipcp_wopt;
 } NGpppif;
 
 int ngPppifOpen(NGpppif *pif)
@@ -30,21 +30,21 @@ int ngPppifOpen(NGpppif *pif)
         return -10;
     }
     if (pif->addr == 0) {
-        pif->f396 |= 0x2000;
+        pif->pif_ipcp_wopt |= 0x2000;
     }
     if (pif->dstaddr == 0) {
-        pif->f396 |= 0x1000;
+        pif->pif_ipcp_wopt |= 0x1000;
     }
-    pif->f364 = pif->addr;
-    pif->f368 = pif->dstaddr;
-    pif->f316 |= 0x180;
-    pif->f164 = 1;
-    pif->f168 = 0;
-    pif->f184 = 0;
-    pif->f188 = 0;
-    pif->f252 = 0;
-    pif->f264 = 0;
-    pif->f248 = 0;
+    pif->pif_init_addr = pif->addr;
+    pif->pif_init_dstaddr = pif->dstaddr;
+    pif->pif_lcp_wopt_flags |= 0x180;
+    pif->pif_state = 1;
+    pif->pif_event = 0;
+    pif->pif_ona_state = 0;
+    pif->pif_ona_flags = 0;
+    pif->pif_chap_chtimeo = 0;
+    pif->pif_chap_retimeo = 0;
+    pif->pif_pap_reqtimeo = 0;
     pif->flags |= 0x40;
     return 0;
 }

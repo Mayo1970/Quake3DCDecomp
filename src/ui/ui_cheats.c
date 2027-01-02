@@ -1,6 +1,6 @@
 /* ui_cheats.c; the DC cheats panel, which slides in over the pause screen and toggles dmflags bits. */
 #ifdef __GNUC__
-/* Host build only: g_8c108df0 omits its trailing fields, which C sets to zero. */
+/* Host build only: cheatsMenu omits its trailing fields, which C sets to zero. */
 #pragma GCC diagnostic ignored "-Wmissing-field-initializers"
 #endif
 #define NULL ((void *)0)
@@ -45,29 +45,29 @@ typedef struct {
 } clientStatic_t;
 
 extern cvar_t *cl_paused;
-extern cvar_t *g_8c31695c;
-extern cvar_t *g_8c2d468c;
-extern clientStatic_t g_8c232be0;
-extern menu_t *g_8c525b44[];
-extern int g_8c525aa0;
-extern int g_8c525c74;
-extern font_t g_8c10d6e0;
-extern font_t g_8c10d708;
-extern font_t g_8c10d7a8;
+extern cvar_t *g_dmflags;
+extern cvar_t *cl_cheats;
+extern clientStatic_t cls;
+extern menu_t *menuStack[];
+extern int uiShader_white;
+extern int uiSound_move;
+extern font_t fontFixed_100x100;
+extern font_t fontFixed_120x120;
+extern font_t fontFixed_100x140;
 
 void Cvar_SetValue(const char *name, float value);
-void fn_8c0ae612(int sound);
-void fn_8c0af39c(int x, int y, int w, int h, int color1, int color2, int shader);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0a029a(void);
-void fn_8c0a0202(int a);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *text);
-void fn_8c0adf18(menu_t *m);
-void fn_8c09fecc(int x, int y, int w, int h, char *text);
-int fn_8c0ae092(menu_t *m, void *item, int key);
-void fn_8c0ae7a0(menu_t *m, int a);
-void fn_8c0ae066(menu_t *m, int id);
-int fn_8c0adfa0(menu_t *m, int id);
+void UI2_PlaySound(int sound);
+void UI2_DrawPicGradientH(int x, int y, int w, int h, int color1, int color2, int shader);
+void UI2_PopMenu(int a, int b);
+void ListMenu_Pop(void);
+void ListMenu_Push(int a);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *text);
+void UI2_DrawMenu(menu_t *m);
+void UI2_DrawPopupFrame(int x, int y, int w, int h, char *text);
+int UI2_DefaultKey(menu_t *m, void *item, int key);
+void UI2_PushMenu(menu_t *m, int a);
+void UI2_SetCursorToId(menu_t *m, int id);
+int UI2_MoveCursor(menu_t *m, int id);
 
 static int Cheats_Toggle(void *m, void *item, int a, int key);
 static void Cheats_DrawItem(item_t *item, int focus);
@@ -76,22 +76,28 @@ static int Cheats_ItemKey(item_t *item, int key);
 static void Cheats_Draw(void);
 static int Cheats_Key(void *item, int key);
 
-static int g_8c51ec80;
-static int g_8c51ec84;
+static int cheatsSlideTime;
+static int cheatsSlideX;
 
-static item_t g_8c108d18 = { 105, 100, 320, 165, 0, (int (*)(void *, int))Cheats_ItemKey, Cheats_Toggle, (void (*)(void *, int))Cheats_DrawItem };
-static item_t g_8c108d38 = { 105, 101, 320, 190, 0, (int (*)(void *, int))Cheats_ItemKey, Cheats_Toggle, (void (*)(void *, int))Cheats_DrawItem };
-static item_t g_8c108d58 = { 105, 102, 320, 215, 0, (int (*)(void *, int))Cheats_ItemKey, Cheats_Toggle, (void (*)(void *, int))Cheats_DrawItem };
-static item_t g_8c108d78 = { 105, 103, 320, 240, 0, (int (*)(void *, int))Cheats_ItemKey, Cheats_Toggle, (void (*)(void *, int))Cheats_DrawItem };
-static item_t g_8c108d98 = { 105, 104, 320, 265, 0, (int (*)(void *, int))Cheats_ItemKey, Cheats_Toggle, (void (*)(void *, int))Cheats_DrawItem };
-static item_t g_8c108db8 = { 105, 105, 320, 310, 0, (int (*)(void *, int))Cheats_ItemKey, NULL, Cheats_DrawDone };
-static void *g_8c108dd8[] = { &g_8c108d18, &g_8c108d38, &g_8c108d58, &g_8c108d78, &g_8c108d98, &g_8c108db8 };
-static menu_t g_8c108df0 = { 1, 6, g_8c108dd8, NULL, Cheats_Draw, Cheats_Key };
+static item_t cheatsArmorItem = { 105, 100, 320, 165, 0, (int (*)(void *, int))Cheats_ItemKey, Cheats_Toggle,
+    (void (*)(void *, int))Cheats_DrawItem };
+static item_t cheatsWeaponsItem = { 105, 101, 320, 190, 0, (int (*)(void *, int))Cheats_ItemKey, Cheats_Toggle,
+    (void (*)(void *, int))Cheats_DrawItem };
+static item_t cheatsHealthItem = { 105, 102, 320, 215, 0, (int (*)(void *, int))Cheats_ItemKey, Cheats_Toggle,
+    (void (*)(void *, int))Cheats_DrawItem };
+static item_t cheatsPowerupsItem = { 105, 103, 320, 240, 0, (int (*)(void *, int))Cheats_ItemKey, Cheats_Toggle,
+    (void (*)(void *, int))Cheats_DrawItem };
+static item_t cheatsAmmoItem = { 105, 104, 320, 265, 0, (int (*)(void *, int))Cheats_ItemKey, Cheats_Toggle,
+    (void (*)(void *, int))Cheats_DrawItem };
+static item_t cheatsDoneItem = { 105, 105, 320, 310, 0, (int (*)(void *, int))Cheats_ItemKey, NULL, Cheats_DrawDone };
+static void *cheatsItems[] = { &cheatsArmorItem, &cheatsWeaponsItem, &cheatsHealthItem, &cheatsPowerupsItem,
+    &cheatsAmmoItem, &cheatsDoneItem };
+static menu_t cheatsMenu = { 1, 6, cheatsItems, NULL, Cheats_Draw, Cheats_Key };
 
-void fn_8c09960c(void)
+void Cheats_Close(void)
 {
-    fn_8c0a029a();
-    g_8c51ec80 = -g_8c232be0.realtime;
+    ListMenu_Pop();
+    cheatsSlideTime = -cls.realtime;
 }
 
 static int Cheats_Toggle(void *m, void *item, int a, int key)
@@ -102,17 +108,17 @@ static int Cheats_Toggle(void *m, void *item, int a, int key)
 
     (void)a;
     (void)m;
-    flags = g_8c31695c->integer;
+    flags = g_dmflags->integer;
     ret = 0;
-    if (item == &g_8c108d18) {
+    if (item == &cheatsArmorItem) {
         bit = 0x10000;
-    } else if (item == &g_8c108d38) {
+    } else if (item == &cheatsWeaponsItem) {
         bit = 0x40000;
-    } else if (item == &g_8c108d58) {
+    } else if (item == &cheatsHealthItem) {
         bit = 0x20000;
-    } else if (item == &g_8c108d78) {
+    } else if (item == &cheatsPowerupsItem) {
         bit = 0x80000;
-    } else if (item == &g_8c108d98) {
+    } else if (item == &cheatsAmmoItem) {
         bit = 0x100000;
     } else {
         return 0;
@@ -134,7 +140,7 @@ static int Cheats_Toggle(void *m, void *item, int a, int key)
     case 13:
         Cvar_SetValue("dmflags", flags ^ bit);
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     }
     return ret;
@@ -149,48 +155,48 @@ static void Cheats_DrawItem(item_t *item, int focus)
     unsigned int color;
     int style;
 
-    x = item->x + g_8c51ec84;
+    x = item->x + cheatsSlideX;
     y = item->y;
     if (item->flags & 4) {
         label = "LOCKED:";
         on = 0;
-    } else if (item == &g_8c108d18) {
+    } else if (item == &cheatsArmorItem) {
         label = "ARMOR:";
-        on = g_8c31695c->integer & 0x10000;
-    } else if (item == &g_8c108d38) {
+        on = g_dmflags->integer & 0x10000;
+    } else if (item == &cheatsWeaponsItem) {
         label = "WEAPONS:";
-        on = g_8c31695c->integer & 0x40000;
-    } else if (item == &g_8c108d58) {
+        on = g_dmflags->integer & 0x40000;
+    } else if (item == &cheatsHealthItem) {
         label = "HEALTH:";
-        on = g_8c31695c->integer & 0x20000;
-    } else if (item == &g_8c108d78) {
+        on = g_dmflags->integer & 0x20000;
+    } else if (item == &cheatsPowerupsItem) {
         label = "POWERUPS:";
-        on = g_8c31695c->integer & 0x80000;
-    } else if (item == &g_8c108d98) {
+        on = g_dmflags->integer & 0x80000;
+    } else if (item == &cheatsAmmoItem) {
         label = "AMMO:";
-        on = g_8c31695c->integer & 0x100000;
+        on = g_dmflags->integer & 0x100000;
     } else {
         return;
     }
     if (focus) {
-        fn_8c0af39c(x - 210, y + 2, 120, 21, 0xff770000, 0xff770050, g_8c525aa0);
-        fn_8c0af39c(x - 90, y + 2, 100, 21, 0xff770050, 0xff770000, g_8c525aa0);
+        UI2_DrawPicGradientH(x - 210, y + 2, 120, 21, 0xff770000, 0xff770050, uiShader_white);
+        UI2_DrawPicGradientH(x - 90, y + 2, 100, 21, 0xff770050, 0xff770000, uiShader_white);
         color = 0xff7700ff;
         style = 20;
     } else {
         color = 0x707070ff;
         style = 4;
     }
-    fn_8c0aef24(x - 10, y + 4, &g_8c10d6e0, color, style, label);
+    UI2_DrawString(x - 10, y + 4, &fontFixed_100x100, color, style, label);
     if (!on) {
-        fn_8c0aef24(x + 14, y + 4, &g_8c10d6e0, 0xffffffff, 2, "\x8d");
-        fn_8c0aef24(x + 34, y + 4, &g_8c10d6e0, color, 2, "OFF");
+        UI2_DrawString(x + 14, y + 4, &fontFixed_100x100, 0xffffffff, 2, "\x8d");
+        UI2_DrawString(x + 34, y + 4, &fontFixed_100x100, color, 2, "OFF");
     } else {
-        fn_8c0aef24(x + 14, y + 4, &g_8c10d6e0, 0xffffffff, 2, "\x8c");
-        fn_8c0aef24(x + 34, y + 4, &g_8c10d6e0, color, 2, "ON");
+        UI2_DrawString(x + 14, y + 4, &fontFixed_100x100, 0xffffffff, 2, "\x8c");
+        UI2_DrawString(x + 34, y + 4, &fontFixed_100x100, color, 2, "ON");
     }
     if (focus) {
-        fn_8c0aef24(x - 10, y + 3, &g_8c10d708, 0xff7700ff, 18, "\x02    \x03");
+        UI2_DrawString(x - 10, y + 3, &fontFixed_120x120, 0xff7700ff, 18, "\x02    \x03");
     }
 }
 
@@ -202,8 +208,8 @@ static void Cheats_DrawDone(void *item, int focus)
     int style;
 
     (void)item;
-    x = g_8c108db8.x + g_8c51ec84;
-    y = g_8c108db8.y;
+    x = cheatsDoneItem.x + cheatsSlideX;
+    y = cheatsDoneItem.y;
     if (focus) {
         color = 0xc05900ff;
         style = 24;
@@ -211,9 +217,9 @@ static void Cheats_DrawDone(void *item, int focus)
         color = 0x202020ff;
         style = 8;
     }
-    fn_8c0aef24(x, y, &g_8c10d7a8, color, style, "\x08\t\t\t\t\t\t\n");
-    fn_8c0aef24(x, y, &g_8c10d7a8, 0xc0c0c0ff, 8, "\x05\x06\x06\x06\x06\x06\x06\x07");
-    fn_8c0aef24(x, y + 2, &g_8c10d6e0, 0xc0c0c0ff, 8, "DONE");
+    UI2_DrawString(x, y, &fontFixed_100x140, color, style, "\x08\t\t\t\t\t\t\n");
+    UI2_DrawString(x, y, &fontFixed_100x140, 0xc0c0c0ff, 8, "\x05\x06\x06\x06\x06\x06\x06\x07");
+    UI2_DrawString(x, y + 2, &fontFixed_100x100, 0xc0c0c0ff, 8, "DONE");
 }
 
 static int Cheats_ItemKey(item_t *item, int key)
@@ -224,7 +230,7 @@ static int Cheats_ItemKey(item_t *item, int key)
     switch (item->id) {
     case 105:
         if (key == 100) {
-            fn_8c09960c();
+            Cheats_Close();
             ret = -1;
         } else if (key == 103 || key == 104) {
             ret = -1;
@@ -238,31 +244,31 @@ static void Cheats_Draw(void)
 {
     float t;
 
-    g_8c525b44[g_8c108df0.depth - 1]->draw();
-    if (g_8c51ec80 > 0) {
-        t = (g_8c232be0.realtime - g_8c51ec80) * 0.003f;
+    menuStack[cheatsMenu.depth - 1]->draw();
+    if (cheatsSlideTime > 0) {
+        t = (cls.realtime - cheatsSlideTime) * 0.003f;
         if (t > 1.0f) {
             t = 1.0f;
-            g_8c51ec80 = 0;
+            cheatsSlideTime = 0;
         }
-    } else if (g_8c51ec80 < 0) {
-        t = 1 - (g_8c232be0.realtime + g_8c51ec80) * 0.003f;
+    } else if (cheatsSlideTime < 0) {
+        t = 1 - (cls.realtime + cheatsSlideTime) * 0.003f;
         if (t < 0) {
-            g_8c51ec80 = 0;
-            fn_8c0ae69c(1, -1);
+            cheatsSlideTime = 0;
+            UI2_PopMenu(1, -1);
             return;
         }
     } else {
         t = 1.0f;
     }
-    g_8c51ec84 = 560 - t * 560;
-    fn_8c09fecc(g_8c51ec84 + 90, 155, 460, 170, "CHEATS!");
-    fn_8c0adf18(&g_8c108df0);
+    cheatsSlideX = 560 - t * 560;
+    UI2_DrawPopupFrame(cheatsSlideX + 90, 155, 460, 170, "CHEATS!");
+    UI2_DrawMenu(&cheatsMenu);
 }
 
 static int Cheats_Key(void *item, int key)
 {
-    if (g_8c51ec80) {
+    if (cheatsSlideTime) {
         return 0;
     }
     switch (key) {
@@ -274,22 +280,22 @@ static int Cheats_Key(void *item, int key)
     case 207:
     case 192:
     case 27:
-        fn_8c09960c();
+        Cheats_Close();
         return 0;
     }
-    return fn_8c0ae092(&g_8c108df0, item, key);
+    return UI2_DefaultKey(&cheatsMenu, item, key);
 }
 
-void fn_8c099b14(void)
+void Cheats_Open(void)
 {
-    g_8c108d18.flags = (g_8c2d468c->integer & 1) ? 0 : 4;
-    g_8c108d38.flags = (g_8c2d468c->integer & 2) ? 0 : 4;
-    g_8c108d58.flags = (g_8c2d468c->integer & 4) ? 0 : 4;
-    g_8c108d78.flags = (g_8c2d468c->integer & 8) ? 0 : 4;
-    g_8c108d98.flags = (g_8c2d468c->integer & 16) ? 0 : 4;
-    fn_8c0a0202(0);
-    g_8c51ec80 = g_8c232be0.realtime;
-    fn_8c0ae7a0(&g_8c108df0, 0);
-    fn_8c0ae066(&g_8c108df0, 105);
-    fn_8c0adfa0(&g_8c108df0, 102);
+    cheatsArmorItem.flags = (cl_cheats->integer & 1) ? 0 : 4;
+    cheatsWeaponsItem.flags = (cl_cheats->integer & 2) ? 0 : 4;
+    cheatsHealthItem.flags = (cl_cheats->integer & 4) ? 0 : 4;
+    cheatsPowerupsItem.flags = (cl_cheats->integer & 8) ? 0 : 4;
+    cheatsAmmoItem.flags = (cl_cheats->integer & 16) ? 0 : 4;
+    ListMenu_Push(0);
+    cheatsSlideTime = cls.realtime;
+    UI2_PushMenu(&cheatsMenu, 0);
+    UI2_SetCursorToId(&cheatsMenu, 105);
+    UI2_MoveCursor(&cheatsMenu, 102);
 }

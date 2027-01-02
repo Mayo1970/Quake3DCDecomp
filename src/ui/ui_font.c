@@ -143,68 +143,68 @@ typedef struct {
     char pad4[864];
 } clientInfo_t;
 
-extern clientStatic_t g_8c232be0;
-extern clientInfo_t g_8c17f23c[];
-extern int g_8c2e1310;
-extern int g_8c5219d8;
-extern int g_8c522eb8;
-extern menu_t g_8c10d9d0;
-extern menu_t g_8c10eaac;
-extern menu_t g_8c10f0dc;
-extern menu_t g_8c10bf94;
+extern clientStatic_t cls;
+extern clientInfo_t cgsClientLcd[];
+extern int netState;
+extern int uiGameType;
+extern int chatField;
+extern menu_t titleMenu;
+extern menu_t confirmMenu;
+extern menu_t keyboardMenu;
+extern menu_t fadeMenu;
 
 void Com_Error(int level, const char *fmt, ...);
 double sin(double x);
-int fn_8c0af67e(font_t *font, char *text, int style);
+int UI2_StringWidth(font_t *font, char *text, int style);
 void *memset(void *d, int c, unsigned long n);
 int FS_LoadZipFile(const char *name);
 void *Hunk_Alloc(int size, const char *name);
 char *Cmd_Argv(int arg);
 int Q_stricmp(const char *a, const char *b);
 void Key_ClearStates(void);
-void fn_8c050a88(int sfx, int channel);
-int fn_8c0507cc(const char *name);
+void S_StartLocalSound(int sfx, int channel);
+int S_RegisterSound(const char *name);
 int fn_8c08b006(const char *name);
-int fn_8c053a68(const char *name, int flags);
-int fn_8c04c2d0(int player, int key);
-void *fn_8c06cac2(void *buf, int size, const char *name);
-void fn_8c081cac(void *zone);
-int fn_8c081cd2(int value);
-void fn_8c07c7ec(float x, float y, float w, float h, float s1, float t1, float s2, float t2, int color, int shader);
-void fn_8c07ca24(poly_t *p, int shader);
-void fn_8c07cc90(point_t *p, int n, int shader, int color);
-void *fn_8c055d78(void *d, const void *s, int n);
-int fn_8c053854(int port);
-int fn_8c05387c(int port, int a, int b, int lcd);
-int fn_8c0ab338(int *field, int player, int key);
-void fn_8c0ab132(int x, int y, int *field, int focus);
-void fn_8c0ab086(int *field, int a, int b);
-void fn_8c0ad838(void);
-void fn_8c0ad914(void);
-void fn_8c0a089a(void);
-void fn_8c0aad70(int a);
-void fn_8c0a9dcc(void);
-void fn_8c0b0d74(int a);
-void fn_8c0b4384(void);
-void fn_8c09e6f2(void);
-void fn_8c0b0dea(void);
-void fn_8c0a8e78(void);
-void fn_8c0a8e14(void);
-void fn_8c09fea0(void);
-void fn_8c0a858c(void);
-void fn_8c0a8732(int a, void (*f)(void), int b);
+int DC_RegisterVmuImage(const char *name, int flags);
+int Key_IsDown(int player, int key);
+void *Z_CreateZone(void *buf, int size, const char *name);
+void RE_SetModelZone(void *zone);
+int RE_SetResourceTag(int value);
+void RE_StretchPic(float x, float y, float w, float h, float s1, float t1, float s2, float t2, int color, int shader);
+void RE_DrawQuad2D(poly_t *p, int shader);
+void RE_DrawPoly2D(point_t *p, int n, int shader, int color);
+void *Com_Memcpy(void *d, const void *s, int n);
+int DC_VmuLcdReady(int port);
+int DC_VmuDrawLcd(int port, int a, int b, int lcd);
+int MField_Key(int *field, int player, int key);
+void MField_Draw(int x, int y, int *field, int focus);
+void MField_SetText(int *field, int a, int b);
+void UI_UpdateLoadingScreen(void);
+void Loading_Open(void);
+void ListMenu_Reset(void);
+void Con_SetEnabled(int a);
+void Con_Clear_f(void);
+void Title_Open(int a);
+void Lobby_Open(void);
+void UI_SPLevelMenu(void);
+void Splash_Open(void);
+void Pause_Open(void);
+void Pause_OpenVote(void);
+void Alert_Open(void);
+void Fade_ComError(void);
+void Fade_Start(int a, void (*f)(void), int b);
 void fn_8c09f4f4(void);
-void fn_8c0a9ccc(int key);
-void fn_8c0b6270(int *a, void (*f)(int key));
-void fn_8c0b6666(void);
+void Message_KeyLocal0(int key);
+void Keyboard_Open(int *a, void (*f)(int key));
+void UI2_RegisterBackdrops(void);
 
-extern int g_8c525a88;
-extern int g_8c525a8c;
-extern int g_8c525a90;
-extern int g_8c525a94;
-extern int g_8c525a98;
-extern int g_8c525a9c;
-extern int g_8c525aa0;
+extern int vmuLcdSentMask;
+extern int uiLoadCount;
+extern int uiPlayerMask;
+extern int uiShader_seganet_center0;
+extern int uiShader_seganet_center1;
+extern int uiShader_startup;
+extern int uiShader_white;
 extern int g_8c525aa4;
 extern int g_8c525aa8;
 extern int g_8c525aac;
@@ -213,131 +213,131 @@ extern int g_8c525ab4;
 extern int g_8c525ab8;
 extern int g_8c525abc;
 extern int g_8c525ac0;
-extern int g_8c525ac4;
-extern int g_8c525ac8;
-extern int g_8c525acc;
-extern int g_8c525ad0;
-extern int g_8c525ad4;
+extern int uiShader_connecticon_1;
+extern int uiShader_connecticon_2;
+extern int uiShader_connecticon_3;
+extern int uiShader_connecticon_4;
+extern int uiShader_connecticonerror;
 extern int g_8c525ad8;
 extern int g_8c525adc;
 extern int g_8c525ae0;
 extern int g_8c525ae4;
-extern int g_8c525ae8;
-extern int g_8c525aec;
-extern int g_8c525af0;
-extern int g_8c525af4;
-extern int g_8c525af8;
-extern int g_8c525afc;
-extern int g_8c525b00;
-extern int g_8c525b04;
-extern int g_8c525b08;
-extern int g_8c525b0c;
-extern int g_8c525b10;
-extern int g_8c525b14;
-extern int g_8c525b18;
-extern int g_8c525b1c;
-extern int g_8c525b20;
-extern int g_8c525b24;
-extern int g_8c525b28;
-extern int g_8c525b2c;
-extern int g_8c525b30;
-extern int g_8c525b34;
+extern int uiShader_disconnectlayer01;
+extern int uiShader_dialog;
+extern int uiShader_keyboard01;
+extern int uiShader_keyboardsel;
+extern int uiShader_keyboardsel_2;
+extern int uiShader_console;
+extern int uiShader_console_frame;
+extern int uiShader_bracket_left;
+extern int uiShader_bracket_right;
+extern int uiShader_button3_left0;
+extern int uiShader_button3_left1;
+extern int uiShader_button3_center0;
+extern int uiShader_button3_center1;
+extern int uiShader_button3_right0;
+extern int uiShader_button3_right1;
+extern int uiShader_back_layer02;
+extern int uiShader_back_layer03;
+extern int uiShader_back_layer02a;
+extern int uiShader_back_layer03a;
+extern int uiShader_vmu01;
 extern int g_8c525b38;
-extern int g_8c525b3c;
-extern void *g_8c525b40;
-extern menu_t *g_8c525b44[10];
-extern int g_8c525b6c;
-extern int g_8c525b70;
-extern int g_8c525b74;
-extern int g_8c525b78;
-extern int g_8c525b7c;
-extern int g_8c525b80;
-extern int g_8c525b84;
-extern int g_8c525b88;
-extern int g_8c525b8c;
-extern int g_8c525b90;
+extern int uiShader_vmu03;
+extern void *uiZone;
+extern menu_t *menuStack[10];
+extern int menuStackDepth;
+extern int uiShader_setup_control;
+extern int uiShader_setup_player;
+extern int uiShader_setup_speaker;
+extern int uiShader_setup_exit;
+extern int uiShader_setup_vmu;
+extern int uiShader_setup_arrow_left;
+extern int uiShader_setup_arrow_right;
+extern int uiShader_setup_bar;
+extern int uiShader_setup_thumb;
 extern int g_8c525b94;
 extern int g_8c525b98;
 extern int g_8c525b9c;
 extern int g_8c525ba0;
-extern int g_8c525ba4;
-extern int g_8c525ba8;
-extern int g_8c525bac;
-extern int g_8c525bb0;
-extern int g_8c525bb4;
-extern int g_8c525bb8;
-extern int g_8c525bbc;
-extern int g_8c525bc0;
-extern int g_8c525bc4;
-extern int g_8c525bc8;
+extern int uiShader_setup_preset_sel;
+extern int uiShader_select;
+extern int uiShader_icon_free_left;
+extern int uiShader_icon_free_right;
+extern int uiShader_icon_tou_left;
+extern int uiShader_icon_tou_right;
+extern int uiShader_icon_team_blue;
+extern int uiShader_icon_team_red;
+extern int uiShader_icon_ctf_blue;
+extern int uiShader_icon_ctf_red;
 extern int g_8c525bcc;
 extern int g_8c525bd0;
 extern int g_8c525bd4;
 extern int g_8c525bd8;
-extern menu_t *g_8c525bdc;
-extern int g_8c525be0;
-extern int g_8c525be4;
-extern int g_8c525be8;
-extern int g_8c525bec;
-extern int g_8c525bf0;
-extern int g_8c525bf4;
-extern int g_8c525bf8;
-extern int g_8c525bfc;
-extern int g_8c525c00;
-extern int g_8c525c04;
-extern int g_8c525c08;
-extern int g_8c525c0c;
-extern int g_8c525c10;
-extern int g_8c525c14;
-extern int g_8c525c18;
-extern int g_8c525c1c;
-extern int g_8c525c20;
-extern int g_8c525c24;
-extern int g_8c525c28;
-extern int g_8c525c2c;
-extern int g_8c525c30;
-extern int g_8c525c34;
-extern int g_8c525c38;
-extern int g_8c525c3c;
-extern int g_8c525c40;
-extern int g_8c525c44;
-extern int g_8c525c48;
-extern int g_8c525c4c;
-extern int g_8c525c50;
-extern int g_8c525c54;
-extern int g_8c525c58;
-extern int g_8c525c5c;
-extern int g_8c525c60;
-extern int g_8c525c64;
-extern int g_8c525c68;
-extern int g_8c525c6c;
-extern int g_8c525c70;
-extern int g_8c525c74;
-extern int g_8c525c78;
-extern int g_8c525c7c;
-extern int g_8c525c80;
-extern int g_8c525c84;
-extern int g_8c525c88;
-extern int g_8c525c8c;
-extern int g_8c525c90;
-extern int g_8c525c94;
-extern int g_8c525c98;
-extern int g_8c525c9c;
-extern int g_8c525ca0;
-extern int g_8c525ca4;
-extern int g_8c525ca8;
-extern int g_8c525cac;
-extern int g_8c525cb0;
-extern int g_8c525cb4;
-extern int g_8c525cb8;
-extern int g_8c525cbc;
-extern int g_8c525cc0;
-extern int g_8c525cc4;
-extern int g_8c525cc8;
-extern int g_8c525ccc;
-extern int g_8c525cd0;
-extern int g_8c525cd4;
-int g_8c10ca00[] = {
+extern menu_t *activeMenu;
+extern int uiShader_popup;
+extern int uiMenuCommand;
+extern int uiShader_fadelogo;
+extern int uiShader_dc_end;
+extern int uiShader_dc_nomap;
+extern int uiShader_dc_locked;
+extern int uiShader_dc_played;
+extern int uiShader_dc_boss;
+extern int uiShader_medals;
+extern int uiShader_medal_impressive;
+extern int uiShader_medal_excellent;
+extern int uiShader_medal_gauntlet;
+extern int uiShader_medal_frags;
+extern int uiShader_medal_victory;
+extern int uiShader_player_nums;
+extern int uiShader_player_num02;
+extern int uiShader_player_num03;
+extern int uiShader_player_num04;
+extern int uiShader_vmu_ports;
+extern int uiShader_vmu_portb;
+extern int uiShader_vmu_portc;
+extern int uiShader_vmu_portd;
+extern int uiShader_button_a;
+extern int uiShader_button_b;
+extern int uiShader_button_x;
+extern int uiShader_button_y;
+extern int uiShader_button_y2;
+extern int uiShader_frame01;
+extern int uiShader_frame02;
+extern int uiShader_navbar;
+extern int uiShader_navbar_left;
+extern int uiShader_navbar_center;
+extern int uiShader_bracket1_layer;
+extern int uiShader_bracket2_layer;
+extern int uiLcd_logo;
+extern int uiLcd_q3arena;
+extern int uiSound_in;
+extern int uiSound_move;
+extern int uiSound_out;
+extern int uiSound_buzz;
+extern int uiKeyDown;
+extern int uiShader_device_outline;
+extern int uiShader_device_texture;
+extern int uiShader_device_joy;
+extern int uiShader_device_key;
+extern int uiShader_device_mouse;
+extern int uiShader_dreamcastlogo;
+extern int uiShader_device_panther;
+extern int uiShader_font1;
+extern int uiShader_font2;
+extern int uiShader_font4;
+extern int uiShader_font4glow;
+extern int uiClipEnabled;
+extern int uiClipLeft;
+extern int uiClipTop;
+extern int uiClipRight;
+extern int uiClipBottom;
+extern int uiShader_bracket1;
+extern int uiShader_bracket2;
+extern int uiShader_splash1;
+extern int uiShader_newlogo;
+extern int uiShader_pr_sega;
+int propFontGlyphs[] = {
     0, 0, 15,
     26, 224, 10,
     141, 224, 21,
@@ -408,7 +408,7 @@ int g_8c10ca00[] = {
     67, 196, 14,
     221, 84, 30,
 };
-int g_8c10cd3c[] = {
+int bigFontGlyphs[] = {
     235, 222, 20,
     216, 191, 17,
     235, 222, 20,
@@ -479,63 +479,74 @@ int g_8c10cd3c[] = {
     235, 222, 20,
     235, 222, 20,
 };
-font_t g_8c10d078 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 1.34375f, 1.0f, 4, 0.00390625f, 4, 5, 0, 28 };
-font_t g_8c10d0a0 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.59125f, 0.44f, 4, 0.00390625f, 2, 2, 0, 28 };
-font_t g_8c10d0c8 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 1.209375f, 0.9f, 4, 0.00390625f, 1, 1, 0, 28 };
-font_t g_8c10d0f0 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.671875f, 0.5f, 4, 0.00390625f, 3, 3, 0, 28 };
-font_t g_8c10d118 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.80624992f, 0.6f, 4, 0.00390625f, 3, 3, 0, 28 };
-font_t g_8c10d140 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.5f, 0.5f, 4, 0.00390625f, 3, 3, 0, 28 };
-font_t g_8c10d168 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.80624992f, 0.5f, 4, 0.00390625f, 3, 3, 0, 28 };
-font_t g_8c10d190 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 1.2765625f, 0.95f, 4, 0.00390625f, 4, 5, 0, 28 };
-font_t g_8c10d1b8 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 1.075f, 0.8f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d1e0 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.671875f, 0.7f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d208 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.671875f, 1.5f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d230 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.5375f, 1.2f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d258 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.5375f, 0.5f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d280 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.8f, 1.5f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d2a8 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 2.0f, 2.0f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d2d0 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.7f, 0.6f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d2f8 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.8f, 0.8f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d320 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.6f, 0.6f, 4, 0.00390625f, 3, 3, 0, 28 };
-font_t g_8c10d348 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 1.2f, 1.5f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d370 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.6f, 1.2f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d398 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 1.2f, 1.2f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d3c0 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 0.6f, 1.0f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d3e8 = { (int (*)[3])g_8c10ca00, &g_8c525ca0, 1.0f, 1.0f, 4, 0.00390625f, 3, 4, 0, 28 };
-font_t g_8c10d410 = { (int (*)[3])g_8c10cd3c, &g_8c525ca8, 1.6f, 1.6f, -10, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d438 = { (int (*)[3])g_8c10cd3c, &g_8c525cac, 1.6f, 1.6f, -10, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d460 = { (int (*)[3])g_8c10cd3c, &g_8c525ca8, 1.4f, 1.4f, -10, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d488 = { (int (*)[3])g_8c10cd3c, &g_8c525cac, 1.4f, 1.4f, -10, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d4b0 = { (int (*)[3])g_8c10cd3c, &g_8c525ca8, 0.8f, 1.2f, -5, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d4d8 = { (int (*)[3])g_8c10cd3c, &g_8c525cac, 0.8f, 1.2f, -5, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d500 = { (int (*)[3])g_8c10cd3c, &g_8c525ca8, 0.6f, 1.0f, -4, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d528 = { (int (*)[3])g_8c10cd3c, &g_8c525cac, 0.6f, 1.0f, -4, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d550 = { (int (*)[3])g_8c10cd3c, &g_8c525ca8, 2.0f, 2.0f, -5, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d578 = { (int (*)[3])g_8c10cd3c, &g_8c525cac, 2.0f, 2.0f, -5, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d5a0 = { (int (*)[3])g_8c10cd3c, &g_8c525ca8, 1.0f, 1.0f, -5, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d5c8 = { (int (*)[3])g_8c10cd3c, &g_8c525cac, 1.0f, 1.0f, -5, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d5f0 = { (int (*)[3])g_8c10cd3c, &g_8c525ca8, 1.2f, 1.2f, -5, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d618 = { (int (*)[3])g_8c10cd3c, &g_8c525cac, 1.2f, 1.2f, -5, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d640 = { (int (*)[3])g_8c10cd3c, &g_8c525ca8, 0.75f, 2.0f, -5, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d668 = { (int (*)[3])g_8c10cd3c, &g_8c525cac, 0.75f, 2.0f, -5, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d690 = { (int (*)[3])g_8c10cd3c, &g_8c525ca8, 1.0f, 1.5f, -5, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d6b8 = { (int (*)[3])g_8c10cd3c, &g_8c525cac, 1.0f, 1.5f, -5, 0.00390625f, 3, 3, 0, 29 };
-font_t g_8c10d6e0 = { NULL, &g_8c525ca4, 1.0f, 1.0f, 0, 0.00390625f, 1, 1, 16, 16 };
-font_t g_8c10d708 = { NULL, &g_8c525ca4, 1.2f, 1.2f, 0, 0.00390625f, 1, 1, 16, 16 };
-font_t g_8c10d730 = { NULL, &g_8c525ca4, 0.8f, 0.9f, 1, 0.00390625f, 1, 1, 16, 16 };
-font_t g_8c10d758 = { NULL, &g_8c525ca4, 0.93f, 1.0f, 1, 0.00390625f, 1, 1, 16, 16 };
-font_t g_8c10d780 = { NULL, &g_8c525ca4, 0.8f, 1.0f, 1, 0.00390625f, 1, 1, 16, 16 };
-font_t g_8c10d7a8 = { NULL, &g_8c525ca4, 1.0f, 1.4f, 0, 0.00390625f, 1, 1, 16, 16 };
-font_t g_8c10d7d0 = { NULL, &g_8c525ca4, 2.0f, 2.0f, 1, 0.00390625f, 1, 1, 16, 16 };
-font_t g_8c10d7f8 = { NULL, &g_8c525ca4, 1.5f, 1.5f, 0, 0.00390625f, 1, 1, 16, 16 };
-font_t g_8c10d820 = { NULL, &g_8c525ca4, 1.2f, 1.4f, 0, 0.00390625f, 1, 1, 16, 16 };
-font_t g_8c10d848 = { NULL, &g_8c525ca4, 1.2f, 1.0f, 0, 0.00390625f, 1, 1, 16, 16 };
-font_t g_8c10d870 = { NULL, &g_8c525ca4, 1.2f, 1.2f, -8, 0.00390625f, 1, 1, 16, 16 };
-font_t g_8c10d898 = { NULL, &g_8c525ca4, 3.0f, 3.0f, 0, 0.00390625f, 1, 1, 16, 16 };
-font_t g_8c10d8c0 = { NULL, &g_8c525ca4, 0.5f, 1.2f, 0, 0.00390625f, 1, 1, 16, 16 };
-font_t g_8c10d8e8 = { NULL, &g_8c525ca4, 1.0f, 1.0f, 0, 0.00390625f, 1, 1, 16, 16 };
-unsigned int g_8c10d910[] = { 0x666666ff, 0xcc3333ff, 0x22cc22ff, 0xcccc22ff, 0x4c4cffff, 0x8888ffff, 0xcc33ccff, 0xa0a0a0ff };
-unsigned int fn_8c0aed34(unsigned int a, unsigned int b, float t)
+font_t fontProp_134x100 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 1.34375f, 1.0f, 4, 0.00390625f, 4, 5, 0, 28 };
+font_t fontProp_59x44 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.59125f, 0.44f, 4, 0.00390625f, 2, 2, 0, 28 };
+font_t fontProp_121x90 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 1.209375f, 0.9f, 4, 0.00390625f, 1, 1, 0, 28 };
+font_t fontProp_67x50 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.671875f, 0.5f, 4, 0.00390625f, 3, 3, 0, 28 };
+font_t fontProp_81x60 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.80624992f, 0.6f, 4, 0.00390625f, 3, 3, 0, 28 };
+font_t fontProp_50x50 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.5f, 0.5f, 4, 0.00390625f, 3, 3, 0, 28 };
+font_t fontProp_81x50 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.80624992f, 0.5f, 4, 0.00390625f, 3, 3, 0, 28 };
+font_t fontProp_128x95 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 1.2765625f, 0.95f, 4, 0.00390625f, 4, 5, 0,
+    28 };
+font_t fontProp_108x80 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 1.075f, 0.8f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontProp_67x70 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.671875f, 0.7f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontProp_67x150 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.671875f, 1.5f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontProp_54x120 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.5375f, 1.2f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontProp_54x50 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.5375f, 0.5f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontProp_80x150 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.8f, 1.5f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontProp_200x200 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 2.0f, 2.0f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontProp_70x60 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.7f, 0.6f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontProp_80x80 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.8f, 0.8f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontProp_60x60 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.6f, 0.6f, 4, 0.00390625f, 3, 3, 0, 28 };
+font_t fontProp_120x150 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 1.2f, 1.5f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontProp_60x120 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.6f, 1.2f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontProp_120x120 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 1.2f, 1.2f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontProp_60x100 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 0.6f, 1.0f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontProp_100x100 = { (int (*)[3])propFontGlyphs, &uiShader_font1, 1.0f, 1.0f, 4, 0.00390625f, 3, 4, 0, 28 };
+font_t fontBig_160x160 = { (int (*)[3])bigFontGlyphs, &uiShader_font4, 1.6f, 1.6f, -10, 0.00390625f, 3, 3, 0, 29 };
+font_t fontBigGlow_160x160 = { (int (*)[3])bigFontGlyphs, &uiShader_font4glow, 1.6f, 1.6f, -10, 0.00390625f, 3, 3, 0,
+    29 };
+font_t fontBig_140x140 = { (int (*)[3])bigFontGlyphs, &uiShader_font4, 1.4f, 1.4f, -10, 0.00390625f, 3, 3, 0, 29 };
+font_t fontBigGlow_140x140 = { (int (*)[3])bigFontGlyphs, &uiShader_font4glow, 1.4f, 1.4f, -10, 0.00390625f, 3, 3, 0,
+    29 };
+font_t fontBig_80x120 = { (int (*)[3])bigFontGlyphs, &uiShader_font4, 0.8f, 1.2f, -5, 0.00390625f, 3, 3, 0, 29 };
+font_t fontBigGlow_80x120 = { (int (*)[3])bigFontGlyphs, &uiShader_font4glow, 0.8f, 1.2f, -5, 0.00390625f, 3, 3, 0,
+    29 };
+font_t fontBig_60x100 = { (int (*)[3])bigFontGlyphs, &uiShader_font4, 0.6f, 1.0f, -4, 0.00390625f, 3, 3, 0, 29 };
+font_t fontBigGlow_60x100 = { (int (*)[3])bigFontGlyphs, &uiShader_font4glow, 0.6f, 1.0f, -4, 0.00390625f, 3, 3, 0,
+    29 };
+font_t fontBig_200x200 = { (int (*)[3])bigFontGlyphs, &uiShader_font4, 2.0f, 2.0f, -5, 0.00390625f, 3, 3, 0, 29 };
+font_t fontBigGlow_200x200 = { (int (*)[3])bigFontGlyphs, &uiShader_font4glow, 2.0f, 2.0f, -5, 0.00390625f, 3, 3, 0,
+    29 };
+font_t fontBig_100x100 = { (int (*)[3])bigFontGlyphs, &uiShader_font4, 1.0f, 1.0f, -5, 0.00390625f, 3, 3, 0, 29 };
+font_t fontBigGlow_100x100 = { (int (*)[3])bigFontGlyphs, &uiShader_font4glow, 1.0f, 1.0f, -5, 0.00390625f, 3, 3, 0,
+    29 };
+font_t fontBig_120x120 = { (int (*)[3])bigFontGlyphs, &uiShader_font4, 1.2f, 1.2f, -5, 0.00390625f, 3, 3, 0, 29 };
+font_t fontBigGlow_120x120 = { (int (*)[3])bigFontGlyphs, &uiShader_font4glow, 1.2f, 1.2f, -5, 0.00390625f, 3, 3, 0,
+    29 };
+font_t fontBig_75x200 = { (int (*)[3])bigFontGlyphs, &uiShader_font4, 0.75f, 2.0f, -5, 0.00390625f, 3, 3, 0, 29 };
+font_t fontBigGlow_75x200 = { (int (*)[3])bigFontGlyphs, &uiShader_font4glow, 0.75f, 2.0f, -5, 0.00390625f, 3, 3, 0,
+    29 };
+font_t fontBig_100x150 = { (int (*)[3])bigFontGlyphs, &uiShader_font4, 1.0f, 1.5f, -5, 0.00390625f, 3, 3, 0, 29 };
+font_t fontBigGlow_100x150 = { (int (*)[3])bigFontGlyphs, &uiShader_font4glow, 1.0f, 1.5f, -5, 0.00390625f, 3, 3, 0,
+    29 };
+font_t fontFixed_100x100 = { NULL, &uiShader_font2, 1.0f, 1.0f, 0, 0.00390625f, 1, 1, 16, 16 };
+font_t fontFixed_120x120 = { NULL, &uiShader_font2, 1.2f, 1.2f, 0, 0.00390625f, 1, 1, 16, 16 };
+font_t fontFixed_80x90 = { NULL, &uiShader_font2, 0.8f, 0.9f, 1, 0.00390625f, 1, 1, 16, 16 };
+font_t fontFixed_93x100 = { NULL, &uiShader_font2, 0.93f, 1.0f, 1, 0.00390625f, 1, 1, 16, 16 };
+font_t fontFixed_80x100 = { NULL, &uiShader_font2, 0.8f, 1.0f, 1, 0.00390625f, 1, 1, 16, 16 };
+font_t fontFixed_100x140 = { NULL, &uiShader_font2, 1.0f, 1.4f, 0, 0.00390625f, 1, 1, 16, 16 };
+font_t fontFixed_200x200 = { NULL, &uiShader_font2, 2.0f, 2.0f, 1, 0.00390625f, 1, 1, 16, 16 };
+font_t fontFixed_150x150 = { NULL, &uiShader_font2, 1.5f, 1.5f, 0, 0.00390625f, 1, 1, 16, 16 };
+font_t fontFixed_120x140 = { NULL, &uiShader_font2, 1.2f, 1.4f, 0, 0.00390625f, 1, 1, 16, 16 };
+font_t fontFixed_120x100 = { NULL, &uiShader_font2, 1.2f, 1.0f, 0, 0.00390625f, 1, 1, 16, 16 };
+font_t fontFixed_120x120Tight = { NULL, &uiShader_font2, 1.2f, 1.2f, -8, 0.00390625f, 1, 1, 16, 16 };
+font_t fontFixed_300x300 = { NULL, &uiShader_font2, 3.0f, 3.0f, 0, 0.00390625f, 1, 1, 16, 16 };
+font_t fontFixed_50x120 = { NULL, &uiShader_font2, 0.5f, 1.2f, 0, 0.00390625f, 1, 1, 16, 16 };
+font_t fontScoreboard = { NULL, &uiShader_font2, 1.0f, 1.0f, 0, 0.00390625f, 1, 1, 16, 16 };
+unsigned int textColorTable[] = { 0x666666ff, 0xcc3333ff, 0x22cc22ff, 0xcccc22ff, 0x4c4cffff, 0x8888ffff, 0xcc33ccff,
+    0xa0a0a0ff };
+unsigned int UI2_LerpColor(unsigned int a, unsigned int b, float t)
 {
     unsigned char c[4];
     unsigned char *p;
@@ -559,44 +570,45 @@ unsigned int fn_8c0aed34(unsigned int a, unsigned int b, float t)
     return *(unsigned int *)c;
 }
 
-void fn_8c0aed98(int x, int y, int w, int h, float s0, float t0, float s1, float t1, unsigned int color, int shader)
+void UI2_DrawStretchPicClipped(int x, int y, int w, int h, float s0, float t0, float s1, float t1, unsigned int color,
+    int shader)
 {
     int x1;
     int y1;
     int x2;
     int y2;
 
-    if (!g_8c525cb0) {
-        fn_8c07c7ec(x, y, w, h, s0, t0, s1, t1, color, shader);
+    if (!uiClipEnabled) {
+        RE_StretchPic(x, y, w, h, s0, t0, s1, t1, color, shader);
         return;
     }
     x1 = x;
     y1 = y;
     x2 = x + w - 1;
     y2 = y + h - 1;
-    if (x1 > g_8c525cbc || x2 < g_8c525cb4 || y1 > g_8c525cc0 || y2 < g_8c525cb8) {
+    if (x1 > uiClipRight || x2 < uiClipLeft || y1 > uiClipBottom || y2 < uiClipTop) {
         return;
     }
-    if (x1 < g_8c525cb4) {
-        s0 = s0 + (s1 - s0) * ((float)(g_8c525cb4 - x1) / (float)(x2 - x1 + 1));
-        x1 = g_8c525cb4;
+    if (x1 < uiClipLeft) {
+        s0 = s0 + (s1 - s0) * ((float)(uiClipLeft - x1) / (float)(x2 - x1 + 1));
+        x1 = uiClipLeft;
     }
-    if (x2 > g_8c525cbc) {
-        s1 = s0 + (s1 - s0) * ((float)(g_8c525cbc - x1) / (float)(x2 - x1 + 1));
-        x2 = g_8c525cbc;
+    if (x2 > uiClipRight) {
+        s1 = s0 + (s1 - s0) * ((float)(uiClipRight - x1) / (float)(x2 - x1 + 1));
+        x2 = uiClipRight;
     }
-    if (y1 < g_8c525cb8) {
-        t0 = t0 + (t1 - t0) * ((float)(g_8c525cb8 - y1) / (float)(y2 - y1 + 1));
-        y1 = g_8c525cb8;
+    if (y1 < uiClipTop) {
+        t0 = t0 + (t1 - t0) * ((float)(uiClipTop - y1) / (float)(y2 - y1 + 1));
+        y1 = uiClipTop;
     }
-    if (y2 > g_8c525cc0) {
-        t1 = t0 + (t1 - t0) * ((float)(g_8c525cc0 - y1) / (float)(y2 - y1 + 1));
-        y2 = g_8c525cc0;
+    if (y2 > uiClipBottom) {
+        t1 = t0 + (t1 - t0) * ((float)(uiClipBottom - y1) / (float)(y2 - y1 + 1));
+        y2 = uiClipBottom;
     }
-    fn_8c07c7ec(x1, y1, x2 - x1 + 1, y2 - y1 + 1, s0, t0, s1, t1, color, shader);
+    RE_StretchPic(x1, y1, x2 - x1 + 1, y2 - y1 + 1, s0, t0, s1, t1, color, shader);
 }
 
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *text)
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *text)
 {
     int code;
     int blink;
@@ -625,13 +637,13 @@ void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char
     int n;
     char c;
 
-    blink = (g_8c232be0.realtime / 200) & 1;
+    blink = (cls.realtime / 200) & 1;
     if (color) {
         if ((style & 128) && blink) {
             return;
         }
         if (style & 16) {
-            a = 0.75f + sin(g_8c232be0.realtime * 0.013333333f) * 0.25f;
+            a = 0.75f + sin(cls.realtime * 0.013333333f) * 0.25f;
             rgba[0] = color;
             rgba[1] = ((color >> 8) & 255) * a;
             rgba[2] = ((color >> 16) & 255) * a;
@@ -647,9 +659,9 @@ void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char
     }
     base = draw;
     if (style & 4) {
-        x -= fn_8c0af67e(font, text, style);
+        x -= UI2_StringWidth(font, text, style);
     } else if (style & 8) {
-        x -= fn_8c0af67e(font, text, style) / 2;
+        x -= UI2_StringWidth(font, text, style) / 2;
     }
     hidden = 0;
     fx = x;
@@ -668,7 +680,7 @@ void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char
                     } else if (n >= '0' && n <= '?') {
                         idx = n;
                         idx -= '0';
-                        draw = (g_8c10d910[idx & 7] & 0xffffff00) | (color & 255);
+                        draw = (textColorTable[idx & 7] & 0xffffff00) | (color & 255);
                         code = idx;
                         hidden = blink && (code & 8);
                     }
@@ -709,7 +721,7 @@ void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char
                 if (n == -1) {
                     draw = base;
                 } else {
-                    draw = (g_8c10d910[n & 7] & 0xffffff00) | (color & 255);
+                    draw = (textColorTable[n & 7] & 0xffffff00) | (color & 255);
                     hidden = blink && (n & 8);
                 }
             }
@@ -723,25 +735,25 @@ void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char
             h = fh;
             iw = (int)cw;
             if (style & 1) {
-                fn_8c0aed98(fx + font->shadowx, y + font->shadowy, iw, h, s0, t0, s1, t1, shadow, *font->shader);
+                UI2_DrawStretchPicClipped(fx + font->shadowx, y + font->shadowy, iw, h, s0, t0, s1, t1, shadow, *font->shader);
             }
-            fn_8c0aed98(fx, y, iw, h, s0, t0, s1, t1, draw, *font->shader);
+            UI2_DrawStretchPicClipped(fx, y, iw, h, s0, t0, s1, t1, draw, *font->shader);
         }
         fx += cw + font->spacing;
     }
 }
 
-void fn_8c0af296(int x, int y, int w, int h, unsigned int color, int shader)
+void UI2_DrawPic(int x, int y, int w, int h, unsigned int color, int shader)
 {
-    fn_8c0aed98(x, y, w, h, 0, 0, 1, 1, color, shader);
+    UI2_DrawStretchPicClipped(x, y, w, h, 0, 0, 1, 1, color, shader);
 }
 
-void fn_8c0af2bc(int x, int y, int w, int h, unsigned int color, int shader)
+void UI2_DrawPicNoClip(int x, int y, int w, int h, unsigned int color, int shader)
 {
-    fn_8c07c7ec(x, y, w, h, 0, 0, 1, 1, color, shader);
+    RE_StretchPic(x, y, w, h, 0, 0, 1, 1, color, shader);
 }
 
-void fn_8c0af304(int x, int y, int w, int h, unsigned int c1, unsigned int c2, int shader)
+void UI2_DrawPicGradientV(int x, int y, int w, int h, unsigned int c1, unsigned int c2, int shader)
 {
     poly_t p;
 
@@ -763,10 +775,10 @@ void fn_8c0af304(int x, int y, int w, int h, unsigned int c1, unsigned int c2, i
     p.y[2] = y + h;
     p.x[3] = x;
     p.y[3] = y + h;
-    fn_8c07ca24(&p, shader);
+    RE_DrawQuad2D(&p, shader);
 }
 
-void fn_8c0af39c(int x, int y, int w, int h, unsigned int c1, unsigned int c2, int shader)
+void UI2_DrawPicGradientH(int x, int y, int w, int h, unsigned int c1, unsigned int c2, int shader)
 {
     poly_t p;
 
@@ -788,10 +800,10 @@ void fn_8c0af39c(int x, int y, int w, int h, unsigned int c1, unsigned int c2, i
     p.y[2] = y + h;
     p.x[3] = x;
     p.y[3] = y + h;
-    fn_8c07ca24(&p, shader);
+    RE_DrawQuad2D(&p, shader);
 }
 
-void fn_8c0af43c(int x, int y, int w, int h, unsigned int color)
+void UI2_FillCutCornerRect(int x, int y, int w, int h, unsigned int color)
 {
     point_t p[8];
 
@@ -804,38 +816,38 @@ void fn_8c0af43c(int x, int y, int w, int h, unsigned int color)
     p[0].y = p[3].y = y + 10;
     p[7].y = p[4].y = y + h - 10;
     p[6].y = p[5].y = y + h;
-    fn_8c07cc90(p, 8, g_8c525aa0, color);
+    RE_DrawPoly2D(p, 8, uiShader_white, color);
 }
 
-void fn_8c0af4e6(int x, int y, int w, int h, unsigned int color)
+void UI2_DrawRect(int x, int y, int w, int h, unsigned int color)
 {
-    if (g_8c525cb0) {
-        fn_8c0aed98(x, y, w, 1, 0, 0, 0, 0, color, g_8c525aa0);
-        fn_8c0aed98(x, y, 1, h, 0, 0, 0, 0, color, g_8c525aa0);
-        fn_8c0aed98(x, y + h - 1, w, 1, 0, 0, 0, 0, color, g_8c525aa0);
-        fn_8c0aed98(x + w - 1, y, 1, h, 0, 0, 0, 0, color, g_8c525aa0);
+    if (uiClipEnabled) {
+        UI2_DrawStretchPicClipped(x, y, w, 1, 0, 0, 0, 0, color, uiShader_white);
+        UI2_DrawStretchPicClipped(x, y, 1, h, 0, 0, 0, 0, color, uiShader_white);
+        UI2_DrawStretchPicClipped(x, y + h - 1, w, 1, 0, 0, 0, 0, color, uiShader_white);
+        UI2_DrawStretchPicClipped(x + w - 1, y, 1, h, 0, 0, 0, 0, color, uiShader_white);
     } else {
-        fn_8c07c7ec(x, y, w, 1, 0, 0, 0, 0, color, g_8c525aa0);
-        fn_8c07c7ec(x, y, 1, h, 0, 0, 0, 0, color, g_8c525aa0);
-        fn_8c07c7ec(x, y + h - 1, w, 1, 0, 0, 0, 0, color, g_8c525aa0);
-        fn_8c07c7ec(x + w - 1, y, 1, h, 0, 0, 0, 0, color, g_8c525aa0);
+        RE_StretchPic(x, y, w, 1, 0, 0, 0, 0, color, uiShader_white);
+        RE_StretchPic(x, y, 1, h, 0, 0, 0, 0, color, uiShader_white);
+        RE_StretchPic(x, y + h - 1, w, 1, 0, 0, 0, 0, color, uiShader_white);
+        RE_StretchPic(x + w - 1, y, 1, h, 0, 0, 0, 0, color, uiShader_white);
     }
 }
 
-void fn_8c0af64c(int x, int y, int w, int h)
+void UI2_SetClipRect(int x, int y, int w, int h)
 {
     if (!w && !h) {
-        g_8c525cb0 = 0;
+        uiClipEnabled = 0;
     } else {
-        g_8c525cb0 = 1;
-        g_8c525cb4 = x;
-        g_8c525cb8 = y;
-        g_8c525cbc = x + w - 1;
-        g_8c525cc0 = y + h - 1;
+        uiClipEnabled = 1;
+        uiClipLeft = x;
+        uiClipTop = y;
+        uiClipRight = x + w - 1;
+        uiClipBottom = y + h - 1;
     }
 }
 
-int fn_8c0af67e(font_t *font, char *text, int style)
+int UI2_StringWidth(font_t *font, char *text, int style)
 {
     float w;
     int codes;
@@ -879,7 +891,7 @@ int fn_8c0af67e(font_t *font, char *text, int style)
     return w;
 }
 
-void fn_8c0af764(short *src, int size, int n, int colors, char *out)
+void UI2_ColorCharsToText(short *src, int size, int n, int colors, char *out)
 {
     int cur;
     int col;
@@ -918,7 +930,7 @@ void fn_8c0af764(short *src, int size, int n, int colors, char *out)
     }
 }
 
-int fn_8c0af7e4(char *text, int size, int colors, short *out)
+int UI2_TextToColorChars(char *text, int size, int colors, short *out)
 {
     int col;
     int orig;
@@ -952,7 +964,7 @@ int fn_8c0af7e4(char *text, int size, int colors, short *out)
     return orig - size;
 }
 
-void fn_8c0af84c(char *text, int size, char n, char *out)
+void UI2_CopyVisibleChars(char *text, int size, char n, char *out)
 {
     int c;
 

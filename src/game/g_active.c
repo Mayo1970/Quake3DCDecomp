@@ -487,13 +487,13 @@ typedef struct {
 
 extern level_locals_t level;
 extern gentity_t g_entities[];
-extern cvar_t *g_8c31695c;
+extern cvar_t *g_dmflags;
 extern cvar_t *g_gravity;
-extern cvar_t *g_8c316978;
-extern cvar_t *g_8c316984;
-extern cvar_t *g_8c316988;
-extern cvar_t *g_8c31698c;
-extern cvar_t *g_8c31699c;
+extern cvar_t *g_speed;
+extern cvar_t *g_forcerespawn;
+extern cvar_t *g_inactivity;
+extern cvar_t *g_debugMove;
+extern cvar_t *g_synchronousClients;
 
 void *memset(void *dest, int c, unsigned long count);
 int rand(void);
@@ -759,14 +759,14 @@ void SpectatorThink(gentity_t *ent, usercmd_t *ucmd) {
 }
 
 qboolean ClientInactivityTimer(gclient_t *client) {
-    if (!g_8c316988->integer) {
+    if (!g_inactivity->integer) {
         client->inactivityTime = level.time + 60 * 1000;
         client->inactivityWarning = qfalse;
     } else if (client->pers.cmd.forwardmove ||
                client->pers.cmd.rightmove ||
                client->pers.cmd.upmove ||
                (client->pers.cmd.buttons & BUTTON_ATTACK)) {
-        client->inactivityTime = level.time + g_8c316988->integer * 1000;
+        client->inactivityTime = level.time + g_inactivity->integer * 1000;
         client->inactivityWarning = qfalse;
     } else if (!client->pers.localClient) {
         if (level.time > client->inactivityTime) {
@@ -812,7 +812,7 @@ void ClientTimerActions(gentity_t *ent, int msec) {
 
         if (client->ps.stats[STAT_ARMOR] > client->ps.stats[STAT_MAX_HEALTH]) {
             client->ps.stats[STAT_ARMOR]--;
-        } else if (!(ent->r.svFlags & SVF_BOT) && (g_8c31695c->integer & 0x10000)) {
+        } else if (!(ent->r.svFlags & SVF_BOT) && (g_dmflags->integer & 0x10000)) {
             if (client->ps.stats[STAT_ARMOR] < client->ps.stats[STAT_MAX_HEALTH]) {
                 client->ps.stats[STAT_ARMOR] += 2;
                 if (client->ps.stats[STAT_ARMOR] > client->ps.stats[STAT_MAX_HEALTH]) {
@@ -856,7 +856,7 @@ void ClientEvents(gentity_t *ent, int oldEventSequence) {
             if (ent->s.eType != ET_PLAYER) {
                 break;
             }
-            if (g_8c31695c->integer & DF_NO_FALLING) {
+            if (g_dmflags->integer & DF_NO_FALLING) {
                 break;
             }
             if (event == EV_FALL_FAR) {
@@ -947,7 +947,7 @@ void ClientThink_real(gentity_t *ent) {
 
     client->ps.gravity = g_gravity->value;
 
-    client->ps.speed = g_8c316978->value;
+    client->ps.speed = g_speed->value;
 
     if (client->ps.powerups[PW_HASTE]) {
         client->ps.speed *= 1.3;
@@ -977,8 +977,8 @@ void ClientThink_real(gentity_t *ent) {
     }
     pm.trace = SV_Trace;
     pm.pointcontents = SV_PointContents;
-    pm.debugLevel = g_8c31698c->integer;
-    pm.noFootsteps = (g_8c31695c->integer & DF_NO_FOOTSTEPS) > 0;
+    pm.debugLevel = g_debugMove->integer;
+    pm.noFootsteps = (g_dmflags->integer & DF_NO_FOOTSTEPS) > 0;
 
     VectorCopy(client->ps.origin, oldOrigin);
     (void)oldOrigin;
@@ -1016,7 +1016,7 @@ void ClientThink_real(gentity_t *ent) {
 
     if (client->ps.stats[STAT_HEALTH] <= 0) {
         if (level.time > client->respawnTime) {
-            if (level.time - client->respawnTime > g_8c316984->integer * 1000) {
+            if (level.time - client->respawnTime > g_forcerespawn->integer * 1000) {
                 respawn(ent);
                 return;
             }
@@ -1039,13 +1039,13 @@ void ClientThink(int clientNum) {
 
     ent->client->lastCmdTime = level.time;
 
-    if (!g_8c31699c->integer) {
+    if (!g_synchronousClients->integer) {
         ClientThink_real(ent);
     }
 }
 
 void G_RunClient(gentity_t *ent) {
-    if (!g_8c31699c->integer) {
+    if (!g_synchronousClients->integer) {
         return;
     }
     ent->client->pers.cmd.serverTime = level.time;

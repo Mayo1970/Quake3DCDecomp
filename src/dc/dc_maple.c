@@ -77,21 +77,21 @@ void CL_JoystickEvent(int controller, int dx, int dy);
 const PDS_PERIPHERAL *pdGetPeripheral(Uint32 port);
 const PDS_KEYBOARD *pdKbdGetData(Uint32 port);
 void pdKbdInit(void);
-void fn_8c11e0e8(void);
-mouseBtn_t *fn_8c11e164(Uint32 port);
-mouse_t *fn_8c11e198(Uint32 port);
+void pdMouseInit(void);
+mouseBtn_t *pdMouseGetButton(Uint32 port);
+mouse_t *pdMouseGetAxis(Uint32 port);
 char *strstr(const char *s, const char *find);
 
-Uint32 g_8c1010c0[4] = { 0, 6, 12, 18 };
-keyMap_t g_8c1010d0[16] = {
+Uint32 maplePorts[4] = { 0, 6, 12, 18 };
+keyMap_t padKeyMap[16] = {
     { 0x10, 0xb7 }, { 0x20, 0xb8 }, { 0x40, 0xb9 }, { 0x80, 0xba },
     { 0x1000, 0xbb }, { 0x2000, 0xbc }, { 0x4000, 0xbd }, { 0x8000, 0xbe },
     { 0x4, 0xbf }, { 0x2, 0xc0 }, { 0x1, 0xc1 }, { 0x800, 0xc2 },
     { 0x400, 0xc3 }, { 0x200, 0xc4 }, { 0x100, 0xc5 }, { 0x8, 0xcc },
 };
-keyMap_t g_8c101150[3] = { { 4, 0xcd }, { 8, 0xce }, { 2, 0xcf } };
-keyMap_t g_8c101168[5] = { { 0x22, 0x68 }, { 0x11, 0x66 }, { 0x44, 0x67 }, { 8, 0x69 }, { 0x80, 0x6a } };
-int g_8c101190[107] = {
+keyMap_t mouseKeyMap[3] = { { 4, 0xcd }, { 8, 0xce }, { 2, 0xcf } };
+keyMap_t kbdModifierMap[5] = { { 0x22, 0x68 }, { 0x11, 0x66 }, { 0x44, 0x67 }, { 8, 0x69 }, { 0x80, 0x6a } };
+int kbdKeyMap[107] = {
     0, 0, 0, 0, 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l',
     'm', 'n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '1', '2',
     '3', '4', '5', '6', '7', '8', '9', '0', 13, 27, 127, 9, ' ', '-', '=', '[',
@@ -101,25 +101,25 @@ int g_8c101190[107] = {
     0xa6, 0xa7, 0xaf, 0xb0, 0, 0x94, 0x88, 0x87, 0x89, 0x92, 0x93,
 };
 
-portState_t g_8c3013a4[4];
+portState_t portStates[4];
 
-void fn_8c055278(int port, const PDS_PERIPHERAL *p)
+void DC_PadEvents(int port, const PDS_PERIPHERAL *p)
 {
     int *st;
     Uint32 i;
     int key;
     int v;
 
-    st = &g_8c3013a4[port].buttons;
+    st = &portStates[port].buttons;
     if (p->on == PAD_ABXY_START && (~st[0] & p->on)) {
         st[0] = p->on;
         Com_Error(6, NULL);
     }
     for (i = 0; i < 16; i++) {
-        if (p->press & g_8c1010d0[i].mask) {
-            CL_KeyEvent(port, g_8c1010d0[i].key, 255);
-        } else if (p->release & g_8c1010d0[i].mask) {
-            key = g_8c1010d0[i].key;
+        if (p->press & padKeyMap[i].mask) {
+            CL_KeyEvent(port, padKeyMap[i].key, 255);
+        } else if (p->release & padKeyMap[i].mask) {
+            key = padKeyMap[i].key;
             CL_KeyEvent(port, key, 0);
         }
     }
@@ -187,7 +187,7 @@ void fn_8c055278(int port, const PDS_PERIPHERAL *p)
     st[0] = p->on;
 }
 
-void fn_8c0554ca(int port, Uint32 pa)
+void DC_KeyboardEvents(int port, Uint32 pa)
 {
     const PDS_KEYBOARD *kb;
     int *st;
@@ -199,7 +199,7 @@ void fn_8c0554ca(int port, Uint32 pa)
     int j;
 
     kb = pdKbdGetData(pa);
-    st = g_8c3013a4[port].keys.keys;
+    st = portStates[port].keys.keys;
     out = keys;
     for (i = 0; i < 4; i++) {
         if (!kb->key[i]) {
@@ -207,9 +207,9 @@ void fn_8c0554ca(int port, Uint32 pa)
         }
         *out++ = kb->key[i];
     }
-    for (i = 0; (Uint32)i < sizeof(g_8c101168) / sizeof(g_8c101168[0]); i++) {
-        if (kb->ctrl & g_8c101168[i].mask) {
-            *out++ = g_8c101168[i].key;
+    for (i = 0; (Uint32)i < sizeof(kbdModifierMap) / sizeof(kbdModifierMap[0]); i++) {
+        if (kb->ctrl & kbdModifierMap[i].mask) {
+            *out++ = kbdModifierMap[i].key;
         }
     }
     *out = 0;
@@ -223,7 +223,7 @@ void fn_8c0554ca(int port, Uint32 pa)
         }
         for (j = 0; ; j++) {
             if (!keys[j]) {
-                CL_KeyEvent(port, g_8c101190[key], 0);
+                CL_KeyEvent(port, kbdKeyMap[key], 0);
                 break;
             }
             if (key == keys[j]) {
@@ -239,7 +239,7 @@ void fn_8c0554ca(int port, Uint32 pa)
         }
         for (j = 0; ; j++) {
             if (!st[j]) {
-                key = g_8c101190[key];
+                key = kbdKeyMap[key];
                 CL_KeyEvent(port, key, 255);
                 break;
             }
@@ -254,7 +254,7 @@ void fn_8c0554ca(int port, Uint32 pa)
     st[3] = keys[3];
 }
 
-void fn_8c05565c(int port, Uint32 pa)
+void DC_MouseEvents(int port, Uint32 pa)
 {
     int *st;
     mouseBtn_t *btn;
@@ -262,16 +262,16 @@ void fn_8c05565c(int port, Uint32 pa)
     Uint32 i;
     int wheel;
 
-    st = &g_8c3013a4[port].buttons;
-    btn = fn_8c11e164(pa);
+    st = &portStates[port].buttons;
+    btn = pdMouseGetButton(pa);
     for (i = 0; i < 3; i++) {
-        if (btn->press & g_8c101150[i].mask) {
-            CL_KeyEvent(port, g_8c101150[i].key, 255);
-        } else if (btn->release & g_8c101150[i].mask) {
-            CL_KeyEvent(port, g_8c101150[i].key, 0);
+        if (btn->press & mouseKeyMap[i].mask) {
+            CL_KeyEvent(port, mouseKeyMap[i].key, 255);
+        } else if (btn->release & mouseKeyMap[i].mask) {
+            CL_KeyEvent(port, mouseKeyMap[i].key, 0);
         }
     }
-    m = fn_8c11e198(pa);
+    m = pdMouseGetAxis(pa);
     wheel = m->z;
     CL_JoystickEvent(port, m->x, m->y);
     if (wheel < 0 && !st[0]) {
@@ -290,31 +290,31 @@ void fn_8c05565c(int port, Uint32 pa)
     }
 }
 
-void fn_8c055780(void)
+void DC_PollPeripherals(void)
 {
     const PDS_PERIPHERAL *p;
     Uint32 pa;
     int port;
 
     for (port = 0; port < 4; port++) {
-        pa = g_8c1010c0[port];
+        pa = maplePorts[port];
         p = pdGetPeripheral(pa);
         if (p->info->function & 1) {
-            fn_8c055278(port, p);
+            DC_PadEvents(port, p);
         } else if (p->info->function & 0x200) {
-            fn_8c05565c(port, pa);
+            DC_MouseEvents(port, pa);
         } else if (p->info->function & 0x40) {
-            fn_8c0554ca(port, pa);
+            DC_KeyboardEvents(port, pa);
         }
     }
 }
 
-int fn_8c0558bc(int port)
+int DC_GetDeviceType(int port)
 {
     const PDS_PERIPHERAL *p;
     Uint32 func;
 
-    p = pdGetPeripheral(g_8c1010c0[port]);
+    p = pdGetPeripheral(maplePorts[port]);
     func = p->info->function;
     if (func & 1) {
         if (strstr(p->info->product_name, "PantherDC")) {
@@ -330,8 +330,8 @@ int fn_8c0558bc(int port)
     return 0;
 }
 
-void fn_8c05593a(void)
+void DC_InitInput(void)
 {
     pdKbdInit();
-    fn_8c11e0e8();
+    pdMouseInit();
 }

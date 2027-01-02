@@ -61,7 +61,7 @@ void AAS_FloodAreas_r(int areanum)
     }
 }
 
-int fn_8c02459c(void)
+int AAS_AlternativeRouteGoals(void)
 {
     return 0;
 }

@@ -159,11 +159,11 @@ typedef struct {
 extern level_locals_t level;
 extern gentity_t g_entities[];
 extern gitem_t bg_itemlist[];
-extern cvar_t *g_8c316948;
+extern cvar_t *g_gametype;
 extern cvar_t *g_motd;
 extern cvar_t *g_restarted;
-extern int g_8c3169cc;
-extern char *g_8c51e4fc;
+extern int g_warmupStarted;
+extern char *svEntityParsePoint;
 
 int strcmp(const char *, const char *);
 unsigned long strlen(const char *);
@@ -173,7 +173,7 @@ float atof(const char *s);
 int atoi(const char *s);
 int sscanf(const char *s, const char *format, ...);
 char *va(char *format, ...);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 char *COM_Parse(char **data_p);
 void G_Error(const char *fmt, ...);
 void Com_DPrintf(const char *fmt, ...);
@@ -368,7 +368,7 @@ qboolean G_CallSpawn(gentity_t *ent)
 
     for (item = bg_itemlist + 1; item->classname; item++) {
         if (!strcmp(item->classname, ent->classname)) {
-            if (item->giType == IT_TEAM && g_8c316948->integer != GT_CTF) {
+            if (item->giType == IT_TEAM && g_gametype->integer != GT_CTF) {
                 return qfalse;
             }
             G_SpawnItem(ent, item);
@@ -471,14 +471,14 @@ void G_SpawnGEntityFromSpawnVars(void)
         G_ParseField(level.spawnVars[i][0], level.spawnVars[i][1], ent);
     }
 
-    if (g_8c316948->integer == GT_SINGLE_PLAYER) {
+    if (g_gametype->integer == GT_SINGLE_PLAYER) {
         G_SpawnInt("notsingle", "0", &i);
         if (i) {
             G_FreeEntity(ent);
             goto done;
         }
     }
-    if (g_8c316948->integer >= GT_TEAM) {
+    if (g_gametype->integer >= GT_TEAM) {
         G_SpawnInt("notteam", "0", &i);
         if (i) {
             G_FreeEntity(ent);
@@ -515,20 +515,20 @@ char *G_AddSpawnVarToken(const char *string)
     }
 
     dest = level.spawnVarChars + level.numSpawnVarChars;
-    fn_8c055d78(dest, string, l + 1);
+    Com_Memcpy(dest, string, l + 1);
 
     level.numSpawnVarChars += l + 1;
 
     return dest;
 }
 
-qboolean fn_8c066bd8(char *buffer, int bufferSize)
+qboolean SV_GetEntityToken(char *buffer, int bufferSize)
 {
     const char *s;
 
-    s = COM_Parse(&g_8c51e4fc);
+    s = COM_Parse(&svEntityParsePoint);
     Q_strncpyz(buffer, s, bufferSize);
-    if (!g_8c51e4fc && !s[0]) {
+    if (!svEntityParsePoint && !s[0]) {
         return qfalse;
     }
     return qtrue;
@@ -542,7 +542,7 @@ qboolean G_ParseSpawnVars(void)
     level.numSpawnVars = 0;
     level.numSpawnVarChars = 0;
 
-    if (!fn_8c066bd8(com_token, sizeof(com_token))) {
+    if (!SV_GetEntityToken(com_token, sizeof(com_token))) {
         return qfalse;
     }
     if (com_token[0] != '{') {
@@ -550,7 +550,7 @@ qboolean G_ParseSpawnVars(void)
     }
 
     while (1) {
-        if (!fn_8c066bd8(keyname, sizeof(keyname))) {
+        if (!SV_GetEntityToken(keyname, sizeof(keyname))) {
             G_Error("G_ParseSpawnVars: EOF without closing brace");
         }
 
@@ -558,7 +558,7 @@ qboolean G_ParseSpawnVars(void)
             break;
         }
 
-        if (!fn_8c066bd8(com_token, sizeof(com_token))) {
+        if (!SV_GetEntityToken(com_token, sizeof(com_token))) {
             G_Error("G_ParseSpawnVars: EOF without closing brace");
         }
 
@@ -605,7 +605,7 @@ void SP_worldspawn(void)
         Cvar_Set("g_restarted", "0");
         level.warmupTime = 0;
     } else {
-        g_8c3169cc = 0;
+        g_warmupStarted = 0;
     }
 }
 

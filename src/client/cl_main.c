@@ -1,5 +1,5 @@
 /* cl_main.c; DC split-screen client: each local player has its own cl and clc in
-   g_8c232be0.locals[]. A demo is read whole into memory, then played from there. */
+   cls.locals[]. A demo is read whole into memory, then played from there. */
 #define NULL ((void *)0)
 #define qfalse 0
 #define qtrue 1
@@ -48,7 +48,7 @@ typedef struct {
     char pad0[524];
     int serverTime;
     char pad528[28];
-    int unknown556;
+    int clientNum;
     char pad560[1944];
     void *snapshots;
 } clientActive_t;
@@ -74,7 +74,7 @@ typedef struct {
     int localNum;
     int state;
     int viewport;
-    int unknown12;
+    int lastView;
     char pad16[3160];
     cvar_t *cl_run;
     cvar_t *cl_lookspring;
@@ -103,7 +103,7 @@ typedef struct {
 typedef struct {
     int keyCatchers;
     int activeLocal;
-    int unknown8;
+    int pausetime;
     char servername[128];
     qboolean rendererStarted;
     qboolean uiStarted;
@@ -118,10 +118,10 @@ typedef struct {
     netadr_t authorizeServer;
     char updateChallenge[1024];
     char updateInfoString[1024];
-    int unknown2248;
+    int localServer;
     int demoplaying;
     int demoCompleted;
-    int unknown2260;
+    int firstDemoFrameSkipped;
     void *demofile;
     unsigned char *demoPos;
     unsigned char *demoEnd;
@@ -135,23 +135,23 @@ typedef struct {
     localClient_t locals[4];
 } clientStatic_t;
 
-extern clientStatic_t g_8c232be0;
-extern cvar_t *g_8c2d4688;
+extern clientStatic_t cls;
+extern cvar_t *cl_timedemo;
 extern cvar_t *com_cl_running;
-extern char g_8c10c968[];
-extern cvar_t *g_8c2d4678;
-extern cvar_t *g_8c2d467c;
-extern cvar_t *g_8c2d4680;
-extern cvar_t *g_8c2d4684;
-extern cvar_t *g_8c2d468c;
-extern ping_t g_8c2d4690[10];
+extern char uiCommonShaders[];
+extern cvar_t *cl_shownet;
+extern cvar_t *cl_showSend;
+extern cvar_t *cl_timeNudge;
+extern cvar_t *cl_showTimeDelta;
+extern cvar_t *cl_cheats;
+extern ping_t cl_pinglist[10];
 extern cvar_t *cl_paused;
 extern int cvar_modifiedFlags;
-extern int g_8c3eefe4;
+extern int netchanQport;
 
 void *memset(void *s, int c, unsigned long n);
 unsigned long strlen(const char *s);
-void *fn_8c055d78(void *dst, const void *src, int n);
+void *Com_Memcpy(void *dst, const void *src, int n);
 void Com_Error(int code, const char *fmt, ...);
 void Com_DPrintf(const char *fmt, ...);
 void Q_strncpyz(char *dest, const char *src, int destsize);
@@ -170,21 +170,21 @@ void CM_ClearMap(void);
 void S_BeginRegistration(void);
 void RE_Shutdown(void);
 void RE_BeginRegistration(void);
-void fn_8c07673c(msg_t *buf, unsigned char *data, int length);
-int fn_8c057fb0(void);
+void MSG_Init(msg_t *buf, unsigned char *data, int length);
+int Sys_Milliseconds(void);
 void CL_ParseServerMessage(localClient_t *lc, msg_t *msg);
-void fn_8c0aad70(int a);
-void fn_8c0aea14(int a, int b);
-void fn_8c0ae940(char *a);
-void fn_8c0537cc(void);
-void fn_8c053b86(void);
-void fn_8c053132(void);
-void fn_8c081c58(int a);
-void fn_8c053f16(void);
-void fn_8c050b08(void);
+void Con_SetEnabled(int a);
+void UI_SetActiveMenu(int a, int b);
+void UI2_RegisterShaders(char *a);
+void DC_VmuShutdown(void);
+void DC_ClearVmuImages(void);
+void IMF_Shutdown(void);
+void RE_SetLowCurveDetail(int a);
+void DC_StopCDTrack(void);
+void S_StopAllSounds(void);
 void CL_WritePacket(localClient_t *lc);
-void fn_8c04c520(int a, int b);
-void fn_8c04d9e2(void);
+void Key_SetLocalNum(int a, int b);
+void CL_DisconnectAll(void);
 void Com_Printf(const char *fmt, ...);
 void Com_sprintf(char *dest, int size, const char *fmt, ...);
 char *va(char *format, ...);
@@ -211,43 +211,43 @@ void MSG_BeginReading(msg_t *sb);
 int MSG_ReadLong(msg_t *sb);
 char *MSG_ReadString(msg_t *sb);
 char *MSG_ReadStringLine(msg_t *sb);
-void fn_8c07525c(int localNum, char *info);
-void fn_8c07cf94(int viewport);
-void fn_8c07d00e(int a);
+void Cvar_UserinfoForPlayer(int localNum, char *info);
+void RE_BeginFrame(int viewport);
+void RE_EndFrame(int a);
 void CG_DrawActiveFrame(int a, int serverTime);
-void fn_8c0ae846(void);
-void fn_8c0aa156(void);
-void fn_8c046300(void);
+void UI_Refresh(void);
+void Con_DrawSolidConsole(void);
+void CG_DrawTourneyScoreboard(void);
 void CL_SetCGameTime(localClient_t *lc);
 void CL_SendCmd(localClient_t *lc);
 void S_Update(void);
 void S_Init(void);
 void RegisterCvars(void);
 void G_RegisterCvars(void);
-void fn_8c0a821c(void);
-void fn_8c081e1c(void);
+void UI2_LoadPresets(void);
+void RE_LoadShaderFiles(void);
 
-void fn_8c04d4a8(void) {
+void CL_FlushMemory(void) {
     int i;
 
-    fn_8c0aad70(0);
-    g_8c232be0.cgameStarted = qfalse;
-    if (g_8c232be0.uiStarted) {
-        fn_8c0aea14(0, 0);
-        g_8c232be0.uiStarted = qfalse;
+    Con_SetEnabled(0);
+    cls.cgameStarted = qfalse;
+    if (cls.uiStarted) {
+        UI_SetActiveMenu(0, 0);
+        cls.uiStarted = qfalse;
     }
-    if (g_8c232be0.rendererStarted) {
+    if (cls.rendererStarted) {
         RE_Shutdown();
-        g_8c232be0.rendererStarted = qfalse;
+        cls.rendererStarted = qfalse;
     }
     CM_ClearMap();
-    fn_8c0537cc();
-    fn_8c053b86();
-    fn_8c053132();
+    DC_VmuShutdown();
+    DC_ClearVmuImages();
+    IMF_Shutdown();
     S_BeginRegistration();
     FS_UnloadZipFile(NULL);
     for (i = 0; i < 4; i++) {
-        if (g_8c232be0.locals[i].state > 2) {
+        if (cls.locals[i].state > 2) {
             break;
         }
     }
@@ -258,28 +258,28 @@ void fn_8c04d4a8(void) {
     }
 }
 
-void fn_8c04d53a(void) {
-    if (!g_8c232be0.rendererStarted) {
-        g_8c232be0.rendererStarted = qtrue;
+void CL_StartHunkUsers(void) {
+    if (!cls.rendererStarted) {
+        cls.rendererStarted = qtrue;
         FS_LoadZipFile("system/system.zip");
         RE_BeginRegistration();
-        fn_8c0ae940(g_8c10c968);
+        UI2_RegisterShaders(uiCommonShaders);
         FS_UnloadZipFile("system/system.zip");
     }
-    if (!g_8c232be0.uiStarted) {
-        g_8c232be0.uiStarted = qtrue;
+    if (!cls.uiStarted) {
+        cls.uiStarted = qtrue;
     }
 }
 
-void fn_8c04d5cc(localClient_t *lc) {
+void CL_AllocLocalClient(localClient_t *lc) {
     lc->cl = Hunk_Alloc(2508, "cl");
     lc->clc = Hunk_Alloc(0x24078, "clc");
-    if (!g_8c232be0.unknown2248) {
+    if (!cls.localServer) {
         lc->cl->snapshots = Hunk_Alloc(16512, "clsnaps");
     }
 }
 
-void fn_8c04d614(localClient_t *lc, const char *cmd) {
+void CL_AddReliableCommand(localClient_t *lc, const char *cmd) {
     clientConnection_t *clc;
 
     clc = lc->clc;
@@ -291,21 +291,21 @@ void fn_8c04d614(localClient_t *lc, const char *cmd) {
                sizeof(clc->reliableCommands[0]));
 }
 
-void fn_8c04d660(void) {
+void CL_DemoCompleted(void) {
     int time;
 
-    if (g_8c232be0.demoCompleted) {
+    if (cls.demoCompleted) {
         return;
     }
-    g_8c232be0.demoCompleted = qtrue;
-    if (g_8c2d4688 && g_8c2d4688->integer) {
-        time = fn_8c057fb0() - g_8c232be0.timeDemoStart;
+    cls.demoCompleted = qtrue;
+    if (cl_timedemo && cl_timedemo->integer) {
+        time = Sys_Milliseconds() - cls.timeDemoStart;
         if (time > 0) {
-            Com_DPrintf("%i frames, %3.1f seconds: %3.1f fps\n", g_8c232be0.timeDemoFrames,
-                        time / 1000.0f, g_8c232be0.timeDemoFrames * 1000.0f / time);
+            Com_DPrintf("%i frames, %3.1f seconds: %3.1f fps\n", cls.timeDemoFrames,
+                        time / 1000.0f, cls.timeDemoFrames * 1000.0f / time);
         }
     }
-    fn_8c0aea14(9, 0);
+    UI_SetActiveMenu(9, 0);
 }
 
 void CL_ReadDemoMessage(void) {
@@ -313,36 +313,36 @@ void CL_ReadDemoMessage(void) {
     unsigned char bufData[16384];
     msg_t buf;
 
-    fn_8c07673c(&buf, bufData, sizeof(bufData));
+    MSG_Init(&buf, bufData, sizeof(bufData));
 
-    if (g_8c232be0.demoPos + 4 > g_8c232be0.demoEnd) {
-        fn_8c04d660();
+    if (cls.demoPos + 4 > cls.demoEnd) {
+        CL_DemoCompleted();
         return;
     } else {
-        fn_8c055d78(&s, g_8c232be0.demoPos, 4);
-        g_8c232be0.demoPos += 4;
-        g_8c232be0.locals[0].clc->serverMessageSequence = s;
+        Com_Memcpy(&s, cls.demoPos, 4);
+        cls.demoPos += 4;
+        cls.locals[0].clc->serverMessageSequence = s;
 
-        if (g_8c232be0.demoPos + 4 > g_8c232be0.demoEnd) {
-            fn_8c04d660();
+        if (cls.demoPos + 4 > cls.demoEnd) {
+            CL_DemoCompleted();
             return;
         }
-        fn_8c055d78(&s, g_8c232be0.demoPos, 4);
-        g_8c232be0.demoPos += 4;
+        Com_Memcpy(&s, cls.demoPos, 4);
+        cls.demoPos += 4;
         buf.cursize = s;
         if (buf.cursize == -1 || buf.cursize > buf.maxsize) {
-            fn_8c04d660();
+            CL_DemoCompleted();
             return;
         }
-        if (g_8c232be0.demoPos + buf.cursize > g_8c232be0.demoEnd) {
-            fn_8c04d660();
+        if (cls.demoPos + buf.cursize > cls.demoEnd) {
+            CL_DemoCompleted();
             return;
         }
-        fn_8c055d78(buf.data, g_8c232be0.demoPos, buf.cursize);
-        g_8c232be0.demoPos += buf.cursize;
-        g_8c232be0.locals[0].clc->lastPacketTime = g_8c232be0.realtime;
+        Com_Memcpy(buf.data, cls.demoPos, buf.cursize);
+        cls.demoPos += buf.cursize;
+        cls.locals[0].clc->lastPacketTime = cls.realtime;
         buf.readcount = 0;
-        CL_ParseServerMessage(&g_8c232be0.locals[0], &buf);
+        CL_ParseServerMessage(&cls.locals[0], &buf);
     }
 }
 
@@ -354,37 +354,37 @@ void CL_PlayDemo_f(void) {
     if (Cmd_Argc() != 2) {
         return;
     }
-    fn_8c04d9e2();
-    fn_8c04d4a8();
-    fn_8c04d53a();
-    fn_8c081c58(0);
-    lc = &g_8c232be0.locals[0];
-    g_8c232be0.splitscreen = 1;
-    g_8c232be0.unknown2248 = 0;
-    fn_8c04d5cc(lc);
+    CL_DisconnectAll();
+    CL_FlushMemory();
+    CL_StartHunkUsers();
+    RE_SetLowCurveDetail(0);
+    lc = &cls.locals[0];
+    cls.splitscreen = 1;
+    cls.localServer = 0;
+    CL_AllocLocalClient(lc);
     Hunk_SetMark();
 
     arg = Cmd_Argv(1);
-    len = FS_ReadFile(arg, &g_8c232be0.demofile);
-    if (!g_8c232be0.demofile) {
+    len = FS_ReadFile(arg, &cls.demofile);
+    if (!cls.demofile) {
         Com_Error(ERR_DROP, "couldn't open %s", arg);
     }
-    g_8c232be0.demoplaying = qtrue;
-    g_8c232be0.demoPos = g_8c232be0.demofile;
-    g_8c232be0.demoEnd = g_8c232be0.demoPos + len;
-    g_8c232be0.demoCompleted = qfalse;
-    g_8c232be0.unknown2260 = 0;
+    cls.demoplaying = qtrue;
+    cls.demoPos = cls.demofile;
+    cls.demoEnd = cls.demoPos + len;
+    cls.demoCompleted = qfalse;
+    cls.firstDemoFrameSkipped = 0;
     lc->state = 6;
     lc->viewport = 0;
-    lc->unknown12 = 1;
+    lc->lastView = 1;
     lc->clc->lastPacketTime = 0x7fffffff;
 }
 
-void fn_8c04d8f6(localClient_t *lc) {
+void CL_ClearState(localClient_t *lc) {
     void *snapshots;
 
-    fn_8c053f16();
-    fn_8c050b08();
+    DC_StopCDTrack();
+    S_StopAllSounds();
     snapshots = lc->cl->snapshots;
     memset(lc->cl, 0, sizeof(*lc->cl));
     lc->cl->snapshots = snapshots;
@@ -394,46 +394,46 @@ void CL_Disconnect(localClient_t *lc) {
     if (!com_cl_running || !com_cl_running->integer) {
         return;
     }
-    if (lc->state >= 6 && !g_8c232be0.demoplaying) {
-        fn_8c04d614(lc, "disconnect");
+    if (lc->state >= 6 && !cls.demoplaying) {
+        CL_AddReliableCommand(lc, "disconnect");
         CL_WritePacket(lc);
-        if (!g_8c232be0.unknown2248) {
+        if (!cls.localServer) {
             CL_WritePacket(lc);
             CL_WritePacket(lc);
             CL_WritePacket(lc);
         }
     }
     if (lc->state > 2) {
-        fn_8c04d8f6(lc);
+        CL_ClearState(lc);
         memset(lc->clc, 0, sizeof(*lc->clc));
     }
     lc->state = 2;
 }
 
-void fn_8c04d9e2(void) {
+void CL_DisconnectAll(void) {
     int i;
     localClient_t *lc;
 
-    lc = g_8c232be0.locals;
+    lc = cls.locals;
     for (i = 0; i < 4; i++, lc++) {
         CL_Disconnect(lc);
     }
     for (i = 0; i < 4; i++) {
-        fn_8c04c520(i, 0);
+        Key_SetLocalNum(i, 0);
     }
-    g_8c232be0.activeLocal = 0;
-    g_8c232be0.splitscreen = 0;
-    g_8c232be0.unknown2248 = 0;
-    g_8c232be0.serverId = -1;
-    if (g_8c232be0.demofile) {
-        FS_FreeFile(g_8c232be0.demofile);
-        g_8c232be0.demofile = NULL;
-        g_8c232be0.demoplaying = qfalse;
+    cls.activeLocal = 0;
+    cls.splitscreen = 0;
+    cls.localServer = 0;
+    cls.serverId = -1;
+    if (cls.demofile) {
+        FS_FreeFile(cls.demofile);
+        cls.demofile = NULL;
+        cls.demoplaying = qfalse;
     }
     Cvar_Set("cl_paused", "0");
 }
 
-void fn_8c04daa8(void) {
+void CL_ForwardCommandToServer(void) {
     char *cmd;
     char string[1024];
     int i;
@@ -445,12 +445,12 @@ void fn_8c04daa8(void) {
     }
     n = 0;
     for (i = 0; i < 4; i++) {
-        if (g_8c232be0.locals[i].state == 9) {
+        if (cls.locals[i].state == 9) {
             n = i;
             break;
         }
     }
-    if (g_8c232be0.demoplaying || g_8c232be0.locals[n].state != 9 || *cmd == '+' || *cmd == '-') {
+    if (cls.demoplaying || cls.locals[n].state != 9 || *cmd == '+' || *cmd == '-') {
         Com_Printf("Unknown command \"%s\"\n", cmd);
         return;
     }
@@ -459,47 +459,47 @@ void fn_8c04daa8(void) {
     } else {
         Q_strncpyz(string, cmd, sizeof(string));
     }
-    fn_8c04d614(&g_8c232be0.locals[n], string);
+    CL_AddReliableCommand(&cls.locals[n], string);
 }
 
 void CL_RequestMotd(void) {
     char info[1024];
 
-    if (!g_8c232be0.updateServer.port) {
-        if (g_8c232be0.updateServer.type == 1) {
+    if (!cls.updateServer.port) {
+        if (cls.updateServer.type == 1) {
             return;
         }
-        if (!NET_StringToAdr("motd.id-q3a.games.sega.net", &g_8c232be0.updateServer)) {
+        if (!NET_StringToAdr("motd.id-q3a.games.sega.net", &cls.updateServer)) {
             return;
         }
-        g_8c232be0.updateServer.port = ShortSwap(27951);
+        cls.updateServer.port = ShortSwap(27951);
     }
-    Com_sprintf(g_8c232be0.updateChallenge, sizeof(g_8c232be0.updateChallenge), "%i", rand());
+    Com_sprintf(cls.updateChallenge, sizeof(cls.updateChallenge), "%i", rand());
     info[0] = 0;
-    Info_SetValueForKey(info, "challenge", g_8c232be0.updateChallenge);
+    Info_SetValueForKey(info, "challenge", cls.updateChallenge);
     Info_SetValueForKey(info, "renderer", "Dreamcast");
     Info_SetValueForKey(info, "version", "Dreamcast Dreamcast Dreamcast");
-    NET_OutOfBandPrint(0, &g_8c232be0.updateServer, "getmotd \"%s\"\n", info);
+    NET_OutOfBandPrint(0, &cls.updateServer, "getmotd \"%s\"\n", info);
 }
 
 void CL_RequestAuthorization(void) {
-    if (!g_8c232be0.authorizeServer.port) {
-        if (g_8c232be0.authorizeServer.type == 1) {
+    if (!cls.authorizeServer.port) {
+        if (cls.authorizeServer.type == 1) {
             return;
         }
-        if (!NET_StringToAdr("authorize.quake3arena.com", &g_8c232be0.authorizeServer)) {
+        if (!NET_StringToAdr("authorize.quake3arena.com", &cls.authorizeServer)) {
             return;
         }
-        g_8c232be0.authorizeServer.port = ShortSwap(27952);
+        cls.authorizeServer.port = ShortSwap(27952);
     }
-    NET_OutOfBandPrint(0, &g_8c232be0.authorizeServer, "getKeyAuthorize 999 graemedevine0123");
+    NET_OutOfBandPrint(0, &cls.authorizeServer, "getKeyAuthorize 999 graemedevine0123");
 }
 
 void CL_ForwardToServer_f(void) {
     char *args;
     int n;
 
-    if (g_8c232be0.demoplaying) {
+    if (cls.demoplaying) {
         return;
     }
     if (Cmd_Argc() <= 1) {
@@ -512,24 +512,24 @@ void CL_ForwardToServer_f(void) {
     } else {
         n = 0;
     }
-    if (g_8c232be0.locals[n].state == 9) {
-        fn_8c04d614(&g_8c232be0.locals[n], args);
+    if (cls.locals[n].state == 9) {
+        CL_AddReliableCommand(&cls.locals[n], args);
     }
 }
 
 void CL_CheckForResend(localClient_t *lc) {
     char info[1024];
 
-    if (g_8c232be0.demoplaying) {
+    if (cls.demoplaying) {
         return;
     }
     if (lc->state < 4 || lc->state > 5) {
         return;
     }
-    if (g_8c232be0.realtime - lc->clc->connectTime < 3000) {
+    if (cls.realtime - lc->clc->connectTime < 3000) {
         return;
     }
-    lc->clc->connectTime = g_8c232be0.realtime;
+    lc->clc->connectTime = cls.realtime;
     lc->clc->connectPacketCount++;
 
     switch (lc->state) {
@@ -538,9 +538,9 @@ void CL_CheckForResend(localClient_t *lc) {
         NET_OutOfBandPrint(0, &lc->clc->serverAddress, "getchallenge");
         break;
     case 5:
-        fn_8c07525c(lc->localNum, info);
+        Cvar_UserinfoForPlayer(lc->localNum, info);
         Info_SetValueForKey(info, "protocol", va("%i", 43));
-        Info_SetValueForKey(info, "qport", va("%i", g_8c3eefe4));
+        Info_SetValueForKey(info, "qport", va("%i", netchanQport));
         Info_SetValueForKey(info, "challenge", va("%i", lc->clc->challenge));
         NET_OutOfBandPrint(lc->localNum, &lc->clc->serverAddress, "connect \"%s\"", info);
         cvar_modifiedFlags &= ~(4096 << lc->localNum);
@@ -555,7 +555,7 @@ void CL_DisconnectPacket(localClient_t *lc, netadr_t *from) {
     if (!NET_CompareAdr(from, &lc->clc->netchan.remoteAddress)) {
         return;
     }
-    if (g_8c232be0.realtime - lc->clc->lastPacketTime < 3000) {
+    if (cls.realtime - lc->clc->lastPacketTime < 3000) {
         return;
     }
     Com_Error(2, "");
@@ -565,15 +565,15 @@ void CL_MotdPacket(netadr_t *from) {
     char *challenge;
     char *info;
 
-    if (!NET_CompareAdr(from, &g_8c232be0.updateServer)) {
+    if (!NET_CompareAdr(from, &cls.updateServer)) {
         return;
     }
     info = Cmd_Argv(1);
     challenge = Info_ValueForKey(info, "challenge");
-    if (strcmp(challenge, g_8c232be0.updateChallenge)) {
+    if (strcmp(challenge, cls.updateChallenge)) {
         return;
     }
-    Q_strncpyz(g_8c232be0.updateInfoString, info, sizeof(g_8c232be0.updateInfoString));
+    Q_strncpyz(cls.updateInfoString, info, sizeof(cls.updateInfoString));
 }
 
 void CL_ServersResponsePacket(netadr_t *from, msg_t *msg) {
@@ -588,8 +588,8 @@ void CL_ServersResponsePacket(netadr_t *from, msg_t *msg) {
     unsigned short port[256];
 
     (void)from;
-    if (g_8c232be0.numglobalservers == -1) {
-        g_8c232be0.numglobalservers = 0;
+    if (cls.numglobalservers == -1) {
+        cls.numglobalservers = 0;
     }
 
     numservers = 0;
@@ -624,14 +624,14 @@ void CL_ServersResponsePacket(netadr_t *from, msg_t *msg) {
 
     Com_DPrintf("%d servers parsed\n", numservers);
 
-    for (i = 0; i < numservers && g_8c232be0.numglobalservers < g_8c232be0.maxglobalservers; i++) {
-        g_8c232be0.globalServers[g_8c232be0.numglobalservers].type = 3;
-        g_8c232be0.globalServers[g_8c232be0.numglobalservers].ip[0] = ip0[i];
-        g_8c232be0.globalServers[g_8c232be0.numglobalservers].ip[1] = ip1[i];
-        g_8c232be0.globalServers[g_8c232be0.numglobalservers].ip[2] = ip2[i];
-        g_8c232be0.globalServers[g_8c232be0.numglobalservers].ip[3] = ip3[i];
-        g_8c232be0.globalServers[g_8c232be0.numglobalservers].port = ShortSwap(port[i]);
-        g_8c232be0.numglobalservers++;
+    for (i = 0; i < numservers && cls.numglobalservers < cls.maxglobalservers; i++) {
+        cls.globalServers[cls.numglobalservers].type = 3;
+        cls.globalServers[cls.numglobalservers].ip[0] = ip0[i];
+        cls.globalServers[cls.numglobalservers].ip[1] = ip1[i];
+        cls.globalServers[cls.numglobalservers].ip[2] = ip2[i];
+        cls.globalServers[cls.numglobalservers].ip[3] = ip3[i];
+        cls.globalServers[cls.numglobalservers].port = ShortSwap(port[i]);
+        cls.numglobalservers++;
     }
 }
 
@@ -648,9 +648,9 @@ void CL_ServerInfoPacket(netadr_t *from, msg_t *msg) {
         return;
     }
     for (i = 0; i < 10; i++) {
-        if (g_8c2d4690[i].adr.port && !g_8c2d4690[i].time && NET_CompareAdr(from, &g_8c2d4690[i].adr)) {
-            g_8c2d4690[i].time = g_8c232be0.realtime - g_8c2d4690[i].start + 1;
-            Q_strncpyz(g_8c2d4690[i].info, infoString, sizeof(g_8c2d4690[i].info));
+        if (cl_pinglist[i].adr.port && !cl_pinglist[i].time && NET_CompareAdr(from, &cl_pinglist[i].adr)) {
+            cl_pinglist[i].time = cls.realtime - cl_pinglist[i].start + 1;
+            Q_strncpyz(cl_pinglist[i].info, infoString, sizeof(cl_pinglist[i].info));
             break;
         }
     }
@@ -682,7 +682,7 @@ void CL_ConnectionlessPacket(register localClient_t *lc, register netadr_t *from
         return;
     }
     clc = lc->clc;
-    clc->lastPacketTime = g_8c232be0.realtime;
+    clc->lastPacketTime = cls.realtime;
 
     if (!Q_stricmp(c, "challengeResponse")) {
         if (lc->state != 4) {
@@ -706,7 +706,7 @@ void CL_ConnectionlessPacket(register localClient_t *lc, register netadr_t *from
         if (!NET_CompareBaseAdr(from, &clc->serverAddress)) {
             return;
         }
-        Netchan_Setup(lc->localNum, &clc->netchan, from, g_8c3eefe4);
+        Netchan_Setup(lc->localNum, &clc->netchan, from, netchanQport);
         lc->state = 6;
         clc->lastPacketSentTime = -9999;
         return;
@@ -728,7 +728,7 @@ void CL_ConnectionlessPacket(register localClient_t *lc, register netadr_t *from
 
 void CL_CheckTimeout(localClient_t *lc) {
     if (lc->state >= 6 && !cl_paused->integer) {
-        if (g_8c232be0.realtime - lc->clc->lastPacketTime > 120000) {
+        if (cls.realtime - lc->clc->lastPacketTime > 120000) {
             Com_Error(5, "");
         }
     }
@@ -744,8 +744,8 @@ void CL_CheckUserinfo(localClient_t *lc) {
     flag = 4096 << lc->localNum;
     if (cvar_modifiedFlags & flag) {
         cvar_modifiedFlags &= ~flag;
-        fn_8c07525c(lc->localNum, buf);
-        fn_8c04d614(lc, va("userinfo \"%s\"", buf));
+        Cvar_UserinfoForPlayer(lc->localNum, buf);
+        CL_AddReliableCommand(lc, va("userinfo \"%s\"", buf));
     }
 }
 
@@ -754,9 +754,9 @@ void CL_GlobalServers(char *keywords, int max, netadr_t *servers) {
     char command[256];
 
     Com_sprintf(command, sizeof(command), "getservers %d %s", 43, keywords);
-    g_8c232be0.numglobalservers = -1;
-    g_8c232be0.maxglobalservers = max;
-    g_8c232be0.globalServers = servers;
+    cls.numglobalservers = -1;
+    cls.maxglobalservers = max;
+    cls.globalServers = servers;
 
     if (NET_StringToAdr("master.id-q3a.games.sega.net", &to)) {
         to.type = 3;
@@ -774,17 +774,17 @@ void CL_GetPing(int n, char *buf, int buflen, int *pingtime) {
     char *str;
     int time;
 
-    if (!g_8c2d4690[n].adr.port) {
+    if (!cl_pinglist[n].adr.port) {
         buf[0] = '\0';
         *pingtime = 0;
         return;
     }
-    str = NET_AdrToString(&g_8c2d4690[n].adr);
+    str = NET_AdrToString(&cl_pinglist[n].adr);
     Q_strncpyz(buf, str, buflen);
 
-    time = g_8c2d4690[n].time;
+    time = cl_pinglist[n].time;
     if (!time) {
-        time = g_8c232be0.realtime - g_8c2d4690[n].start;
+        time = cls.realtime - cl_pinglist[n].start;
         if (time < 800) {
             time = 0;
         }
@@ -793,21 +793,21 @@ void CL_GetPing(int n, char *buf, int buflen, int *pingtime) {
 }
 
 void CL_GetPingInfo(int n, char *buf, int buflen) {
-    if (!g_8c2d4690[n].adr.port) {
+    if (!cl_pinglist[n].adr.port) {
         if (buflen) {
             buf[0] = '\0';
         }
         return;
     }
-    Q_strncpyz(buf, g_8c2d4690[n].info, buflen);
+    Q_strncpyz(buf, cl_pinglist[n].info, buflen);
 }
 
 void CL_ClearPing(int n) {
     if (n < 0 || n >= 10) {
         return;
     }
-    g_8c2d4690[n].adr.port = 0;
-    g_8c2d4690[n].info[0] = '\0';
+    cl_pinglist[n].adr.port = 0;
+    cl_pinglist[n].info[0] = '\0';
 }
 
 int CL_GetPingQueueCount(void) {
@@ -816,7 +816,7 @@ int CL_GetPingQueueCount(void) {
     ping_t *pingptr;
 
     count = 0;
-    pingptr = g_8c2d4690;
+    pingptr = cl_pinglist;
     for (i = 0; i < 10; i++, pingptr++) {
         if (pingptr->adr.port) {
             count++;
@@ -832,11 +832,11 @@ ping_t *CL_GetFreePing(void) {
     int i;
     int time;
 
-    pingptr = g_8c2d4690;
+    pingptr = cl_pinglist;
     for (i = 0; i < 10; i++, pingptr++) {
         if (pingptr->adr.port) {
             if (!pingptr->time) {
-                if (g_8c232be0.realtime - pingptr->start < 800) {
+                if (cls.realtime - pingptr->start < 800) {
                     continue;
                 }
             } else if (pingptr->time < 800) {
@@ -847,11 +847,11 @@ ping_t *CL_GetFreePing(void) {
         return pingptr;
     }
 
-    pingptr = g_8c2d4690;
-    best = g_8c2d4690;
+    pingptr = cl_pinglist;
+    best = cl_pinglist;
     oldest = 0x80000000;
     for (i = 0; i < 10; i++, pingptr++) {
-        time = g_8c232be0.realtime - pingptr->start;
+        time = cls.realtime - pingptr->start;
         if (time > oldest) {
             oldest = time;
             best = pingptr;
@@ -869,8 +869,8 @@ void CL_Ping(char *server) {
         return;
     }
     pingptr = CL_GetFreePing();
-    fn_8c055d78(&pingptr->adr, &to, sizeof(netadr_t));
-    pingptr->start = g_8c232be0.realtime;
+    Com_Memcpy(&pingptr->adr, &to, sizeof(netadr_t));
+    pingptr->start = cls.realtime;
     pingptr->time = 0;
     NET_OutOfBandPrint(0, &to, "getinfo xxx");
 }
@@ -884,17 +884,17 @@ void CL_ServerStatus(char *server) {
         return;
     }
     pingptr = CL_GetFreePing();
-    fn_8c055d78(&pingptr->adr, &to, sizeof(netadr_t));
-    pingptr->start = g_8c232be0.realtime;
+    Com_Memcpy(&pingptr->adr, &to, sizeof(netadr_t));
+    pingptr->start = cls.realtime;
     pingptr->time = 0;
     NET_OutOfBandPrint(0, &to, "getstatus xxx");
 }
 
-void fn_8c04e8b0(netadr_t *from, msg_t *msg) {
+void CL_PacketEvent(netadr_t *from, msg_t *msg) {
     localClient_t *lc;
     clientConnection_t *clc;
 
-    lc = &g_8c232be0.locals[0];
+    lc = &cls.locals[0];
     if (msg->cursize >= 4 && *(int *)msg->data == -1) {
         CL_ConnectionlessPacket(lc, from, msg);
         return;
@@ -903,7 +903,7 @@ void fn_8c04e8b0(netadr_t *from, msg_t *msg) {
         return;
     }
     clc = lc->clc;
-    clc->lastPacketTime = g_8c232be0.realtime;
+    clc->lastPacketTime = cls.realtime;
     if (!NET_CompareAdr(from, &clc->netchan.remoteAddress)) {
         return;
     }
@@ -914,17 +914,17 @@ void fn_8c04e8b0(netadr_t *from, msg_t *msg) {
     CL_ParseServerMessage(lc, msg);
 }
 
-void fn_8c04e968(int sequence, netadr_t *from, msg_t *msg) {
+void CL_LoopbackPacketEvent(int sequence, netadr_t *from, msg_t *msg) {
     localClient_t *lc;
     clientConnection_t *clc;
 
-    lc = &g_8c232be0.locals[from->port];
+    lc = &cls.locals[from->port];
     clc = lc->clc;
     if (msg->cursize >= 4 && *(int *)msg->data == -1) {
         CL_ConnectionlessPacket(lc, from, msg);
         return;
     }
-    clc->lastPacketTime = g_8c232be0.realtime;
+    clc->lastPacketTime = cls.realtime;
     if (lc->state < 6) {
         return;
     }
@@ -944,78 +944,78 @@ void CL_Connect_f(void) {
     if (!NET_StringToAdr(server, &addr)) {
         return;
     }
-    lc = &g_8c232be0.locals[0];
-    fn_8c04d9e2();
-    fn_8c04d4a8();
-    fn_8c04d53a();
-    fn_8c081c58(0);
-    g_8c232be0.unknown2248 = 0;
-    g_8c232be0.splitscreen = 1;
-    g_8c232be0.keyCatchers = 0;
-    fn_8c04d5cc(lc);
+    lc = &cls.locals[0];
+    CL_DisconnectAll();
+    CL_FlushMemory();
+    CL_StartHunkUsers();
+    RE_SetLowCurveDetail(0);
+    cls.localServer = 0;
+    cls.splitscreen = 1;
+    cls.keyCatchers = 0;
+    CL_AllocLocalClient(lc);
     Hunk_SetMark();
-    Q_strncpyz(g_8c232be0.servername, server, sizeof(g_8c232be0.servername));
+    Q_strncpyz(cls.servername, server, sizeof(cls.servername));
     lc->state = 4;
     lc->viewport = 0;
-    lc->unknown12 = 1;
+    lc->lastView = 1;
     lc->clc->connectTime = -3000;
     lc->clc->serverAddress = addr;
     CL_RequestMotd();
-    fn_8c0aea14(5, -1);
+    UI_SetActiveMenu(5, -1);
 }
 
-int fn_8c04eacc(void) {
+int CL_MapLoading(void) {
     int i;
     int j;
     localClient_t *last;
     localClient_t *lc;
     long n;
 
-    fn_8c04d9e2();
-    fn_8c04d4a8();
-    fn_8c04d53a();
+    CL_DisconnectAll();
+    CL_FlushMemory();
+    CL_StartHunkUsers();
     for (i = 0; i < 4; i++) {
-        g_8c232be0.ports[i] = Cvar_VariableIntegerValue(va("port%d", i));
+        cls.ports[i] = Cvar_VariableIntegerValue(va("port%d", i));
     }
-    Q_strncpyz(g_8c232be0.servername, "localhost", sizeof(g_8c232be0.servername));
-    g_8c232be0.unknown2248 = 1;
-    g_8c232be0.splitscreen = 0;
-    lc = g_8c232be0.locals;
+    Q_strncpyz(cls.servername, "localhost", sizeof(cls.servername));
+    cls.localServer = 1;
+    cls.splitscreen = 0;
+    lc = cls.locals;
     for (i = 0; i < 4; i++, lc++) {
         for (j = 0; j < 4; j++) {
-            if (g_8c232be0.ports[j] == i) {
+            if (cls.ports[j] == i) {
                 break;
             }
         }
         if (j >= 4) {
             continue;
         }
-        fn_8c04d5cc(lc);
+        CL_AllocLocalClient(lc);
         lc->state = 5;
         lc->clc->connectTime = -3000;
         lc->clc->serverAddress.type = 2;
         lc->clc->serverAddress.port = lc->localNum;
-        g_8c232be0.splitscreen++;
-        if (g_8c232be0.splitscreen == 1) {
-            g_8c232be0.activeLocal = i;
+        cls.splitscreen++;
+        if (cls.splitscreen == 1) {
+            cls.activeLocal = i;
         }
     }
 
     n = 1;
-    lc = g_8c232be0.locals;
+    lc = cls.locals;
     i = 0;
     n = 1;
     for (; i < 4; i++, lc++) {
-        lc->unknown12 = 0;
-        if (g_8c232be0.splitscreen == 3 && lc->state != 5) {
+        lc->lastView = 0;
+        if (cls.splitscreen == 3 && lc->state != 5) {
             lc->state = 1;
             lc->viewport = i + 3;
         } else if (lc->state != 5) {
             continue;
         }
-        if (g_8c232be0.splitscreen >= 3) {
+        if (cls.splitscreen >= 3) {
             lc->viewport = i + 3;
-        } else if (g_8c232be0.splitscreen == 2) {
+        } else if (cls.splitscreen == 2) {
             lc->viewport = n;
             n = n + 1;
         } else {
@@ -1023,53 +1023,53 @@ int fn_8c04eacc(void) {
         }
         last = lc;
     }
-    last->unknown12 = 1;
+    last->lastView = 1;
     Hunk_SetMark();
-    fn_8c081c58(g_8c232be0.splitscreen > 1);
-    fn_8c0aea14(5, -1);
-    return g_8c232be0.splitscreen;
+    RE_SetLowCurveDetail(cls.splitscreen > 1);
+    UI_SetActiveMenu(5, -1);
+    return cls.splitscreen;
 }
 
 void SCR_UpdateScreen(void) {
     int i;
     localClient_t *lc;
 
-    if (g_8c232be0.keyCatchers & 3) {
-        lc = &g_8c232be0.locals[g_8c232be0.activeLocal];
-        fn_8c07cf94(0);
+    if (cls.keyCatchers & 3) {
+        lc = &cls.locals[cls.activeLocal];
+        RE_BeginFrame(0);
         if (lc->state == 9) {
-            CG_DrawActiveFrame(lc->cl->unknown556, lc->cl->serverTime);
+            CG_DrawActiveFrame(lc->cl->clientNum, lc->cl->serverTime);
         }
-        if (g_8c232be0.keyCatchers & 2) {
-            fn_8c0ae846();
+        if (cls.keyCatchers & 2) {
+            UI_Refresh();
         }
-        if (g_8c232be0.keyCatchers & 1) {
-            fn_8c0aa156();
+        if (cls.keyCatchers & 1) {
+            Con_DrawSolidConsole();
         }
-        fn_8c07d00e(1);
+        RE_EndFrame(1);
     } else {
-        lc = g_8c232be0.locals;
+        lc = cls.locals;
         for (i = 0; i < 4; i++, lc++) {
             if (lc->state == 9) {
-                fn_8c07cf94(lc->viewport);
-                CG_DrawActiveFrame(lc->cl->unknown556, lc->cl->serverTime);
-                fn_8c07d00e(lc->unknown12);
+                RE_BeginFrame(lc->viewport);
+                CG_DrawActiveFrame(lc->cl->clientNum, lc->cl->serverTime);
+                RE_EndFrame(lc->lastView);
             } else if (lc->state == 1) {
-                fn_8c07cf94(lc->viewport);
-                fn_8c046300();
-                fn_8c07d00e(lc->unknown12);
+                RE_BeginFrame(lc->viewport);
+                CG_DrawTourneyScoreboard();
+                RE_EndFrame(lc->lastView);
             }
         }
     }
 }
 
-void fn_8c04ee20(int msec) {
+void CL_Frame(int msec) {
     int i;
     localClient_t *lc;
 
-    g_8c232be0.frametime = msec;
-    g_8c232be0.realtime += msec;
-    lc = g_8c232be0.locals;
+    cls.frametime = msec;
+    cls.realtime += msec;
+    lc = cls.locals;
     for (i = 0; i < 4; i++, lc++) {
         if (lc->state <= 2) {
             continue;
@@ -1082,20 +1082,20 @@ void fn_8c04ee20(int msec) {
     }
     SCR_UpdateScreen();
     S_Update();
-    g_8c232be0.framecount++;
+    cls.framecount++;
 }
 
-void fn_8c04eec0(void) {
+void CL_Init(void) {
     int i;
     int flags;
     localClient_t *lc;
 
-    g_8c2d4680 = Cvar_Get("cl_timeNudge", "0", 0);
-    g_8c2d4678 = Cvar_Get("cl_shownet", "0", 0);
-    g_8c2d467c = Cvar_Get("cl_showSend", "0", 0);
-    g_8c2d4684 = Cvar_Get("cl_showTimeDelta", "0", 0);
-    g_8c2d4688 = Cvar_Get("timedemo", "0", 0);
-    g_8c2d468c = Cvar_Get("cl_cheats", "0", 1);
+    cl_timeNudge = Cvar_Get("cl_timeNudge", "0", 0);
+    cl_shownet = Cvar_Get("cl_shownet", "0", 0);
+    cl_showSend = Cvar_Get("cl_showSend", "0", 0);
+    cl_showTimeDelta = Cvar_Get("cl_showTimeDelta", "0", 0);
+    cl_timedemo = Cvar_Get("timedemo", "0", 0);
+    cl_cheats = Cvar_Get("cl_cheats", "0", 1);
 
     Cvar_Get("name", "^7NONAME", 2);
     Cvar_Get("model", "sarge", 2);
@@ -1107,7 +1107,7 @@ void fn_8c04eec0(void) {
     Cvar_Get("password", "", 2);
     Cvar_Get("cg_predictItems", "1", 2);
 
-    lc = g_8c232be0.locals;
+    lc = cls.locals;
     for (i = 0; i < 4; i++, lc++) {
         lc->state = 2;
         lc->localNum = i;
@@ -1141,8 +1141,8 @@ void fn_8c04eec0(void) {
     Cmd_AddCommand("connect", CL_Connect_f);
     Cmd_AddCommand("cmd", CL_ForwardToServer_f);
     Cmd_AddCommand("demo", CL_PlayDemo_f);
-    fn_8c0a821c();
-    fn_8c081e1c();
+    UI2_LoadPresets();
+    RE_LoadShaderFiles();
     S_Init();
     Cvar_Set("cl_running", "1");
 }

@@ -10,7 +10,7 @@ typedef struct NGifnet {
 typedef struct NGbuf {
     struct NGbuf *buf_prev;
     struct NGbuf *buf_next;
-    int buf_f8;
+    int buf_chain;
     NGifnet *buf_ifnetp;
     int buf_flags;
     char *buf_datap;
@@ -29,7 +29,7 @@ typedef struct NGdhcpent {
     unsigned char flags;
     unsigned char pad1[2];
     NGifnet *netp;
-    unsigned long f12;
+    unsigned long dc_xid;
     int pad2[2];
     unsigned long server;
     unsigned long addr;
@@ -74,8 +74,8 @@ typedef struct NGudpout {
     NGifnet *netp;
     NGdhcpopt *opts;
     unsigned long src;
-    unsigned char f20;
-    unsigned char ttl;
+    unsigned char noopts;
+    unsigned char op;
 } NGudpout;
 
 typedef struct NGaddrarg {
@@ -84,7 +84,7 @@ typedef struct NGaddrarg {
 } NGaddrarg;
 
 extern NGbufq ngBuf_freeq;
-unsigned char g_8c10f8b0[1] = {7};
+unsigned char dhcpReleaseMsgType[1] = {7};
 typedef struct {
     char pad0[44];
     int (*usrreq)(int, int, NGbuf *, int, int);
@@ -108,7 +108,7 @@ int ngDhcpcRelease(int id)
 {
     NGsin sin;
     NGudpout out;
-    static const NGdhcpopt z = { 0x135, g_8c10f8b0, 0x436, 0, { 61, 0, 0, 0 }, 0xff, 0 };
+    static const NGdhcpopt z = { 0x135, dhcpReleaseMsgType, 0x436, 0, { 61, 0, 0, 0 }, 0xff, 0 };
     NGdhcpopt opts;
     NGdhcpopt *op;
     NGaddrarg arg;
@@ -143,7 +143,7 @@ int ngDhcpcRelease(int id)
         if (bufp) {
             bufp->buf_flags = 0;
             bufp->buf_ifnetp = 0;
-            bufp->buf_f8 = 0;
+            bufp->buf_chain = 0;
         }
         if (!bufp) {
             return -39;
@@ -178,13 +178,13 @@ int ngDhcpcRelease(int id)
         }
         sin.sin_addr = ep->server;
         sin.sin_port = ngBSwap16(67);
-        out.ttl = 1;
+        out.op = 1;
         out.bufp = bufp;
-        out.src = ep->f12;
+        out.src = ep->dc_xid;
         out.netp = ep->netp;
         out.opts = op;
         out.dst = &sin;
-        out.f20 = 0;
+        out.noopts = 0;
         err = ngDhcpSendPacket(&out);
         if (err) {
             { int s; s = ngOSIntrCtl(0x1001);

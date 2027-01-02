@@ -32,28 +32,28 @@ typedef struct NGsockaddr {
 struct NGsock {
     int pad0[3];
     unsigned long so_options;
-    unsigned long so_flags;
+    unsigned long so_state;
     int pad1[2];
     int so_linger;
     int pad2[9];
-    int x68;
-    int x72;
-    int x76;
+    int so_rcv_cc;
+    int so_rcv_hiwat;
+    int so_rcv_lowat;
     unsigned long so_rcvtimeo;
     int pad3[5];
-    int x104;
-    int x108;
+    int so_snd_hiwat;
+    int so_snd_lowat;
     unsigned long so_sndtimeo;
     NGproto *so_proto;
     int pad4;
-    unsigned long laddr;
     unsigned long faddr;
-    unsigned short lport;
+    unsigned long laddr;
     unsigned short fport;
+    unsigned short lport;
     unsigned char pad5;
-    unsigned char ip_tos;
-    unsigned char ip_ttl;
-    unsigned char ip_x139;
+    unsigned char ttl;
+    unsigned char tos;
+    unsigned char so_mcast_ttl;
     NGifnet *ip_ifp;
 };
 
@@ -84,22 +84,22 @@ int ngSoOption(NGsock *so, int level, int optname, void *optval, unsigned int *o
             switch (optname) {
             case 0x9f01:
                 if (*(int *)optval) {
-                    so->so_flags |= 2;
+                    so->so_state |= 2;
                 } else {
-                    so->so_flags &= ~2;
+                    so->so_state &= ~2;
                 }
                 break;
             case 0x9001:
-                so->x104 = *(int *)optval;
+                so->so_snd_hiwat = *(int *)optval;
                 break;
             case 0x9002:
-                so->x72 = *(int *)optval;
+                so->so_rcv_hiwat = *(int *)optval;
                 break;
             case 0x9003:
-                so->x108 = *(int *)optval;
+                so->so_snd_lowat = *(int *)optval;
                 break;
             case 0x9004:
-                so->x76 = *(int *)optval;
+                so->so_rcv_lowat = *(int *)optval;
                 break;
             default:
                 optname &= ~0x8000;
@@ -157,25 +157,25 @@ int ngSoOption(NGsock *so, int level, int optname, void *optval, unsigned int *o
             *optlen = 4;
             switch (optname) {
             case 0x1f01:
-                *(int *)optval = so->so_flags & 2;
+                *(int *)optval = so->so_state & 2;
                 break;
             case 0x1f03:
-                *(int *)optval = so->so_flags & 0x100;
+                *(int *)optval = so->so_state & 0x100;
                 break;
             case 0x1001:
-                *(int *)optval = so->x104;
+                *(int *)optval = so->so_snd_hiwat;
                 break;
             case 0x1002:
-                *(int *)optval = so->x72;
+                *(int *)optval = so->so_rcv_hiwat;
                 break;
             case 0x1003:
-                *(int *)optval = so->x108;
+                *(int *)optval = so->so_snd_lowat;
                 break;
             case 0x1004:
-                *(int *)optval = so->x76;
+                *(int *)optval = so->so_rcv_lowat;
                 break;
             case 0x1f02:
-                *(int *)optval = so->x68;
+                *(int *)optval = so->so_rcv_cc;
                 break;
             default:
                 *(int *)optval = so->so_options & optname;
@@ -216,13 +216,13 @@ int ngSoOption(NGsock *so, int level, int optname, void *optval, unsigned int *o
             *optlen = 8;
             ((NGsockaddr *)optval)->len = 8;
             ((NGsockaddr *)optval)->family = 2;
-            /* Always true, as in the original, so 0x1f05 gets the peer's address and port, not the local ones. */
+            /* Always true, as in the original, so 0x1f05 (peer name) gets the local address and port. */
             if ((!optname) | 0x1f04) {
-                ((NGsockaddr *)optval)->addr = so->faddr;
-                ((NGsockaddr *)optval)->port = so->fport;
-            } else {
                 ((NGsockaddr *)optval)->addr = so->laddr;
                 ((NGsockaddr *)optval)->port = so->lport;
+            } else {
+                ((NGsockaddr *)optval)->addr = so->faddr;
+                ((NGsockaddr *)optval)->port = so->fport;
             }
             break;
         default:
@@ -238,13 +238,13 @@ int ngSoOption(NGsock *so, int level, int optname, void *optval, unsigned int *o
             }
             switch (optname) {
             case 0x8003:
-                so->ip_ttl = *(int *)optval;
+                so->tos = *(int *)optval;
                 break;
             case 0x8004:
-                so->ip_tos = *(int *)optval;
+                so->ttl = *(int *)optval;
                 break;
             case 0x8006:
-                so->ip_x139 = *(int *)optval;
+                so->so_mcast_ttl = *(int *)optval;
                 break;
             }
             break;
@@ -281,13 +281,13 @@ int ngSoOption(NGsock *so, int level, int optname, void *optval, unsigned int *o
             *optlen = 4;
             switch (optname) {
             case 0x0003:
-                *(int *)optval = so->ip_ttl;
+                *(int *)optval = so->tos;
                 break;
             case 0x0004:
-                *(int *)optval = so->ip_tos;
+                *(int *)optval = so->ttl;
                 break;
             case 0x0006:
-                *(int *)optval = so->ip_x139;
+                *(int *)optval = so->so_mcast_ttl;
                 break;
             }
             break;

@@ -79,7 +79,7 @@ struct aas_link_s *AAS_LinkEntityClientBBox(vec3_t absmins, vec3_t absmaxs, int 
 void AAS_UnlinkFromBSPLeaves(struct bsp_link_s *leaves);
 struct bsp_link_s *AAS_BSPLinkEntity(vec3_t absmins, vec3_t absmaxs, int entnum, int modelnum);
 void *memset(void *dest, int c, unsigned long count);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 
 int AAS_UpdateEntity(int entnum, bot_entitystate_t *state)
 {
@@ -179,7 +179,7 @@ void AAS_EntityInfo(int entnum, aas_entityinfo_t *info)
         return;
     }
 
-    fn_8c055d78(info, &aasworld.entities[entnum].i, sizeof(aas_entityinfo_t));
+    Com_Memcpy(info, &aasworld.entities[entnum].i, sizeof(aas_entityinfo_t));
 }
 
 void AAS_EntityOrigin(int entnum, vec3_t origin)

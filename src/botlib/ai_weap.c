@@ -167,7 +167,7 @@ char *LibVarString(char *var_name, char *value);
 char *strncpy(char *d, const char *s, unsigned long n);
 void *memset(void *d, int c, unsigned long n);
 int strcmp(const char *a, const char *b);
-void *fn_8c055d78(void *d, const void *s, unsigned long n);
+void *Com_Memcpy(void *d, const void *s, unsigned long n);
 source_t *LoadSourceFile(const char *filename);
 void FreeSource(source_t *source);
 int PC_ReadToken(source_t *source, token_t *token);
@@ -250,7 +250,7 @@ weaponconfig_t *LoadWeaponConfig(char *filename)
                 FreeSource(source);
                 return (void *)0;
             }
-            fn_8c055d78(&wc->weaponinfo[weaponinfo.number], &weaponinfo, sizeof(weaponinfo_t));
+            Com_Memcpy(&wc->weaponinfo[weaponinfo.number], &weaponinfo, sizeof(weaponinfo_t));
             wc->weaponinfo[weaponinfo.number].valid = 1;
         } else if (!strcmp(token.string, "projectileinfo")) {
             if (wc->numprojectiles >= max_projectileinfo) {
@@ -288,7 +288,7 @@ weaponconfig_t *LoadWeaponConfig(char *filename)
         }
         for (j = 0; j < wc->numprojectiles; j++) {
             if (!strcmp(wc->projectileinfo[j].name, wc->weaponinfo[i].projectile)) {
-                fn_8c055d78(&wc->weaponinfo[i].proj, &wc->projectileinfo[j], sizeof(projectileinfo_t));
+                Com_Memcpy(&wc->weaponinfo[i].proj, &wc->projectileinfo[j], sizeof(projectileinfo_t));
                 break;
             }
         }
@@ -349,7 +349,7 @@ void BotGetWeaponInfo(int weaponstate, int weapon, weaponinfo_t *weaponinfo)
     ws = BotWeaponStateFromHandle(weaponstate);
     if (!ws) return;
     if (!weaponconfig) return;
-    fn_8c055d78(weaponinfo, &weaponconfig->weaponinfo[weapon], sizeof(weaponinfo_t));
+    Com_Memcpy(weaponinfo, &weaponconfig->weaponinfo[weapon], sizeof(weaponinfo_t));
 }
 
 int BotChooseBestFightWeapon(int weaponstate, int *inventory)

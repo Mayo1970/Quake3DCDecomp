@@ -36,7 +36,7 @@ struct NGppp {
     unsigned short protocol;
     unsigned short pad182;
     int maxconf;
-    int f188;
+    int pif_ona_flags;
     int pad192[6];
     NGfsmcb *callbacks;
     int pad220[36];
@@ -81,7 +81,7 @@ void ngIpcpRestore(NGppp *u)
     u->protocol = 0x2180;
     u->callbacks = &ipcp_pfuncs;
     u->maxconf = 9;
-    u->f188 = 0;
+    u->pif_ona_flags = 0;
 }
 
 void ngIpcpInit(NGppp *u)
@@ -99,7 +99,7 @@ void ngIpcpInit(NGppp *u)
     ngOnaUp(u);
 }
 
-void fn_8c0d3cc8(NGppp *u)
+void NG_IpcpUp(NGppp *u)
 {
     unsigned long addr;
 
@@ -121,12 +121,12 @@ void fn_8c0d3cc8(NGppp *u)
     }
 }
 
-void fn_8c0d3d64(NGppp *u)
+void NG_IpcpDown(NGppp *u)
 {
     u->fsmflags &= ~2;
 }
 
-void fn_8c0d3d70(NGppp *u)
+void NG_IpcpResetCI(NGppp *u)
 {
     u->our_addr = u->want_addr;
     u->got_addr = 0;
@@ -135,7 +135,7 @@ void fn_8c0d3d70(NGppp *u)
     u->dns2 = u->dflt_dns2;
 }
 
-int fn_8c0d3dd8(NGppp *u, NGbuf *m)
+int NG_IpcpReqCI(NGppp *u, NGbuf *m)
 {
     NGcphdr *hdr;
     NGopt *opt;
@@ -277,7 +277,7 @@ int fn_8c0d3dd8(NGppp *u, NGbuf *m)
     return rc;
 }
 
-void fn_8c0d4074(NGppp *u, NGbuf *m)
+void NG_IpcpAddCI(NGppp *u, NGbuf *m)
 {
     unsigned char *hdr;
     unsigned char *cp;
@@ -319,7 +319,7 @@ void fn_8c0d4074(NGppp *u, NGbuf *m)
     m->len = len + 4;
 }
 
-int fn_8c0d417c(NGppp *u, NGbuf *m)
+int NG_IpcpNakCI(NGppp *u, NGbuf *m)
 {
     unsigned char *hdr;
     NGopt *opt;
@@ -366,7 +366,7 @@ int fn_8c0d417c(NGppp *u, NGbuf *m)
     return 0;
 }
 
-int fn_8c0d42a0(NGppp *u, NGbuf *m)
+int NG_IpcpRejCI(NGppp *u, NGbuf *m)
 {
     unsigned char *hdr;
     NGopt *opt;
@@ -407,6 +407,6 @@ int fn_8c0d42a0(NGppp *u, NGbuf *m)
 }
 
 NGfsmcb ipcp_pfuncs = {{
-    0, (NGfn)fn_8c0d3cc8, (NGfn)fn_8c0d3d64, (NGfn)fn_8c0d3d70, (NGfn)fn_8c0d3dd8, 0,
-    (NGfn)fn_8c0d417c, (NGfn)fn_8c0d42a0, (NGfn)fn_8c0d4074, 0
+    0, (NGfn)NG_IpcpUp, (NGfn)NG_IpcpDown, (NGfn)NG_IpcpResetCI, (NGfn)NG_IpcpReqCI, 0,
+    (NGfn)NG_IpcpNakCI, (NGfn)NG_IpcpRejCI, (NGfn)NG_IpcpAddCI, 0
 }};

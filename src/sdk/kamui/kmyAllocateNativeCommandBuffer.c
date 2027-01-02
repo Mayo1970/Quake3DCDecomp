@@ -3,8 +3,8 @@
 typedef unsigned long KMDWORD;
 typedef unsigned long *PKMDWORD;
 
-int fn_8c0df088(int type, KMDWORD size, PKMDWORD area);
-KMDWORD fn_8c0df0a8(KMDWORD addr);
+int kmyAllocateAreaWithAddress(int type, KMDWORD size, PKMDWORD area);
+KMDWORD kmyConvertAddress64to32(KMDWORD addr);
 
 int kmyAllocateNativeCommandBuffer(KMDWORD size, PKMDWORD first, PKMDWORD second)
 {
@@ -19,11 +19,11 @@ int kmyAllocateNativeCommandBuffer(KMDWORD size, PKMDWORD first, PKMDWORD second
 
     aligned = ((size & 31) == 0) ? size : ((size + 32) & ~31);
     *first = 0;
-    status = fn_8c0df088(2, aligned * 2, first);
+    status = kmyAllocateAreaWithAddress(2, aligned * 2, first);
     if (status == 0) {
         area = *first;
-        *first = fn_8c0df0a8(area);
-        *second = fn_8c0df0a8(area + 4);
+        *first = kmyConvertAddress64to32(area);
+        *second = kmyConvertAddress64to32(area + 4);
     }
     return status;
 }

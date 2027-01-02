@@ -14,7 +14,7 @@ typedef struct {
 
 typedef struct {
     EtdPrm prm;
-    int f20;
+    int mode;
 } EtdCfg;
 
 typedef struct {
@@ -37,7 +37,7 @@ typedef struct {
     unsigned long rxbytes;
     unsigned long txdmabytes;
     unsigned long txabort;
-    unsigned long misc80;
+    unsigned long rxmissed;
     unsigned long coll;
     unsigned long txabcnt;
     unsigned long rxrunt;
@@ -83,39 +83,39 @@ extern EtdWork ETMainAdapter;
 
 const char etg_drv_build[] = "\nETD Ver.1.01 Build:Oct 12 2000 18:33:01\n";
 
-char g_8c10f4d0[] = "ETD_Init():";
-char g_8c10f4dc[] = "ETD_Diag():";
-char g_8c10f4e8[] = "ETD_SetEthAddr():";
-char g_8c10f4fa[] = "ETD_GetEthAddr():";
-char g_8c10f50c[] = "ETD_SetCtlPrm():";
-char g_8c10f51d[] = "ETD_GetCtlPrm():";
-char g_8c10f52e[] = "ETD_CtlXmit():";
-char g_8c10f53d[] = "ETD_GetEthXinf():";
-char g_8c10f54f[] = "ETD_SetRecvBuf():";
-char g_8c10f561[] = "ETD_SetSendBuf():";
-char g_8c10f573[] = "ETMain/ETD_MainDlcInt():";
-char g_8c10f58c[] = "ETMain/ETD_ReceiveComplete():";
-char g_8c10f5aa[] = "ETMain/ETD_TransferSendFrame():";
-char g_8c10f5ca[] = "ETMain/ETD_TransferRecvFrame():";
-char g_8c10f5ea[] = "ETMain/ETD_G2DmaFuncSend():";
-char g_8c10f606[] = "ETMain/ETD_G2DmaFuncRecv():";
-char g_8c10f622[] = "driver is not ready";
-char g_8c10f636[] = "illegal buffer align";
-char g_8c10f64b[] = "buffer size error";
-char g_8c10f65d[] = "pointer is null";
-char g_8c10f66d[] = "illegal param 1";
-char g_8c10f67d[] = "illegal param 2";
-char g_8c10f68d[] = "illegal errpkt param";
-char g_8c10f6a2[] = "illegal xmit param";
-char g_8c10f6b5[] = "illegal rcvmod param";
-char g_8c10f6ca[] = "illegal trns param";
-char g_8c10f6dd[] = "DMA busy";
-char g_8c10f6e6[] = "send packet busy";
-char g_8c10f6f7[] = "callback func is null";
-char g_8c10f70d[] = "MADISON error";
-char g_8c10f71b[] = "LANC error";
-char g_8c10f726[] = "diagnosis error";
-char g_8c10f736[] = "illegal ISR";
+char etdName_Init[] = "ETD_Init():";
+char etdName_Diag[] = "ETD_Diag():";
+char etdName_SetEthAddr[] = "ETD_SetEthAddr():";
+char etdName_GetEthAddr[] = "ETD_GetEthAddr():";
+char etdName_SetCtlPrm[] = "ETD_SetCtlPrm():";
+char etdName_GetCtlPrm[] = "ETD_GetCtlPrm():";
+char etdName_CtlXmit[] = "ETD_CtlXmit():";
+char etdName_GetEthXinf[] = "ETD_GetEthXinf():";
+char etdName_SetRecvBuf[] = "ETD_SetRecvBuf():";
+char etdName_SetSendBuf[] = "ETD_SetSendBuf():";
+char etdName_MainDlcInt[] = "ETMain/ETD_MainDlcInt():";
+char etdName_ReceiveComplete[] = "ETMain/ETD_ReceiveComplete():";
+char etdName_TransferSendFrame[] = "ETMain/ETD_TransferSendFrame():";
+char etdName_TransferRecvFrame[] = "ETMain/ETD_TransferRecvFrame():";
+char etdName_G2DmaFuncSend[] = "ETMain/ETD_G2DmaFuncSend():";
+char etdName_G2DmaFuncRecv[] = "ETMain/ETD_G2DmaFuncRecv():";
+char etdMsg_notReady[] = "driver is not ready";
+char etdMsg_badBufferAlign[] = "illegal buffer align";
+char etdMsg_badBufferSize[] = "buffer size error";
+char etdMsg_nullPointer[] = "pointer is null";
+char etdMsg_badParam1[] = "illegal param 1";
+char etdMsg_badParam2[] = "illegal param 2";
+char etdMsg_badErrpkt[] = "illegal errpkt param";
+char etdMsg_badXmit[] = "illegal xmit param";
+char etdMsg_badRcvmod[] = "illegal rcvmod param";
+char etdMsg_badTrns[] = "illegal trns param";
+char etdMsg_dmaBusy[] = "DMA busy";
+char etdMsg_sendBusy[] = "send packet busy";
+char etdMsg_nullCallback[] = "callback func is null";
+char etdMsg_madisonError[] = "MADISON error";
+char etdMsg_lancError[] = "LANC error";
+char etdMsg_diagError[] = "diagnosis error";
+char etdMsg_badIsr[] = "illegal ISR";
 
 extern void ETD_DlcWait(int a);
 extern int ETD_MadisonInit(void);
@@ -169,7 +169,7 @@ int ETD_Init(void)
     }
     r = ETD_MadisonInit();
     if (r < 0) {
-        ETD_ErrCallback(-2, g_8c10f4d0, g_8c10f70d);
+        ETD_ErrCallback(-2, etdName_Init, etdMsg_madisonError);
         return -2;
     }
     ETD_PciInit();
@@ -185,12 +185,12 @@ int ETD_Init(void)
     ETMainControl.prm.rcvmod = 0;
     ETMainControl.prm.filter = 0;
     ETMainControl.prm.trns = 0;
-    ETMainControl.f20 = 0;
+    ETMainControl.mode = 0;
     ETMainRecvBuf = 0;
     ETD_DriverInit();
     r = ETD_CardInit();
     if (r < 0) {
-        ETD_ErrCallback(-3, g_8c10f4d0, g_8c10f71b);
+        ETD_ErrCallback(-3, etdName_Init, etdMsg_lancError);
         return -3;
     }
     ETMainMark = ETD_READY;
@@ -235,12 +235,12 @@ int ETD_Diag(void)
     int r;
 
     if (ETMainMark != ETD_READY) {
-        ETD_ErrCallback(-4, g_8c10f4dc, g_8c10f622);
+        ETD_ErrCallback(-4, etdName_Diag, etdMsg_notReady);
         return -4;
     }
     r = ETD_DiagMain();
     if (r < 0) {
-        ETD_ErrCallback(r, g_8c10f4dc, g_8c10f726);
+        ETD_ErrCallback(r, etdName_Diag, etdMsg_diagError);
         return r;
     }
     return 0;
@@ -251,11 +251,11 @@ int ETD_GetEthAddr(unsigned char *p)
     unsigned long v;
 
     if (ETMainMark != ETD_READY) {
-        ETD_ErrCallback(-4, g_8c10f4fa, g_8c10f622);
+        ETD_ErrCallback(-4, etdName_GetEthAddr, etdMsg_notReady);
         return -4;
     }
     if (p == 0) {
-        ETD_ErrCallback(-12, g_8c10f4fa, g_8c10f65d);
+        ETD_ErrCallback(-12, etdName_GetEthAddr, etdMsg_nullPointer);
         return -12;
     }
     v = ETD_G2Read32(0xa1001700);
@@ -273,34 +273,34 @@ int ETD_SetCtlPrm(EtdPrm *p)
 {
     int r;
     if (ETMainMark != ETD_READY) {
-        ETD_ErrCallback(-4, g_8c10f50c, g_8c10f622);
+        ETD_ErrCallback(-4, etdName_SetCtlPrm, etdMsg_notReady);
         return -4;
     }
     if (p == 0) {
-        ETD_ErrCallback(-14, g_8c10f50c, g_8c10f65d);
+        ETD_ErrCallback(-14, etdName_SetCtlPrm, etdMsg_nullPointer);
         return -14;
     }
     if (p->errpkt != 1 && p->errpkt != 0) {
-        ETD_ErrCallback(-25, g_8c10f50c, g_8c10f68d);
+        ETD_ErrCallback(-25, etdName_SetCtlPrm, etdMsg_badErrpkt);
         return -25;
     }
     if (p->xmit < 0 || p->xmit >= 5) {
-        ETD_ErrCallback(-21, g_8c10f50c, g_8c10f6a2);
+        ETD_ErrCallback(-21, etdName_SetCtlPrm, etdMsg_badXmit);
         return -21;
     }
     if (p->rcvmod < 0 || p->rcvmod >= 6) {
-        ETD_ErrCallback(-22, g_8c10f50c, g_8c10f6b5);
+        ETD_ErrCallback(-22, etdName_SetCtlPrm, etdMsg_badRcvmod);
         return -22;
     }
     if (p->trns < 0 || p->trns >= 2) {
-        ETD_ErrCallback(-23, g_8c10f50c, g_8c10f6ca);
+        ETD_ErrCallback(-23, etdName_SetCtlPrm, etdMsg_badTrns);
         return -23;
     }
     ETMainControl.prm = *p;
     ETD_DriverInit();
     r = ETD_CardInit();
     if (r < 0) {
-        ETD_ErrCallback(-3, g_8c10f50c, g_8c10f71b);
+        ETD_ErrCallback(-3, etdName_SetCtlPrm, etdMsg_lancError);
         return -3;
     }
     return 0;
@@ -338,11 +338,11 @@ int ETD_IsLinkUp(int *st)
 int ETD_CtlXmit(int mode)
 {
     if (ETMainMark != ETD_READY) {
-        ETD_ErrCallback(-4, g_8c10f52e, g_8c10f622);
+        ETD_ErrCallback(-4, etdName_CtlXmit, etdMsg_notReady);
         return -4;
     }
     if (mode < 0 || mode >= 2) {
-        ETD_ErrCallback(-24, g_8c10f52e, g_8c10f66d);
+        ETD_ErrCallback(-24, etdName_CtlXmit, etdMsg_badParam1);
         return -24;
     }
     if (mode == 0) {
@@ -356,7 +356,7 @@ int ETD_CtlXmit(int mode)
         if (ETMainControl.prm.trns == 0) {
             syG2DmaOpen(&ETMainG2DMAHandle, 2);
             if (ETMainG2DMAHandle == 0) {
-                ETD_ErrCallback(-7, g_8c10f52e, g_8c10f6dd);
+                ETD_ErrCallback(-7, etdName_CtlXmit, etdMsg_dmaBusy);
                 return -7;
             }
             ETMainTrns = 0;
@@ -375,7 +375,7 @@ int ETD_CtlXmit(int mode)
 int ETD_SetRecvBuf(char *buf)
 {
     if (ETMainMark != ETD_READY) {
-        ETD_ErrCallback(-4, g_8c10f54f, g_8c10f622);
+        ETD_ErrCallback(-4, etdName_SetRecvBuf, etdMsg_notReady);
         return -4;
     }
     ETMainRecvBuf = buf;
@@ -388,23 +388,23 @@ int ETD_SetSendBuf(char *buf, unsigned long size)
     int im;
     int m;
     if (ETMainMark != ETD_READY) {
-        ETD_ErrCallback(-4, g_8c10f561, g_8c10f622);
+        ETD_ErrCallback(-4, etdName_SetSendBuf, etdMsg_notReady);
         return -4;
     }
     if (ETMainSendDone == 0 || ETMainXmitEnable == 0) {
-        ETD_ErrCallback(-6, g_8c10f561, g_8c10f6e6);
+        ETD_ErrCallback(-6, etdName_SetSendBuf, etdMsg_sendBusy);
         return -6;
     }
     if (size > 1792 || size < 1) {
-        ETD_ErrCallback(-10, g_8c10f561, g_8c10f64b);
+        ETD_ErrCallback(-10, etdName_SetSendBuf, etdMsg_badBufferSize);
         return -10;
     }
     if ((unsigned long)buf & 1) {
-        ETD_ErrCallback(-9, g_8c10f561, g_8c10f636);
+        ETD_ErrCallback(-9, etdName_SetSendBuf, etdMsg_badBufferAlign);
         return -9;
     }
     if (buf == 0) {
-        ETD_ErrCallback(-11, g_8c10f561, g_8c10f65d);
+        ETD_ErrCallback(-11, etdName_SetSendBuf, etdMsg_nullPointer);
         return -11;
     }
     im = get_imask();
@@ -446,7 +446,7 @@ void ETD_MainDlcInt(void)
     s = ETD_G2Read16(0xa100173e);
     if (s == 0xffff) {
         ETD_CardInit();
-        ETD_ErrCallback(1, g_8c10f573, g_8c10f736);
+        ETD_ErrCallback(1, etdName_MainDlcInt, etdMsg_badIsr);
     } else {
         s &= ETMainAdapter.imr;
         ETD_G2Write16(0xa100173e, s);
@@ -465,7 +465,7 @@ void ETD_MainDlcInt(void)
             if (s & 0x40) {
                 ETMainAdapter.ovr++;
                 t = ETD_G2Read32(0xa100174c) & 0xffffff;
-                ETMainAdapter.misc80 += t;
+                ETMainAdapter.rxmissed += t;
                 ETD_G2Write32(0xa100174c, 0);
             }
             if (s & 2)
@@ -557,14 +557,14 @@ int ETD_ReceiveComplete(void)
                     if ((v = (long)ETMainRecvBuf) == 0) {
                         ETD_RecvBufManage();
                     } else if (v & 1) {
-                        ETD_ErrCallback(-8, g_8c10f58c, g_8c10f636);
+                        ETD_ErrCallback(-8, etdName_ReceiveComplete, etdMsg_badBufferAlign);
                         ETD_RecvBufManage();
                     } else {
                         ETD_TransferRecvFrame(ETMainAdapter.rxptr | 0xa0000000, (char *)v, len);
                     }
                     return ETMainTrns;
                 } else {
-                    ETD_ErrCallback(-17, g_8c10f58c, g_8c10f6f7);
+                    ETD_ErrCallback(-17, etdName_ReceiveComplete, etdMsg_nullCallback);
                 }
             }
         }
@@ -639,7 +639,7 @@ void ETD_TransferSendFrame(void)
         if (ETMainSendFn)
             (*ETMainSendFn)(ETMainSendObj, ETMainSendBuf);
         else
-            ETD_ErrCallback(-17, g_8c10f5aa, g_8c10f6f7);
+            ETD_ErrCallback(-17, etdName_TransferSendFrame, etdMsg_nullCallback);
     }
 }
 
@@ -665,7 +665,7 @@ void ETD_TransferRecvFrame(unsigned long src, char *buf, unsigned long len)
         if (ETMainRecvFn)
             (*ETMainRecvFn)(ETMainRecvObj, 0, buf);
         else
-            ETD_ErrCallback(-17, g_8c10f5ca, g_8c10f6f7);
+            ETD_ErrCallback(-17, etdName_TransferRecvFrame, etdMsg_nullCallback);
     }
 }
 
@@ -684,7 +684,7 @@ void ETD_G2DmaFuncSend(int size)
     if (ETMainSendFn)
         (*ETMainSendFn)(ETMainSendObj, ETMainSendBuf);
     else
-        ETD_ErrCallback(-17, g_8c10f5ea, g_8c10f6f7);
+        ETD_ErrCallback(-17, etdName_G2DmaFuncSend, etdMsg_nullCallback);
     ETD_G2Write16(0xa100173c, ETMainAdapter.imr);
 }
 
@@ -696,7 +696,7 @@ void ETD_G2DmaFuncRecv(char *buf)
     if (ETMainRecvFn)
         (*ETMainRecvFn)(ETMainRecvObj, 0, buf);
     else
-        ETD_ErrCallback(-17, g_8c10f606, g_8c10f6f7);
+        ETD_ErrCallback(-17, etdName_G2DmaFuncRecv, etdMsg_nullCallback);
     while (ETD_RecvBufCheck(0x2000) != 0) {
         r = ETD_ReceiveFrame();
         if (r > 0)

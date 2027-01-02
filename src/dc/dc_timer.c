@@ -6,10 +6,10 @@
 
 void syTmrGenStart(void);
 
-extern unsigned int g_8c304be8;
-extern unsigned int g_8c304bec;
+extern unsigned int sys_milliseconds;
+extern unsigned int sys_lastTicks;
 
-int fn_8c057fb0(void)
+int Sys_Milliseconds(void)
 {
     unsigned int now;
     float scale;
@@ -17,20 +17,20 @@ int fn_8c057fb0(void)
 
     now = 0xffffffff - TCNT1;
     scale = 0.02048f;
-    ms = (now < g_8c304bec ? (float)(now - g_8c304bec - 1) : (float)(now - g_8c304bec)) * scale;
+    ms = (now < sys_lastTicks ? (float)(now - sys_lastTicks - 1) : (float)(now - sys_lastTicks)) * scale;
     if (ms) {
-        g_8c304be8 += ms;
-        g_8c304bec = now;
+        sys_milliseconds += ms;
+        sys_lastTicks = now;
     }
-    return g_8c304be8;
+    return sys_milliseconds;
 }
 
-int fn_8c058008(void)
+int DC_Microseconds(void)
 {
     return (float)(0xffffffff - TCNT1) * 20.48f;
 }
 
-void fn_8c05802c(void)
+void DC_InitTimer(void)
 {
     unsigned char tstr;
 

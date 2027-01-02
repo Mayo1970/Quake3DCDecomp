@@ -270,9 +270,8 @@ typedef struct {
     shader_t *sortedShaders[MAX_SHADERS];
 } trGlobals_t;
 
-extern trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
-extern int g_8c4a83cc;
+extern trGlobals_t tr;
+extern int qglActiveTextureARB;
 extern unsigned char _ctype[];
 extern cvar_t *r_ignoreFastPath;
 extern cvar_t *r_detailTextures;
@@ -295,7 +294,7 @@ void Com_Error(int code, const char *fmt, ...);
 void *Hunk_Alloc(int size, const char *name);
 int FS_ReadFile(const char *qpath, void **buffer);
 int FS_FreeFile(void *buffer);
-void fn_8c055d78(void *d, const void *s, int n);
+void Com_Memcpy(void *d, const void *s, int n);
 char *COM_ParseExt(char **text, qboolean allowLineBreaks);
 void SkipBracedSection(char **text);
 void SkipRestOfLine(char **text);
@@ -308,14 +307,14 @@ void Com_sprintf(char *dest, int size, const char *fmt, ...);
 int Cmd_Argc(void);
 vec_t VectorNormalize(vec3_t v);
 image_t *R_FindImageFile(const char *name, int glWrapClampMode);
-void fn_8c080686(image_t *image);
-void fn_8c07bd6c(void);
-void fn_8c08dd98(void);
+void R_ReloadImageFile(image_t *image);
+void R_SyncRenderThread(void);
+void R_InitSkyBoxFaces(void);
 void R_InitSkyTexCoords(float cloudLayerHeight);
-void fn_8c088478(void);
+void RB_StageIteratorGeneric(void);
 void RB_StageIteratorSky(void);
-void fn_8c088610(void);
-void fn_8c088744(void);
+void RB_StageIteratorVertexLitTexture(void);
+void RB_StageIteratorLightmappedMultitexture(void);
 
 #define strcmp _builtin_strcmp
 int strcmp(const char *a, const char *b);
@@ -329,7 +328,7 @@ static texModInfo_t texMods[MAX_SHADER_STAGES][TR_MAX_TEXMODS];
 static shader_t *hashTable[FILE_HASH_SIZE];
 
 shader_t *R_FindShader(const char *name, int lightmapIndex, qboolean mipRawImage);
-void fn_8c08af34(shader_t *sh);
+void R_ReloadShaderImages(shader_t *sh);
 
 static long generateHashValue(const char *fname)
 {
@@ -1093,7 +1092,7 @@ static void ParseSkyParms(char **text)
             Com_sprintf(pathname, sizeof(pathname), "%s_%s.tga", token, suf[i]);
             shader.sky.outerbox[i] = R_FindImageFile((char *)pathname, GL_CLAMP);
         }
-        fn_8c08dd98();
+        R_InitSkyBoxFaces();
     }
 
     token = COM_ParseExt(text, qfalse);
@@ -1340,7 +1339,7 @@ static qboolean ParseShader(char **text)
 
 static void ComputeStageIteratorFunc(void)
 {
-    shader.optimalStageIteratorFunc = fn_8c088478;
+    shader.optimalStageIteratorFunc = RB_StageIteratorGeneric;
 
     if (shader.isSky) {
         shader.optimalStageIteratorFunc = RB_StageIteratorSky;
@@ -1358,7 +1357,7 @@ static void ComputeStageIteratorFunc(void)
                     if (!shader.polygonOffset) {
                         if (!shader.multitextureEnv) {
                             if (!shader.numDeforms) {
-                                shader.optimalStageIteratorFunc = fn_8c088610;
+                                shader.optimalStageIteratorFunc = RB_StageIteratorVertexLitTexture;
                                 goto done;
                             }
                         }
@@ -1375,7 +1374,7 @@ static void ComputeStageIteratorFunc(void)
                 if (!shader.polygonOffset) {
                     if (!shader.numDeforms) {
                         if (shader.multitextureEnv) {
-                            shader.optimalStageIteratorFunc = fn_8c088744;
+                            shader.optimalStageIteratorFunc = RB_StageIteratorLightmappedMultitexture;
                             goto done;
                         }
                     }
@@ -1430,7 +1429,7 @@ static qboolean CollapseMultitexture(void)
     int i;
     textureBundle_t tmpBundle;
 
-    if (!g_8c4a83cc) {
+    if (!qglActiveTextureARB) {
         return qfalse;
     }
 
@@ -1562,7 +1561,7 @@ static shader_t *GeneratePermanentShader(void)
         for (b = 0; b < NUM_TEXTURE_BUNDLES; b++) {
             size = newShader->stages[i]->bundle[b].numTexMods * sizeof(texModInfo_t);
             newShader->stages[i]->bundle[b].texMods = Hunk_Alloc(size, "texmods");
-            fn_8c055d78(newShader->stages[i]->bundle[b].texMods, stages[i].bundle[b].texMods, size);
+            Com_Memcpy(newShader->stages[i]->bundle[b].texMods, stages[i].bundle[b].texMods, size);
         }
     }
 
@@ -1807,12 +1806,12 @@ shader_t *R_FindShader(const char *name, int lightmapIndex, qboolean mipRawImage
     for (sh = hashTable[hash]; sh; sh = sh->next) {
         if (sh->lightmapIndex == lightmapIndex &&
             !Q_stricmp(sh->name, strippedName)) {
-            fn_8c08af34(sh);
+            R_ReloadShaderImages(sh);
             return sh;
         }
     }
 
-    fn_8c07bd6c();
+    R_SyncRenderThread();
 
     memset(&shader, 0, sizeof(shader));
     memset(&stages, 0, sizeof(stages));
@@ -1894,7 +1893,7 @@ shader_t *R_FindShader(const char *name, int lightmapIndex, qboolean mipRawImage
     return FinishShader();
 }
 
-void fn_8c08af34(shader_t *sh)
+void R_ReloadShaderImages(shader_t *sh)
 {
     int i, b, j;
     textureBundle_t *bundle;
@@ -1914,7 +1913,7 @@ void fn_8c08af34(shader_t *sh)
                     break;
                 }
                 if (!image->data) {
-                    fn_8c080686(image);
+                    R_ReloadImageFile(image);
                 }
             }
         }
@@ -2008,13 +2007,13 @@ void R_ShaderList_f(void)
             Com_DPrintf("  ");
         }
 
-        if (shader->optimalStageIteratorFunc == fn_8c088478) {
+        if (shader->optimalStageIteratorFunc == RB_StageIteratorGeneric) {
             Com_DPrintf("gen ");
         } else if (shader->optimalStageIteratorFunc == RB_StageIteratorSky) {
             Com_DPrintf("sky ");
-        } else if (shader->optimalStageIteratorFunc == fn_8c088744) {
+        } else if (shader->optimalStageIteratorFunc == RB_StageIteratorLightmappedMultitexture) {
             Com_DPrintf("lmmt");
-        } else if (shader->optimalStageIteratorFunc == fn_8c088610) {
+        } else if (shader->optimalStageIteratorFunc == RB_StageIteratorVertexLitTexture) {
             Com_DPrintf("vlt ");
         } else {
             Com_DPrintf("    ");
@@ -2047,7 +2046,7 @@ void ScanAndLoadShaderFiles(void)
     }
 
     s_shaderText = Hunk_Alloc(len + 1, "shadertext");
-    fn_8c055d78(s_shaderText, buf, len);
+    Com_Memcpy(s_shaderText, buf, len);
     s_shaderText[len] = 0;
 
     FS_FreeFile(buf);

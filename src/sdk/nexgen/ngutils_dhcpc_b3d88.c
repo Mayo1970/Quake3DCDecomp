@@ -1,8 +1,8 @@
 typedef struct NGrand {
     unsigned long seed;
-    unsigned long f4;
-    unsigned long f8;
-    unsigned long f12;
+    unsigned long clients;
+    unsigned long clientCur;
+    unsigned long timerSelecting;
 } NGrand;
 
 typedef struct NGbuf NGbuf;
@@ -17,9 +17,9 @@ void dhcpcInput(NGbuf *m, void *opt);
 void dhcpcInit(void)
 {
     ngDhcpcVar.seed = ngOSClockGetTime();
-    ngDhcpcVar.f4 = 0;
-    ngDhcpcVar.f8 = 0;
-    ngDhcpcVar.f12 = 25;
+    ngDhcpcVar.clients = 0;
+    ngDhcpcVar.clientCur = 0;
+    ngDhcpcVar.timerSelecting = 25;
     ngUdp_DirectPort = ngBSwap16(68);
     ngUdp_DirectInput_f = dhcpcInput;
 }

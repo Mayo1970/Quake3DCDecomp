@@ -437,7 +437,7 @@ typedef struct {
 
 extern level_locals_t level;
 extern gentity_t g_entities[];
-extern cvar_t *g_8c316948;
+extern cvar_t *g_gametype;
 
 static int botBeginDelay;
 static botSpawnQueue_t botSpawnQueue[BOT_SPAWN_QUEUE_DEPTH];
@@ -526,7 +526,7 @@ void Q_strncpyz(char *dest, const char *src, int destsize);
 char *Q_strrchr(const char *string, int c);
 char *Info_ValueForKey(const char *s, const char *key);
 void Info_SetValueForKey(char *s, const char *key, const char *value);
-char *fn_8c06bdd4(char *out, int size, const char *in);
+char *Q_CleanStrCopy(char *out, int size, const char *in);
 void Com_DPrintf(const char *fmt, ...);
 int Cvar_VariableIntegerValue(const char *var_name);
 void Cvar_SetValue(const char *var_name, float value);
@@ -590,7 +590,7 @@ void G_CheckBotSpawn(void) {
         ClientBegin(botSpawnQueue[n].clientNum);
         botSpawnQueue[n].spawnTime = 0;
 
-        if (g_8c316948->integer == GT_SINGLE_PLAYER) {
+        if (g_gametype->integer == GT_SINGLE_PLAYER) {
             SV_GetUserinfo(botSpawnQueue[n].clientNum, userinfo, sizeof(userinfo));
             PlayerIntroSound(Info_ValueForKey(userinfo, "model"));
         }
@@ -631,7 +631,7 @@ qboolean G_BotConnect(int clientNum, qboolean restart) {
         return qfalse;
     }
 
-    if (restart && g_8c316948->integer == GT_SINGLE_PLAYER) {
+    if (restart && g_gametype->integer == GT_SINGLE_PLAYER) {
         g_entities[clientNum].botDelayBegin = qtrue;
     } else {
         g_entities[clientNum].botDelayBegin = qfalse;
@@ -662,7 +662,7 @@ static void G_AddBot(const char *name, int skill, const char *team, int delay) {
     }
 
     if (!team || !*team) {
-        if (g_8c316948->integer == GT_TEAM || g_8c316948->integer == GT_CTF) {
+        if (g_gametype->integer == GT_TEAM || g_gametype->integer == GT_CTF) {
             if (PickTeam(clientNum) == TEAM_RED) {
                 team = "red";
             } else {
@@ -672,7 +672,7 @@ static void G_AddBot(const char *name, int skill, const char *team, int delay) {
             team = "red";
         }
     }
-    if (g_8c316948->integer == GT_TOURNAMENT) {
+    if (g_gametype->integer == GT_TOURNAMENT) {
         team = "s";
     }
 
@@ -758,7 +758,7 @@ void Svcmd_AddBot_f(void) {
     if (!name[0]) {
         return;
     }
-    fn_8c06bdd4(name, sizeof(name), name);
+    Q_CleanStrCopy(name, sizeof(name), name);
 
     Cmd_ArgvBuffer(2, string, sizeof(string));
     if (!string[0]) {
@@ -850,7 +850,7 @@ void G_InitBots(qboolean restart) {
     botBeginDelay = BOT_BEGIN_DELAY_BASE;
     memset(botSpawnQueue, 0, sizeof(botSpawnQueue));
 
-    if (g_8c316948->integer == GT_SINGLE_PLAYER) {
+    if (g_gametype->integer == GT_SINGLE_PLAYER) {
         SV_GetServerinfo(serverinfo, sizeof(serverinfo));
 
         Q_strncpyz(map, Info_ValueForKey(serverinfo, "mapname"), sizeof(map));

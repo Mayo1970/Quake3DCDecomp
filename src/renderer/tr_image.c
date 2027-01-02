@@ -21,6 +21,8 @@
 #define GL_TEXTURE_WRAP_T 0x2803
 #define GL_CLAMP 0x2900
 #define GL_REPEAT 0x2901
+#define TEX_FORMAT_PVR 6969 /* qglTexImage2D format for the data of a PVR file */
+#define PVR_MAGIC 0x54525650 /* "PVRT" */
 #define ERR_DROP 1
 #define LIGHTMAP_NONE -1
 
@@ -87,10 +89,9 @@ typedef struct {
 
 typedef struct { int magic; int size; int format; short width; short height; } pvrHeader_t;
 
-extern trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
+extern trGlobals_t tr;
 extern int glState[2];
-extern int g_8c4a83cc;
+extern int qglActiveTextureARB;
 extern unsigned char _ctype[];
 
 #define tolower(c) ((_ctype[(c) & 0xff] & 1) ? (c) + 32 : (c))
@@ -110,23 +111,23 @@ int FS_ReadFile(const char *qpath, void **buffer);
 int FS_FreeFile(void *buffer);
 void Q_strncpyz(char *dest, const char *src, int destsize);
 char *Q_strlwr(char *s1);
-void fn_8c055d78(void *dest, const void *src, int count);
-void fn_8c0563be(image_t *image);
-void fn_8c05632e(image_t *image);
-void fn_8c056f6e(int format, int width, int height, const void *data);
-void fn_8c05717a(int target, int pname, float param);
-void fn_8c07bd6c(void);
-void fn_8c07bddc(int unit);
+void Com_Memcpy(void *dest, const void *src, int count);
+void qglDeleteTextures(image_t *image);
+void qglBindTexture(image_t *image);
+void qglTexImage2D(int format, int width, int height, const void *data);
+void qglTexParameterf(int target, int pname, float param);
+void R_SyncRenderThread(void);
+void GL_SelectTexture(int unit);
 shader_t *R_FindShader(const char *name, int lightmapIndex, qboolean mipRawImage);
-void fn_8c08af34(shader_t *shader);
-float fn_8c0b74b4(float x, float y);
+void R_ReloadShaderImages(shader_t *shader);
+float powf(float x, float y);
 
 #define strcpy _builtin_strcpy
 #define strcmp _builtin_strcmp
 
 static image_t *hashTable[FILE_HASH_SIZE];
 
-void fn_8c080686(image_t *image);
+void R_ReloadImageFile(image_t *image);
 
 static long generateHashValue(const char *fname)
 {
@@ -233,14 +234,14 @@ void R_ImageList_f(void)
     Com_DPrintf(" %i total images\n\n", tr.numImages);
 }
 
-void fn_8c08033c(const byte *data, int width, int height, int *format)
+void Upload32(const byte *data, int width, int height, int *format)
 {
     int i, c;
     int samples;
     const byte *scan;
 
-    if (*(int *)data == 0x54525650) {
-        fn_8c056f6e(6969, width, height, data);
+    if (*(int *)data == PVR_MAGIC) {
+        qglTexImage2D(TEX_FORMAT_PVR, width, height, data);
         *format = ((int *)data)[2];
         return;
     }
@@ -254,7 +255,7 @@ void fn_8c08033c(const byte *data, int width, int height, int *format)
             break;
         }
     }
-    fn_8c056f6e(samples, width, height, data);
+    qglTexImage2D(samples, width, height, data);
     if (samples == 3) {
         *format = 1;
     } else {
@@ -290,27 +291,27 @@ image_t *R_CreateImage(const char *name, const byte *pic, int width, int height,
     image->height = height;
     image->wrapClampMode = glWrapClampMode;
 
-    if (g_8c4a83cc && isLightmap) {
+    if (qglActiveTextureARB && isLightmap) {
         image->TMU = 1;
     } else {
         image->TMU = 0;
     }
 
-    if (g_8c4a83cc) {
-        fn_8c07bddc(image->TMU);
+    if (qglActiveTextureARB) {
+        GL_SelectTexture(image->TMU);
     }
 
-    fn_8c05632e(image);
+    qglBindTexture(image);
 
-    fn_8c08033c(pic, image->width, image->height, &image->internalFormat);
+    Upload32(pic, image->width, image->height, &image->internalFormat);
 
-    fn_8c05717a(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, glWrapClampMode);
-    fn_8c05717a(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, glWrapClampMode);
+    qglTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, glWrapClampMode);
+    qglTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, glWrapClampMode);
 
-    fn_8c05632e(NULL);
+    qglBindTexture(NULL);
 
     if (image->TMU == 1) {
-        fn_8c07bddc(0);
+        GL_SelectTexture(0);
     }
 
     hash = generateHashValue(name);
@@ -343,7 +344,7 @@ image_t *R_FindImageFile(const char *name, int glWrapClampMode)
                 }
             }
             if (!image->data) {
-                fn_8c080686(image);
+                R_ReloadImageFile(image);
             }
             return image;
         }
@@ -364,7 +365,7 @@ image_t *R_FindImageFile(const char *name, int glWrapClampMode)
     }
 
     data = Hunk_AllocateTempMemory(pvr->size + 24);
-    fn_8c055d78(data, pvr, pvr->size + 24);
+    Com_Memcpy(data, pvr, pvr->size + 24);
     image = R_CreateImage(name, data, ((short *)data)[6], ((short *)data)[7], glWrapClampMode);
     Hunk_FreeTempMemory(data);
     FS_FreeFile(pvr);
@@ -372,7 +373,7 @@ image_t *R_FindImageFile(const char *name, int glWrapClampMode)
     return image;
 }
 
-void fn_8c080686(image_t *image)
+void R_ReloadImageFile(image_t *image)
 {
     int len;
     pvrHeader_t *pvr;
@@ -392,9 +393,9 @@ void fn_8c080686(image_t *image)
     }
 
     data = Hunk_AllocateTempMemory(pvr->size + 24);
-    fn_8c055d78(data, pvr, pvr->size + 24);
-    fn_8c05632e(image);
-    fn_8c08033c(data, image->width, image->height, &image->internalFormat);
+    Com_Memcpy(data, pvr, pvr->size + 24);
+    qglBindTexture(image);
+    Upload32(data, image->width, image->height, &image->internalFormat);
     Hunk_FreeTempMemory(data);
     FS_FreeFile(pvr);
 }
@@ -435,7 +436,7 @@ void R_InitFogTable(void)
     exp = 0.5;
 
     for (i = 0; i < FOG_TABLE_SIZE; i++) {
-        d = fn_8c0b74b4((float)i / (FOG_TABLE_SIZE - 1), exp);
+        d = powf((float)i / (FOG_TABLE_SIZE - 1), exp);
 
         tr.fogTable[i] = d;
     }
@@ -567,7 +568,7 @@ void R_DeleteTextures(void)
     int i;
 
     for (i = 0; i < tr.numImages; i++) {
-        fn_8c0563be(tr.images[i]);
+        qglDeleteTextures(tr.images[i]);
     }
     memset(tr.images, 0, sizeof(tr.images));
     memset(glState, 0, sizeof(glState));
@@ -651,7 +652,7 @@ static char *CommaParse(char **data_p)
     return com_token;
 }
 
-qhandle_t fn_8c080dfa(const char *name)
+qhandle_t R_LoadSkin(const char *name)
 {
     qhandle_t hSkin;
     skin_t *skin;
@@ -671,7 +672,7 @@ qhandle_t fn_8c080dfa(const char *name)
     Q_strncpyz(skin->name, name, sizeof(skin->name));
     skin->numSurfaces = 0;
 
-    fn_8c07bd6c();
+    R_SyncRenderThread();
 
     if (strcmp(name + strlen(name) - 5, ".skin")) {
         skin->numSurfaces = 1;
@@ -743,13 +744,13 @@ qhandle_t RE_RegisterSkin(const char *name)
                 return 0;
             }
             for (j = 0; j < skin->numSurfaces; j++) {
-                fn_8c08af34(skin->surfaces[j]->shader);
+                R_ReloadShaderImages(skin->surfaces[j]->shader);
             }
             return hSkin;
         }
     }
 
-    hSkin = fn_8c080dfa(name);
+    hSkin = R_LoadSkin(name);
     return hSkin;
 }
 

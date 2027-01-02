@@ -12,12 +12,12 @@ typedef unsigned long Uint32;
 
 extern Uint8 *_BSG_END;
 
-Uint8 intro_8c0669fc[0xc020];
-Uint8 intro_8c072a1c[0xc020];
-Uint8 intro_8c07ea3c[0x1394];
-Uint8 intro_8c07fdd0[0x2c30];
+Uint8 introPadRecvBuffer[0xc020];
+Uint8 introPadSendBuffer[0xc020];
+Uint8 introGdfsWork[0x1394];
+Uint8 introGdfsDirBuffer[0x2c30];
 
-void intro_8c010080(void);
+void Intro_ExitToBoot(void);
 
 void syHwInit(void);
 void syHwInit2(void);
@@ -31,14 +31,14 @@ void syStartGlobalDestructor(void);
 void pdInitPeripheral(Sint32 logic, void *recvbuf, void *sendbuf);
 void pdExitPeripheral(void);
 void pdKbdInit(void);
-void fn_8c11e0e8(void);
+void pdMouseInit(void);
 Sint32 gdFsInit(Sint32 files, void *work, Sint32 entries, void *dir);
 void gdFsFinish(void);
-int fn_8c0b7c52(Uint32 mode);
+int kmInitDevice(Uint32 mode);
 int kmSetDisplayMode(int mode, int bpp, int dither, int aa);
-int fn_8c0b8420(long n);
+int kmSetWaitVsyncCount(long n);
 
-void intro_8c0104a8(Sint32 mode, Sint32 format, Sint32 count)
+void Intro_InitSystem(Sint32 mode, Sint32 format, Sint32 count)
 {
     void *work;
     void *dir;
@@ -49,32 +49,32 @@ void intro_8c0104a8(Sint32 mode, Sint32 format, Sint32 count)
     syHwInit();
     syMallocInit((void *)HEAP_START, HEAP_END - HEAP_START);
     syStartGlobalConstructor();
-    fn_8c0b7c52(0);
+    kmInitDevice(0);
     kmSetDisplayMode(mode, format, 0, 0);
-    fn_8c0b8420(count);
+    kmSetWaitVsyncCount(count);
     syHwInit2();
-    pdInitPeripheral(0, intro_8c0669fc, intro_8c072a1c);
+    pdInitPeripheral(0, introPadRecvBuffer, introPadSendBuffer);
     syRtcInit();
     _builtin_set_imask(0);
     pdKbdInit();
-    fn_8c11e0e8();
+    pdMouseInit();
 
-    work = ALIGNED(intro_8c07ea3c);
-    dir = ALIGNED(intro_8c07fdd0);
+    work = ALIGNED(introGdfsWork);
+    dir = ALIGNED(introGdfsDirBuffer);
     for (i = 8; i > 0; i--) {
         err = gdFsInit(8, work, 256, dir);
         if (err == TRAY_OPEN || err == UNIT_ATTENTION) {
-            intro_8c010080();
+            Intro_ExitToBoot();
         } else if (err == 0) {
             break;
         }
     }
     if (i == 0) {
-        intro_8c010080();
+        Intro_ExitToBoot();
     }
 }
 
-void intro_8c0105ec(void)
+void Intro_ShutdownSystem(void)
 {
     gdFsFinish();
     syRtcFinish();

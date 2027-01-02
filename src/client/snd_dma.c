@@ -56,7 +56,7 @@ typedef struct {
 
 typedef struct {
     char pad0[148];
-    int unknown148;
+    int cgameStarted;
     int framecount;
     char pad156[4];
     int realtime;
@@ -64,8 +64,8 @@ typedef struct {
     int splitscreen;
 } clientStatic_t;
 
-extern clientStatic_t g_8c232be0;
-extern int g_8c17d7a0;
+extern clientStatic_t cls;
+extern int cgs;
 extern cvar_t *cl_paused;
 extern centity_t cg_entities[];
 
@@ -98,14 +98,14 @@ char *Cmd_Argv(int arg);
 int FS_ReadFile(const char *name, void **buf);
 int FS_FreeFile(void *buf);
 vec_t VectorNormalize(vec3_t v);
-int fn_8c0531d8(void);
-void fn_8c053f16(void);
-void fn_8c054018(float volume, float music, int stereo);
-void fn_8c054114(sfx_t *sfx, void *data, int len);
-int fn_8c0541f2(channel_t *ch);
-void fn_8c054246(channel_t *ch);
-void fn_8c05434c(channel_t *ch);
-void fn_8c0544aa(void);
+int DC_IsStereo(void);
+void DC_StopCDTrack(void);
+void DC_SetVolumes(float volume, float music, int stereo);
+void A_LoadSound(sfx_t *sfx, void *data, int len);
+int A_StopChannel(channel_t *ch);
+void A_StartChannel(channel_t *ch);
+void A_UpdateChannel(channel_t *ch);
+void A_ResetSoundMemory(void);
 
 sfx_t *S_FindName(const char *name, qboolean load) {
     int i;
@@ -153,7 +153,7 @@ sfx_t *S_FindName(const char *name, qboolean load) {
     if (load) {
         len = FS_ReadFile(filename, &buffer);
         if (buffer) {
-            fn_8c054114(sfx, buffer, len);
+            A_LoadSound(sfx, buffer, len);
             FS_FreeFile(buffer);
         }
     }
@@ -161,11 +161,11 @@ sfx_t *S_FindName(const char *name, qboolean load) {
     return sfx;
 }
 
-sfxHandle_t fn_8c0507cc(const char *name) {
+sfxHandle_t S_RegisterSound(const char *name) {
     sfx_t *sfx;
     qboolean load;
 
-    load = !(g_8c232be0.unknown148 && !g_8c17d7a0);
+    load = !(cls.cgameStarted && !cgs);
     sfx = S_FindName(name, load);
     if (!sfx->handle) {
         return 0;
@@ -204,7 +204,7 @@ channel_t *S_PickChannel(int entnum, int entchannel) {
     chosen = NULL;
     for (ch = s_channels, i = 0; i < MAX_CHANNELS; i++, ch++) {
         if (entchannel && ch->entnum == entnum && ch->entchannel == entchannel && ch->flags) {
-            fn_8c0541f2(ch);
+            A_StopChannel(ch);
             continue;
         }
         if (!ch->flags && oldest > ch->allocTime) {
@@ -238,7 +238,7 @@ void S_SpatializeOrigin(vec3_t origin, float *vol, float *pan) {
            source_vec[2] * listener_right[2];
 }
 
-void fn_8c050994(vec3_t origin, int entnum, int entchannel, sfxHandle_t sfxHandle) {
+void S_StartSound(vec3_t origin, int entnum, int entchannel, sfxHandle_t sfxHandle) {
     sfx_t *sfx;
     channel_t *ch;
 
@@ -255,7 +255,7 @@ void fn_8c050994(vec3_t origin, int entnum, int entchannel, sfxHandle_t sfxHandl
         return;
     }
 
-    if (g_8c232be0.splitscreen > 1 && sfx->lastTimeUsed == g_8c232be0.framecount) {
+    if (cls.splitscreen > 1 && sfx->lastTimeUsed == cls.framecount) {
         return;
     }
 
@@ -264,7 +264,7 @@ void fn_8c050994(vec3_t origin, int entnum, int entchannel, sfxHandle_t sfxHandl
         return;
     }
 
-    sfx->lastTimeUsed = g_8c232be0.framecount;
+    sfx->lastTimeUsed = cls.framecount;
 
     if (origin) {
         ch->origin[0] = origin[0];
@@ -280,15 +280,15 @@ void fn_8c050994(vec3_t origin, int entnum, int entchannel, sfxHandle_t sfxHandl
     ch->pan = 0;
     ch->entnum = entnum;
     ch->entchannel = entchannel;
-    ch->allocTime = g_8c232be0.realtime;
-    if (g_8c232be0.splitscreen == 1) {
+    ch->allocTime = cls.realtime;
+    if (cls.splitscreen == 1) {
         ch->flags = CF_PLAYING | CF_SPLIT;
     } else {
         ch->flags = CF_PLAYING;
     }
 }
 
-void fn_8c050a88(sfxHandle_t sfxHandle, int channelNum) {
+void S_StartLocalSound(sfxHandle_t sfxHandle, int channelNum) {
     sfx_t *sfx;
     channel_t *ch;
 
@@ -301,7 +301,7 @@ void fn_8c050a88(sfxHandle_t sfxHandle, int channelNum) {
         return;
     }
 
-    if (sfx->lastTimeUsed == g_8c232be0.framecount) {
+    if (sfx->lastTimeUsed == cls.framecount) {
         return;
     }
 
@@ -310,7 +310,7 @@ void fn_8c050a88(sfxHandle_t sfxHandle, int channelNum) {
         return;
     }
 
-    sfx->lastTimeUsed = g_8c232be0.framecount;
+    sfx->lastTimeUsed = cls.framecount;
 
     ch->fixed_origin = qfalse;
     ch->thesfx = sfx;
@@ -319,22 +319,22 @@ void fn_8c050a88(sfxHandle_t sfxHandle, int channelNum) {
     ch->entnum = -1;
     ch->entchannel = channelNum;
     ch->flags = CF_PLAYING;
-    ch->allocTime = g_8c232be0.realtime;
-    fn_8c054246(ch);
+    ch->allocTime = cls.realtime;
+    A_StartChannel(ch);
 }
 
-void fn_8c050b08(void) {
+void S_StopAllSounds(void) {
     int i;
 
     for (i = 0; i < MAX_LOOP_CHANNELS; i++) {
-        fn_8c0541f2(&loop_channels[i]);
+        A_StopChannel(&loop_channels[i]);
     }
     for (i = 0; i < MAX_CHANNELS; i++) {
-        fn_8c0541f2(&s_channels[i]);
+        A_StopChannel(&s_channels[i]);
     }
 }
 
-void fn_8c050b80(int entnum, const vec3_t origin, sfxHandle_t sfxHandle) {
+void S_AddLoopingSound(int entnum, const vec3_t origin, sfxHandle_t sfxHandle) {
     sfx_t *sfx;
     channel_t *ch;
 
@@ -353,7 +353,7 @@ void fn_8c050b80(int entnum, const vec3_t origin, sfxHandle_t sfxHandle) {
     }
 
     if (ch->thesfx != sfx || !(ch->flags & CF_LOOP)) {
-        if (ch->flags && !fn_8c0541f2(ch)) {
+        if (ch->flags && !A_StopChannel(ch)) {
             return;
         }
         ch->fixed_origin = qtrue;
@@ -362,8 +362,8 @@ void fn_8c050b80(int entnum, const vec3_t origin, sfxHandle_t sfxHandle) {
         ch->pan = 0;
         ch->entnum = entnum;
         ch->entchannel = CF_LOOP;
-        ch->allocTime = g_8c232be0.realtime;
-        if (g_8c232be0.splitscreen == 1) {
+        ch->allocTime = cls.realtime;
+        if (cls.splitscreen == 1) {
             ch->flags = CF_PLAYING | CF_LOOP | CF_SPLIT;
         } else {
             ch->flags = CF_PLAYING | CF_LOOP;
@@ -377,7 +377,7 @@ void fn_8c050b80(int entnum, const vec3_t origin, sfxHandle_t sfxHandle) {
     numLoopSounds++;
 }
 
-void fn_8c050c40(int entnum, const vec3_t origin) {
+void S_UpdateEntityPosition(int entnum, const vec3_t origin) {
     if (entnum < 0 || entnum >= MAX_GENTITIES) {
         Com_Error(ERR_DROP, "S_UpdateEntityPosition: bad entitynum %i", entnum);
     }
@@ -386,7 +386,7 @@ void fn_8c050c40(int entnum, const vec3_t origin) {
     s_entityOrigins[entnum][2] = origin[2];
 }
 
-void fn_8c050cb0(int entnum, const vec3_t origin, vec3_t axis[3]) {
+void S_Respatialize(int entnum, const vec3_t origin, vec3_t axis[3]) {
     listener_number = entnum;
     listener_origin[0] = origin[0];
     listener_origin[1] = origin[1];
@@ -415,7 +415,7 @@ void S_Update(void) {
             }
             ch->flags &= ~CF_SPLIT;
         }
-        fn_8c05434c(ch);
+        A_UpdateChannel(ch);
     }
 
     for (i = 0, ch = loop_channels; i < MAX_LOOP_CHANNELS; i++, ch++) {
@@ -426,12 +426,12 @@ void S_Update(void) {
             if (ch->flags & CF_LOOPTOUCHED) {
                 ch->flags &= ~CF_LOOPTOUCHED;
             } else {
-                fn_8c0541f2(ch);
+                A_StopChannel(ch);
                 continue;
             }
         }
         if (ch->flags & CF_SPLIT) {
-            if (g_8c232be0.framecount & 1) {
+            if (cls.framecount & 1) {
                 continue;
             }
             if (ch->entnum == listener_number) {
@@ -452,7 +452,7 @@ void S_Update(void) {
                 }
             }
         }
-        fn_8c05434c(ch);
+        A_UpdateChannel(ch);
     }
 
     numLoopSounds = 0;
@@ -465,21 +465,21 @@ void S_Play_f(void) {
 
     for (i = 1; i < Cmd_Argc(); i++) {
         Q_strncpyz(name, Cmd_Argv(i), sizeof(name));
-        h = fn_8c0507cc(name);
+        h = S_RegisterSound(name);
         if (h) {
-            fn_8c050a88(h, 6);
+            S_StartLocalSound(h, 6);
         }
     }
 }
 
 void S_BeginRegistration(void) {
-    fn_8c053f16();
-    fn_8c050b08();
-    fn_8c0544aa();
+    DC_StopCDTrack();
+    S_StopAllSounds();
+    A_ResetSoundMemory();
     s_numSfx = 0;
     memset(s_knownSfx, 0, sizeof(s_knownSfx));
     S_FindName("***DEFAULT***", qfalse);
-    fn_8c054018(s_volume->value, s_musicVolume->value, s_stereo->integer);
+    DC_SetVolumes(s_volume->value, s_musicVolume->value, s_stereo->integer);
 }
 
 void S_Init(void) {
@@ -487,7 +487,7 @@ void S_Init(void) {
     int stereo;
 
     Com_DPrintf("S_Init:\n");
-    stereo = fn_8c0531d8();
+    stereo = DC_IsStereo();
     s_stereo = Cvar_Get("s_stereo", stereo ? "1" : "0", CVAR_ARCHIVE);
     s_volume = Cvar_Get("s_volume", "1", CVAR_ARCHIVE);
     s_musicVolume = Cvar_Get("s_musicvolume", "1", CVAR_ARCHIVE);

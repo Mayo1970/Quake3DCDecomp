@@ -10,9 +10,9 @@ typedef struct NGifnet {
     int f4[2];
     int flags;
     unsigned long addr;
-    int f20;
+    int if_dstaddr;
     unsigned long net;
-    int f28;
+    int if_netmask;
     unsigned long subnet;
     unsigned long mask;
     unsigned long netbcast;
@@ -80,11 +80,11 @@ typedef struct NGfrag {
 typedef struct {
     char pad[32];
     void (*input)(NGbuf *m);
-    int f36;
+    int pr_useropt_f;
     void (*ctlinput)(int cmd, unsigned long src, void *ip);
 } NGprotosw;
 extern NGqueue ngBuf_freeq;
-extern NGfrag g_8c527030[4];
+extern NGfrag nexgenIpFragQueue[4];
 extern int ngIp_frag_timeo;
 extern int ngIp_flags;
 extern int ngIp_ttl;
@@ -115,19 +115,19 @@ extern void *memmove(void *, const void *, unsigned long);
     ngBuf_freeq.count++; \
     ngOSIntrCtl(s); \
 }
-#define FRQ(i) ((NGbuf *)&g_8c527030[i])
-#define FRQ_END(i) (NGbuf *)((char *)g_8c527030 + i * (int)sizeof(NGfrag))
+#define FRQ(i) ((NGbuf *)&nexgenIpFragQueue[i])
+#define FRQ_END(i) (NGbuf *)((char *)nexgenIpFragQueue + i * (int)sizeof(NGfrag))
 #define DEQ(i, q) \
-    if (g_8c527030[i].next == FRQ(i)) { \
+    if (nexgenIpFragQueue[i].next == FRQ(i)) { \
         q = 0; \
     } else { \
-        q = g_8c527030[i].next; \
-        g_8c527030[i].next = q->next; \
+        q = nexgenIpFragQueue[i].next; \
+        nexgenIpFragQueue[i].next = q->next; \
         q->next->prev = FRQ(i); \
         q->prev = q; \
         q->next = q; \
     }
-void fn_8c0bdf6c(NGbuf *m)
+void NG_IpInput(NGbuf *m)
 {
     NGip *ip;
     NGifnet *ifp;
@@ -191,20 +191,20 @@ void fn_8c0bdf6c(NGbuf *m)
 ours:
     if (ip->off & 0x3fff) {
         for (i = 0; i < 4; i++) {
-            if (g_8c527030[i].ttl && g_8c527030[i].id == ip->id && g_8c527030[i].src == ip->src
-            && g_8c527030[i].dst == ip->dst && g_8c527030[i].p == ip->p)
+            if (nexgenIpFragQueue[i].ttl && nexgenIpFragQueue[i].id == ip->id && nexgenIpFragQueue[i].src == ip->src
+            && nexgenIpFragQueue[i].dst == ip->dst && nexgenIpFragQueue[i].p == ip->p)
             break;
         }
         if (i >= 4) {
             for (i = 0; i < 4; i++) {
-                if (g_8c527030[i].ttl == 0) {
-                    g_8c527030[i].next = g_8c527030[i].prev = FRQ(i);
-                    g_8c527030[i].id = ip->id;
-                    g_8c527030[i].p = ip->p;
-                    g_8c527030[i].src = ip->src;
-                    g_8c527030[i].dst = ip->dst;
-                    g_8c527030[i].ttl = ngIp_frag_timeo;
-                    g_8c527030[i].hlen = 0;
+                if (nexgenIpFragQueue[i].ttl == 0) {
+                    nexgenIpFragQueue[i].next = nexgenIpFragQueue[i].prev = FRQ(i);
+                    nexgenIpFragQueue[i].id = ip->id;
+                    nexgenIpFragQueue[i].p = ip->p;
+                    nexgenIpFragQueue[i].src = ip->src;
+                    nexgenIpFragQueue[i].dst = ip->dst;
+                    nexgenIpFragQueue[i].ttl = ngIp_frag_timeo;
+                    nexgenIpFragQueue[i].hlen = 0;
                     break;
                 }
             }
@@ -217,12 +217,12 @@ ours:
             m->flags &= ~0x2000;
         m->off = (ip->off & 0x1fff) << 3;
         if (m->off == 0)
-            g_8c527030[i].hlen = ip->u.b.hl << 2;
+            nexgenIpFragQueue[i].hlen = ip->u.b.hl << 2;
         m->data += ip->u.b.hl << 2;
         m->len -= ip->u.b.hl << 2;
         if (m->len + m->off > 12000)
             goto bad;
-        for (q = g_8c527030[i].next; q != FRQ_END(i); q = q->next) {
+        for (q = nexgenIpFragQueue[i].next; q != FRQ_END(i); q = q->next) {
             if (q->off <= m->off)
                 continue;
             break;
@@ -257,7 +257,7 @@ ours:
         m->next = q;
         q->prev->next = m;
         q->prev = m;
-        for (q = g_8c527030[i].next, n = 0; q != FRQ_END(i); q = q->next) {
+        for (q = nexgenIpFragQueue[i].next, n = 0; q != FRQ_END(i); q = q->next) {
             if (q->off == n) {
                 n += q->len;
                 continue;
@@ -267,10 +267,10 @@ ours:
         if (q->prev->flags & 0x2000)
             return;
         DEQ(i, m)
-        m->data -= g_8c527030[i].hlen;
-        m->len += g_8c527030[i].hlen;
+        m->data -= nexgenIpFragQueue[i].hlen;
+        m->len += nexgenIpFragQueue[i].hlen;
         ip = (NGip *)m->data;
-        ip->len = n + g_8c527030[i].hlen;
+        ip->len = n + nexgenIpFragQueue[i].hlen;
         last = m;
         for (;;) {
             DEQ(i, q)
@@ -297,7 +297,7 @@ ours:
             }
             last = q;
         }
-        g_8c527030[i].ttl = 0;
+        nexgenIpFragQueue[i].ttl = 0;
         /* SDK bug: a datagram that arrived in fragments is joined and then dropped. */
         goto bad;
     }

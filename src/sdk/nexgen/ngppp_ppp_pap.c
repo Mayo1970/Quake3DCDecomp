@@ -60,8 +60,8 @@ struct NGppp {
 
 extern NGbufq ngBuf_freeq;
 extern int ngBufDataOffset;
-char *g_8c117ef4 = "Welcome!";
-char *g_8c117ef8 = "Sorry auth. failed!";
+char *nexgenPapWelcomeMsg = "Welcome!";
+char *nexgenPapFailMsg = "Sorry auth. failed!";
 extern int ngOSIntrCtl(int level);
 extern unsigned short ngBSwap16(unsigned short x);
 extern void *memcpy(void *dst, const void *src, unsigned long n);
@@ -108,23 +108,23 @@ extern int memcmp(const void *a, const void *b, unsigned long n);
     ngOSIntrCtl(s_); \
 }
 
-void fn_8c0d55f6(NGppp *u);
-void fn_8c0d5610(NGppp *u, int flag);
-void fn_8c0d56ec(NGppp *u);
-void fn_8c0d57d2(NGppp *u);
-void fn_8c0d5808(NGppp *u, NGbuf *m);
-void fn_8c0d5966(NGppp *u, NGbuf *m);
+void NG_PapClose(NGppp *u);
+void NG_PapUp(NGppp *u, int flag);
+void NG_PapSendRequest(NGppp *u);
+void NG_PapNewRequest(NGppp *u);
+void NG_PapRecvRequest(NGppp *u, NGbuf *m);
+void NG_PapOutput(NGppp *u, NGbuf *m);
 
 void ngPapInit(NGppp *u)
 {
     if (u->hisopts & 8) {
-        fn_8c0d57d2(u);
-        fn_8c0d56ec(u);
+        NG_PapNewRequest(u);
+        NG_PapSendRequest(u);
     }
     u->authflags |= 1;
 }
 
-void fn_8c0d55f6(NGppp *u)
+void NG_PapClose(NGppp *u)
 {
     u->tries = 0;
     u->timer = 0;
@@ -132,7 +132,7 @@ void fn_8c0d55f6(NGppp *u)
     u->flags |= 8;
 }
 
-void fn_8c0d5610(NGppp *u, int flag)
+void NG_PapUp(NGppp *u, int flag)
 {
     int peer;
     int self;
@@ -163,21 +163,21 @@ void ngPapInput(NGppp *u, NGbuf *m)
     if (u->authflags & 1) {
         switch (hdr->code) {
         case 1:
-            fn_8c0d5808(u, m);
+            NG_PapRecvRequest(u, m);
             return;
         case 2:
             u->timer = 0;
-            fn_8c0d5610(u, 2);
+            NG_PapUp(u, 2);
             break;
         case 3:
-            fn_8c0d55f6(u);
+            NG_PapClose(u);
             break;
         }
     }
     NG_BUFPUT(m)
 }
 
-void fn_8c0d56ec(NGppp *u)
+void NG_PapSendRequest(NGppp *u)
 {
     NGbuf *m;
     NGcphdr *hdr;
@@ -207,16 +207,16 @@ void fn_8c0d56ec(NGppp *u)
     hdr->len = ngBSwap16(len);
     m->len = len;
     u->timer = u->timeout;
-    fn_8c0d5966(u, m);
+    NG_PapOutput(u, m);
 }
 
-void fn_8c0d57d2(NGppp *u)
+void NG_PapNewRequest(NGppp *u)
 {
     u->id++;
     u->tries = u->retries;
 }
 
-void fn_8c0d5808(NGppp *u, NGbuf *m)
+void NG_PapRecvRequest(NGppp *u, NGbuf *m)
 {
     NGauth auth;
     NGauth copy;
@@ -249,11 +249,11 @@ void fn_8c0d5808(NGppp *u, NGbuf *m)
     }
     if (!err && auth.name && !memcmp(auth.name, copy.name, copy.namelen) &&
     auth.passwd && !memcmp(auth.passwd, copy.passwd, copy.passwdlen)) {
-        msg = g_8c117ef4;
-        fn_8c0d5610(u, 4);
+        msg = nexgenPapWelcomeMsg;
+        NG_PapUp(u, 4);
         code = 2;
     } else {
-        msg = g_8c117ef8;
+        msg = nexgenPapFailMsg;
         u->flags |= 8;
         code = 3;
     }
@@ -268,7 +268,7 @@ void fn_8c0d5808(NGppp *u, NGbuf *m)
     memcpy(cp, msg, n);
     hdr->len = ngBSwap16(len);
     m->len = len;
-    fn_8c0d5966(u, m);
+    NG_PapOutput(u, m);
 }
 
 void ngPapTimer(NGppp *u)
@@ -278,15 +278,15 @@ void ngPapTimer(NGppp *u)
         if (!u->timer) {
             u->tries--;
             if (u->tries) {
-                fn_8c0d56ec(u);
+                NG_PapSendRequest(u);
             } else {
-                fn_8c0d55f6(u);
+                NG_PapClose(u);
             }
         }
     }
 }
 
-void fn_8c0d5966(NGppp *u, NGbuf *m)
+void NG_PapOutput(NGppp *u, NGbuf *m)
 {
     m->flags |= 16;
     m->data -= 2;

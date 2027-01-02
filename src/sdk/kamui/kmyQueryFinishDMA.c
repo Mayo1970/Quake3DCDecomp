@@ -23,7 +23,7 @@ typedef struct {
     KmyDMAHandle q2[32];
 } KmyDMAQueue;
 
-extern KmyDMAQueue g_8c549460;
+extern KmyDMAQueue kmyDMAGlobal;
 
 int kmyQueryFinishDMA(long id)
 {
@@ -37,7 +37,7 @@ int kmyQueryFinishDMA(long id)
     }
     old = _builtin_get_imask();
     _builtin_set_imask(15);
-    q = &g_8c549460;
+    q = &kmyDMAGlobal;
     first = q->i0;
     i = first;
     for (n = 0; n < (KMDWORD)q->n0; n++) {

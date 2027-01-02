@@ -10,7 +10,7 @@ typedef struct {
     KmyContext *ctx;
 } KmyHandle;
 
-extern volatile KMDWORD g_8c52ab04;
+extern volatile KMDWORD kmyDisplayYCoeff;
 
 int kmyiCheckNativeHandle(KmyHandle *h);
 
@@ -22,7 +22,7 @@ int kmySetYCoefficient(KmyHandle *h, KMDWORD y0, KMDWORD y1)
         return 0xeeee;
     }
     p = h;
-    g_8c52ab04 = ((y1 & 0xff) << 8) | (y0 & 0xff);
-    p->ctx->w[10] = g_8c52ab04;
+    kmyDisplayYCoeff = ((y1 & 0xff) << 8) | (y0 & 0xff);
+    p->ctx->w[10] = kmyDisplayYCoeff;
     return 0;
 }

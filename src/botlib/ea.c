@@ -44,7 +44,7 @@ extern botlib_globals_t botlibglobals;
 
 char *va(char *format, ...);
 void BotClientCommand(int client, char *command);
-void *fn_8c055d78(void *d, const void *s, unsigned long n);
+void *Com_Memcpy(void *d, const void *s, unsigned long n);
 void *GetClearedHunkMemory(unsigned long size);
 void FreeMemory(void *ptr);
 
@@ -250,7 +250,7 @@ void EA_GetInput(int client, float thinktime, bot_input_t *input)
 
     bi = &botinputs[client];
     bi->thinktime = thinktime;
-    fn_8c055d78(input, bi, sizeof(bot_input_t));
+    Com_Memcpy(input, bi, sizeof(bot_input_t));
 }
 
 void EA_ResetInput(int client)

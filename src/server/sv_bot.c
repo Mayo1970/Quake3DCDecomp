@@ -261,8 +261,8 @@ int SV_PointContents(const vec3_t p, int passEntityNum);
 int SV_inPVS(const vec3_t p1, const vec3_t p2);
 void SV_ExecuteClientCommand(client_t *cl, const char *s);
 int BotAIStartFrame(int time);
-void fn_8c0336b4(void);
-void fn_8c0336ba(void);
+void Export_BotLibInitMemory(void);
+void Export_BotLibClearMemory(void);
 
 #ifdef __GNUC__
 /* Host build only: variadic arguments are in registers there, so BotImport_Print skips the formatting. */
@@ -518,7 +518,7 @@ SV_BotInitBotLib
 ==================
 */
 void SV_BotInitBotLib(void) {
-	fn_8c0336b4();
+	Export_BotLibInitMemory();
 }
 
 /*
@@ -527,7 +527,7 @@ SV_BotLibShutdown
 ==================
 */
 void SV_BotLibShutdown( void ) {
-	fn_8c0336ba();
+	Export_BotLibClearMemory();
 }
 
 /*

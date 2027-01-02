@@ -90,24 +90,24 @@ static Movie s_movies[] = {
     { NULL, 0, 0 },
 };
 
-Player *intro_8c0669c0;
-PlayerParams intro_8c0669c4;
-int intro_8c0669e8;
-int intro_8c0669ec;
-int intro_8c0669f0;
-int intro_8c0669f4;
-int intro_8c0669f8;
+Player *introPlayer;
+PlayerParams introPlayerParams;
+int introMovieDone;
+int introFadeStart;
+int introTicks;
+int introMovieIndex;
+int introQuit;
 
-void intro_8c0105ec(void);
-void *intro_8c010642(Sint32 *mode, Sint32 *format, Sint32 *count, Sint32 *latency);
-void intro_8c01075c(void);
-void intro_8c010760(void (*fn)(void *));
-void intro_8c01078c(void);
-void intro_8c010820(void);
-void intro_8c0109f8(void);
-void intro_8c010a22(void);
-void intro_8c010ae4(void);
-void intro_8c010b44(const char *name, float seconds);
+void Intro_ShutdownSystem(void);
+void *Intro_InitVideo(Sint32 *mode, Sint32 *format, Sint32 *count, Sint32 *latency);
+void Intro_ShutdownVideo(void);
+void Intro_SetVBlankHandler(void (*fn)(void *));
+void Intro_BeginFrame(void);
+void Intro_EndFrame(void);
+void Intro_WaitRender(void);
+void Intro_InitAudio(void);
+void Intro_ShutdownAudio(void);
+void Intro_ShowScreen(const char *name, float seconds);
 Sint32 gsInit(void);
 Sint32 gsExitTo(const char *name, const char *dir, Sint32 tries);
 
@@ -120,7 +120,7 @@ Sint32 gdFsReqDrvStat(void);
 void gdFsEntryErrFuncAll(void (*fn)(void *obj, Sint32 err), void *obj);
 const PDS_PERIPHERAL *pdGetPeripheral(Uint32 port);
 const PDS_KEYBOARD *pdKbdGetData(Uint32 port);
-PDS_MOUSE *fn_8c11e164(Uint32 port);
+PDS_MOUSE *pdMouseGetButton(Uint32 port);
 
 void mwPlyPreInitSofdec(void);
 void mwPlyInitSfdFx(PlayerInit *init);
@@ -132,35 +132,35 @@ Player *mwPlyCreateSofdec(PlayerParams *params);
 void mwPlyExecTexSvr(void);
 void mwPlyExecDrawSvr(void);
 
-void intro_8c010080(void)
+void Intro_ExitToBoot(void)
 {
-    intro_8c0105ec();
+    Intro_ShutdownSystem();
     syBtExit();
     for (;;) {
     }
 }
 
-void intro_8c010090(void *obj, char *msg)
+void Intro_MovieErrorCallback(void *obj, char *msg)
 {
     (void)obj;
     (void)msg;
-    intro_8c010080();
+    Intro_ExitToBoot();
 }
 
-void intro_8c0100a0(void *obj, Sint32 err)
+void Intro_GDErrorCallback(void *obj, Sint32 err)
 {
     (void)obj;
     if (err == TRAY_OPEN || err == UNIT_ATTENTION) {
-        intro_8c010080();
+        Intro_ExitToBoot();
     }
 }
 
-void intro_8c0100c4(void *arg)
+void Intro_VBlankHandler(void *arg)
 {
     Sint32 stat;
 
     (void)arg;
-    intro_8c0669f0++;
+    introTicks++;
     stat = gdFsGetDrvStat();
     if (stat == 6 || stat == 0 || stat == 8) {
         gdFsReqDrvStat();
@@ -168,7 +168,7 @@ void intro_8c0100c4(void *arg)
 }
 
 /* Buttons A, B, X, Y and Start, any mouse button or any key skip a movie. */
-int intro_8c0100ee(void)
+int Intro_SkipPressed(void)
 {
     const PDS_PERIPHERAL *per;
     PDS_MOUSE *mouse;
@@ -183,7 +183,7 @@ int intro_8c0100ee(void)
                 return 1;
             }
         } else if (per && (per->info->type & 0x200)) {
-            mouse = fn_8c11e164(s_ports[i]);
+            mouse = pdMouseGetButton(s_ports[i]);
             if (mouse->press) {
                 return 1;
             }
@@ -217,72 +217,72 @@ void main(void)
 
     gsInit();
     mwPlyPreInitSofdec();
-    desc = intro_8c010642(&mode, &format, &count, &latency);
-    intro_8c010a22();
-    intro_8c010760(intro_8c0100c4);
-    intro_8c010b44("LEGALS.PVR", 5.0f);
-    intro_8c010b44("SFDLOGO.PVR", 2.0f);
+    desc = Intro_InitVideo(&mode, &format, &count, &latency);
+    Intro_InitAudio();
+    Intro_SetVBlankHandler(Intro_VBlankHandler);
+    Intro_ShowScreen("LEGALS.PVR", 5.0f);
+    Intro_ShowScreen("SFDLOGO.PVR", 2.0f);
 
     memset(&init, 0, sizeof(init));
     init.mode = mode;
     init.frame_format = format;
     init.frame_count = count;
     init.latency = latency;
-    gdFsEntryErrFuncAll(intro_8c0100a0, NULL);
+    gdFsEntryErrFuncAll(Intro_GDErrorCallback, NULL);
     mwPlyInitSfdFx(&init);
     mwPlySetVertexBuffer(desc);
-    mwPlyEntryErrFunc(intro_8c010090, NULL);
+    mwPlyEntryErrFunc(Intro_MovieErrorCallback, NULL);
 
-    while (!intro_8c0669f8) {
-        name = s_movies[intro_8c0669f4].name;
+    while (!introQuit) {
+        name = s_movies[introMovieIndex].name;
         if (name == NULL) {
             break;
         }
-        memset(&intro_8c0669c4, 0, sizeof(intro_8c0669c4));
-        intro_8c0669c4.dtype = 0;
-        intro_8c0669c4.ftype = 1;
-        intro_8c0669c4.compo_mode = 0;
-        intro_8c0669c4.max_bps = 4096000;
-        intro_8c0669c4.max_width = s_movies[intro_8c0669f4].width;
-        intro_8c0669c4.max_height = s_movies[intro_8c0669f4].height;
-        intro_8c0669c4.frames = 8;
-        intro_8c0669c4.work_size = mwPlyCalcWorkCprmSfd(&intro_8c0669c4);
-        intro_8c0669c4.work = syMalloc(intro_8c0669c4.work_size);
-        intro_8c0669c0 = mwPlyCreateSofdec(&intro_8c0669c4);
-        if (intro_8c0669c0 == NULL) {
-            intro_8c010080();
+        memset(&introPlayerParams, 0, sizeof(introPlayerParams));
+        introPlayerParams.dtype = 0;
+        introPlayerParams.ftype = 1;
+        introPlayerParams.compo_mode = 0;
+        introPlayerParams.max_bps = 4096000;
+        introPlayerParams.max_width = s_movies[introMovieIndex].width;
+        introPlayerParams.max_height = s_movies[introMovieIndex].height;
+        introPlayerParams.frames = 8;
+        introPlayerParams.work_size = mwPlyCalcWorkCprmSfd(&introPlayerParams);
+        introPlayerParams.work = syMalloc(introPlayerParams.work_size);
+        introPlayer = mwPlyCreateSofdec(&introPlayerParams);
+        if (introPlayer == NULL) {
+            Intro_ExitToBoot();
         }
-        intro_8c0669c0->vtbl->StartFname(intro_8c0669c0, name);
+        introPlayer->vtbl->StartFname(introPlayer, name);
 
-        while (!intro_8c0669e8) {
+        while (!introMovieDone) {
             mwPlyExecTexSvr();
-            intro_8c01078c();
+            Intro_BeginFrame();
             mwPlyExecDrawSvr();
-            stat = intro_8c0669c0->vtbl->GetStat(intro_8c0669c0);
-            intro_8c010820();
-            intro_8c0109f8();
-            if (!intro_8c0669ec && (stat == 3 || stat == 4 || stat == 0)) {
-                intro_8c0669ec = intro_8c0669f0;
+            stat = introPlayer->vtbl->GetStat(introPlayer);
+            Intro_EndFrame();
+            Intro_WaitRender();
+            if (!introFadeStart && (stat == 3 || stat == 4 || stat == 0)) {
+                introFadeStart = introTicks;
             }
-            if (!intro_8c0669ec && intro_8c0100ee()) {
-                intro_8c0669ec = intro_8c0669f0;
+            if (!introFadeStart && Intro_SkipPressed()) {
+                introFadeStart = introTicks;
             }
         }
-        intro_8c0669c0->vtbl->Stop(intro_8c0669c0);
-        intro_8c0669c0->vtbl->Destroy(intro_8c0669c0);
-        syFree(intro_8c0669c4.work);
-        intro_8c0669c0 = NULL;
-        intro_8c0669c4.work = NULL;
-        intro_8c0669e8 = 0;
-        intro_8c0669ec = 0;
-        intro_8c0669f4++;
+        introPlayer->vtbl->Stop(introPlayer);
+        introPlayer->vtbl->Destroy(introPlayer);
+        syFree(introPlayerParams.work);
+        introPlayer = NULL;
+        introPlayerParams.work = NULL;
+        introMovieDone = 0;
+        introFadeStart = 0;
+        introMovieIndex++;
     }
 
     mwPlyFinishSfdFx();
-    intro_8c010ae4();
-    intro_8c01075c();
-    if (intro_8c0669f8) {
-        intro_8c010080();
+    Intro_ShutdownAudio();
+    Intro_ShutdownVideo();
+    if (introQuit) {
+        Intro_ExitToBoot();
     }
     name = "\\QUAKE3\\Q3_USA.BIN";
     gsExitTo(name, "\\", 4);

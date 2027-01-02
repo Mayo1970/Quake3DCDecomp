@@ -90,45 +90,35 @@ typedef struct {
     int skyRenderedThisView;
 } backEndState_t;
 
-extern backEndState_t g_8c3ef03c;
-#define backEnd g_8c3ef03c
-extern shaderCommands_t g_8c4b49e0;
-#define tess g_8c4b49e0
+extern backEndState_t backEnd;
+extern shaderCommands_t tess;
 
 extern vec3_t vec3_origin;
 
 void Com_Error(int code, const char *fmt, ...);
 vec_t VectorNormalize(vec3_t v);
-float fn_8c0b72a0(float x);
+float floorf(float x);
 float ceil(float x);
-float fn_8c0b7148(float x);
+float acosf(float x);
 float _builtin_fabsf(float x);
 float _builtin_sqrtf(float x);
 void GL_Bind(image_t *image);
 void GL_State(unsigned long stateBits);
 void GL_Cull(int cullType);
-void fn_8c05630c(int mode);
-void fn_8c056f02(const float *v);
-void fn_8c0573a4(const float *v);
-void fn_8c056794(void);
-void fn_8c056c9e(void);
-void fn_8c056c70(void);
-void fn_8c057224(float x, float y, float z);
-void fn_8c056d1e(float x, float y, float z);
-void fn_8c088478(void);
+void qglBegin(int mode);
+void qglTexCoord2fv(const float *v);
+void qglVertex3fv(const float *v);
+void qglEnd(void);
+void qglPushMatrix(void);
+void qglPopMatrix(void);
+void qglTranslatef(float x, float y, float z);
+void qglRotatef(float x, float y, float z);
+void RB_StageIteratorGeneric(void);
 
-#define floor fn_8c0b72a0
-#define Q_acos fn_8c0b7148
+#define floor floorf
+#define Q_acos acosf
 #define fabs _builtin_fabsf
 #define sqrt _builtin_sqrtf
-#define qglBegin fn_8c05630c
-#define qglTexCoord2fv fn_8c056f02
-#define qglVertex3fv fn_8c0573a4
-#define qglEnd fn_8c056794
-#define qglPushMatrix fn_8c056c9e
-#define qglPopMatrix fn_8c056c70
-#define qglTranslatef fn_8c057224
-#define RB_StageIteratorGeneric fn_8c088478
 
 #define DotProduct(x, y) ((x)[0] * (y)[0] + (x)[1] * (y)[1] + (x)[2] * (y)[2])
 #define VectorSubtract(a, b, c) ((c)[0] = (a)[0] - (b)[0], (c)[1] = (a)[1] - (b)[1], (c)[2] = (a)[2] - (b)[2])
@@ -400,7 +390,7 @@ static void DrawSkyBox(shader_t *shader)
     }
 }
 
-void fn_8c08dd98(void)
+void R_InitSkyBoxFaces(void)
 {
     int i;
 
@@ -603,7 +593,7 @@ void RB_StageIteratorSky(void)
         GL_State(0);
         GL_Cull(0);
         qglTranslatef(backEnd.viewParms.or.origin[0], backEnd.viewParms.or.origin[1], backEnd.viewParms.or.origin[2]);
-        fn_8c056d1e(backEnd.refdef.floatTime * 2.5f, 0, backEnd.refdef.floatTime * 1.2f);
+        qglRotatef(backEnd.refdef.floatTime * 2.5f, 0, backEnd.refdef.floatTime * 1.2f);
         DrawSkyBox(tess.shader);
         qglPopMatrix();
     } else if (tess.shader->sky.cloudHeight) {

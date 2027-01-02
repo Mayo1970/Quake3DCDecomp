@@ -19,7 +19,7 @@ typedef struct NGchat {
     unsigned long deadline;
 } NGchat;
 
-char g_8c10f878[2] = {'\r', '\n'};
+char nexgenModemCrLf[2] = {'\r', '\n'};
 extern volatile unsigned long ngOS_clock_freq;
 unsigned long strlen(const char *);
 void *memmove(void *, const void *, unsigned long);
@@ -27,7 +27,7 @@ unsigned long ngOSClockGetTime(void);
 int ngDevioRead(void *a, void *b, int c, int d);
 int ngDevioWrite(void *a, void *b, int c, int d);
 
-static int fn_8c0c2840(char *s, char *pat)
+static int NG_ModemMatch(char *s, char *pat)
 {
     for (;;) {
         if (*pat == 0) {
@@ -42,13 +42,13 @@ static int fn_8c0c2840(char *s, char *pat)
     }
 }
 
-static int fn_8c0c2862(void *dev, char *s)
+static int NG_ModemSendLine(void *dev, char *s)
 {
     int err;
 
     err = ngDevioWrite(dev, s, strlen(s), 0);
     if (err >= 0) {
-        err = ngDevioWrite(dev, g_8c10f878, 2, 0);
+        err = ngDevioWrite(dev, nexgenModemCrLf, 2, 0);
     }
     return err;
 }
@@ -88,7 +88,7 @@ int ngModemPoll(NGchat *cs)
                 goto done;
             } else {
                 if (cs->cur->send) {
-                    err = fn_8c0c2862(cs->dev, cs->cur->send);
+                    err = NG_ModemSendLine(cs->dev, cs->cur->send);
                     if (err < 0) {
                         goto fail;
                     }
@@ -127,7 +127,7 @@ int ngModemPoll(NGchat *cs)
             e = cs->cur;
             m = 0;
             do {
-                err = fn_8c0c2840(cs->buf, e->expect);
+                err = NG_ModemMatch(cs->buf, e->expect);
                 if (err) {
                     m = err;
                 }
@@ -154,7 +154,7 @@ int ngModemPoll(NGchat *cs)
             return -6;
         }
         if (cs->cur->reply) {
-            err = fn_8c0c2862(cs->dev, cs->cur->reply);
+            err = NG_ModemSendLine(cs->dev, cs->cur->reply);
             if (err < 0) {
                 goto fail;
             }

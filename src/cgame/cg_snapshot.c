@@ -1,5 +1,5 @@
 /* cg_snapshot.c; 1.17 snapshot transitions, but CG_TransitionSnapshot doesn't check snap or nextSnap for NULL. */
-/* CG_ProcessSnapshots ends by saving field_98 in g_8c232bdc. Until field_98 changes again, later
+/* CG_ProcessSnapshots ends by saving framecount in cgLastSnapshotStamp. Until framecount changes again, later
    snapshots leave the entities in their lists alone; CG_SetInitialSnapshot always sets them. */
 #define NULL ((void *)0)
 #define qfalse 0
@@ -117,19 +117,19 @@ typedef struct {
 
 typedef struct {
     char pad0[0x98];
-    int field_98;
+    int framecount;
     char pad1[0x8cc - 0x9c];
-    int field_8cc;
+    int demoplaying;
 } clientStatic_t;
 
 extern cg_t *g_client;
 extern centity_t cg_entities[];
-extern cg_t *g_8c180a54[];
-extern int g_8c2d136c;
-extern int g_8c232bdc;
-extern clientStatic_t g_8c232be0;
-extern cvar_t *g_8c228d34;
-extern cvar_t *g_8c228d40;
+extern cg_t *cgsCgByClientNum[];
+extern int numLocalViews;
+extern int cgLastSnapshotStamp;
+extern clientStatic_t cls;
+extern cvar_t *cg_nopredict;
+extern cvar_t *cg_synchronousClients;
 
 void CG_ResetPlayerEntity(centity_t *cent);
 void CG_CheckEvents(centity_t *cent);
@@ -140,9 +140,9 @@ void CG_Respawn(void);
 void CG_TransitionPlayerState(playerState_t *ps, playerState_t *ops);
 void CG_AddLagometerSnapshotInfo(snapshot_t *snap);
 void ErrorDrop(const char *fmt, ...);
-int fn_8c04b7a4(int localClientNum, int snapshotNumber, snapshot_t *snapshot);
-void fn_8c04b770(int localClientNum, int *snapshotNumber, int *serverTime);
-void fn_8c0466e4(cg_t *cg);
+int CL_GetSnapshot(int localClientNum, int snapshotNumber, snapshot_t *snapshot);
+void CL_GetCurrentSnapshotNumber(int localClientNum, int *snapshotNumber, int *serverTime);
+void CG_ScoresUp_f(cg_t *cg);
 
 static void CG_ResetEntity(centity_t *cent)
 {
@@ -163,11 +163,11 @@ static void CG_ResetEntity(centity_t *cent)
 
 static void CG_TransitionEntity(centity_t *cent)
 {
-    if (g_8c232bdc == g_8c232be0.field_98) {
+    if (cgLastSnapshotStamp == cls.framecount) {
         return;
     }
     if ((cent->nextState.eType == ET_PLAYER || cent->nextState.eType == ET_INVISIBLE)
-        && g_8c2d136c > 1 && g_8c180a54[cent->nextState.clientNum]) {
+        && numLocalViews > 1 && cgsCgByClientNum[cent->nextState.clientNum]) {
         return;
     }
 
@@ -221,7 +221,7 @@ static void CG_TransitionSnapshot(void)
 
     CG_ExecuteNewServerCommands(g_client->nextSnap->serverCommandSequence);
 
-    if (g_8c232bdc != g_8c232be0.field_98) {
+    if (cgLastSnapshotStamp != cls.framecount) {
         for (i = 0; i < g_client->snap->numEntities; i++) {
             cg_entities[g_client->snap->entities[i].number].currentValid = qfalse;
         }
@@ -233,7 +233,7 @@ static void CG_TransitionSnapshot(void)
     BG_PlayerStateToEntityState(&g_client->snap->ps, &cg_entities[g_client->snap->ps.clientNum].currentState, qfalse);
     cg_entities[g_client->snap->ps.clientNum].interpolate = qfalse;
 
-    if (g_8c232bdc != g_8c232be0.field_98) {
+    if (cgLastSnapshotStamp != cls.framecount) {
         for (i = 0; i < g_client->snap->numEntities; i++) {
             cent = &cg_entities[g_client->snap->entities[i].number];
             CG_TransitionEntity(cent);
@@ -251,8 +251,8 @@ static void CG_TransitionSnapshot(void)
             g_client->thisFrameTeleport = qtrue;
         }
 
-        if (g_8c232be0.field_8cc || (g_client->snap->ps.pm_flags & PMF_FOLLOW)
-            || g_8c228d34->integer || g_8c228d40->integer) {
+        if (cls.demoplaying || (g_client->snap->ps.pm_flags & PMF_FOLLOW)
+            || cg_nopredict->integer || cg_synchronousClients->integer) {
             CG_TransitionPlayerState(ps, ops);
         }
     }
@@ -269,7 +269,7 @@ static void CG_SetNextSnap(snapshot_t *snap)
     BG_PlayerStateToEntityState(&snap->ps, &cg_entities[snap->ps.clientNum].nextState, qfalse);
     cg_entities[g_client->snap->ps.clientNum].interpolate = qtrue;
 
-    if (g_8c232bdc != g_8c232be0.field_98) {
+    if (cgLastSnapshotStamp != cls.framecount) {
         for (num = 0; num < snap->numEntities; num++) {
             es = &snap->entities[num];
             cent = &cg_entities[es->number];
@@ -292,7 +292,7 @@ static void CG_SetNextSnap(snapshot_t *snap)
 
     if (g_client->nextSnap->ps.clientNum != g_client->snap->ps.clientNum) {
         g_client->nextFrameTeleport = qtrue;
-        fn_8c0466e4(g_client);
+        CG_ScoresUp_f(g_client);
     }
 
     if ((g_client->nextSnap->snapFlags ^ g_client->snap->snapFlags) & SNAPFLAG_SERVERCOUNT) {
@@ -320,7 +320,7 @@ static snapshot_t *CG_ReadNextSnapshot(void)
 
     while (g_client->processedSnapshotNum < g_client->latestSnapshotNum) {
         g_client->processedSnapshotNum++;
-        r = fn_8c04b7a4(g_client->localNum, g_client->processedSnapshotNum, dest);
+        r = CL_GetSnapshot(g_client->localNum, g_client->processedSnapshotNum, dest);
 
         if (r) {
             CG_AddLagometerSnapshotInfo(dest);
@@ -338,7 +338,7 @@ void CG_ProcessSnapshots(void)
     snapshot_t *snap;
     int n;
 
-    fn_8c04b770(g_client->localNum, &n, &g_client->latestSnapshotTime);
+    CL_GetCurrentSnapshotNumber(g_client->localNum, &n, &g_client->latestSnapshotTime);
     if (n != g_client->latestSnapshotNum) {
         if (n < g_client->latestSnapshotNum) {
             ErrorDrop("CG_ProcessSnapshots: n < cg->latestSnapshotNum");
@@ -386,5 +386,5 @@ void CG_ProcessSnapshots(void)
         ErrorDrop("CG_ProcessSnapshots: cg->nextSnap->serverTime <= cg->time");
     }
 
-    g_8c232bdc = g_8c232be0.field_98;
+    cgLastSnapshotStamp = cls.framecount;
 }

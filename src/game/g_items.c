@@ -283,9 +283,9 @@ typedef struct {
 extern level_locals_t level;
 extern gitem_t bg_itemlist[];
 extern int bg_numItems;
-extern cvar_t *g_8c316948;
-extern cvar_t *g_8c31695c;
-extern cvar_t *g_8c316998;
+extern cvar_t *g_gametype;
+extern cvar_t *g_dmflags;
+extern cvar_t *g_weaponRespawn;
 
 int rand(void);
 void *memset(void *dest, int c, unsigned long count);
@@ -327,7 +327,7 @@ int Pickup_Powerup(gentity_t *ent, gentity_t *other) {
     int i;
     gclient_t *client;
 
-    if (!(ent->r.svFlags & 8) && (g_8c31695c->integer & DF_PERMANENT_POWERUPS)) {
+    if (!(ent->r.svFlags & 8) && (g_dmflags->integer & DF_PERMANENT_POWERUPS)) {
         other->client->ps.powerups[ent->item->giTag] = 0x7fffffff;
     } else {
         if (!other->client->ps.powerups[ent->item->giTag]) {
@@ -423,7 +423,7 @@ int Pickup_Weapon(gentity_t *ent, gentity_t *other) {
             quantity = ent->item->quantity;
         }
 
-        if (!(ent->flags & FL_DROPPED_ITEM) && g_8c316948->integer != GT_TEAM) {
+        if (!(ent->flags & FL_DROPPED_ITEM) && g_gametype->integer != GT_TEAM) {
             if (other->client->ps.ammo[ent->item->giTag] < quantity) {
                 quantity = quantity - other->client->ps.ammo[ent->item->giTag];
             } else {
@@ -439,11 +439,11 @@ int Pickup_Weapon(gentity_t *ent, gentity_t *other) {
     if (ent->item->giTag == WP_GRAPPLING_HOOK)
         other->client->ps.ammo[ent->item->giTag] = -1;
 
-    if (g_8c316948->integer == GT_TEAM) {
+    if (g_gametype->integer == GT_TEAM) {
         return RESPAWN_TEAM_WEAPON;
     }
 
-    return g_8c316998->integer;
+    return g_weaponRespawn->integer;
 }
 
 int Pickup_Health(gentity_t *ent, gentity_t *other) {
@@ -733,7 +733,7 @@ void FinishSpawningItem(gentity_t *ent) {
 }
 
 void G_CheckTeamItems(void) {
-    if (g_8c316948->integer == GT_CTF) {
+    if (g_gametype->integer == GT_CTF) {
         gitem_t *item;
 
         item = BG_FindItem("Red Flag");

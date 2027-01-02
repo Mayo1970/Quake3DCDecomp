@@ -15,7 +15,7 @@ typedef struct NGifnet {
     NGuint if_netbroadcast;
     NGuint if_broadaddr;
     int pad0[6];
-    int if_mtu;
+    int if_outq_max;
     int pad1[18];
     NGuint if_opt[4];
 } NGifnet;
@@ -42,7 +42,7 @@ int ngIfGenCntl(NGifnet *netp, int cmd, int opt, void *arg)
             break;
         case 258:
             if (*(int *)arg > 0) {
-                netp->if_mtu = *(int *)arg;
+                netp->if_outq_max = *(int *)arg;
             } else {
                 return -26;
             }
@@ -112,7 +112,7 @@ int ngIfGenCntl(NGifnet *netp, int cmd, int opt, void *arg)
             *(const char **)arg = netp->if_name;
             break;
         case 258:
-            *(int *)arg = netp->if_mtu;
+            *(int *)arg = netp->if_outq_max;
             break;
         case 259:
             *(NGuint *)arg = netp->if_addr;

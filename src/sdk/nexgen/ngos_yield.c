@@ -18,7 +18,7 @@ typedef struct NGifstat {
 typedef struct NGbuf {
     struct NGbuf *prev;
     struct NGbuf *next;
-    int f8;
+    int chain;
     NGifstat *ifp;
     unsigned long flags;
     unsigned char *data;
@@ -67,9 +67,9 @@ typedef struct NGpppdev {
     NGiocb *iocb;
     unsigned long flags;
     int unit;
-    int f456;
+    int apif_iflags;
     NGbuf *buf;
-    short f464;
+    short apif_icrc;
     short pad1;
     int pad2;
     NGbuf *outbuf;
@@ -77,8 +77,8 @@ typedef struct NGpppdev {
 
 extern NGqueue ngBuf_freeq;
 extern NGdrv *ngProtoList;
-extern unsigned long g_8c5272e0;
-extern unsigned long g_8c5270f4;
+extern unsigned long nexgenTimerLast;
+extern unsigned long nexgenTimerInterval;
 extern NGtimer *ngPoll_list;
 extern NGdevtab ngDevioData;
 extern NGqueue ngBuf_inputq;
@@ -99,8 +99,8 @@ void ngYield(void)
 {
     unsigned long now; NGdrv *drv; NGtimer *t; NGdev *dev; int pending; NGbuf *m; int s;
     now = ngOSClockGetTime();
-    if (now - g_8c5272e0 >= g_8c5270f4) {
-        g_8c5272e0 = now;
+    if (now - nexgenTimerLast >= nexgenTimerInterval) {
+        nexgenTimerLast = now;
         for (drv = ngProtoList; drv; drv = drv->next) {
             if (drv->timer) {
                 drv->timer();

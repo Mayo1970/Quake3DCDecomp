@@ -425,17 +425,17 @@ typedef struct weaponInfo_s {
 } weaponInfo_t;
 
 extern cg_t *g_client;
-extern cgs_t g_8c17d7a0;
+extern cgs_t cgs;
 extern centity_t cg_entities[];
-extern weaponInfo_t g_8c226ce8[];
+extern weaponInfo_t cg_weapons[];
 extern gitem_t bg_itemlist[];
-extern int g_8c228d54;
-extern int g_8c2d136c;
+extern int cg_brassTime;
+extern int numLocalViews;
 extern vec3_t vec3_origin;
-extern char g_8c10d6e0[];
+extern char fontFixed_100x100[];
 extern vec3_t axisDefault[3];
-extern cg_t *g_8c180a54[];
-extern int g_8c228d60;
+extern cg_t *cgsCgByClientNum[];
+extern int cg_tracerChance;
 
 int rand(void);
 typedef struct {
@@ -475,20 +475,20 @@ void CG_RegisterItemVisuals(int itemNum);
 qhandle_t RE_RegisterModel(const char *name, int flags);
 void R_ModelBounds(qhandle_t model, vec3_t mins, vec3_t maxs);
 qhandle_t RE_RegisterShader(const char *name);
-sfxHandle_t fn_8c0507cc(const char *name);
+sfxHandle_t S_RegisterSound(const char *name);
 void COM_StripExtension(const char *in, char *out);
 void RE_AddRefEntityToScene(const refEntity_t *re);
 void RE_AddDynamicLightToScene(const vec3_t org, float intensity, float r, float g, float b);
-void fn_8c050b80(int entityNum, const vec3_t origin, sfxHandle_t sfx);
-void fn_8c043764(int clientNum, int type);
+void S_AddLoopingSound(int entityNum, const vec3_t origin, sfxHandle_t sfx);
+void CG_RumbleClient(int clientNum, int type);
 localEntity_t *CG_MakeExplosion(vec3_t origin, vec3_t dir, qhandle_t hModel, qhandle_t shader, int msec, qboolean isSprite);
 void CG_ImpactMark(qhandle_t markShader, const vec3_t origin, const vec3_t dir,
                  float orientation, float r, float g, float b, float a,
                  qboolean alphaFade, float radius, qboolean temporary);
 void CG_Bleed(vec3_t origin, int entityNum);
-void fn_8c050994(vec3_t origin, int entityNum, int entchannel, sfxHandle_t sfx);
-void fn_8c0af2bc(int x, int y, int w, int h, int color, qhandle_t shader);
-void fn_8c0aef24(int x, int y, void *font, int color, int flags, const char *text);
+void S_StartSound(vec3_t origin, int entityNum, int entchannel, sfxHandle_t sfx);
+void UI2_DrawPicNoClip(int x, int y, int w, int h, int color, qhandle_t shader);
+void UI2_DrawString(int x, int y, void *font, int color, int flags, const char *text);
 void CG_PositionEntityOnTag(refEntity_t *entity, const refEntity_t *parent, qhandle_t parentModel, char *tagName);
 void CG_PositionRotatedEntityOnTag(refEntity_t *entity, const refEntity_t *parent, qhandle_t parentModel, char *tagName);
 
@@ -501,7 +501,7 @@ static void CG_MachineGunEjectBrass(centity_t *cent)
     float waterScale = 1.0f;
     vec3_t v[3];
 
-    if (!g_8c228d54) {
+    if (!cg_brassTime) {
         return;
     }
 
@@ -542,7 +542,7 @@ static void CG_MachineGunEjectBrass(centity_t *cent)
     VectorScale(xvelocity, waterScale, le->pos.trDelta);
 
     AxisCopy(axisDefault, re->axis);
-    re->hModel = g_8c17d7a0.machinegunBrassModel;
+    re->hModel = cgs.machinegunBrassModel;
 
     le->bounceFactor = 0.4f * waterScale;
 
@@ -569,7 +569,7 @@ static void CG_ShotgunEjectBrass(centity_t *cent)
     vec3_t v[3];
     int i;
 
-    if (!g_8c228d54) {
+    if (!cg_brassTime) {
         return;
     }
 
@@ -615,7 +615,7 @@ static void CG_ShotgunEjectBrass(centity_t *cent)
         VectorScale(xvelocity, waterScale, le->pos.trDelta);
 
         AxisCopy(axisDefault, re->axis);
-        re->hModel = g_8c17d7a0.shotgunBrassModel;
+        re->hModel = cgs.shotgunBrassModel;
         le->bounceFactor = 0.3f;
 
         le->angles.trType = TR_LINEAR;
@@ -648,7 +648,7 @@ void CG_RailTrail(clientInfo_t *ci, vec3_t start, vec3_t end)
 
     re->shaderTime = g_client->time / 1000.0f;
     re->reType = RT_RAIL_RINGS;
-    re->customShader = g_8c17d7a0.railRingsShader;
+    re->customShader = cgs.railRingsShader;
 
     VectorCopy(start, re->origin);
     VectorCopy(end, re->oldorigin);
@@ -673,7 +673,7 @@ void CG_RailTrail(clientInfo_t *ci, vec3_t start, vec3_t end)
 
     re->shaderTime = g_client->time / 1000.0f;
     re->reType = RT_RAIL_CORE;
-    re->customShader = g_8c17d7a0.railCoreShader;
+    re->customShader = cgs.railCoreShader;
 
     VectorCopy(start, re->origin);
     VectorCopy(end, re->oldorigin);
@@ -739,7 +739,7 @@ static void CG_RocketTrail(centity_t *ent, const weaponInfo_t *wi)
                             wi->wiTrailTime,
                             t,
                             0,
-                            g_8c17d7a0.smokePuffShader);
+                            cgs.smokePuffShader);
         smoke->leType = LE_SCALE_FADE;
     }
 }
@@ -768,7 +768,7 @@ void CG_GrappleTrail(centity_t *ent, const weaponInfo_t *wi)
         return;
 
     beam.reType = RT_LIGHTNING;
-    beam.customShader = g_8c17d7a0.lightningShader;
+    beam.customShader = cgs.lightningShader;
 
     AxisClear(beam.axis);
     beam.shaderRGBA[0] = 0xff;
@@ -796,7 +796,7 @@ void CG_RegisterWeapon(int weaponNum)
         return;
     }
 
-    weaponInfo = &g_8c226ce8[weaponNum];
+    weaponInfo = &cg_weapons[weaponNum];
 
     if (weaponInfo->registered) {
         return;
@@ -816,7 +816,7 @@ void CG_RegisterWeapon(int weaponNum)
     }
     CG_RegisterItemVisuals(item - bg_itemlist);
 
-    if (g_8c2d136c <= 1) {
+    if (numLocalViews <= 1) {
         flags = 0;
     } else {
         flags = 2;
@@ -865,21 +865,21 @@ void CG_RegisterWeapon(int weaponNum)
     switch (weaponNum) {
     case WP_GAUNTLET:
         MAKERGB(weaponInfo->flashDlightColor, 0.6f, 0.6f, 1);
-        weaponInfo->firingSound = fn_8c0507cc("sound/weapons/melee/fstrun.adp");
-        weaponInfo->flashSound[0] = fn_8c0507cc("sound/weapons/melee/fstatck.adp");
+        weaponInfo->firingSound = S_RegisterSound("sound/weapons/melee/fstrun.adp");
+        weaponInfo->flashSound[0] = S_RegisterSound("sound/weapons/melee/fstatck.adp");
         break;
 
     case WP_LIGHTNING:
         MAKERGB(weaponInfo->flashDlightColor, 0.6f, 0.6f, 1);
-        weaponInfo->readySound = fn_8c0507cc("sound/weapons/melee/fsthum.adp");
-        weaponInfo->firingSound = fn_8c0507cc("sound/weapons/lightning/lg_hum.adp");
+        weaponInfo->readySound = S_RegisterSound("sound/weapons/melee/fsthum.adp");
+        weaponInfo->firingSound = S_RegisterSound("sound/weapons/lightning/lg_hum.adp");
 
-        weaponInfo->flashSound[0] = fn_8c0507cc("sound/weapons/lightning/lg_fire.adp");
-        g_8c17d7a0.lightningShader = RE_RegisterShader("lightningBolt");
-        g_8c17d7a0.lightningExplosionModel = RE_RegisterModel("models/weaphits/crackle.md3", 2);
-        g_8c17d7a0.sfx_lghit1 = fn_8c0507cc("sound/weapons/lightning/lg_hit.adp");
-        g_8c17d7a0.sfx_lghit2 = fn_8c0507cc("sound/weapons/lightning/lg_hit2.adp");
-        g_8c17d7a0.sfx_lghit3 = fn_8c0507cc("sound/weapons/lightning/lg_hit3.adp");
+        weaponInfo->flashSound[0] = S_RegisterSound("sound/weapons/lightning/lg_fire.adp");
+        cgs.lightningShader = RE_RegisterShader("lightningBolt");
+        cgs.lightningExplosionModel = RE_RegisterModel("models/weaphits/crackle.md3", 2);
+        cgs.sfx_lghit1 = S_RegisterSound("sound/weapons/lightning/lg_hit.adp");
+        cgs.sfx_lghit2 = S_RegisterSound("sound/weapons/lightning/lg_hit2.adp");
+        cgs.sfx_lghit3 = S_RegisterSound("sound/weapons/lightning/lg_hit3.adp");
         break;
 
     case WP_GRAPPLING_HOOK:
@@ -891,41 +891,41 @@ void CG_RegisterWeapon(int weaponNum)
         weaponInfo->trailRadius = 64;
         MAKERGB(weaponInfo->missileDlightColor, 1, 1, 0.5f);
         MAKERGB(weaponInfo->flashDlightColor, 0.6f, 0.6f, 0.5f);
-        weaponInfo->readySound = fn_8c0507cc("sound/weapons/melee/fsthum.adp");
-        weaponInfo->firingSound = fn_8c0507cc("sound/weapons/melee/fstrun.adp");
+        weaponInfo->readySound = S_RegisterSound("sound/weapons/melee/fsthum.adp");
+        weaponInfo->firingSound = S_RegisterSound("sound/weapons/melee/fstrun.adp");
         break;
 
     case WP_MACHINEGUN:
         MAKERGB(weaponInfo->flashDlightColor, 1, 1, 0);
-        weaponInfo->flashSound[0] = fn_8c0507cc("sound/weapons/machinegun/machgf1b.adp");
-        weaponInfo->flashSound[1] = fn_8c0507cc("sound/weapons/machinegun/machgf2b.adp");
-        weaponInfo->flashSound[2] = fn_8c0507cc("sound/weapons/machinegun/machgf3b.adp");
-        weaponInfo->flashSound[3] = fn_8c0507cc("sound/weapons/machinegun/machgf4b.adp");
+        weaponInfo->flashSound[0] = S_RegisterSound("sound/weapons/machinegun/machgf1b.adp");
+        weaponInfo->flashSound[1] = S_RegisterSound("sound/weapons/machinegun/machgf2b.adp");
+        weaponInfo->flashSound[2] = S_RegisterSound("sound/weapons/machinegun/machgf3b.adp");
+        weaponInfo->flashSound[3] = S_RegisterSound("sound/weapons/machinegun/machgf4b.adp");
         weaponInfo->ejectBrassFunc = CG_MachineGunEjectBrass;
-        g_8c17d7a0.bulletExplosionShader = RE_RegisterShader("bulletExplosion");
-        g_8c17d7a0.sfx_ric1 = fn_8c0507cc("sound/weapons/machinegun/ric1.adp");
-        g_8c17d7a0.sfx_ric2 = fn_8c0507cc("sound/weapons/machinegun/ric2.adp");
-        g_8c17d7a0.sfx_ric3 = fn_8c0507cc("sound/weapons/machinegun/ric3.adp");
+        cgs.bulletExplosionShader = RE_RegisterShader("bulletExplosion");
+        cgs.sfx_ric1 = S_RegisterSound("sound/weapons/machinegun/ric1.adp");
+        cgs.sfx_ric2 = S_RegisterSound("sound/weapons/machinegun/ric2.adp");
+        cgs.sfx_ric3 = S_RegisterSound("sound/weapons/machinegun/ric3.adp");
         break;
 
     case WP_SHOTGUN:
         MAKERGB(weaponInfo->flashDlightColor, 1, 1, 0);
-        weaponInfo->flashSound[0] = fn_8c0507cc("sound/weapons/shotgun/sshotf1b.adp");
+        weaponInfo->flashSound[0] = S_RegisterSound("sound/weapons/shotgun/sshotf1b.adp");
         weaponInfo->ejectBrassFunc = CG_ShotgunEjectBrass;
         break;
 
     case WP_ROCKET_LAUNCHER:
         weaponInfo->missileModel = RE_RegisterModel("models/ammo/rocket/rocket.md3", 2);
-        weaponInfo->missileSound = fn_8c0507cc("sound/weapons/rocket/rockfly.adp");
+        weaponInfo->missileSound = S_RegisterSound("sound/weapons/rocket/rockfly.adp");
         weaponInfo->missileTrailFunc = CG_RocketTrail;
         weaponInfo->missileDlight = 200;
         weaponInfo->wiTrailTime = 2000;
         weaponInfo->trailRadius = 64;
         MAKERGB(weaponInfo->missileDlightColor, 1, 0.75f, 0);
         MAKERGB(weaponInfo->flashDlightColor, 1, 0.75f, 0);
-        weaponInfo->flashSound[0] = fn_8c0507cc("sound/weapons/rocket/rocklf1a.adp");
-        g_8c17d7a0.rocketExplosionShader = RE_RegisterShader("rocketExplosion");
-        g_8c17d7a0.sfx_rockexp = fn_8c0507cc("sound/weapons/rocket/rocklx1a.adp");
+        weaponInfo->flashSound[0] = S_RegisterSound("sound/weapons/rocket/rocklf1a.adp");
+        cgs.rocketExplosionShader = RE_RegisterShader("rocketExplosion");
+        cgs.sfx_rockexp = S_RegisterSound("sound/weapons/rocket/rocklx1a.adp");
         break;
 
     case WP_GRENADE_LAUNCHER:
@@ -934,42 +934,42 @@ void CG_RegisterWeapon(int weaponNum)
         weaponInfo->wiTrailTime = 700;
         weaponInfo->trailRadius = 32;
         MAKERGB(weaponInfo->flashDlightColor, 1, 0.7f, 0.5f);
-        weaponInfo->flashSound[0] = fn_8c0507cc("sound/weapons/grenade/grenlf1a.adp");
-        g_8c17d7a0.grenadeExplosionShader = RE_RegisterShader("grenadeExplosion");
-        g_8c17d7a0.sfx_rockexp = fn_8c0507cc("sound/weapons/rocket/rocklx1a.adp");
+        weaponInfo->flashSound[0] = S_RegisterSound("sound/weapons/grenade/grenlf1a.adp");
+        cgs.grenadeExplosionShader = RE_RegisterShader("grenadeExplosion");
+        cgs.sfx_rockexp = S_RegisterSound("sound/weapons/rocket/rocklx1a.adp");
         break;
 
     case WP_PLASMAGUN:
-        weaponInfo->missileSound = fn_8c0507cc("sound/weapons/plasma/lasfly.adp");
+        weaponInfo->missileSound = S_RegisterSound("sound/weapons/plasma/lasfly.adp");
         MAKERGB(weaponInfo->flashDlightColor, 0.6f, 0.6f, 1);
-        weaponInfo->flashSound[0] = fn_8c0507cc("sound/weapons/plasma/hyprbf1a.adp");
-        g_8c17d7a0.plasmaExplosionShader = RE_RegisterShader("plasmaExplosion");
-        g_8c17d7a0.sfx_plasmaexp = fn_8c0507cc("sound/weapons/plasma/plasmx1a.adp");
+        weaponInfo->flashSound[0] = S_RegisterSound("sound/weapons/plasma/hyprbf1a.adp");
+        cgs.plasmaExplosionShader = RE_RegisterShader("plasmaExplosion");
+        cgs.sfx_plasmaexp = S_RegisterSound("sound/weapons/plasma/plasmx1a.adp");
         break;
 
     case WP_RAILGUN:
-        weaponInfo->readySound = fn_8c0507cc("sound/weapons/railgun/rg_hum.adp");
+        weaponInfo->readySound = S_RegisterSound("sound/weapons/railgun/rg_hum.adp");
         MAKERGB(weaponInfo->flashDlightColor, 1, 0.5f, 0);
-        weaponInfo->flashSound[0] = fn_8c0507cc("sound/weapons/railgun/railgf1a.adp");
-        g_8c17d7a0.railExplosionShader = RE_RegisterShader("railExplosion");
-        g_8c17d7a0.railRingsShader = RE_RegisterShader("railDisc");
-        g_8c17d7a0.railCoreShader = RE_RegisterShader("railCore");
-        g_8c17d7a0.sfx_plasmaexp = fn_8c0507cc("sound/weapons/plasma/plasmx1a.adp");
+        weaponInfo->flashSound[0] = S_RegisterSound("sound/weapons/railgun/railgf1a.adp");
+        cgs.railExplosionShader = RE_RegisterShader("railExplosion");
+        cgs.railRingsShader = RE_RegisterShader("railDisc");
+        cgs.railCoreShader = RE_RegisterShader("railCore");
+        cgs.sfx_plasmaexp = S_RegisterSound("sound/weapons/plasma/plasmx1a.adp");
         break;
 
     case WP_BFG:
-        weaponInfo->readySound = fn_8c0507cc("sound/weapons/bfg/bfg_hum.adp");
+        weaponInfo->readySound = S_RegisterSound("sound/weapons/bfg/bfg_hum.adp");
         MAKERGB(weaponInfo->flashDlightColor, 1, 0.7f, 1);
-        weaponInfo->flashSound[0] = fn_8c0507cc("sound/weapons/bfg/bfg_fire.adp");
-        g_8c17d7a0.bfgExplosionShader = RE_RegisterShader("bfgExplosion");
+        weaponInfo->flashSound[0] = S_RegisterSound("sound/weapons/bfg/bfg_fire.adp");
+        cgs.bfgExplosionShader = RE_RegisterShader("bfgExplosion");
         weaponInfo->missileModel = RE_RegisterModel("models/weaphits/bfg.md3", 2);
-        weaponInfo->missileSound = fn_8c0507cc("sound/weapons/rocket/rockfly.adp");
-        g_8c17d7a0.sfx_rockexp = fn_8c0507cc("sound/weapons/rocket/rocklx1a.adp");
+        weaponInfo->missileSound = S_RegisterSound("sound/weapons/rocket/rockfly.adp");
+        cgs.sfx_rockexp = S_RegisterSound("sound/weapons/rocket/rocklx1a.adp");
         break;
 
     default:
         MAKERGB(weaponInfo->flashDlightColor, 1, 1, 1);
-        weaponInfo->flashSound[0] = fn_8c0507cc("sound/weapons/rocket/rocklf1a.adp");
+        weaponInfo->flashSound[0] = S_RegisterSound("sound/weapons/rocket/rocklf1a.adp");
         break;
     }
 }
@@ -1058,7 +1058,7 @@ static void CG_LightningBolt(centity_t *cent, vec3_t origin)
     VectorCopy(origin, beam.origin);
 
     beam.reType = RT_LIGHTNING;
-    beam.customShader = g_8c17d7a0.lightningShader;
+    beam.customShader = cgs.lightningShader;
     RE_AddRefEntityToScene(&beam);
 
     if (trace.fraction < 1.0f) {
@@ -1069,7 +1069,7 @@ static void CG_LightningBolt(centity_t *cent, vec3_t origin)
         VectorNormalize(dir);
 
         memset(&beam, 0, sizeof(beam));
-        beam.hModel = g_8c17d7a0.lightningExplosionModel;
+        beam.hModel = cgs.lightningExplosionModel;
 
         VectorMA(trace.endpos, -16, dir, beam.origin);
 
@@ -1092,7 +1092,7 @@ static void CG_SpawnRailTrail(centity_t *cent, vec3_t origin)
         return;
     }
     cent->pe.railgunFlash = qtrue;
-    ci = &g_8c17d7a0.clientinfo[cent->currentState.clientNum];
+    ci = &cgs.clientinfo[cent->currentState.clientNum];
     CG_RailTrail(ci, origin, cent->pe.railgunImpact);
 }
 
@@ -1128,17 +1128,17 @@ static float CG_MachinegunSpinAngle(centity_t *cent)
 static void CG_AddWeaponWithPowerups(refEntity_t *gun, int powerups)
 {
     if (powerups & (1 << PW_INVIS)) {
-        gun->customShader = g_8c17d7a0.invisShader;
+        gun->customShader = cgs.invisShader;
         RE_AddRefEntityToScene(gun);
     } else {
         RE_AddRefEntityToScene(gun);
 
         if (powerups & (1 << PW_BATTLESUIT)) {
-            gun->customShader = g_8c17d7a0.battleWeaponShader;
+            gun->customShader = cgs.battleWeaponShader;
             RE_AddRefEntityToScene(gun);
         }
         if (powerups & (1 << PW_QUAD)) {
-            gun->customShader = g_8c17d7a0.quadWeaponShader;
+            gun->customShader = cgs.quadWeaponShader;
             RE_AddRefEntityToScene(gun);
         }
     }
@@ -1156,7 +1156,7 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
 
     weaponNum = cent->currentState.weapon;
 
-    weapon = &g_8c226ce8[weaponNum];
+    weapon = &cg_weapons[weaponNum];
 
     memset(&gun, 0, sizeof(gun));
     VectorCopy(parent->lightingOrigin, gun.lightingOrigin);
@@ -1188,10 +1188,10 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
     if (!ps) {
         cent->pe.lightningFiring = qfalse;
         if ((cent->currentState.eFlags & EF_FIRING) && weapon->firingSound) {
-            fn_8c050b80(cent->currentState.number, cent->lerpOrigin, weapon->firingSound);
+            S_AddLoopingSound(cent->currentState.number, cent->lerpOrigin, weapon->firingSound);
             cent->pe.lightningFiring = qtrue;
         } else if (weapon->readySound) {
-            fn_8c050b80(cent->currentState.number, cent->lerpOrigin, weapon->readySound);
+            S_AddLoopingSound(cent->currentState.number, cent->lerpOrigin, weapon->readySound);
         }
     }
 
@@ -1224,7 +1224,7 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
 
     if ((nonPredictedCent->currentState.eFlags & EF_FIRING) && weaponNum == WP_GAUNTLET
         && nonPredictedCent->currentState.clientNum == g_client->snap->ps.clientNum) {
-        fn_8c043764(nonPredictedCent->currentState.clientNum, 0);
+        CG_RumbleClient(nonPredictedCent->currentState.clientNum, 0);
     }
 
     if ((weaponNum == WP_LIGHTNING || weaponNum == WP_GAUNTLET || weaponNum == WP_GRAPPLING_HOOK)
@@ -1252,7 +1252,7 @@ void CG_AddPlayerWeapon(refEntity_t *parent, playerState_t *ps, centity_t *cent)
     if (weaponNum == WP_RAILGUN) {
         clientInfo_t *ci;
 
-        ci = &g_8c17d7a0.clientinfo[cent->currentState.clientNum];
+        ci = &cgs.clientinfo[cent->currentState.clientNum];
         flash.shaderRGBA[0] = 255 * ci->color[0];
         flash.shaderRGBA[1] = 255 * ci->color[1];
         flash.shaderRGBA[2] = 255 * ci->color[2];
@@ -1295,7 +1295,7 @@ void CG_AddViewWeapon(playerState_t *ps)
     }
 
     cent = &g_client->predictedPlayerEntity;
-    weapon = &g_8c226ce8[ps->weapon];
+    weapon = &cg_weapons[ps->weapon];
 
     memset(&hand, 0, sizeof(hand));
 
@@ -1303,7 +1303,7 @@ void CG_AddViewWeapon(playerState_t *ps)
 
     AnglesToAxis(angles, hand.axis);
 
-    ci = &g_8c17d7a0.clientinfo[cent->currentState.clientNum];
+    ci = &cgs.clientinfo[cent->currentState.clientNum];
     hand.frame = CG_MapTorsoToWeaponFrame(ci, cent->pe.torso.frame);
     hand.oldframe = CG_MapTorsoToWeaponFrame(ci, cent->pe.torso.oldFrame);
     hand.backlerp = cent->pe.torso.backlerp;
@@ -1336,7 +1336,7 @@ void CG_DrawWeaponSelect(void)
         }
     }
 
-    if (g_8c2d136c == 1) {
+    if (numLocalViews == 1) {
         if (g_client->cv24->integer) {
             y = 305;
         } else {
@@ -1344,7 +1344,7 @@ void CG_DrawWeaponSelect(void)
         }
         w = 32;
         h = 32;
-    } else if (g_8c2d136c == 2) {
+    } else if (numLocalViews == 2) {
         if (g_client->cv24->integer) {
             y = 335;
         } else {
@@ -1381,24 +1381,24 @@ void CG_DrawWeaponSelect(void)
         }
 
         if (i == g_client->weaponSelect) {
-            fn_8c0af2bc(x - 4, y - 4, w + 8, h + 8, (int)(alpha * 255) | 0xc0c00000, g_8c17d7a0.selectShader);
+            UI2_DrawPicNoClip(x - 4, y - 4, w + 8, h + 8, (int)(alpha * 255) | 0xc0c00000, cgs.selectShader);
             color = (int)(alpha * 255) | 0xffffff00;
         } else {
             color = colorLo;
         }
-        fn_8c0af2bc(x, y, w, h, color, g_8c226ce8[i].weaponIcon);
+        UI2_DrawPicNoClip(x, y, w, h, color, cg_weapons[i].weaponIcon);
 
         if (!g_client->snap->ps.ammo[i]) {
-            fn_8c0af2bc(x, y, w, h, colorLo, g_8c17d7a0.noammoShader);
+            UI2_DrawPicNoClip(x, y, w, h, colorLo, cgs.noammoShader);
         }
 
         x += w + 8;
     }
 
-    if (g_8c2d136c == 1 && g_8c226ce8[g_client->weaponSelect].item) {
-        name = g_8c226ce8[g_client->weaponSelect].item->pickup_name;
+    if (numLocalViews == 1 && cg_weapons[g_client->weaponSelect].item) {
+        name = cg_weapons[g_client->weaponSelect].item->pickup_name;
         if (name) {
-            fn_8c0aef24(320, y - 24, g_8c10d6e0, (int)(alpha * 255) | 0xa0a0a000, 8, name);
+            UI2_DrawString(320, y - 24, fontFixed_100x100, (int)(alpha * 255) | 0xa0a0a000, 8, name);
         }
     }
 }
@@ -1443,23 +1443,23 @@ void CG_FireWeapon(centity_t *cent)
         ErrorDrop("CG_FireWeapon: ent->weapon >= WP_NUM_WEAPONS");
         return;
     }
-    weap = &g_8c226ce8[ent->weapon];
+    weap = &cg_weapons[ent->weapon];
 
     if (ent->clientNum == g_client->snap->ps.clientNum) {
         if (ent->weapon == WP_MACHINEGUN) {
-            fn_8c043764(ent->clientNum, 1);
+            CG_RumbleClient(ent->clientNum, 1);
         } else if (ent->weapon == WP_SHOTGUN || ent->weapon == WP_GRENADE_LAUNCHER) {
-            fn_8c043764(ent->clientNum, 2);
+            CG_RumbleClient(ent->clientNum, 2);
         } else if (ent->weapon == WP_ROCKET_LAUNCHER) {
-            fn_8c043764(ent->clientNum, 3);
+            CG_RumbleClient(ent->clientNum, 3);
         } else if (ent->weapon == WP_LIGHTNING) {
-            fn_8c043764(ent->clientNum, 4);
+            CG_RumbleClient(ent->clientNum, 4);
         } else if (ent->weapon == WP_PLASMAGUN) {
-            fn_8c043764(ent->clientNum, 5);
+            CG_RumbleClient(ent->clientNum, 5);
         } else if (ent->weapon == WP_RAILGUN) {
-            fn_8c043764(ent->clientNum, 6);
+            CG_RumbleClient(ent->clientNum, 6);
         } else if (ent->weapon == WP_BFG) {
-            fn_8c043764(ent->clientNum, 7);
+            CG_RumbleClient(ent->clientNum, 7);
         }
     }
 
@@ -1472,7 +1472,7 @@ void CG_FireWeapon(centity_t *cent)
     }
 
     if (cent->currentState.powerups & (1 << PW_QUAD)) {
-        fn_8c050994(NULL, cent->currentState.number, CHAN_ITEM, g_8c17d7a0.quadSound);
+        S_StartSound(NULL, cent->currentState.number, CHAN_ITEM, cgs.quadSound);
     }
 
     for (c = 0; c < 4; c++) {
@@ -1483,11 +1483,11 @@ void CG_FireWeapon(centity_t *cent)
     if (c > 0) {
         c = rand() % c;
         if (weap->flashSound[c]) {
-            fn_8c050994(NULL, ent->number, CHAN_WEAPON, weap->flashSound[c]);
+            S_StartSound(NULL, ent->number, CHAN_WEAPON, weap->flashSound[c]);
         }
     }
 
-    if (weap->ejectBrassFunc && g_8c228d54) {
+    if (weap->ejectBrassFunc && cg_brassTime) {
         weap->ejectBrassFunc(cent);
     }
 }
@@ -1524,29 +1524,29 @@ void CG_MissileHitWall(int weapon, int clientNum, vec3_t origin, vec3_t dir)
     case WP_LIGHTNING:
         r = rand() & 3;
         if (r < 2) {
-            sfx = g_8c17d7a0.sfx_lghit2;
+            sfx = cgs.sfx_lghit2;
         } else if (r == 2) {
-            sfx = g_8c17d7a0.sfx_lghit1;
+            sfx = cgs.sfx_lghit1;
         } else {
-            sfx = g_8c17d7a0.sfx_lghit3;
+            sfx = cgs.sfx_lghit3;
         }
-        mark = g_8c17d7a0.holeMarkShader;
+        mark = cgs.holeMarkShader;
         radius = 12;
         break;
     case WP_GRENADE_LAUNCHER:
-        mod = g_8c17d7a0.dishFlashModel;
-        shader = g_8c17d7a0.grenadeExplosionShader;
-        sfx = g_8c17d7a0.sfx_rockexp;
-        mark = g_8c17d7a0.burnMarkShader;
+        mod = cgs.dishFlashModel;
+        shader = cgs.grenadeExplosionShader;
+        sfx = cgs.sfx_rockexp;
+        mark = cgs.burnMarkShader;
         radius = 64;
         light = 300;
         isSprite = qtrue;
         break;
     case WP_ROCKET_LAUNCHER:
-        mod = g_8c17d7a0.dishFlashModel;
-        shader = g_8c17d7a0.rocketExplosionShader;
-        sfx = g_8c17d7a0.sfx_rockexp;
-        mark = g_8c17d7a0.burnMarkShader;
+        mod = cgs.dishFlashModel;
+        shader = cgs.rocketExplosionShader;
+        sfx = cgs.sfx_rockexp;
+        mark = cgs.burnMarkShader;
         radius = 64;
         light = 300;
         isSprite = qtrue;
@@ -1556,47 +1556,47 @@ void CG_MissileHitWall(int weapon, int clientNum, vec3_t origin, vec3_t dir)
         lightColor[2] = 0.0f;
         break;
     case WP_RAILGUN:
-        mod = g_8c17d7a0.ringFlashModel;
-        shader = g_8c17d7a0.railExplosionShader;
-        sfx = g_8c17d7a0.sfx_plasmaexp;
-        mark = g_8c17d7a0.energyMarkShader;
+        mod = cgs.ringFlashModel;
+        shader = cgs.railExplosionShader;
+        sfx = cgs.sfx_plasmaexp;
+        mark = cgs.energyMarkShader;
         radius = 24;
         break;
     case WP_PLASMAGUN:
-        mod = g_8c17d7a0.ringFlashModel;
-        shader = g_8c17d7a0.plasmaExplosionShader;
-        sfx = g_8c17d7a0.sfx_plasmaexp;
-        mark = g_8c17d7a0.energyMarkShader;
+        mod = cgs.ringFlashModel;
+        shader = cgs.plasmaExplosionShader;
+        sfx = cgs.sfx_plasmaexp;
+        mark = cgs.energyMarkShader;
         radius = 16;
         break;
     case WP_BFG:
-        mod = g_8c17d7a0.dishFlashModel;
-        shader = g_8c17d7a0.bfgExplosionShader;
-        sfx = g_8c17d7a0.sfx_rockexp;
-        mark = g_8c17d7a0.burnMarkShader;
+        mod = cgs.dishFlashModel;
+        shader = cgs.bfgExplosionShader;
+        sfx = cgs.sfx_rockexp;
+        mark = cgs.burnMarkShader;
         radius = 32;
         isSprite = qtrue;
         break;
     case WP_SHOTGUN:
-        mod = g_8c17d7a0.bulletFlashModel;
-        shader = g_8c17d7a0.bulletExplosionShader;
-        mark = g_8c17d7a0.bulletMarkShader;
+        mod = cgs.bulletFlashModel;
+        shader = cgs.bulletExplosionShader;
+        mark = cgs.bulletMarkShader;
         sfx = 0;
         radius = 4;
         break;
 
     case WP_MACHINEGUN:
-        mod = g_8c17d7a0.bulletFlashModel;
-        shader = g_8c17d7a0.bulletExplosionShader;
-        mark = g_8c17d7a0.bulletMarkShader;
+        mod = cgs.bulletFlashModel;
+        shader = cgs.bulletExplosionShader;
+        mark = cgs.bulletMarkShader;
 
         r = rand() & 3;
         if (r < 2) {
-            sfx = g_8c17d7a0.sfx_ric1;
+            sfx = cgs.sfx_ric1;
         } else if (r == 2) {
-            sfx = g_8c17d7a0.sfx_ric2;
+            sfx = cgs.sfx_ric2;
         } else {
-            sfx = g_8c17d7a0.sfx_ric3;
+            sfx = cgs.sfx_ric3;
         }
 
         radius = 8;
@@ -1604,7 +1604,7 @@ void CG_MissileHitWall(int weapon, int clientNum, vec3_t origin, vec3_t dir)
     }
 
     if (sfx) {
-        fn_8c050994(origin, ENTITYNUM_WORLD, CHAN_AUTO, sfx);
+        S_StartSound(origin, ENTITYNUM_WORLD, CHAN_AUTO, sfx);
     }
 
     if (mod) {
@@ -1614,15 +1614,15 @@ void CG_MissileHitWall(int weapon, int clientNum, vec3_t origin, vec3_t dir)
         le->light = light;
         VectorCopy(lightColor, le->lightColor);
         if (weapon == WP_RAILGUN) {
-            VectorCopy(g_8c17d7a0.clientinfo[clientNum].color, le->color);
+            VectorCopy(cgs.clientinfo[clientNum].color, le->color);
         }
     }
 
-    alphaFade = (mark == g_8c17d7a0.energyMarkShader);
+    alphaFade = (mark == cgs.energyMarkShader);
     if (weapon == WP_RAILGUN) {
         float *color;
 
-        color = g_8c17d7a0.clientinfo[clientNum].color;
+        color = cgs.clientinfo[clientNum].color;
         CG_ImpactMark(mark, origin, dir, random() * 360, color[0], color[1], color[2], 1, alphaFade, radius, qfalse);
     } else {
         CG_ImpactMark(mark, origin, dir, random() * 360, 1, 1, 1, 1, alphaFade, radius, qfalse);
@@ -1778,13 +1778,13 @@ void CG_Tracer(vec3_t source, vec3_t dest)
     verts[3].modulate[2] = 255;
     verts[3].modulate[3] = 255;
 
-    RE_AddPolyToScene(g_8c17d7a0.tracerShader, 4, verts);
+    RE_AddPolyToScene(cgs.tracerShader, 4, verts);
 
     midpoint[0] = (start[0] + finish[0]) * 0.5f;
     midpoint[1] = (start[1] + finish[1]) * 0.5f;
     midpoint[2] = (start[2] + finish[2]) * 0.5f;
 
-    fn_8c050994(midpoint, ENTITYNUM_WORLD, CHAN_AUTO, g_8c17d7a0.tracerSound);
+    S_StartSound(midpoint, ENTITYNUM_WORLD, CHAN_AUTO, cgs.tracerSound);
 }
 
 static qboolean CG_CalcMuzzlePoint(int entityNum, vec3_t muzzle)
@@ -1827,7 +1827,7 @@ void CG_Bullet(vec3_t end, int sourceEntityNum, vec3_t normal, qboolean flesh, i
     int sourceContentType, destContentType;
     vec3_t start;
 
-    if (sourceEntityNum >= 0 && g_8c228d60) {
+    if (sourceEntityNum >= 0 && cg_tracerChance) {
         if (CG_CalcMuzzlePoint(sourceEntityNum, start)) {
             sourceContentType = CM_PointContents(start, 0);
             destContentType = CM_PointContents(end, 0);
@@ -1860,7 +1860,7 @@ void CG_NextWeapon_f(int localNum)
     cg_t *cg;
     int i, sel;
 
-    cg = g_8c180a54[localNum];
+    cg = cgsCgByClientNum[localNum];
     if (!cg->snap || (cg->snap->ps.pm_flags & PMF_FOLLOW)) {
         return;
     }
@@ -1885,7 +1885,7 @@ void CG_PrevWeapon_f(int localNum)
     cg_t *cg;
     int i, sel;
 
-    cg = g_8c180a54[localNum];
+    cg = cgsCgByClientNum[localNum];
     if (!cg->snap || (cg->snap->ps.pm_flags & PMF_FOLLOW)) {
         return;
     }
@@ -1909,7 +1909,7 @@ void CG_Weapon_f(int localNum, int num)
 {
     cg_t *cg;
 
-    cg = g_8c180a54[localNum];
+    cg = cgsCgByClientNum[localNum];
     if (!cg->snap || (cg->snap->ps.pm_flags & PMF_FOLLOW)) {
         return;
     }

@@ -1,4 +1,4 @@
-/* l_struct.c; the DC build writes structures with fn_8c054e86, the filesystem's printf. */
+/* l_struct.c; the DC build writes structures with DC_fprintf, the filesystem's printf. */
 #define strcmp _builtin_strcmp
 #define NULL ((void *)0)
 #define MAX_TOKEN 64
@@ -56,7 +56,7 @@ int strcmp(const char *, const char *);
 char *strncpy(char *, const char *, unsigned long);
 int sprintf(char *, const char *, ...);
 unsigned long strlen(const char *);
-int fn_8c054e86(FILE *fp, char *fmt, ...);
+int DC_fprintf(FILE *fp, char *fmt, ...);
 void StripDoubleQuotes(char *string);
 void StripSingleQuotes(char *string);
 void SourceError(source_t *source, char *str, ...);
@@ -296,7 +296,7 @@ int WriteIndent(FILE *fp, int indent)
 {
 	while(indent-- > 0)
 	{
-		if (fn_8c054e86(fp, "\t") < 0) return qfalse;
+		if (DC_fprintf(fp, "\t") < 0) return qfalse;
 	}
 	return qtrue;
 }
@@ -317,7 +317,7 @@ int WriteFloat(FILE *fp, float value)
 		}
 		buf[l] = 0;
 	}
-	if (fn_8c054e86(fp, "%s", buf) < 0) return 0;
+	if (DC_fprintf(fp, "%s", buf) < 0) return 0;
 	return 1;
 }
 int WriteStructWithIndent(FILE *fp, structdef_t *def, char *structure, int indent)
@@ -327,19 +327,19 @@ int WriteStructWithIndent(FILE *fp, structdef_t *def, char *structure, int inden
 	fielddef_t *fd;
 
 	if (!WriteIndent(fp, indent)) return qfalse;
-	if (fn_8c054e86(fp, "{\r\n") < 0) return qfalse;
+	if (DC_fprintf(fp, "{\r\n") < 0) return qfalse;
 
 	indent++;
 	for (i = 0; def->fields[i].name; i++)
 	{
 		fd = &def->fields[i];
 		if (!WriteIndent(fp, indent)) return qfalse;
-		if (fn_8c054e86(fp, "%s\t", fd->name) < 0) return qfalse;
+		if (DC_fprintf(fp, "%s\t", fd->name) < 0) return qfalse;
 		p = (void *)(structure + fd->offset);
 		if (fd->type & FT_ARRAY)
 		{
 			num = fd->maxarray;
-			if (fn_8c054e86(fp, "{") < 0) return qfalse;
+			if (DC_fprintf(fp, "{") < 0) return qfalse;
 		}
 		else
 		{
@@ -351,13 +351,13 @@ int WriteStructWithIndent(FILE *fp, structdef_t *def, char *structure, int inden
 			{
 				case FT_CHAR:
 				{
-					if (fn_8c054e86(fp, "%d", *(char *) p) < 0) return qfalse;
+					if (DC_fprintf(fp, "%d", *(char *) p) < 0) return qfalse;
 					p = (char *) p + sizeof(char);
 					break;
 				}
 				case FT_INT:
 				{
-					if (fn_8c054e86(fp, "%d", *(int *) p) < 0) return qfalse;
+					if (DC_fprintf(fp, "%d", *(int *) p) < 0) return qfalse;
 					p = (char *) p + sizeof(int);
 					break;
 				}
@@ -369,7 +369,7 @@ int WriteStructWithIndent(FILE *fp, structdef_t *def, char *structure, int inden
 				}
 				case FT_STRING:
 				{
-					if (fn_8c054e86(fp, "\"%s\"", (char *) p) < 0) return qfalse;
+					if (DC_fprintf(fp, "\"%s\"", (char *) p) < 0) return qfalse;
 					p = (char *) p + MAX_STRINGFIELD;
 					break;
 				}
@@ -384,20 +384,20 @@ int WriteStructWithIndent(FILE *fp, structdef_t *def, char *structure, int inden
 			{
 				if (num > 0)
 				{
-					if (fn_8c054e86(fp, ",") < 0) return qfalse;
+					if (DC_fprintf(fp, ",") < 0) return qfalse;
 				}
 				else
 				{
-					if (fn_8c054e86(fp, "}") < 0) return qfalse;
+					if (DC_fprintf(fp, "}") < 0) return qfalse;
 				}
 			}
 		}
-		if (fn_8c054e86(fp, "\r\n") < 0) return qfalse;
+		if (DC_fprintf(fp, "\r\n") < 0) return qfalse;
 	}
 	indent--;
 
 	if (!WriteIndent(fp, indent)) return qfalse;
-	if (fn_8c054e86(fp, "}\r\n") < 0) return qfalse;
+	if (DC_fprintf(fp, "}\r\n") < 0) return qfalse;
 	return qtrue;
 }
 int WriteStructure(FILE *fp, structdef_t *def, char *structure)

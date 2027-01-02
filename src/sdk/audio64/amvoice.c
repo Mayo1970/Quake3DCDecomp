@@ -29,26 +29,26 @@ typedef void (*AM_STREAM_ISR)(void *stream);
 
 typedef struct {
     char pad0[32];
-    Sint32 f20;
+    Sint32 loop;
     char pad1[8];
-    Sint32 f2c;
+    Sint32 voiceChannel;
     char pad2[8];
-    Sint32 f38;
+    Sint32 playing;
 } AM_SOUND;
 
 typedef struct {
-    Sint32 f0;
+    Sint32 voiceChannel;
     Uint32 port;
     char pad0[16];
-    Sint32 f18;
+    Sint32 loop;
     char pad1[12];
-    Sint32 f28;
+    Sint32 callbackOffset;
 } AM_SEQUENCE;
 
 typedef struct {
     char pad0[0x3cc];
-    Sint32 f3cc;
-    Sint32 f3d0;
+    Sint32 isrCounter;
+    Sint32 interruptsTillEnd;
 } AM_STREAM;
 
 typedef struct {
@@ -64,8 +64,7 @@ typedef struct {
     char other[0x10c0];
     AM_VOICE_STATE voice;
 } AM_GLOBALS;
-extern AM_GLOBALS g_8c52b400;
-#define amg g_8c52b400
+extern AM_GLOBALS gAmSystem;
 
 typedef struct {
     char pad0[0x74];
@@ -73,8 +72,8 @@ typedef struct {
     char pad1[4];
     Sint32 mode;
 } AC_SYSTEM;
-extern AC_SYSTEM g_8c526c0c;
-extern AM_VOICE_CALLBACK g_8c10f398;
+extern AC_SYSTEM gAcSystem;
+extern AM_VOICE_CALLBACK gAmCallbackHandler;
 
 void _amVoiceDefaultSystemCallbackProc(Uint32 voiceChannel);
 
@@ -82,101 +81,102 @@ Bool amVoiceFree(Uint32 voiceChannel)
 {
     Sint32 old;
 
-    if (voiceChannel >= g_8c526c0c.voices) {
+    if (voiceChannel >= gAcSystem.voices) {
         amErrorSet(102, "amVoiceFree - voiceChannel is out of range");
         return FALSE;
     }
     old = acCkset_imask(15);
-    amg.voice.userCallback[voiceChannel] = NULL;
-    amg.voice.streamIsr[voiceChannel] = NULL;
-    amg.voice.inUse[voiceChannel] = 0;
-    amg.voice.type[voiceChannel] = 0;
-    amg.voice.owner[voiceChannel] = NULL;
+    gAmSystem.voice.userCallback[voiceChannel] = NULL;
+    gAmSystem.voice.streamIsr[voiceChannel] = NULL;
+    gAmSystem.voice.inUse[voiceChannel] = 0;
+    gAmSystem.voice.type[voiceChannel] = 0;
+    gAmSystem.voice.owner[voiceChannel] = NULL;
     _builtin_set_imask(old);
     return TRUE;
 }
 
 static void _amVoiceIssueOneShotSystemCallback(Uint32 voiceChannel)
 {
-    if (voiceChannel >= g_8c526c0c.voices) {
+    if (voiceChannel >= gAcSystem.voices) {
         amErrorSet(102, "_amVoiceIssueOneShotSystemCallback - voiceChannel is out of range");
         return;
     }
-    if (amg.voice.systemCallback) {
-        amg.voice.systemCallback(voiceChannel);
+    if (gAmSystem.voice.systemCallback) {
+        gAmSystem.voice.systemCallback(voiceChannel);
     }
 }
 
 static void _amVoiceIssueOneShotUserCallback(Uint32 voiceChannel)
 {
-    if (voiceChannel >= g_8c526c0c.voices) {
+    if (voiceChannel >= gAcSystem.voices) {
         amErrorSet(102, "_amVoiceIssueOneShotUserCallback - voiceChannel is out of range");
         return;
     }
-    if (amg.voice.userCallback[voiceChannel]) {
-        amg.voice.userCallback[voiceChannel](voiceChannel);
+    if (gAmSystem.voice.userCallback[voiceChannel]) {
+        gAmSystem.voice.userCallback[voiceChannel](voiceChannel);
     }
 }
 
-void fn_8c0e0b5c(Uint32 voiceChannel)
+void amVoiceCallbackHandler(Uint32 voiceChannel)
 {
     AM_VOICE_CALLBACK user;
     AM_STREAM *stream;
     Uint32 address;
 
-    if (voiceChannel < g_8c526c0c.voices) {
-        user = amg.voice.userCallback[voiceChannel] ? amg.voice.userCallback[voiceChannel] : NULL;
-        if (amg.voice.type[voiceChannel] == AM_ONESHOT_VOICE || amg.voice.type[voiceChannel] == AM_MIDI_VOICE) {
-            if (!amg.voice.inUse[voiceChannel]) {
+    if (voiceChannel < gAcSystem.voices) {
+        user = gAmSystem.voice.userCallback[voiceChannel] ? gAmSystem.voice.userCallback[voiceChannel] : NULL;
+        if (gAmSystem.voice.type[voiceChannel] == AM_ONESHOT_VOICE
+            || gAmSystem.voice.type[voiceChannel] == AM_MIDI_VOICE) {
+            if (!gAmSystem.voice.inUse[voiceChannel]) {
                 return;
             }
-            if (amg.voice.systemCallback) {
-                amg.voice.systemCallback(voiceChannel);
+            if (gAmSystem.voice.systemCallback) {
+                gAmSystem.voice.systemCallback(voiceChannel);
             }
         } else {
-            if (!amg.voice.streamIsr[voiceChannel]) {
+            if (!gAmSystem.voice.streamIsr[voiceChannel]) {
                 return;
             }
-            stream = amg.voice.owner[voiceChannel];
+            stream = gAmSystem.voice.owner[voiceChannel];
             address = (Uint32)stream;
-            amg.voice.streamIsr[voiceChannel](stream);
-            if (((AM_STREAM *)address)->f3cc != ((AM_STREAM *)address)->f3d0) {
+            gAmSystem.voice.streamIsr[voiceChannel](stream);
+            if (((AM_STREAM *)address)->isrCounter != ((AM_STREAM *)address)->interruptsTillEnd) {
                 return;
             }
         }
         if (user) {
             user(voiceChannel);
         }
-    } else if (g_8c10f398) {
-        g_8c10f398(voiceChannel);
+    } else if (gAmCallbackHandler) {
+        gAmCallbackHandler(voiceChannel);
     }
 }
 
 Bool amVoiceSetStreamIsr(Uint32 voiceChannel, AM_STREAM_ISR isr)
 {
-    if (voiceChannel >= g_8c526c0c.voices) {
+    if (voiceChannel >= gAcSystem.voices) {
         amErrorSet(102, "amVoiceSetStreamIsr - voiceChannel is out of range");
         return FALSE;
     }
-    amg.voice.streamIsr[voiceChannel] = isr;
+    gAmSystem.voice.streamIsr[voiceChannel] = isr;
     return TRUE;
 }
 
 Bool amVoiceInstallUserCallback(Uint32 voiceChannel, AM_VOICE_CALLBACK callback)
 {
-    if (voiceChannel >= g_8c526c0c.voices) {
+    if (voiceChannel >= gAcSystem.voices) {
         amErrorSet(102, "amVoiceInstallUserCallback - voiceChannel is out of range");
         return FALSE;
     }
-    amg.voice.userCallback[voiceChannel] = callback;
+    gAmSystem.voice.userCallback[voiceChannel] = callback;
     return TRUE;
 }
 
-void fn_8c0e0c7e(void)
+void amVoiceInit(void)
 {
-    memset(&amg.voice, 0, sizeof(amg.voice));
-    amg.voice.systemCallback = _amVoiceDefaultSystemCallbackProc;
-    amIntInstallCallbackHandler(fn_8c0e0b5c);
+    memset(&gAmSystem.voice, 0, sizeof(gAmSystem.voice));
+    gAmSystem.voice.systemCallback = _amVoiceDefaultSystemCallbackProc;
+    amIntInstallCallbackHandler(amVoiceCallbackHandler);
 }
 
 Bool amVoiceAllocate(Uint32 *voiceChannel, Sint32 voiceType, void *owner)
@@ -194,7 +194,7 @@ Bool amVoiceAllocate(Uint32 *voiceChannel, Sint32 voiceType, void *owner)
         amErrorSet(0x2be, "amVoiceAllocate - voiceType must be AM_ONESHOT_VOICE, AM_MIDI_VOICE or AM_STREAM_VOICE");
         return FALSE;
     }
-    if (g_8c526c0c.mode == 2) {
+    if (gAcSystem.mode == 2) {
         if (voiceType == AM_MIDI_VOICE) {
             first = 16;
             last = 32;
@@ -207,14 +207,14 @@ Bool amVoiceAllocate(Uint32 *voiceChannel, Sint32 voiceType, void *owner)
         }
     } else {
         first = 0;
-        last = g_8c526c0c.voices;
+        last = gAcSystem.voices;
     }
     old = acCkset_imask(15);
     for (i = first; i < last; i++) {
-        if (amg.voice.inUse[i] == 0) {
-            amg.voice.inUse[i] = 1;
-            amg.voice.type[i] = voiceType;
-            amg.voice.owner[i] = owner;
+        if (gAmSystem.voice.inUse[i] == 0) {
+            gAmSystem.voice.inUse[i] = 1;
+            gAmSystem.voice.type[i] = voiceType;
+            gAmSystem.voice.owner[i] = owner;
             _builtin_set_imask(old);
             *voiceChannel = i;
             return TRUE;
@@ -230,27 +230,27 @@ void _amVoiceDefaultSystemCallbackProc(Uint32 voiceChannel)
     AM_SOUND *sound;
     AM_SEQUENCE *sequence;
 
-    if (voiceChannel >= g_8c526c0c.voices) {
+    if (voiceChannel >= gAcSystem.voices) {
         amErrorSet(102, "_amVoiceDefaultSystemCallbackProc - voice channel is out of range");
         return;
     }
-    if (amg.voice.type[voiceChannel] == AM_ONESHOT_VOICE) {
-        sound = (AM_SOUND *)amg.voice.owner[voiceChannel];
-        if (sound->f20 != 0) {
+    if (gAmSystem.voice.type[voiceChannel] == AM_ONESHOT_VOICE) {
+        sound = (AM_SOUND *)gAmSystem.voice.owner[voiceChannel];
+        if (sound->loop != 0) {
             return;
         }
-        sound->f38 = 0;
+        sound->playing = 0;
         if (!acDigiStop(voiceChannel)) {
             amErrorSet(0x12d, "_amVoiceDefaultSystemCallbackProc - Unable to stop port");
         }
         if (!acDigiClose(voiceChannel)) {
             amErrorSet(0x12d, "_amVoiceDefaultSystemCallbackProc - Unable to close port");
         }
-        sound->f2c = 0x666;
+        sound->voiceChannel = 0x666;
         amVoiceFree(voiceChannel);
-    } else if (amg.voice.type[voiceChannel] == AM_MIDI_VOICE) {
-        sequence = (AM_SEQUENCE *)amg.voice.owner[voiceChannel];
-        if (sequence->f18 == 0) {
+    } else if (gAmSystem.voice.type[voiceChannel] == AM_MIDI_VOICE) {
+        sequence = (AM_SEQUENCE *)gAmSystem.voice.owner[voiceChannel];
+        if (sequence->loop == 0) {
             if (!acMidiStop(sequence->port)) {
                 amErrorSet(0x12d, "_amVoiceDefaultSystemCallbackProc - Unable to stop port");
             }
@@ -258,12 +258,12 @@ void _amVoiceDefaultSystemCallbackProc(Uint32 voiceChannel)
                 amErrorSet(0x12d, "_amVoiceDefaultSystemCallbackProc - Unable to close port");
             }
             sequence->port = 0x666;
-            sequence->f0 = 0x666;
+            sequence->voiceChannel = 0x666;
             amVoiceFree(voiceChannel);
-        } else if (!acMidiRequestEvent(sequence->port, sequence->f28)) {
+        } else if (!acMidiRequestEvent(sequence->port, sequence->callbackOffset)) {
             amErrorSet(0x12d, "_amVoiceDefaultSystemCallbackProc - can't send driver command");
         }
-    } else if (amg.voice.type[voiceChannel] == AM_STREAM_VOICE) {
+    } else if (gAmSystem.voice.type[voiceChannel] == AM_STREAM_VOICE) {
         amVoiceFree(voiceChannel);
     } else {
         amErrorSet(0x2be, "_amVoiceDefaultSystemCallbackProc - voiceType must be AM_STREAM_VOICE, AM_MIDI_VOICE or AM_ONESHOT_VOICE");

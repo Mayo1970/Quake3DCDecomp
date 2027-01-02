@@ -96,26 +96,26 @@ typedef struct {
     char pad[768];
 } playerinfo_t;
 
-extern clientStatic_t g_8c232be0;
-extern char *g_8c101af4[32];
-extern modelinfo_t g_8c109f54[];
-extern int g_8c5259f0;
-extern int g_8c525b04;
-extern int g_8c525b08;
-extern int g_8c525b24;
-extern int g_8c525b28;
-extern int g_8c525ba8;
-extern int g_8c525c60;
-extern int g_8c525c64;
-extern int g_8c525c74;
-extern int g_8c525cc4;
-extern int g_8c525cc8;
-extern int g_8c525cd0;
-extern font_t g_8c10d1b8;
-extern font_t g_8c10d6e0;
-extern font_t g_8c10d708;
-extern font_t g_8c10d7a8;
-extern font_t g_8c10d7d0;
+extern clientStatic_t cls;
+extern char *g_botInfos[32];
+extern modelinfo_t playerModelInfo[];
+extern int dp_realtime;
+extern int uiShader_bracket_left;
+extern int uiShader_bracket_right;
+extern int uiShader_back_layer02;
+extern int uiShader_back_layer03;
+extern int uiShader_select;
+extern int uiShader_bracket1_layer;
+extern int uiShader_bracket2_layer;
+extern int uiSound_move;
+extern int uiShader_bracket1;
+extern int uiShader_bracket2;
+extern int uiShader_newlogo;
+extern font_t fontProp_108x80;
+extern font_t fontFixed_100x100;
+extern font_t fontFixed_120x120;
+extern font_t fontFixed_100x140;
+extern font_t fontFixed_200x200;
 
 char *Info_ValueForKey(const char *s, const char *key);
 int Q_stricmp(const char *a, const char *b);
@@ -128,60 +128,60 @@ void *memset(void *p, int c, unsigned long n);
 double sin(double x);
 double cos(double x);
 void AnglesToAxis(const float *angles, float axis[3][3]);
-int fn_8c04c2d0(int player, int key);
-int fn_8c081cd2(int a);
-void fn_8c081d34(int a);
+int Key_IsDown(int player, int key);
+int RE_SetResourceTag(int a);
+void RE_FreeTaggedResources(int a);
 void RE_ClearScene(void);
 void RE_AddDynamicLightToScene(const float *org, float intensity, float r, float g, float b);
 void RE_RenderScene(refdef_t *fd);
 int RE_RegisterShaderNoMip(char *name);
-int fn_8c0a521a(char *model, int *index, int *skin);
+int PlayerSetup_FindModelSkin(char *model, int *index, int *skin);
 void UI_PlayerInfo_SetModel(playerinfo_t *pi, char *model);
 void UI_PlayerInfo_SetInfo(playerinfo_t *pi, int legs, int torso, int a, int b, int weapon, int c);
-int fn_8c0ac804(void);
-int fn_8c0ac882(int a);
+int UI_PrecacheWeapons(void);
+int UI_PlayerModelId(int a);
 void UI_DrawPlayer(playerinfo_t *pi);
-void fn_8c0ada14(helpbox_t *box);
-void fn_8c0ae612(int sound);
-void fn_8c0ae69c(int a, int b);
-int fn_8c0ae092(menu_t *m, int player, int key);
-unsigned int fn_8c0aed34(unsigned int from, unsigned int to, float frac);
-void fn_8c0af296(int x, int y, int w, int h, int color, int shader);
-void fn_8c0ae34c(int x, int y, int w, int h, int a, int b);
-void fn_8c0aef24(int x, int y, font_t *font, int color, int style, char *text);
-void fn_8c0af64c(int x, int y, int w, int h);
-void fn_8c0b65a4(void);
-void fn_8c0ae408(int a, int b, int c, int d, int e, int f, char *text);
-void fn_8c0adee0(char *title);
-void fn_8c0adf18(menu_t *m);
-void fn_8c0ae940(shaderinfo_t *shaders);
-void fn_8c0ae7a0(menu_t *m, int a);
+void UI2_InitHelpBox(helpbox_t *box);
+void UI2_PlaySound(int sound);
+void UI2_PopMenu(int a, int b);
+int UI2_DefaultKey(menu_t *m, int player, int key);
+unsigned int UI2_LerpColor(unsigned int from, unsigned int to, float frac);
+void UI2_DrawPic(int x, int y, int w, int h, int color, int shader);
+void UI2_DrawBracketBox(int x, int y, int w, int h, int a, int b);
+void UI2_DrawString(int x, int y, font_t *font, int color, int style, char *text);
+void UI2_SetClipRect(int x, int y, int w, int h);
+void UI2_DrawWeaponBackdrop(void);
+void UI2_DrawBracketFrame(int a, int b, int c, int d, int e, int f, char *text);
+void UI2_DrawTitle(char *title);
+void UI2_DrawMenu(menu_t *m);
+void UI2_RegisterShaders(shaderinfo_t *shaders);
+void UI2_PushMenu(menu_t *m, int a);
 
-static item_t g_8c1097b4;
-static item_t g_8c1097d4;
-static item_t g_8c1097f4;
-static helpbox_t g_8c109814;
-static menu_t g_8c109860;
-static char *g_8c10988c[3];
-static char *g_8c109898[5];
+static item_t botSelectSkillItem;
+static item_t botSelectDoneItem;
+static item_t botSelectListItem;
+static helpbox_t botSelectHelpBox;
+static menu_t botSelectMenu;
+static char *botSelectHelpText[3];
+static char *botSelectSkillNames[5];
 
-static botslot_t g_8c51f124[4];
-static botentry_t g_8c51f1f4[161];
-static int g_8c52010c;
-static int g_8c520110;
-static int g_8c520114;
-static char g_8c520118[32][16];
-static int g_8c520318;
-static refdef_t g_8c52031c;
-static playerinfo_t g_8c52048c;
-static char g_8c52078c[32];
-static float g_8c5207ac;
-static float g_8c5207b0;
-static int g_8c5207b4;
-static int g_8c5207b8;
-static float g_8c5207bc;
+static botslot_t botSlots[4];
+static botentry_t botSelectList[161];
+static int botSelectCount;
+static int botSelectSlot;
+static int botSelectPlayer;
+static char botSelectNames[32][16];
+static int botSelectSkill;
+static refdef_t botSelectRefdef;
+static playerinfo_t botSelectPlayerInfo;
+static char botSelectModelName[32];
+static float botSelectModelScale;
+static float botSelectViewHeight;
+static int botSelectCurrent;
+static int botSelectFirst;
+static float botSelectScroll;
 
-int fn_8c0a1568(char *name, char *model, botentry_t *list, int count, int *out)
+int BotSelect_FindBot(char *name, char *model, botentry_t *list, int count, int *out)
 {
     char mdl[64];
     char skin[64];
@@ -216,7 +216,7 @@ int fn_8c0a1568(char *name, char *model, botentry_t *list, int count, int *out)
     return *out >= 0;
 }
 
-int fn_8c0a163e(botentry_t *list, int mode)
+int BotSelect_BuildList(botentry_t *list, int mode)
 {
     int i;
     int j;
@@ -239,8 +239,8 @@ int fn_8c0a163e(botentry_t *list, int mode)
     for (i = 0; i < 32; i++) {
         index = 0;
         skin = 0;
-        fn_8c0a521a(Info_ValueForKey(g_8c101af4[i], "model"), &index, &skin);
-        strcpy(g_8c520118[i], Info_ValueForKey(g_8c101af4[i], "name"));
+        PlayerSetup_FindModelSkin(Info_ValueForKey(g_botInfos[i], "model"), &index, &skin);
+        strcpy(botSelectNames[i], Info_ValueForKey(g_botInfos[i], "name"));
         for (j = 0; j < 3; j++) {
             if ((mode == 1 && j != 1) || (mode == 2 && j != 2) || (mode == 3 && j == 0)
                 || (mode == 0 && j != 0) || (mode == 4 && j != 0)) {
@@ -251,9 +251,9 @@ int fn_8c0a163e(botentry_t *list, int mode)
             } else {
                 k = j;
             }
-            list->name = g_8c520118[i];
-            list->model = g_8c109f54[index].model;
-            list->skin = g_8c109f54[index].skins[k];
+            list->name = botSelectNames[i];
+            list->model = playerModelInfo[index].model;
+            list->skin = playerModelInfo[index].skins[k];
             list->icon = 0;
             list->unknown20 = 0;
             list++;
@@ -263,28 +263,28 @@ int fn_8c0a163e(botentry_t *list, int mode)
     return n;
 }
 
-static void fn_8c0a178c(int slot)
+static void BotSelect_SaveSlot(int slot)
 {
-    strcpy(g_8c51f124[slot].name, g_8c51f1f4[g_8c5207b4].name);
-    strcpy(g_8c51f124[slot].model, g_8c51f1f4[g_8c5207b4].model);
-    strcpy(g_8c51f124[slot].skin, g_8c51f1f4[g_8c5207b4].skin);
-    g_8c51f124[slot].skill = g_8c520318;
+    strcpy(botSlots[slot].name, botSelectList[botSelectCurrent].name);
+    strcpy(botSlots[slot].model, botSelectList[botSelectCurrent].model);
+    strcpy(botSlots[slot].skin, botSelectList[botSelectCurrent].skin);
+    botSlots[slot].skill = botSelectSkill;
 }
 
-static void fn_8c0a1830(void)
+static void BotSelect_InitView(void)
 {
-    g_8c5207b0 = 0.5f;
-    memset(&g_8c52031c, 0, sizeof(g_8c52031c));
-    g_8c52031c.rdflags = 1;
-    g_8c52031c.x = -140;
-    g_8c52031c.y = 0;
-    g_8c52031c.width = 640;
-    g_8c52031c.height = 480;
-    g_8c52031c.fov_x = 90;
-    g_8c52031c.fov_y = 73.74f;
+    botSelectViewHeight = 0.5f;
+    memset(&botSelectRefdef, 0, sizeof(botSelectRefdef));
+    botSelectRefdef.rdflags = 1;
+    botSelectRefdef.x = -140;
+    botSelectRefdef.y = 0;
+    botSelectRefdef.width = 640;
+    botSelectRefdef.height = 480;
+    botSelectRefdef.fov_x = 90;
+    botSelectRefdef.fov_y = 73.74f;
 }
 
-static void fn_8c0a1870(void)
+static void BotSelect_UpdateModel(void)
 {
     int index;
     int skin;
@@ -293,87 +293,87 @@ static void fn_8c0a1870(void)
     char model[64];
     botentry_t *e;
 
-    e = &g_8c51f1f4[g_8c5207b4];
+    e = &botSelectList[botSelectCurrent];
     sprintf(model, "%s/%s", e->model, e->skin);
-    fn_8c0a178c(g_8c520110);
-    if (!Q_stricmp(model, g_8c52078c)) {
+    BotSelect_SaveSlot(botSelectSlot);
+    if (!Q_stricmp(model, botSelectModelName)) {
         return;
     }
-    strcpy(g_8c52078c, model);
-    found = fn_8c0a521a(model, &index, &skin);
+    strcpy(botSelectModelName, model);
+    found = PlayerSetup_FindModelSkin(model, &index, &skin);
     if (!found) {
-        g_8c5207ac = 0;
+        botSelectModelScale = 0;
         return;
     }
-    g_8c5207ac = g_8c109f54[index].scale;
-    fn_8c0ac804();
-    fn_8c081d34(2);
-    fn_8c0ac882(1);
-    old = fn_8c081cd2(2);
-    UI_PlayerInfo_SetModel(&g_8c52048c, model);
-    UI_PlayerInfo_SetInfo(&g_8c52048c, 14, 11, 0, 0, 2, 0);
-    fn_8c081cd2(old);
+    botSelectModelScale = playerModelInfo[index].scale;
+    UI_PrecacheWeapons();
+    RE_FreeTaggedResources(2);
+    UI_PlayerModelId(1);
+    old = RE_SetResourceTag(2);
+    UI_PlayerInfo_SetModel(&botSelectPlayerInfo, model);
+    UI_PlayerInfo_SetInfo(&botSelectPlayerInfo, 14, 11, 0, 0, 2, 0);
+    RE_SetResourceTag(old);
 }
 
-static void fn_8c0a1998(int slot)
+static void BotSelect_LoadSlot(int slot)
 {
     char *p;
     int found;
 
-    g_8c520318 = g_8c51f124[slot].skill;
-    p = va("%s/%s", g_8c51f124[slot].model, g_8c51f124[slot].skin);
-    found = fn_8c0a1568(g_8c51f124[slot].name, p, g_8c51f1f4, g_8c52010c, &g_8c5207b4);
+    botSelectSkill = botSlots[slot].skill;
+    p = va("%s/%s", botSlots[slot].model, botSlots[slot].skin);
+    found = BotSelect_FindBot(botSlots[slot].name, p, botSelectList, botSelectCount, &botSelectCurrent);
     if (!found) {
-        g_8c5207b4 = 0;
+        botSelectCurrent = 0;
     }
-    g_8c5207b8 = (g_8c52010c + g_8c5207b4 - 3) % g_8c52010c;
-    g_8c52078c[0] = '\0';
-    fn_8c0a1870();
+    botSelectFirst = (botSelectCount + botSelectCurrent - 3) % botSelectCount;
+    botSelectModelName[0] = '\0';
+    BotSelect_UpdateModel();
 }
 
-static void fn_8c0a19fe(void)
+static void BotSelect_DrawModel(void)
 {
     float angle;
     float dist;
     float angles[3];
     float org[3];
 
-    if (!g_8c5207ac) {
-        fn_8c0af296(70, 110, 220, 200, 0xffffff, g_8c525cd0);
+    if (!botSelectModelScale) {
+        UI2_DrawPic(70, 110, 220, 200, 0xffffff, uiShader_newlogo);
         return;
     }
-    if (fn_8c04c2d0(g_8c520114, 201)) {
-        g_8c5207b0 -= g_8c232be0.frametime * 0.00125f;
-        if (g_8c5207b0 < 0) {
-            g_8c5207b0 = 0;
+    if (Key_IsDown(botSelectPlayer, 201)) {
+        botSelectViewHeight -= cls.frametime * 0.00125f;
+        if (botSelectViewHeight < 0) {
+            botSelectViewHeight = 0;
         }
-    } else if (fn_8c04c2d0(g_8c520114, 200)) {
-        g_8c5207b0 += g_8c232be0.frametime * 0.00125f;
-        if (g_8c5207b0 > 1) {
-            g_8c5207b0 = 1;
+    } else if (Key_IsDown(botSelectPlayer, 200)) {
+        botSelectViewHeight += cls.frametime * 0.00125f;
+        if (botSelectViewHeight > 1) {
+            botSelectViewHeight = 1;
         }
     }
-    g_8c5259f0 = g_8c232be0.realtime * 0.4f;
-    g_8c52031c.time = g_8c5259f0;
-    angle = (g_8c232be0.realtime - g_8c109860.time) * 0.0005f + 1.57f;
-    dist = -(g_8c5207ac * 58);
-    g_8c52031c.vieworg[0] = dist * cos(angle);
-    g_8c52031c.vieworg[1] = dist * sin(angle);
-    g_8c52031c.vieworg[2] = g_8c5207b0 * 55 + -15;
+    dp_realtime = cls.realtime * 0.4f;
+    botSelectRefdef.time = dp_realtime;
+    angle = (cls.realtime - botSelectMenu.time) * 0.0005f + 1.57f;
+    dist = -(botSelectModelScale * 58);
+    botSelectRefdef.vieworg[0] = dist * cos(angle);
+    botSelectRefdef.vieworg[1] = dist * sin(angle);
+    botSelectRefdef.vieworg[2] = botSelectViewHeight * 55 + -15;
     angles[1] = angle * 57.2957802f;
-    angles[0] = g_8c5207b0 * 45 + -15;
+    angles[0] = botSelectViewHeight * 45 + -15;
     angles[2] = 0;
-    AnglesToAxis(angles, g_8c52031c.viewaxis);
+    AnglesToAxis(angles, botSelectRefdef.viewaxis);
     RE_ClearScene();
-    UI_DrawPlayer(&g_8c52048c);
-    org[0] = g_8c52031c.vieworg[0] * 2;
-    org[1] = g_8c52031c.vieworg[1] * 2;
-    org[2] = g_8c52031c.vieworg[2] * 5;
+    UI_DrawPlayer(&botSelectPlayerInfo);
+    org[0] = botSelectRefdef.vieworg[0] * 2;
+    org[1] = botSelectRefdef.vieworg[1] * 2;
+    org[2] = botSelectRefdef.vieworg[2] * 5;
     RE_AddDynamicLightToScene(org, 800, 1, 1, 1);
-    RE_RenderScene(&g_8c52031c);
+    RE_RenderScene(&botSelectRefdef);
 }
 
-static int fn_8c0a1c3c(void *m, item_t *item, int down, int key)
+static int BotSelect_SkillKey(void *m, item_t *item, int down, int key)
 {
     int ret;
 
@@ -386,9 +386,9 @@ static int fn_8c0a1c3c(void *m, item_t *item, int down, int key)
     case 185:
     case 133:
     case 168:
-        g_8c520318 = (g_8c520318 + 4) % 5;
+        botSelectSkill = (botSelectSkill + 4) % 5;
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     case 211:
     case 205:
@@ -397,15 +397,15 @@ static int fn_8c0a1c3c(void *m, item_t *item, int down, int key)
     case 170:
     case 191:
     case 13:
-        g_8c520318 = (g_8c520318 + 1) % 5;
+        botSelectSkill = (botSelectSkill + 1) % 5;
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     }
     return ret;
 }
 
-static void fn_8c0a1cba(item_t *item, int focus)
+static void BotSelect_DrawSkill(item_t *item, int focus)
 {
     int x;
     int y;
@@ -414,32 +414,32 @@ static void fn_8c0a1cba(item_t *item, int focus)
 
     x = item->x;
     y = item->y;
-    fn_8c0ae34c(x - 110, y, 40, 32, 220, 0x40008020);
+    UI2_DrawBracketBox(x - 110, y, 40, 32, 220, 0x40008020);
     if (focus) {
         color = 0xff7700ff;
     } else {
         color = 0x707070ff;
     }
-    fn_8c0aef24(x, y + 5, &g_8c10d708, color, 8, g_8c109898[g_8c520318]);
+    UI2_DrawString(x, y + 5, &fontFixed_120x120, color, 8, botSelectSkillNames[botSelectSkill]);
     if (focus) {
-        fn_8c0aef24(x, y + 6, &g_8c10d708, 0xff7700ff, 24, "\002       \003");
+        UI2_DrawString(x, y + 6, &fontFixed_120x120, 0xff7700ff, 24, "\002       \003");
         color = 0xff7700ff;
         style = 24;
     } else {
         color = 0x707070ff;
         style = 8;
     }
-    fn_8c0aef24(x, y - 20, &g_8c10d6e0, color, style, "SKILL:");
+    UI2_DrawString(x, y - 20, &fontFixed_100x100, color, style, "SKILL:");
 }
 
-static int fn_8c0a1d88(void *m, item_t *item, int down, int key)
+static int BotSelect_ListKey(void *m, item_t *item, int down, int key)
 {
     int ret;
 
     (void)m;
     (void)item;
     (void)down;
-    if (g_8c5207bc) {
+    if (botSelectScroll) {
         return 1;
     }
     ret = 0;
@@ -448,25 +448,25 @@ static int fn_8c0a1d88(void *m, item_t *item, int down, int key)
     case 185:
     case 133:
     case 168:
-        g_8c5207b4 = (g_8c52010c + g_8c5207b4 - 1) % g_8c52010c;
-        if (g_8c5207b4 == (g_8c52010c + g_8c5207b8 - 1) % g_8c52010c) {
-            g_8c5207b8 = g_8c5207b4;
-            g_8c5207bc = -50.0f;
+        botSelectCurrent = (botSelectCount + botSelectCurrent - 1) % botSelectCount;
+        if (botSelectCurrent == (botSelectCount + botSelectFirst - 1) % botSelectCount) {
+            botSelectFirst = botSelectCurrent;
+            botSelectScroll = -50.0f;
         }
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     case 211:
     case 186:
     case 134:
     case 170:
-        g_8c5207b4 = (g_8c5207b4 + 1) % g_8c52010c;
-        if (g_8c5207b4 == (g_8c5207b8 + 7) % g_8c52010c) {
-            g_8c5207b8 = (g_8c5207b8 + 1) % g_8c52010c;
-            g_8c5207bc = 50.0f;
+        botSelectCurrent = (botSelectCurrent + 1) % botSelectCount;
+        if (botSelectCurrent == (botSelectFirst + 7) % botSelectCount) {
+            botSelectFirst = (botSelectFirst + 1) % botSelectCount;
+            botSelectScroll = 50.0f;
         }
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     case 208:
     case 209:
@@ -478,20 +478,20 @@ static int fn_8c0a1d88(void *m, item_t *item, int down, int key)
     case 184:
     case 212:
     case 213:
-        fn_8c0a1870();
+        BotSelect_UpdateModel();
         break;
     case 205:
     case 191:
     case 13:
-        fn_8c0a1870();
+        BotSelect_UpdateModel();
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     }
     return ret;
 }
 
-static void fn_8c0a1f36(item_t *item, int focus)
+static void BotSelect_DrawList(item_t *item, int focus)
 {
     int y;
     int cx;
@@ -500,57 +500,57 @@ static void fn_8c0a1f36(item_t *item, int focus)
     int color;
     botentry_t *e;
 
-    if (g_8c5207bc > 0) {
-        g_8c5207bc -= g_8c232be0.frametime * 0.4f;
-        if (g_8c5207bc < 0) {
-            g_8c5207bc = 0;
+    if (botSelectScroll > 0) {
+        botSelectScroll -= cls.frametime * 0.4f;
+        if (botSelectScroll < 0) {
+            botSelectScroll = 0;
         }
-    } else if (g_8c5207bc < 0) {
-        g_8c5207bc += g_8c232be0.frametime * 0.4f;
-        if (g_8c5207bc > 0) {
-            g_8c5207bc = 0;
+    } else if (botSelectScroll < 0) {
+        botSelectScroll += cls.frametime * 0.4f;
+        if (botSelectScroll > 0) {
+            botSelectScroll = 0;
         }
     }
     y = item->y;
-    fn_8c0aef24(420, 120, &g_8c10d1b8, 0x6666ddff, 9, g_8c51f124[g_8c520110].name);
-    fn_8c0ae34c(80, y, 64, 64, 480, 0x40008020);
-    if (g_8c5207bc) {
-        fn_8c0af64c(146, 0, 350, 480);
+    UI2_DrawString(420, 120, &fontProp_108x80, 0x6666ddff, 9, botSlots[botSelectSlot].name);
+    UI2_DrawBracketBox(80, y, 64, 64, 480, 0x40008020);
+    if (botSelectScroll) {
+        UI2_SetClipRect(146, 0, 350, 480);
     }
-    cx = g_8c5207bc + 96;
+    cx = botSelectScroll + 96;
     for (i = -1; i < 8; i++, cx += 50) {
-        if (!g_8c5207bc && (i < 0 || i > 6)) {
+        if (!botSelectScroll && (i < 0 || i > 6)) {
             continue;
         }
-        n = (g_8c52010c + g_8c5207b8 + i) % g_8c52010c;
-        if (n == g_8c5207b4 && !g_8c5207bc) {
+        n = (botSelectCount + botSelectFirst + i) % botSelectCount;
+        if (n == botSelectCurrent && !botSelectScroll) {
             color = -1;
         } else {
             color = 0x404040ff;
         }
-        e = &g_8c51f1f4[n];
+        e = &botSelectList[n];
         if (!e->icon) {
             e->icon = RE_RegisterShaderNoMip(va("models/players/%s/icon_%s", e->model, e->skin));
         }
-        fn_8c0af296(cx, y + 8, 48, 48, color, e->icon);
+        UI2_DrawPic(cx, y + 8, 48, 48, color, e->icon);
     }
-    if (g_8c5207bc) {
-        fn_8c0af64c(0, 0, 0, 0);
+    if (botSelectScroll) {
+        UI2_SetClipRect(0, 0, 0, 0);
     }
     if (focus) {
-        fn_8c0aef24(110, y + 18, &g_8c10d7d0, 0x6666ddff, 18, "\002");
-        fn_8c0aef24(500, y + 18, &g_8c10d7d0, 0x6666ddff, 18, "\003");
-        color = fn_8c0aed34(0, 0x6666ddff, sin(g_8c232be0.realtime * 0.013333333f) * 0.15f + 0.85f);
+        UI2_DrawString(110, y + 18, &fontFixed_200x200, 0x6666ddff, 18, "\002");
+        UI2_DrawString(500, y + 18, &fontFixed_200x200, 0x6666ddff, 18, "\003");
+        color = UI2_LerpColor(0, 0x6666ddff, sin(cls.realtime * 0.013333333f) * 0.15f + 0.85f);
     } else {
         color = 0x6666ddff;
     }
-    if (!g_8c5207bc) {
-        cx = (g_8c52010c + g_8c5207b4 - g_8c5207b8) % g_8c52010c * 50 + 146;
-        fn_8c0af296(cx - 8, y, 64, 64, color, g_8c525ba8);
+    if (!botSelectScroll) {
+        cx = (botSelectCount + botSelectCurrent - botSelectFirst) % botSelectCount * 50 + 146;
+        UI2_DrawPic(cx - 8, y, 64, 64, color, uiShader_select);
     }
 }
 
-static void fn_8c0a2200(void *item, int focus)
+static void BotSelect_DrawDone(void *item, int focus)
 {
     int color;
     int style;
@@ -563,21 +563,22 @@ static void fn_8c0a2200(void *item, int focus)
         color = 0x202020ff;
         style = 8;
     }
-    fn_8c0aef24(g_8c1097d4.x, g_8c1097d4.y, &g_8c10d7a8, color, style, "\b\t\t\t\t\t\t\n");
-    fn_8c0aef24(g_8c1097d4.x, g_8c1097d4.y, &g_8c10d7a8, 0xc0c0c0ff, 8, "\005\006\006\006\006\006\006\007");
-    fn_8c0aef24(g_8c1097d4.x, g_8c1097d4.y + 2, &g_8c10d6e0, 0xc0c0c0ff, 8, "DONE");
+    UI2_DrawString(botSelectDoneItem.x, botSelectDoneItem.y, &fontFixed_100x140, color, style, "\b\t\t\t\t\t\t\n");
+    UI2_DrawString(botSelectDoneItem.x, botSelectDoneItem.y, &fontFixed_100x140, 0xc0c0c0ff, 8,
+        "\005\006\006\006\006\006\006\007");
+    UI2_DrawString(botSelectDoneItem.x, botSelectDoneItem.y + 2, &fontFixed_100x100, 0xc0c0c0ff, 8, "DONE");
 }
 
-static void fn_8c0a2258(void)
+static void BotSelect_Draw(void)
 {
-    fn_8c0b65a4();
-    fn_8c0ae408(15, 80, 89, 320, 610, 90, NULL);
-    fn_8c0adee0(va("CPU %d", g_8c520110 + 1));
-    fn_8c0a19fe();
-    fn_8c0adf18(&g_8c109860);
+    UI2_DrawWeaponBackdrop();
+    UI2_DrawBracketFrame(15, 80, 89, 320, 610, 90, NULL);
+    UI2_DrawTitle(va("CPU %d", botSelectSlot + 1));
+    BotSelect_DrawModel();
+    UI2_DrawMenu(&botSelectMenu);
 }
 
-static int fn_8c0a229e(item_t *item, int key)
+static int BotSelect_ItemKey(item_t *item, int key)
 {
     int next;
     char *help;
@@ -587,44 +588,44 @@ static int fn_8c0a229e(item_t *item, int key)
     switch (item->id) {
     case 100:
         if (key == 101) {
-            help = g_8c10988c[2];
+            help = botSelectHelpText[2];
             next = 101;
         } else if (key == 102) {
-            help = g_8c10988c[1];
+            help = botSelectHelpText[1];
             next = 102;
         }
         break;
     case 102:
         if (key == 101) {
-            help = g_8c10988c[0];
+            help = botSelectHelpText[0];
             next = 100;
         } else if (key == 102) {
-            help = g_8c10988c[2];
+            help = botSelectHelpText[2];
             next = 101;
         } else if (key == 100) {
-            fn_8c0ae69c(0, -1);
+            UI2_PopMenu(0, -1);
         }
         break;
     case 101:
         if (key == 101) {
-            help = g_8c10988c[1];
+            help = botSelectHelpText[1];
             next = 102;
         } else if (key == 102) {
-            help = g_8c10988c[0];
+            help = botSelectHelpText[0];
             next = 100;
         }
         break;
     }
     if (help) {
-        g_8c109814.text = help;
-        fn_8c0ada14(&g_8c109814);
+        botSelectHelpBox.text = help;
+        UI2_InitHelpBox(&botSelectHelpBox);
     }
     return next;
 }
 
-static int fn_8c0a2376(int player, int key)
+static int BotSelect_Key(int player, int key)
 {
-    if (player == g_8c520114) {
+    if (player == botSelectPlayer) {
         switch (key) {
         case 202:
         case 203:
@@ -632,54 +633,58 @@ static int fn_8c0a2376(int player, int key)
         case 200:
             return 0;
         }
-        return fn_8c0ae092(&g_8c109860, player, key);
+        return UI2_DefaultKey(&botSelectMenu, player, key);
     }
 }
 
-static void fn_8c0a23ba(void *m, int key)
+static void BotSelect_KeyHook(void *m, int key)
 {
     (void)m;
     if (key == 200) {
-        fn_8c0a178c(g_8c520110);
+        BotSelect_SaveSlot(botSelectSlot);
     }
 }
 
-static shaderinfo_t g_8c109764[] = {
-    { &g_8c525b24, "ui/back_layer02" },
-    { &g_8c525b28, "ui/back_layer03" },
-    { &g_8c525b04, "bracket_left" },
-    { &g_8c525b08, "bracket_right" },
-    { &g_8c525cc4, "bracket1" },
-    { &g_8c525cc8, "bracket2" },
-    { &g_8c525c60, "ui/bracket1_layer" },
-    { &g_8c525c64, "ui/bracket2_layer" },
-    { &g_8c525ba8, "select" },
+static shaderinfo_t botSelectShaders[] = {
+    { &uiShader_back_layer02, "ui/back_layer02" },
+    { &uiShader_back_layer03, "ui/back_layer03" },
+    { &uiShader_bracket_left, "bracket_left" },
+    { &uiShader_bracket_right, "bracket_right" },
+    { &uiShader_bracket1, "bracket1" },
+    { &uiShader_bracket2, "bracket2" },
+    { &uiShader_bracket1_layer, "ui/bracket1_layer" },
+    { &uiShader_bracket2_layer, "ui/bracket2_layer" },
+    { &uiShader_select, "select" },
     { NULL, NULL }
 };
 
-static item_t g_8c1097b4 = { 105, 100, 420, 190, 0, (int (*)(void *, int))fn_8c0a229e, (int (*)(void *, void *, int, int))fn_8c0a1c3c, (void (*)(void *, int))fn_8c0a1cba };
-static item_t g_8c1097d4 = { 105, 102, 420, 255, 0, (int (*)(void *, int))fn_8c0a229e, NULL, fn_8c0a2200 };
-static item_t g_8c1097f4 = { 105, 101, 0, 320, 0, (int (*)(void *, int))fn_8c0a229e, (int (*)(void *, void *, int, int))fn_8c0a1d88, (void (*)(void *, int))fn_8c0a1f36 };
-static helpbox_t g_8c109814 = { 102, 103, 0, 415, 16, { 0, 0, 0 }, NULL, 0, 26, { 0 } };
-static void *g_8c109850[] = { &g_8c1097b4, &g_8c1097d4, &g_8c1097f4, &g_8c109814 };
-static menu_t g_8c109860 = { 1, 4, g_8c109850, NULL, fn_8c0a2258, (int (*)(void *, int))(void (*)(void))fn_8c0a2376, fn_8c0a23ba, 0, 0, 0, 0 };
-static char *g_8c10988c[3] = {
+static item_t botSelectSkillItem = { 105, 100, 420, 190, 0, (int (*)(void *, int))BotSelect_ItemKey, (int (*)(void *,
+    void *, int, int))BotSelect_SkillKey, (void (*)(void *, int))BotSelect_DrawSkill };
+static item_t botSelectDoneItem = { 105, 102, 420, 255, 0, (int (*)(void *, int))BotSelect_ItemKey, NULL,
+    BotSelect_DrawDone };
+static item_t botSelectListItem = { 105, 101, 0, 320, 0, (int (*)(void *, int))BotSelect_ItemKey, (int (*)(void *,
+    void *, int, int))BotSelect_ListKey, (void (*)(void *, int))BotSelect_DrawList };
+static helpbox_t botSelectHelpBox = { 102, 103, 0, 415, 16, { 0, 0, 0 }, NULL, 0, 26, { 0 } };
+static void *botSelectItems[] = { &botSelectSkillItem, &botSelectDoneItem, &botSelectListItem, &botSelectHelpBox };
+static menu_t botSelectMenu = { 1, 4, botSelectItems, NULL, BotSelect_Draw, (int (*)(void *,
+    int))(void (*)(void))BotSelect_Key, BotSelect_KeyHook, 0, 0, 0, 0 };
+static char *botSelectHelpText[3] = {
     "^/USE ^1\023^/ OR \002\003 TO SET THE SKILL LEVEL. ",
     "^/RETURN TO PREVIOUS MENU. ",
     "^/USE \002\003 TO SCROLL THROUGH BOTS. PRESS ^1\023^/ OR ENTER TO PREVIEW. "
 };
-static char *g_8c109898[5] = { "EASY", "MEDIUM", "HARD", "EXPERT", "EXTREME" };
+static char *botSelectSkillNames[5] = { "EASY", "MEDIUM", "HARD", "EXPERT", "EXTREME" };
 
-void fn_8c0a23f4(int player, int slot, int mode)
+void BotSelect_Open(int player, int slot, int mode)
 {
-    g_8c520114 = player;
-    g_8c520110 = slot;
-    fn_8c0ae940(g_8c109764);
-    g_8c52010c = fn_8c0a163e(g_8c51f1f4, mode);
-    fn_8c0a1998(slot);
-    g_8c109814.text = g_8c10988c[0];
-    fn_8c0ada14(&g_8c109814);
-    fn_8c0a1830();
-    g_8c5207bc = 0;
-    fn_8c0ae7a0(&g_8c109860, 0);
+    botSelectPlayer = player;
+    botSelectSlot = slot;
+    UI2_RegisterShaders(botSelectShaders);
+    botSelectCount = BotSelect_BuildList(botSelectList, mode);
+    BotSelect_LoadSlot(slot);
+    botSelectHelpBox.text = botSelectHelpText[0];
+    UI2_InitHelpBox(&botSelectHelpBox);
+    BotSelect_InitView();
+    botSelectScroll = 0;
+    UI2_PushMenu(&botSelectMenu, 0);
 }

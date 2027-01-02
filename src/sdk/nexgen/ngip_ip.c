@@ -18,10 +18,10 @@ typedef struct NGfrag {
 } NGfrag;
 
 typedef struct {
-    int f0;
+    int rt_ifnetp;
     int used;
     unsigned long addr;
-    int f12;
+    int rt_subnetmask;
 } NGroute;
 
 extern int ngIp_ttl;
@@ -30,14 +30,14 @@ extern int ngIp_flags;
 extern int ngIp_frag_timeo;
 extern int ngIp_route_max;
 extern NGroute *ngIp_route_table;
-extern int g_8c527024;
-extern NGfrag g_8c527030[4];
+extern int nexgenIpRouteDefault;
+extern NGfrag nexgenIpFragQueue[4];
 extern NGqueue ngBuf_freeq;
 extern int ngOSIntrCtl(int);
 extern void ngIpRouteUpdate(void);
 extern void *memset(void *, int, unsigned long);
 
-void fn_8c0bdcb8(void)
+void NG_IpInit(void)
 {
     int i;
 
@@ -45,13 +45,13 @@ void fn_8c0bdcb8(void)
     ngIp_tos = 0;
     ngIp_flags = 8;
     ngIp_route_max = 0;
-    g_8c527024 = 0;
+    nexgenIpRouteDefault = 0;
     ngIp_frag_timeo = 300;
     for (i = 0; i < 4; i++)
-        g_8c527030[i].ttl = 0;
+        nexgenIpFragQueue[i].ttl = 0;
 }
 
-int fn_8c0bdcec(int cmd, int opt, void *arg)
+int NG_IpCntl(int cmd, int opt, void *arg)
 {
     int i;
     NGroute *ent;
@@ -77,7 +77,7 @@ int fn_8c0bdcec(int cmd, int opt, void *arg)
             }
             return 0;
         case 1028:
-            g_8c527024 = *(int *)arg;
+            nexgenIpRouteDefault = *(int *)arg;
             ngIpRouteUpdate();
             return 0;
         case 1029:
@@ -119,7 +119,7 @@ int fn_8c0bdcec(int cmd, int opt, void *arg)
                 }
                 ent->used = ((NGroute *)arg)->used;
                 ent->addr = ((NGroute *)arg)->addr;
-                ent->f12 = ((NGroute *)arg)->f12;
+                ent->rt_subnetmask = ((NGroute *)arg)->rt_subnetmask;
                 ngIpRouteUpdate();
                 break;
             } else {
@@ -137,20 +137,20 @@ int fn_8c0bdcec(int cmd, int opt, void *arg)
     return -26;
 }
 
-void fn_8c0bdeac(void)
+void NG_IpTimer(void)
 {
     int i;
     NGbuf *m;
 
     for (i = 0; i < 4; i++) {
-        if (g_8c527030[i].ttl && --g_8c527030[i].ttl == 0) {
+        if (nexgenIpFragQueue[i].ttl && --nexgenIpFragQueue[i].ttl == 0) {
             for (;;) {
-                if (g_8c527030[i].next == (NGbuf *)&g_8c527030[i]) {
+                if (nexgenIpFragQueue[i].next == (NGbuf *)&nexgenIpFragQueue[i]) {
                     m = 0;
                 } else {
-                    m = g_8c527030[i].next;
-                    g_8c527030[i].next = m->next;
-                    m->next->prev = (NGbuf *)&g_8c527030[i];
+                    m = nexgenIpFragQueue[i].next;
+                    nexgenIpFragQueue[i].next = m->next;
+                    m->next->prev = (NGbuf *)&nexgenIpFragQueue[i];
                     m->prev = m;
                     m->next = m;
                 }
@@ -173,7 +173,7 @@ void fn_8c0bdeac(void)
                     ngOSIntrCtl(s);
                 }
             }
-            g_8c527030[i].ttl = 0;
+            nexgenIpFragQueue[i].ttl = 0;
         }
     }
 }
@@ -181,7 +181,7 @@ void fn_8c0bdeac(void)
 typedef void (*NGfn)(void);
 
 typedef struct {
-    void *f0;
+    void *pr_next;
     char *name;
     int type;
     int protocol;
@@ -195,10 +195,10 @@ typedef struct {
     NGfn usrreq;
 } NGprotosw;
 
-extern void fn_8c0bdf6c();
+extern void NG_IpInput();
 
 NGprotosw *ngIpProtoTable[3] = {0, 0, 0};
 NGprotosw ngProto_IP = {
     0, "IP", 0, 0, 1,
-    (NGfn)fn_8c0bdcb8, (NGfn)fn_8c0bdcec, (NGfn)fn_8c0bdeac, (NGfn)fn_8c0bdf6c, 0, 0, 0
+    (NGfn)NG_IpInit, (NGfn)NG_IpCntl, (NGfn)NG_IpTimer, (NGfn)NG_IpInput, 0, 0, 0
 };

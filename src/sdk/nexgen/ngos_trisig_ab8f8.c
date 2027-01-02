@@ -28,42 +28,42 @@ typedef struct {
     Uint32 want;
 } RingReq;
 
-extern RingState g_8c526ed0;
+extern RingState trisigState;
 
 void *memcpy(void *s1, const void *s2, unsigned long n);
 
-Uint32 *fn_8c0bb8f8(RingReq *req)
+Uint32 *Trisig_Read(RingReq *req)
 {
     Uint16 old;
     Uint32 first;
 
     old = _builtin_get_imask();
     _builtin_set_imask(15);
-    if (req->want > g_8c526ed0.s->avail) {
-        g_8c526ed0.got = g_8c526ed0.s->avail;
+    if (req->want > trisigState.s->avail) {
+        trisigState.got = trisigState.s->avail;
     } else {
-        g_8c526ed0.got = req->want;
+        trisigState.got = req->want;
     }
-    if (g_8c526ed0.got) {
-        g_8c526ed0.s->total += g_8c526ed0.got;
-        if (g_8c526ed0.s->rd + g_8c526ed0.got > g_8c526ed0.s->size) {
-            first = g_8c526ed0.s->size - g_8c526ed0.s->rd;
-            memcpy(req->dst, g_8c526ed0.s->base + g_8c526ed0.s->rd, first);
-            g_8c526ed0.s->rd = g_8c526ed0.got - first;
-            memcpy(req->dst + first, g_8c526ed0.s->base, g_8c526ed0.s->rd);
+    if (trisigState.got) {
+        trisigState.s->total += trisigState.got;
+        if (trisigState.s->rd + trisigState.got > trisigState.s->size) {
+            first = trisigState.s->size - trisigState.s->rd;
+            memcpy(req->dst, trisigState.s->base + trisigState.s->rd, first);
+            trisigState.s->rd = trisigState.got - first;
+            memcpy(req->dst + first, trisigState.s->base, trisigState.s->rd);
         } else {
-            memcpy(req->dst, g_8c526ed0.s->base + g_8c526ed0.s->rd, g_8c526ed0.got);
-            g_8c526ed0.s->rd += g_8c526ed0.got;
-            if (g_8c526ed0.s->rd == g_8c526ed0.s->size) {
-                g_8c526ed0.s->rd = 0;
+            memcpy(req->dst, trisigState.s->base + trisigState.s->rd, trisigState.got);
+            trisigState.s->rd += trisigState.got;
+            if (trisigState.s->rd == trisigState.s->size) {
+                trisigState.s->rd = 0;
             }
         }
-        g_8c526ed0.s->avail -= g_8c526ed0.got;
-        g_8c526ed0.s->flags |= 4;
+        trisigState.s->avail -= trisigState.got;
+        trisigState.s->flags |= 4;
     }
-    if ((g_8c526ed0.left = g_8c526ed0.s->avail) == 0) {
-        g_8c526ed0.s->state &= ~0x400;
+    if ((trisigState.left = trisigState.s->avail) == 0) {
+        trisigState.s->state &= ~0x400;
     }
     _builtin_set_imask(old);
-    return &g_8c526ed0.got;
+    return &trisigState.got;
 }

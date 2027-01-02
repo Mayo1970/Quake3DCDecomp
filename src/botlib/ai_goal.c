@@ -216,7 +216,7 @@ extern int numlevelitems;
 extern maplocation_t *maplocations;
 extern campspot_t *campspots;
 extern int bot_developer;
-extern int g_gametype;
+extern int botlibGametype;
 
 void BotImport_Print(int type, char *fmt, ...);
 float LibVarValue(char *var_name, char *value);
@@ -248,7 +248,7 @@ int AAS_Loaded(void);
 int AAS_DropToFloor(vec3_t origin, vec3_t mins, vec3_t maxs);
 int AAS_BestReachableArea(vec3_t origin, vec3_t mins, vec3_t maxs, vec3_t goalorigin);
 char *strcpy(char *d, const char *s);
-void *fn_8c055d78(void *d, const void *s, unsigned long n);
+void *Com_Memcpy(void *d, const void *s, unsigned long n);
 float AAS_Time(void);
 float VectorLength(const vec3_t v);
 int Q_stricmp(const char *s1, const char *s2);
@@ -634,9 +634,9 @@ int BotGetLevelItemGoal(int index, char *name, bot_goal_t *goal)
     if (!itemconfig) return -1;
     for (li = levelitems; li; li = li->next) {
         if (li->number <= index) continue;
-        if (g_gametype == GT_SINGLE_PLAYER) {
+        if (botlibGametype == GT_SINGLE_PLAYER) {
             if (li->notsingle) continue;
-        } else if (g_gametype >= GT_TEAM) {
+        } else if (botlibGametype >= GT_TEAM) {
             if (li->notteam) continue;
         } else {
             if (li->notfree) continue;
@@ -784,7 +784,7 @@ void BotPushGoal(int goalstate, bot_goal_t *goal)
         return;
     }
     gs->goalstacktop++;
-    fn_8c055d78(&gs->goalstack[gs->goalstacktop], goal, sizeof(bot_goal_t));
+    Com_Memcpy(&gs->goalstack[gs->goalstacktop], goal, sizeof(bot_goal_t));
 }
 
 void BotPopGoal(int goalstate)
@@ -812,7 +812,7 @@ int BotGetTopGoal(int goalstate, bot_goal_t *goal)
     gs = BotGoalStateFromHandle(goalstate);
     if (!gs) return 0;
     if (!gs->goalstacktop) return 0;
-    fn_8c055d78(goal, &gs->goalstack[gs->goalstacktop], sizeof(bot_goal_t));
+    Com_Memcpy(goal, &gs->goalstack[gs->goalstacktop], sizeof(bot_goal_t));
     return 1;
 }
 
@@ -823,7 +823,7 @@ int BotGetSecondGoal(int goalstate, bot_goal_t *goal)
     gs = BotGoalStateFromHandle(goalstate);
     if (!gs) return 0;
     if (gs->goalstacktop <= 1) return 0;
-    fn_8c055d78(goal, &gs->goalstack[gs->goalstacktop - 1], sizeof(bot_goal_t));
+    Com_Memcpy(goal, &gs->goalstack[gs->goalstacktop - 1], sizeof(bot_goal_t));
     return 1;
 }
 
@@ -852,9 +852,9 @@ int BotChooseLTGItem(int goalstate, vec3_t origin, int *inventory, int travelfla
     bestitem = (void *)0;
     memset(&goal, 0, sizeof(bot_goal_t));
     for (li = levelitems; li; li = li->next) {
-        if (g_gametype == GT_SINGLE_PLAYER) {
+        if (botlibGametype == GT_SINGLE_PLAYER) {
             if (li->notsingle) continue;
-        } else if (g_gametype >= GT_TEAM) {
+        } else if (botlibGametype >= GT_TEAM) {
             if (li->notteam) continue;
         } else {
             if (li->notfree) continue;
@@ -922,9 +922,9 @@ int BotChooseNBGItem(int goalstate, vec3_t origin, int *inventory, int travelfla
     bestitem = (void *)0;
     memset(&goal, 0, sizeof(bot_goal_t));
     for (li = levelitems; li; li = li->next) {
-        if (g_gametype == GT_SINGLE_PLAYER) {
+        if (botlibGametype == GT_SINGLE_PLAYER) {
             if (li->notsingle) continue;
-        } else if (g_gametype >= GT_TEAM) {
+        } else if (botlibGametype >= GT_TEAM) {
             if (li->notteam) continue;
         } else {
             if (li->notfree) continue;
@@ -1082,7 +1082,7 @@ int BotSetupGoalAI(void)
 {
     char *filename;
 
-    g_gametype = LibVarValue("g_gametype", "0");
+    botlibGametype = LibVarValue("g_gametype", "0");
     filename = LibVarString("itemconfig", "items.c");
     itemconfig = LoadItemConfig(filename);
     if (!itemconfig) {

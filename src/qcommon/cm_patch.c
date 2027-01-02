@@ -12,7 +12,6 @@
 #define VectorMA(v, s, b, o) {vec_t _s = (s); (o)[0] = (v)[0] + (b)[0] * _s; (o)[1] = (v)[1] + (b)[1] * _s; (o)[2] = (v)[2] + (b)[2] * _s;}
 #define fabs _builtin_fabsf
 #define Com_Memset memset
-#define Com_Memcpy fn_8c055d78
 #define SURFACE_CLIP_EPSILON (0.125)
 
 #define MAX_FACETS 1024
@@ -112,7 +111,7 @@ typedef struct winding_s {
 
 float _builtin_fabsf(float x);
 void *memset(void *dest, int c, unsigned long count);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 void Com_Error(int level, const char *error, ...);
 void Com_DPrintf(const char *msg, ...);
 void *Hunk_Alloc(int size, const char *name);
@@ -124,7 +123,7 @@ vec_t VectorLength(const vec3_t v);
 void CrossProduct(const vec3_t v1, const vec3_t v2, vec3_t cross);
 void ClearBounds(vec3_t mins, vec3_t maxs);
 void AddPointToBounds(const vec3_t v, vec3_t mins, vec3_t maxs);
-void fn_8c0711d8(void *buf, int size);
+void CM_InitWindingZone(void *buf, int size);
 void FreeWinding(winding_t *w);
 void WindingBounds(winding_t *w, vec3_t mins, vec3_t maxs);
 winding_t *BaseWindingForPlane(vec3_t normal, vec_t dist);
@@ -1192,7 +1191,7 @@ collision detection with a patch mesh.
 Points is packed as concatenated rows.
 ===================
 */
-struct patchCollide_s	*fn_8c0707e4( int width, int height, vec3_t *points ) {
+struct patchCollide_s	*CM_GeneratePatchCollide( int width, int height, vec3_t *points ) {
 	patchCollide_t	*pf;
 	cGrid_t			*grid;
 	void			*windingBuf;
@@ -1201,7 +1200,7 @@ struct patchCollide_s	*fn_8c0707e4( int width, int height, vec3_t *points ) {
 	pw = Hunk_AllocateTempMemory( sizeof( *pw ) );
 	grid = Hunk_AllocateTempMemory( sizeof( cGrid_t ) );
 	windingBuf = Hunk_AllocateTempMemory( 0x8000 );
-	fn_8c0711d8( windingBuf, 0x8000 );
+	CM_InitWindingZone( windingBuf, 0x8000 );
 
 	if ( width <= 2 || height <= 2 || !points ) {
 		Com_Error( ERR_DROP, "CM_GeneratePatchFacets: bad parameters: (%i, %i, %p)",

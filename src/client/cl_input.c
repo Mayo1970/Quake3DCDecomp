@@ -1,5 +1,5 @@
 /* cl_input.c; DC split-screen input: each local player's in_* fields hold analog key values, where
-   255 on a movement key gives full speed. g_8c100cb0 maps binding numbers to key handlers. */
+   255 on a movement key gives full speed. keyBindingFuncs maps binding numbers to key handlers. */
 #define NULL ((void *)0)
 #define qfalse 0
 #define qtrue 1
@@ -120,7 +120,7 @@ typedef struct {
 } clientConnection_t;
 
 typedef struct {
-    int unknown0;
+    int localNum;
     int state;
     char pad8[3080];
     int anykeydown;
@@ -164,7 +164,7 @@ typedef struct {
     int frametime;
     int realtime;
     char pad164[2084];
-    int unknown2248;
+    int localServer;
     int demoplaying;
     int demowaiting;
     char pad2260[0x9e790 - 2260];
@@ -173,17 +173,17 @@ typedef struct {
 
 typedef struct cg_s cg_t;
 
-extern clientStatic_t g_8c232be0;
-extern cg_t *g_8c180a54[];
-extern cvar_t *g_8c2d467c;
+extern clientStatic_t cls;
+extern cg_t *cgsCgByClientNum[];
+extern cvar_t *cl_showSend;
 
 void *memset(void *s, int c, unsigned long n);
 int abs(int n);
 void Com_DPrintf(const char *fmt, ...);
 signed char ClampChar(int i);
-void fn_8c07673c(msg_t *buf, byte *data, int length);
+void MSG_Init(msg_t *buf, byte *data, int length);
 void MSG_WriteByte(msg_t *sb, int c);
-void fn_8c0769e4(msg_t *sb, int c);
+void MSG_WriteLong(msg_t *sb, int c);
 void MSG_WriteString(msg_t *sb, const char *s);
 void MSG_WriteDeltaUsercmd(msg_t *msg, usercmd_t *from, usercmd_t *to);
 void Netchan_Transmit(void *chan, int length, const byte *data);
@@ -192,103 +192,103 @@ void CG_PrevWeapon_f(int clientNum);
 void CG_Weapon_f(int clientNum, int weapon);
 void CG_ZoomDown_f(cg_t *cg);
 void CG_ZoomUp_f(cg_t *cg);
-void fn_8c0466a4(cg_t *cg);
-void fn_8c0466e4(cg_t *cg);
-void fn_8c0a9cd6(int localNum, int mode);
+void CG_ScoresDown_f(cg_t *cg);
+void CG_ScoresUp_f(cg_t *cg);
+void Con_MessageMode(int localNum, int mode);
 
 void IN_CenterView(int localNum, int down) {
     if (down) {
-        g_8c232be0.locals[localNum].cl->viewangles[PITCH] =
-            -SHORT2ANGLE(g_8c232be0.locals[localNum].cl->snap.ps.delta_angles[PITCH]);
+        cls.locals[localNum].cl->viewangles[PITCH] =
+            -SHORT2ANGLE(cls.locals[localNum].cl->snap.ps.delta_angles[PITCH]);
     }
 }
 
-void IN_Up(int localNum, int down) { g_8c232be0.locals[localNum].in_up = down; }
-void IN_Down(int localNum, int down) { g_8c232be0.locals[localNum].in_down = down; }
-void IN_Left(int localNum, int down) { g_8c232be0.locals[localNum].in_left = down; }
-void IN_Right(int localNum, int down) { g_8c232be0.locals[localNum].in_right = down; }
-void IN_Forward(int localNum, int down) { g_8c232be0.locals[localNum].in_forward = down; }
-void IN_Back(int localNum, int down) { g_8c232be0.locals[localNum].in_back = down; }
-void IN_Lookup(int localNum, int down) { g_8c232be0.locals[localNum].in_lookup = down; }
-void IN_Lookdown(int localNum, int down) { g_8c232be0.locals[localNum].in_lookdown = down; }
-void IN_Moveleft(int localNum, int down) { g_8c232be0.locals[localNum].in_moveleft = down; }
-void IN_Moveright(int localNum, int down) { g_8c232be0.locals[localNum].in_moveright = down; }
-void IN_Speed(int localNum, int down) { g_8c232be0.locals[localNum].in_speed = down; }
-void IN_Strafe(int localNum, int down) { g_8c232be0.locals[localNum].in_strafe = down; }
-void IN_Button0(int localNum, int down) { g_8c232be0.locals[localNum].in_attack = down; }
-void IN_Button2(int localNum, int down) { g_8c232be0.locals[localNum].in_use = down; }
-void IN_Button3(int localNum, int down) { g_8c232be0.locals[localNum].in_gesture = down; }
+void IN_Up(int localNum, int down) { cls.locals[localNum].in_up = down; }
+void IN_Down(int localNum, int down) { cls.locals[localNum].in_down = down; }
+void IN_Left(int localNum, int down) { cls.locals[localNum].in_left = down; }
+void IN_Right(int localNum, int down) { cls.locals[localNum].in_right = down; }
+void IN_Forward(int localNum, int down) { cls.locals[localNum].in_forward = down; }
+void IN_Back(int localNum, int down) { cls.locals[localNum].in_back = down; }
+void IN_Lookup(int localNum, int down) { cls.locals[localNum].in_lookup = down; }
+void IN_Lookdown(int localNum, int down) { cls.locals[localNum].in_lookdown = down; }
+void IN_Moveleft(int localNum, int down) { cls.locals[localNum].in_moveleft = down; }
+void IN_Moveright(int localNum, int down) { cls.locals[localNum].in_moveright = down; }
+void IN_Speed(int localNum, int down) { cls.locals[localNum].in_speed = down; }
+void IN_Strafe(int localNum, int down) { cls.locals[localNum].in_strafe = down; }
+void IN_Button0(int localNum, int down) { cls.locals[localNum].in_attack = down; }
+void IN_Button2(int localNum, int down) { cls.locals[localNum].in_use = down; }
+void IN_Button3(int localNum, int down) { cls.locals[localNum].in_gesture = down; }
 
 void IN_WeapNext(int localNum, int down) {
     if (down) {
-        CG_NextWeapon_f(g_8c232be0.locals[localNum].cl->clientNum);
+        CG_NextWeapon_f(cls.locals[localNum].cl->clientNum);
     }
 }
 
 void IN_WeapPrev(int localNum, int down) {
     if (down) {
-        CG_PrevWeapon_f(g_8c232be0.locals[localNum].cl->clientNum);
+        CG_PrevWeapon_f(cls.locals[localNum].cl->clientNum);
     }
 }
 
 void IN_Weapon1(int localNum, int down) {
     if (down) {
-        CG_Weapon_f(g_8c232be0.locals[localNum].cl->clientNum, 1);
+        CG_Weapon_f(cls.locals[localNum].cl->clientNum, 1);
     }
 }
 
 void IN_Weapon2(int localNum, int down) {
     if (down) {
-        CG_Weapon_f(g_8c232be0.locals[localNum].cl->clientNum, 2);
+        CG_Weapon_f(cls.locals[localNum].cl->clientNum, 2);
     }
 }
 
 void IN_Weapon3(int localNum, int down) {
     if (down) {
-        CG_Weapon_f(g_8c232be0.locals[localNum].cl->clientNum, 3);
+        CG_Weapon_f(cls.locals[localNum].cl->clientNum, 3);
     }
 }
 
 void IN_Weapon4(int localNum, int down) {
     if (down) {
-        CG_Weapon_f(g_8c232be0.locals[localNum].cl->clientNum, 4);
+        CG_Weapon_f(cls.locals[localNum].cl->clientNum, 4);
     }
 }
 
 void IN_Weapon5(int localNum, int down) {
     if (down) {
-        CG_Weapon_f(g_8c232be0.locals[localNum].cl->clientNum, 5);
+        CG_Weapon_f(cls.locals[localNum].cl->clientNum, 5);
     }
 }
 
 void IN_Weapon6(int localNum, int down) {
     if (down) {
-        CG_Weapon_f(g_8c232be0.locals[localNum].cl->clientNum, 6);
+        CG_Weapon_f(cls.locals[localNum].cl->clientNum, 6);
     }
 }
 
 void IN_Weapon7(int localNum, int down) {
     if (down) {
-        CG_Weapon_f(g_8c232be0.locals[localNum].cl->clientNum, 7);
+        CG_Weapon_f(cls.locals[localNum].cl->clientNum, 7);
     }
 }
 
 void IN_Weapon8(int localNum, int down) {
     if (down) {
-        CG_Weapon_f(g_8c232be0.locals[localNum].cl->clientNum, 8);
+        CG_Weapon_f(cls.locals[localNum].cl->clientNum, 8);
     }
 }
 
 void IN_Weapon9(int localNum, int down) {
     if (down) {
-        CG_Weapon_f(g_8c232be0.locals[localNum].cl->clientNum, 9);
+        CG_Weapon_f(cls.locals[localNum].cl->clientNum, 9);
     }
 }
 
 void IN_Zoom(int localNum, int down) {
     cg_t *cg;
 
-    cg = g_8c180a54[g_8c232be0.locals[localNum].cl->clientNum];
+    cg = cgsCgByClientNum[cls.locals[localNum].cl->clientNum];
     if (down) {
         CG_ZoomDown_f(cg);
     } else {
@@ -299,39 +299,39 @@ void IN_Zoom(int localNum, int down) {
 void IN_Scores(int localNum, int down) {
     cg_t *cg;
 
-    cg = g_8c180a54[g_8c232be0.locals[localNum].cl->clientNum];
+    cg = cgsCgByClientNum[cls.locals[localNum].cl->clientNum];
     if (down) {
-        fn_8c0466a4(cg);
+        CG_ScoresDown_f(cg);
     } else {
-        fn_8c0466e4(cg);
+        CG_ScoresUp_f(cg);
     }
 }
 
 void IN_MessageMode(int localNum, int down) {
     if (down) {
-        fn_8c0a9cd6(localNum, 0);
+        Con_MessageMode(localNum, 0);
     }
 }
 
 void IN_MessageMode2(int localNum, int down) {
     if (down) {
-        fn_8c0a9cd6(localNum, 1);
+        Con_MessageMode(localNum, 1);
     }
 }
 
 void IN_MessageMode3(int localNum, int down) {
     if (down) {
-        fn_8c0a9cd6(localNum, 2);
+        Con_MessageMode(localNum, 2);
     }
 }
 
 void IN_MessageMode4(int localNum, int down) {
     if (down) {
-        fn_8c0a9cd6(localNum, 3);
+        Con_MessageMode(localNum, 3);
     }
 }
 
-void (*g_8c100cb0[])(int localNum, int down) = {
+void (*keyBindingFuncs[])(int localNum, int down) = {
     NULL,
     IN_CenterView,
     IN_Up,
@@ -378,9 +378,9 @@ void CL_AdjustAngles(localClient_t *lc, usercmd_t *cmd) {
     cl = lc->cl;
 
     if (lc->in_speed) {
-        speed = g_8c232be0.frametime * (0.001 * 1.5 / 255);
+        speed = cls.frametime * (0.001 * 1.5 / 255);
     } else {
-        speed = g_8c232be0.frametime * (0.001 / 255);
+        speed = cls.frametime * (0.001 / 255);
     }
 
     if (!lc->in_strafe) {
@@ -401,7 +401,7 @@ void CL_AdjustAngles(localClient_t *lc, usercmd_t *cmd) {
                 cl->centerTime = 0;
                 goto clamp;
             }
-            cl->centerTime += g_8c232be0.frametime;
+            cl->centerTime += cls.frametime;
             if (cl->centerTime < 100) {
                 goto clamp;
             }
@@ -409,8 +409,8 @@ void CL_AdjustAngles(localClient_t *lc, usercmd_t *cmd) {
         s = ANGLE2SHORT(pitch) + cl->snap.ps.delta_angles[PITCH];
         full = SHORT2ANGLE(s);
         if (full) {
-            cl->centerSpeed += g_8c232be0.frametime * (0.001 * 250);
-            step = g_8c232be0.frametime * cl->centerSpeed * 0.001;
+            cl->centerSpeed += cls.frametime * (0.001 * 250);
+            step = cls.frametime * cl->centerSpeed * 0.001;
             if (full > 0) {
                 if (step > full) {
                     step = full;
@@ -498,10 +498,10 @@ void CL_CmdButtons(localClient_t *lc, usercmd_t *cmd) {
     if (lc->in_gesture) {
         cmd->buttons |= BUTTON_GESTURE;
     }
-    if (g_8c232be0.keyCatchers) {
+    if (cls.keyCatchers) {
         cmd->buttons |= BUTTON_TALK;
     }
-    if (lc->anykeydown && !g_8c232be0.keyCatchers) {
+    if (lc->anykeydown && !cls.keyCatchers) {
         cmd->buttons |= BUTTON_ANY;
     }
 }
@@ -533,20 +533,20 @@ void CL_CreateNewCommands(localClient_t *lc) {
 qboolean CL_ReadyToSendPacket(localClient_t *lc) {
     int delta;
 
-    if (g_8c232be0.demoplaying) {
+    if (cls.demoplaying) {
         return qfalse;
     }
     if (lc->state < CA_LOADING) {
         return qfalse;
     }
-    if (g_8c232be0.unknown2248) {
+    if (cls.localServer) {
         return qtrue;
     }
-    if (lc->state < CA_PRIMED && g_8c232be0.realtime - lc->clc->lastPacketSentTime < 1000) {
+    if (lc->state < CA_PRIMED && cls.realtime - lc->clc->lastPacketSentTime < 1000) {
         return qfalse;
     }
 
-    delta = (g_8c232be0.realtime -
+    delta = (cls.realtime -
              lc->cl->outPackets[(lc->clc->outgoingSequence - 1) & PACKET_MASK].p_realtime) * 30;
     if (delta < 1000) {
         return qfalse;
@@ -571,15 +571,15 @@ void CL_WritePacket(localClient_t *lc) {
     memset(&nullcmd, 0, sizeof(nullcmd));
     oldcmd = &nullcmd;
 
-    fn_8c07673c(&buf, data, sizeof(data));
+    MSG_Init(&buf, data, sizeof(data));
 
-    fn_8c0769e4(&buf, cl->serverId);
-    fn_8c0769e4(&buf, clc->serverMessageSequence);
-    fn_8c0769e4(&buf, clc->serverCommandSequence);
+    MSG_WriteLong(&buf, cl->serverId);
+    MSG_WriteLong(&buf, clc->serverMessageSequence);
+    MSG_WriteLong(&buf, clc->serverCommandSequence);
 
     for (i = clc->reliableAcknowledge + 1; i <= clc->reliableSequence; i++) {
         MSG_WriteByte(&buf, clc_clientCommand);
-        fn_8c0769e4(&buf, i);
+        MSG_WriteLong(&buf, i);
         MSG_WriteString(&buf, clc->reliableCommands[i & (MAX_RELIABLE_COMMANDS - 1)]);
     }
 
@@ -590,7 +590,7 @@ void CL_WritePacket(localClient_t *lc) {
     }
     if (count >= 1) {
         if (!cl->snap.valid || clc->serverMessageSequence != cl->snap.messageNum ||
-            g_8c232be0.demowaiting) {
+            cls.demowaiting) {
             MSG_WriteByte(&buf, clc_moveNoDelta);
         } else {
             MSG_WriteByte(&buf, clc_move);
@@ -606,12 +606,12 @@ void CL_WritePacket(localClient_t *lc) {
     }
 
     packetNum = clc->outgoingSequence & PACKET_MASK;
-    cl->outPackets[packetNum].p_realtime = g_8c232be0.realtime;
+    cl->outPackets[packetNum].p_realtime = cls.realtime;
     cl->outPackets[packetNum].p_serverTime = oldcmd->serverTime;
     cl->outPackets[packetNum].p_cmdNumber = cl->cmdNumber;
-    clc->lastPacketSentTime = g_8c232be0.realtime;
+    clc->lastPacketSentTime = cls.realtime;
 
-    if (g_8c2d467c->integer) {
+    if (cl_showSend->integer) {
         Com_DPrintf("(%i) %i\n", count, buf.cursize);
     }
 

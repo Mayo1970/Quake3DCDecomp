@@ -9,7 +9,7 @@ typedef struct NGpppdev {
 
 int ngPppifCntl(NGpppdev *, int, int, int *);
 
-int fn_8c0c27b8(NGpppdev *p, int set, int opt, int *val)
+int NG_ApppCntl(NGpppdev *p, int set, int opt, int *val)
 {
     if (set == 1) {
         switch (opt) {

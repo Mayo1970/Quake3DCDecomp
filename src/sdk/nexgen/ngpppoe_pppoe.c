@@ -65,10 +65,10 @@ typedef struct NGpoe {
     int timeout;
     int maxtries;
     int tries;
-    char *svcname;
-    int f476;
-    char svc[32];
+    char *poeif_acnamereq;
+    int poeif_servnamereq;
     char ac[32];
+    char svc[32];
     char hascookie;
     char cookielen;
     char cookie[66];
@@ -93,17 +93,17 @@ typedef struct NGpppoe {
 
 typedef struct NGtags {
     int flags;
-    unsigned char *ac;
+    unsigned char *service;
     int pad8[7];
-    unsigned char *svc;
+    unsigned char *ac;
     unsigned char *cookie;
     int pad44[4];
     unsigned char *hostuniq;
 } NGtags;
 
-extern NGpoe *g_8c5272ec;
+extern NGpoe *nexgenPppoeIfList;
 extern int ngPppoe_RandomSeed;
-extern void (*g_8c5272f0)(NGbuf *);
+extern void (*nexgenPppoePppInput)(NGbuf *);
 extern NGmod *ngProtoList;
 extern NGbufq ngBuf_freeq;
 
@@ -148,28 +148,28 @@ extern void *memcpy(void *, const void *, unsigned long);
 #define TAGLEN(tag) (t = (tag), (cp = t + 2)[1] | (cp[0] << 8))
 #endif
 
-void fn_8c0c2f6c(void)
+void NG_PppoeInit(void)
 {
     NGmod *d;
 
-    g_8c5272ec = 0;
+    nexgenPppoeIfList = 0;
     ngPppoe_RandomSeed = ngOSClockGetTime();
     d = ngProtoList;
     for (; d; d = d->next) {
         if (d->type != 7)
             continue;
-        g_8c5272f0 = d->input;
+        nexgenPppoePppInput = d->input;
         return;
     }
 }
 
-int fn_8c0c2f9e(int set, int cmd, NGpoe **arg)
+int NG_PppoeCntl(int set, int cmd, NGpoe **arg)
 {
     NGpoe **list;
     NGpoe *head;
     NGpoe *p;
 
-    list = &g_8c5272ec;
+    list = &nexgenPppoeIfList;
     head = *list;
     if (set == 1) {
         switch (cmd) {
@@ -204,12 +204,12 @@ int fn_8c0c2f9e(int set, int cmd, NGpoe **arg)
     return 0;
 }
 
-void fn_8c0c3014(void)
+void NG_PppoeTimer(void)
 {
     NGpoe *p;
     int k;
     int bad;
-    p = g_8c5272ec;
+    p = nexgenPppoeIfList;
     goto next;
 again:
     if (!(p->state & (k = 0x11, k)) && p->timer && --p->timer == 0) {
@@ -233,7 +233,7 @@ next:
         goto again;
 }
 
-void fn_8c0c30ba(NGbuf *m)
+void NG_PppoeInput(NGbuf *m)
 {
     NGether *eh;
     NGpoe *p;
@@ -256,7 +256,7 @@ void fn_8c0c30ba(NGbuf *m)
         sess = 1;
     h = (NGpppoe *)m->data;
     ifp = m->rcvif;
-    p = g_8c5272ec;
+    p = nexgenPppoeIfList;
     payload = (unsigned char *)h + 6;
     for (; p; p = p->next) {
         if (p->dev != ifp)
@@ -273,7 +273,7 @@ void fn_8c0c30ba(NGbuf *m)
                     m->len -= 6;
                     p->ibytes += h->len;
                     p->ipackets++;
-                    (*g_8c5272f0)(m);
+                    (*nexgenPppoePppInput)(m);
                     return;
                 }
             }
@@ -299,16 +299,16 @@ void fn_8c0c30ba(NGbuf *m)
                     p->ierrors++;
                     goto done;
                 } else {
-                    if (p->svcname) {
-                        if (memcmp(p->svcname, TAGVAL(tags.svc), TAGLEN(tags.svc))) {
+                    if (p->poeif_acnamereq) {
+                        if (memcmp(p->poeif_acnamereq, TAGVAL(tags.ac), TAGLEN(tags.ac))) {
                             BUF_FREE(m);
                             p->ierrors++;
                             goto done;
                         }
                     }
                     memcpy(p->peer, src, 6);
-                    memcpy(p->svc, TAGVAL(tags.svc), TAGLEN(tags.svc));
                     memcpy(p->ac, TAGVAL(tags.ac), TAGLEN(tags.ac));
+                    memcpy(p->svc, TAGVAL(tags.service), TAGLEN(tags.service));
                     if (tags.flags & 0x200) {
                         p->hascookie = 1;
                         cp = tags.cookie + 2;
@@ -352,7 +352,7 @@ done:
 typedef void (*NGfn)(void);
 
 typedef struct {
-    void *f0;
+    void *pr_next;
     char *name;
     int type;
     int protocol;
@@ -368,5 +368,5 @@ typedef struct {
 
 const NGprotosw ngProto_PPPOE = {
     0, "PPPOE", 0, 0, 10,
-    (NGfn)fn_8c0c2f6c, (NGfn)fn_8c0c2f9e, (NGfn)fn_8c0c3014, (NGfn)fn_8c0c30ba, 0, 0, 0
+    (NGfn)NG_PppoeInit, (NGfn)NG_PppoeCntl, (NGfn)NG_PppoeTimer, (NGfn)NG_PppoeInput, 0, 0, 0
 };

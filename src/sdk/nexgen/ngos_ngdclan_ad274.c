@@ -2,8 +2,8 @@
 typedef struct NGbuf {
     struct NGbuf *prev;
     struct NGbuf *next;
-    int f8;
-    int f12;
+    int chain;
+    int buf_ifnetp;
     unsigned int flags;
     char *data;
     unsigned int len;
@@ -27,7 +27,7 @@ typedef struct NGifnet {
     int f116;
     unsigned int obytes;
     int oerrors;
-    int ocoll;
+    int omcasts;
     int opackets;
     int odrops;
     int f140[2];
@@ -62,7 +62,7 @@ typedef struct {
 
 extern int ngOSIntrCtl(int);
 extern int ngOSClockGetTime(void);
-extern int fn_8c126ef8(int);
+extern int syExtChkConnect(int);
 extern int ETD_Init(void);
 extern void ETD_Finish(void);
 extern int ETD_SetCtlPrm(ETDprm *);
@@ -120,7 +120,7 @@ extern int ngBufDataOffset;
     ngOSIntrCtl(s); \
 }
 
-void fn_8c0bd274(NGifnet *netp)
+void DcLan_Start(NGifnet *netp)
 {
     NGbuf *bufp;
     int mask;
@@ -149,7 +149,7 @@ void fn_8c0bd274(NGifnet *netp)
     ngOSIntrCtl(mask);
 }
 
-void fn_8c0bd37c(NGifnet *netp, unsigned int len, char *data)
+void DcLan_RecvCallback(NGifnet *netp, unsigned int len, char *data)
 {
     NGbuf *bufp;
 
@@ -163,8 +163,8 @@ void fn_8c0bd37c(NGifnet *netp, unsigned int len, char *data)
             }
             if (bufp) {
                 bufp->flags = 0;
-                bufp->f12 = 0;
-                bufp->f8 = 0;
+                bufp->buf_ifnetp = 0;
+                bufp->chain = 0;
             }
             if (!bufp)
                 goto drop;
@@ -197,7 +197,7 @@ drop:
     ETD_SetRecvBuf(0);
 }
 
-void fn_8c0bd4c0(NGifnet *netp, char *data)
+void DcLan_SendCallback(NGifnet *netp, char *data)
 {
     NGbuf *bufp;
 
@@ -206,7 +206,7 @@ void fn_8c0bd4c0(NGifnet *netp, char *data)
         netp->opackets++;
         netp->obytes += bufp->len;
         if (bufp->flags & 0x60)
-            netp->ocoll++;
+            netp->omcasts++;
         FREE(bufp)
     } else {
         netp->oerrors++;
@@ -227,7 +227,7 @@ void fn_8c0bd4c0(NGifnet *netp, char *data)
     }
 }
 
-void fn_8c0bd612(NGifnet *netp, int state)
+void DcLan_LinkCallback(NGifnet *netp, int state)
 {
     switch (state) {
     case 1:
@@ -242,6 +242,6 @@ void fn_8c0bd612(NGifnet *netp, int state)
     netp->state = state;
 }
 
-void fn_8c0bd63e(void)
+void DcLan_ErrCallback(void)
 {
 }

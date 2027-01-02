@@ -1,4 +1,4 @@
-/* be_aas_bspq3.c: botimport calls are direct calls on the DC; fn_8c055d78 is a placeholder name. */
+/* be_aas_bspq3.c: botimport calls are direct calls on the DC; Com_Memcpy is a placeholder name. */
 #define strcmp _builtin_strcmp
 #define strcpy _builtin_strcpy
 #define VectorClear(a) ((a)[0]=(a)[1]=(a)[2]=0)
@@ -68,7 +68,7 @@ int sscanf(const char *s, const char *fmt, ...);
 double atof(const char *s);
 int atoi(const char *s);
 void BotImport_Print(int type, char *fmt, ...);
-void fn_8c055d78(void *dest, const void *src, unsigned long count);
+void Com_Memcpy(void *dest, const void *src, unsigned long count);
 void BotImport_Trace(bsp_trace_t *results, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int passent, int contentmask);
 int BotImport_PointContents(vec3_t point);
 void BotImport_EntityTrace(bsp_trace_t *trace, vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int entnum, int contentmask);
@@ -94,7 +94,7 @@ int AAS_EntityCollision(int entnum, vec3_t start, vec3_t boxmins, vec3_t boxmaxs
 
     BotImport_EntityTrace(&enttrace, start, boxmins, boxmaxs, end, entnum, contentmask);
     if (enttrace.fraction < trace->fraction) {
-        fn_8c055d78(trace, &enttrace, sizeof(bsp_trace_t));
+        Com_Memcpy(trace, &enttrace, sizeof(bsp_trace_t));
         return 1;
     }
     return 0;

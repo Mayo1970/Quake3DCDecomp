@@ -290,14 +290,14 @@ int CM_WriteAreaBits(byte *buffer, int area);
 byte *CM_ClusterPVS(int cluster);
 qboolean CM_AreasConnected(int area1, int area2);
 void Netchan_Transmit(netchan_t *chan, int length, const byte *data);
-void fn_8c07673c(msg_t *buf, byte *data, int length);
+void MSG_Init(msg_t *buf, byte *data, int length);
 void MSG_WriteByte(msg_t *sb, int c);
-void fn_8c0769e4(msg_t *sb, int c);
+void MSG_WriteLong(msg_t *sb, int c);
 void MSG_WriteString(msg_t *sb, const char *s);
-void fn_8c07682c(msg_t *buf, const void *data, int length);
-void fn_8c07684a(msg_t *msg, int value, int bits);
+void MSG_WriteData(msg_t *buf, const void *data, int length);
+void MSG_WriteBits(msg_t *msg, int value, int bits);
 void MSG_WriteDeltaEntity(msg_t *msg, entityState_t *from, entityState_t *to, qboolean force);
-void fn_8c077418(msg_t *msg, playerState_t *from, playerState_t *to);
+void MSG_ReadDeltaPlayerstate(msg_t *msg, playerState_t *from, playerState_t *to);
 sharedEntity_t *SV_GentityNum(int num);
 playerState_t *SV_GameClientNum(int num);
 svEntity_t *SV_SvEntityForGentity(sharedEntity_t *gEnt);
@@ -383,7 +383,7 @@ static void SV_EmitPacketEntities( clientSnapshot_t *from, clientSnapshot_t *to,
 		}
 	}
 
-	fn_8c07684a( msg, (MAX_GENTITIES-1), GENTITYNUM_BITS );	/* end of packetentities */
+	MSG_WriteBits( msg, (MAX_GENTITIES-1), GENTITYNUM_BITS );	/* end of packetentities */
 }
 
 /*
@@ -401,8 +401,8 @@ static void SV_WriteSnapshotToClient( msg_t *msg, client_t **clients, int numCli
 		client = clients[i];
 		for ( j = client->reliableAcknowledge + 1 ; j <= client->reliableSequence ; j++ ) {
 			MSG_WriteByte( msg, svc_serverCommand );
-			fn_8c0769e4( msg, client->netchan.remoteAddress.port );
-			fn_8c0769e4( msg, j );
+			MSG_WriteLong( msg, client->netchan.remoteAddress.port );
+			MSG_WriteLong( msg, j );
 			MSG_WriteString( msg, client->reliableCommands[ j & (MAX_RELIABLE_COMMANDS-1) ] );
 		}
 	}
@@ -412,8 +412,8 @@ static void SV_WriteSnapshotToClient( msg_t *msg, client_t **clients, int numCli
 	frame = &client->frames[ client->netchan.outgoingSequence & PACKET_MASK ];
 
 	MSG_WriteByte (msg, svc_snapshot);
-	fn_8c0769e4( msg, numClients );
-	fn_8c0769e4 (msg, svs.time);
+	MSG_WriteLong( msg, numClients );
+	MSG_WriteLong (msg, svs.time);
 
 	snapFlags = svs.snapFlagServerBit;
 	if ( client->nextSnapshotTime ) {
@@ -427,15 +427,15 @@ static void SV_WriteSnapshotToClient( msg_t *msg, client_t **clients, int numCli
 
 	/* send over the areabits */
 	MSG_WriteByte (msg, frame->areabytes);
-	fn_8c07682c (msg, frame->areabits, frame->areabytes);
+	MSG_WriteData (msg, frame->areabits, frame->areabytes);
 
 	/* delta encode the entities */
 	SV_EmitPacketEntities (NULL, frame, msg);
 
 	for ( i = 0 ; i < numClients ; i++ ) {
-		fn_8c0769e4( msg, clients[i]->netchan.remoteAddress.port );
-		fn_8c0769e4( msg, clients[i]->lastClientCommand );
-		fn_8c077418( msg, NULL, SV_GameClientNum( clients[i] - svs.clients ) );
+		MSG_WriteLong( msg, clients[i]->netchan.remoteAddress.port );
+		MSG_WriteLong( msg, clients[i]->lastClientCommand );
+		MSG_ReadDeltaPlayerstate( msg, NULL, SV_GameClientNum( clients[i] - svs.clients ) );
 	}
 }
 
@@ -755,7 +755,7 @@ void SV_SendClientSnapshot( client_t **clients, int numClients ) {
 	byte		msg_buf[MAX_MSGLEN];
 	msg_t		msg;
 
-	fn_8c07673c (&msg, msg_buf, sizeof(msg_buf));
+	MSG_Init (&msg, msg_buf, sizeof(msg_buf));
 
 	/* send over all the relevant entityState_t */
 	/* and the playerState_t */

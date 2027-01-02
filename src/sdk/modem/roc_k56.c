@@ -158,15 +158,15 @@ typedef struct {
     unsigned char loadV34 : 1;
     unsigned char fallbackLimits : 1;
     unsigned char f01 : 1;
-    unsigned char f00 : 1;
-    unsigned char f17 : 1;
+    unsigned char startedK56 : 1;
+    unsigned char startedV90 : 1;
     unsigned char k56AsV34 : 1;
     unsigned char v90AsV34 : 1;
     unsigned char v90Checked : 1;
     unsigned char k56Window : 1;
     unsigned char k56Equalizer : 1;
     unsigned char loadPending : 1;
-    unsigned char f10 : 1;
+    unsigned char autoConfTaken : 1;
     unsigned char controlCleared : 1;
     unsigned char limitAdjusted : 1;
     unsigned char retrainCounted : 1;
@@ -608,7 +608,7 @@ void _dp_init_data_pump__FUcT1(unsigned char opt1, unsigned char opt2)
         k56flags.loadV90 = 0;
         k56flags.loadV34 = 0;
         k56flags.loadPending = 0;
-        k56flags.f10 = 0;
+        k56flags.autoConfTaken = 0;
         k56flags.f01 = 0;
         v8Status = 0;
         dp_rdl_phase = RDL_IDLE;
@@ -1330,10 +1330,10 @@ unsigned char _dp_monitor_handshake__Fv(void)
     }
     if (k56flags.autoConf && !IS_CLASS(CONF_V21)) {
         k56flags.autoConf = 0;
-        k56flags.f10 = 1;
+        k56flags.autoConfTaken = 1;
         if (IS_V90) {
             rcdpi->level.half.hi = 12;
-            k56flags.f17 = 1;
+            k56flags.startedV90 = 1;
             k56flags.loadPending = 1;
             k56flags.loadV90 = 1;
         } else if (IS_CLASS(CONF_V34)) {
@@ -1354,8 +1354,8 @@ unsigned char _dp_monitor_handshake__Fv(void)
             return TRAIN_FAILED;
         }
     }
-    if (!k56flags.loadPending && k56flags.f10)
-        k56flags.f10 = 0;
+    if (!k56flags.loadPending && k56flags.autoConfTaken)
+        k56flags.autoConfTaken = 0;
     if (IS_CLASS(CONF_V21)) {
         _MonitorV8__Fv();
     } else if (IS_V90 && !k56flags.v90AsV34 && !k56flags.loadPending) {
@@ -2315,9 +2315,9 @@ void _dp_init_retrain__FUcT1T1T1(unsigned char minRate, unsigned char maxRate, u
     rcdpi->r05.bit.b7 = 0;
     _InitWaVariables__Fv();
     if (IS_V90)
-        k56flags.f17 = 1;
+        k56flags.startedV90 = 1;
     else if (IS_CLASS(CONF_K56))
-        k56flags.f00 = 1;
+        k56flags.startedK56 = 1;
 }
 
 void _dp_init_rate_renegotiation__FUcT1(unsigned char minRate, unsigned char maxRate)
@@ -2337,7 +2337,7 @@ void _dp_init_rate_renegotiation__FUcT1(unsigned char minRate, unsigned char max
         selectConf(mod, 0, 32, minRate, maxRate, &conf);
     handshake_status = 0;
     renegotiationsStarted++;
-    if (mod == M_K56 || mod == M_V90 || mod == M_V34 || mod == M_V32BIS || k56flags.f00 || k56flags.f17)
+    if (mod == M_K56 || mod == M_V90 || mod == M_V34 || mod == M_V32BIS || k56flags.startedK56 || k56flags.startedV90)
         RATE_RANGE = 0;
     if (!RATE_RANGE)
         rcdpi->conf.v = conf;
@@ -2363,9 +2363,9 @@ unsigned char _dp_detect_retrain__Fv(void)
         rcdpi->r05.bit.b7 = 0;
         _InitWaVariables__Fv();
         if (IS_V90)
-            k56flags.f17 = 1;
+            k56flags.startedV90 = 1;
         else if (IS_CLASS(CONF_K56))
-            k56flags.f00 = 1;
+            k56flags.startedK56 = 1;
         kind = 1;
     } else if (FAR_RENEGOTIATION) {
         kind = 2;

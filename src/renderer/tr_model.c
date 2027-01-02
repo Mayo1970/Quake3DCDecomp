@@ -114,15 +114,14 @@ typedef struct {
     int numModels;
 } trGlobals_t;
 
-extern trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
+extern trGlobals_t tr;
 
 model_t *loadmodel;
 
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 void *Hunk_Alloc(int size, const char *tag);
-void *fn_8c06c816(void *cache, int size);
-void fn_8c06c86c(void *cache, void *ptr);
+void *Zone_Alloc(void *cache, int size);
+void Zone_Free(void *cache, void *ptr);
 void Com_Error(int code, const char *fmt, ...);
 void Com_DPrintf(const char *fmt, ...);
 void Q_strncpyz(char *dest, const char *src, int destsize);
@@ -130,7 +129,7 @@ char *Q_strlwr(char *s1);
 shader_t *R_FindShader(const char *name, int lightmapIndex, qboolean mipRawImage);
 void AxisClear(vec3_t axis[3]);
 vec_t VectorNormalize(vec3_t v);
-void fn_8c07bd6c(void);
+void R_SyncRenderThread(void);
 int FS_ReadFile(const char *qpath, void **buffer);
 int FS_FreeFile(void *buffer);
 int sprintf(char *s, const char *fmt, ...);
@@ -188,7 +187,7 @@ static void *R_ModelCacheAlloc(int size)
 
     warned = 0;
     while (1) {
-        p = fn_8c06c816(tr.modelCache, size);
+        p = Zone_Alloc(tr.modelCache, size);
         if (p) {
             return p;
         }
@@ -214,7 +213,7 @@ static void *R_ModelCacheAlloc(int size)
 
         Com_DPrintf("Discarding: %s\n", best);
         for (i = 0; i < best->numLods; i++) {
-            fn_8c06c86c(tr.modelCache, best->md3[i]);
+            Zone_Free(tr.modelCache, best->md3[i]);
             best->md3[i] = NULL;
         }
     }
@@ -242,7 +241,7 @@ static qboolean R_LoadMD3(model_t *mod, int lod, void *buffer)
     mod->dataSize += size;
     mod->md3[lod] = R_ModelCacheAlloc(size);
 
-    fn_8c055d78(mod->md3[lod], buffer, pinmodel->ofsEnd);
+    Com_Memcpy(mod->md3[lod], buffer, pinmodel->ofsEnd);
 
     if (mod->md3[lod]->numFrames < 1) {
         Com_Error(ERR_FATAL, "R_LoadMD3: %s has no frames\n", mod->name);
@@ -412,7 +411,7 @@ static void R_LoadModelLods(model_t *mod, int lodArg)
     char filename[128];
     char namebuf[80];
 
-    fn_8c07bd6c();
+    R_SyncRenderThread();
 
     mod->numLods = 0;
 

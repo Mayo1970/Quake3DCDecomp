@@ -39,35 +39,35 @@ typedef struct {
     NGfacct acct1;
 } NGflash;
 
-extern char *g_8c5292ec;
-extern char *g_8c5292f0;
-char g_8c117efc[] = "@sega.net";
-char g_8c117f06[] = "PWBrowser";
-char g_8c117f10 = 28;
-void *(*g_8c117f14)(int size) = 0;
-void (*g_8c117f18)(void *p) = 0;
-int g_8c117f1c = 0;
-int g_8c117f20 = 0;
+extern char *flashCfgWork;
+extern char *flashCfgData;
+char segaNetDomain[] = "@sega.net";
+char browserSignature[] = "PWBrowser";
+char browserHeaderByte = 28;
+void *(*flashCfgAlloc)(int size) = 0;
+void (*flashCfgFree)(void *p) = 0;
+int flashCfgReady = 0;
+int flashCfgDirty = 0;
 extern int fmMngExecServer(void);
 extern int fmMngRead(int block, void *buf);
 extern int fmMngWrite(int block, void *buf);
 extern int fmMngInit(int mode, void *work);
 extern void fmMngFinish(void);
-extern char *fn_8c0d8af0(char *dst, const char *src);
-extern char *fn_8c0d8b06(char *dst, const char *src, int n);
+extern char *Signup_CopyStr(char *dst, const char *src);
+extern char *Signup_CopyStrN(char *dst, const char *src, int n);
 extern int ngInetNTOA(unsigned long addr, char *buf, int len);
 extern int ngInetATON(char *s, unsigned long *addr);
 extern void *memset(void *, int, unsigned long);
 extern unsigned long strlen(const char *);
 
-#pragma inline(fn_8c0d6f8a, fn_8c0d6f94)
-NGflash *fn_8c0d6f8a(void);
-char *fn_8c0d6f94(void);
+#pragma inline(FlashCfg_GetAccounts, FlashCfg_GetBrowser)
+NGflash *FlashCfg_GetAccounts(void);
+char *FlashCfg_GetBrowser(void);
 
-int fn_8c0d743c(char *a, char *b, int n);
-int fn_8c0d7458(char *s, char *suffix);
+int FlashCfg_BytesDiffer(char *a, char *b, int n);
+int FlashCfg_HasSuffix(char *s, char *suffix);
 
-int fn_8c0d6ed8(void)
+int FlashCfg_Wait(void)
 {
     int r;
 
@@ -79,124 +79,124 @@ int fn_8c0d6ed8(void)
     return 0;
 }
 
-int fn_8c0d6efe(void)
+int FlashCfg_ReadBlocks(void)
 {
     unsigned int i;
     unsigned int blk;
     char *p;
 
-    p = g_8c5292f0;
+    p = flashCfgData;
     blk = 107;
     for (i = 0; i < blk; i++) {
         fmMngRead(blk + 21 + i, p);
-        if (fn_8c0d6ed8())
+        if (FlashCfg_Wait())
             return -1;
         p += 60;
     }
     return 0;
 }
 
-int fn_8c0d6f44(void)
+int FlashCfg_WriteBlocks(void)
 {
     unsigned int i;
     unsigned int blk;
     char *p;
 
-    p = g_8c5292f0;
+    p = flashCfgData;
     blk = 107;
     for (i = 0; i < blk; i++) {
         fmMngWrite(blk + 21 + i, p);
-        if (fn_8c0d6ed8())
+        if (FlashCfg_Wait())
             return -1;
         p += 60;
     }
     return 0;
 }
 
-NGflash *fn_8c0d6f8a(void)
+NGflash *FlashCfg_GetAccounts(void)
 {
-    return (NGflash *)(g_8c5292f0 + 0xf00);
+    return (NGflash *)(flashCfgData + 0xf00);
 }
 
-char *fn_8c0d6f94(void)
+char *FlashCfg_GetBrowser(void)
 {
-    return g_8c5292f0;
+    return flashCfgData;
 }
 
-int fn_8c0d6f9a(NGmemfns *mf)
+int FlashCfg_Init(NGmemfns *mf)
 {
     int err;
-    g_8c117f14 = mf->alloc;
-    g_8c117f18 = mf->free;
-    g_8c5292ec = g_8c117f14(0x4000);
-    g_8c5292f0 = g_8c117f14(0x4000);
-    err = fmMngInit(2, g_8c5292ec);
+    flashCfgAlloc = mf->alloc;
+    flashCfgFree = mf->free;
+    flashCfgWork = flashCfgAlloc(0x4000);
+    flashCfgData = flashCfgAlloc(0x4000);
+    err = fmMngInit(2, flashCfgWork);
     if (err == 0) {
-        if (fn_8c0d6efe())
+        if (FlashCfg_ReadBlocks())
             return -10030;
     } else
         return -10030;
-    g_8c117f1c = 1;
-    g_8c117f20 = 0;
+    flashCfgReady = 1;
+    flashCfgDirty = 0;
     return 0;
 }
 
-int fn_8c0d701c(NGdialcfg *cfg)
+int FlashCfg_GetDial(NGdialcfg *cfg)
 {
     char *p;
     NGflash *fl;
 
-    if (!g_8c117f1c)
+    if (!flashCfgReady)
         return -10005;
-    p = fn_8c0d6f94();
-    if (fn_8c0d743c(p, g_8c117f06, 10))
+    p = FlashCfg_GetBrowser();
+    if (FlashCfg_BytesDiffer(p, browserSignature, 10))
         return -10011;
-    fn_8c0d8af0(cfg->user, p + 44);
-    fn_8c0d8af0(cfg->passwd, p + 12);
-    fn_8c0d8af0(cfg->dial, p + 0xd6);
-    fn_8c0d8af0(cfg->prefix, p + 0xb6);
+    Signup_CopyStr(cfg->user, p + 44);
+    Signup_CopyStr(cfg->passwd, p + 12);
+    Signup_CopyStr(cfg->dial, p + 0xd6);
+    Signup_CopyStr(cfg->prefix, p + 0xb6);
     cfg->tone = p[11];
-    fl = fn_8c0d6f8a();
+    fl = FlashCfg_GetAccounts();
     cfg->pulse = (fl->flags & 0x100) != 0;
     return 0;
 }
 
-int fn_8c0d70a8(NGdialcfg *cfg)
+int FlashCfg_SetDial(NGdialcfg *cfg)
 {
     char *p;
     NGflash *fl;
 
-    if (!g_8c117f1c)
+    if (!flashCfgReady)
         return -10005;
-    p = fn_8c0d6f94();
-    if (fn_8c0d743c(p, g_8c117f06, 10)) {
+    p = FlashCfg_GetBrowser();
+    if (FlashCfg_BytesDiffer(p, browserSignature, 10)) {
         memset(p, 0, 0x109);
-        fn_8c0d8af0(p, g_8c117f06);
-        p[10] = g_8c117f10;
+        Signup_CopyStr(p, browserSignature);
+        p[10] = browserHeaderByte;
     }
-    fn_8c0d8af0(p + 44, cfg->user);
-    fn_8c0d8af0(p + 12, cfg->passwd);
-    fn_8c0d8af0(p + 0xd6, cfg->dial);
-    fn_8c0d8af0(p + 0xb6, cfg->prefix);
+    Signup_CopyStr(p + 44, cfg->user);
+    Signup_CopyStr(p + 12, cfg->passwd);
+    Signup_CopyStr(p + 0xd6, cfg->dial);
+    Signup_CopyStr(p + 0xb6, cfg->prefix);
     p[11] = cfg->tone;
-    fl = fn_8c0d6f8a();
+    fl = FlashCfg_GetAccounts();
     if (cfg->pulse)
         fl->flags |= 0x100;
     else
         fl->flags &= ~0x100;
-    g_8c117f20 = 1;
+    flashCfgDirty = 1;
     return 0;
 }
 
-int fn_8c0d7172(int idx, NGacct *acct)
+int FlashCfg_GetAccount(int idx, NGacct *acct)
 {
     NGfacct *a;
     NGflash *base;
     unsigned long ip;
     char *q;
-    if (!g_8c117f1c)
+    if (!flashCfgReady)
         return -10005;
-    base = fn_8c0d6f8a();
+    base = FlashCfg_GetAccounts();
     switch (idx) {
     case 0:
         a = &base->acct0;
@@ -207,15 +207,15 @@ int fn_8c0d7172(int idx, NGacct *acct)
     default:
         return -10001;
     }
-    q = fn_8c0d8b06(acct->name, a->name, 27);
+    q = Signup_CopyStrN(acct->name, a->name, 27);
     *q = 0;
-    q = fn_8c0d8b06(acct->user, a->user, 15);
+    q = Signup_CopyStrN(acct->user, a->user, 15);
     *q = 0;
-    q = fn_8c0d8b06(acct->passwd, a->str[0], 39);
+    q = Signup_CopyStrN(acct->passwd, a->str[0], 39);
     *q = 0;
-    q = fn_8c0d8b06(acct->phone1, a->str[1], 39);
+    q = Signup_CopyStrN(acct->phone1, a->str[1], 39);
     *q = 0;
-    q = fn_8c0d8b06(acct->phone2, a->str[2], 39);
+    q = Signup_CopyStrN(acct->phone2, a->str[2], 39);
     *q = 0;
     ip = a->dns1;
     ngInetNTOA(ip, acct->dns1, 16);
@@ -223,12 +223,12 @@ int fn_8c0d7172(int idx, NGacct *acct)
     ngInetNTOA(ip, acct->dns2, 16);
     if (a->magic != 0x41474553 || !a->name[0] || (a->str[0][0] == 0 && a->str[1][0] == 0 && a->str[2][0] == 0))
         return -10002;
-    if (fn_8c0d7458(acct->name, g_8c117efc))
+    if (FlashCfg_HasSuffix(acct->name, segaNetDomain))
         return 10001;
     return 10000;
 }
 
-int fn_8c0d72a6(int idx, NGacct *acct)
+int FlashCfg_SetAccount(int idx, NGacct *acct)
 {
     unsigned long dns2;
     unsigned long dns1;
@@ -238,9 +238,9 @@ int fn_8c0d72a6(int idx, NGacct *acct)
     int err;
     dns1 = 0;
     dns2 = 0;
-    if (!g_8c117f1c)
+    if (!flashCfgReady)
         return -10005;
-    base = fn_8c0d6f8a();
+    base = FlashCfg_GetAccounts();
     switch (idx) {
     case 0:
         a = &base->acct0;
@@ -265,50 +265,50 @@ int fn_8c0d72a6(int idx, NGacct *acct)
         memset(a, 0, 0x164);
         a->magic = 0x41474553;
     }
-    q = fn_8c0d8b06(a->name, acct->name, 27);
+    q = Signup_CopyStrN(a->name, acct->name, 27);
     *q = 0;
-    q = fn_8c0d8b06(a->user, acct->user, 15);
+    q = Signup_CopyStrN(a->user, acct->user, 15);
     *q = 0;
-    q = fn_8c0d8b06(a->str[0], acct->passwd, 39);
+    q = Signup_CopyStrN(a->str[0], acct->passwd, 39);
     *q = 0;
-    q = fn_8c0d8b06(a->str[1], acct->phone1, 39);
+    q = Signup_CopyStrN(a->str[1], acct->phone1, 39);
     *q = 0;
-    q = fn_8c0d8b06(a->str[2], acct->phone2, 39);
+    q = Signup_CopyStrN(a->str[2], acct->phone2, 39);
     *q = 0;
     a->dns1 = dns1;
     a->dns2 = dns2;
-    g_8c117f20 = 1;
+    flashCfgDirty = 1;
     return 0;
 }
 
-void fn_8c0d73e0(void)
+void FlashCfg_Reload(void)
 {
-    g_8c117f20 = 0;
-    if (g_8c117f1c)
-        fn_8c0d6efe();
+    flashCfgDirty = 0;
+    if (flashCfgReady)
+        FlashCfg_ReadBlocks();
 }
 
-int fn_8c0d73f6(void)
+int FlashCfg_Save(void)
 {
     int r = 0;
 
-    if (g_8c117f20) {
-        r = fn_8c0d6f44();
-        g_8c117f20 = 0;
+    if (flashCfgDirty) {
+        r = FlashCfg_WriteBlocks();
+        flashCfgDirty = 0;
     }
     return r;
 }
 
-void fn_8c0d7414(void)
+void FlashCfg_Shutdown(void)
 {
-    fn_8c0d73f6();
+    FlashCfg_Save();
     fmMngFinish();
-    g_8c117f1c = 0;
-    g_8c117f18(g_8c5292f0);
-    g_8c117f18(g_8c5292ec);
+    flashCfgReady = 0;
+    flashCfgFree(flashCfgData);
+    flashCfgFree(flashCfgWork);
 }
 
-int fn_8c0d743c(char *a, char *b, int n)
+int FlashCfg_BytesDiffer(char *a, char *b, int n)
 {
     char *q;
 
@@ -325,7 +325,7 @@ int fn_8c0d743c(char *a, char *b, int n)
     return 0;
 }
 
-int fn_8c0d7458(char *s, char *suffix)
+int FlashCfg_HasSuffix(char *s, char *suffix)
 {
     int ls;
     int lt;

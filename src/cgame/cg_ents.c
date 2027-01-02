@@ -214,13 +214,13 @@ typedef struct {
 } gitem_t;
 
 extern cg_t *g_client;
-extern cgs_t g_8c17d7a0;
+extern cgs_t cgs;
 extern centity_t cg_entities[];
-extern weaponInfo_t g_8c226ce8[];
-extern itemInfo_t g_8c227528[];
-extern int g_8c228d58;
-extern qhandle_t g_8c180afc;
-extern int g_8c2d136c;
+extern weaponInfo_t cg_weapons[];
+extern itemInfo_t cg_items[];
+extern int cg_simpleItems;
+extern qhandle_t cgsPlasmaBallShader;
+extern int numLocalViews;
 extern gitem_t bg_itemlist[];
 extern int bg_numItems;
 extern vec3_t vec3_origin;
@@ -242,11 +242,11 @@ void BG_PlayerStateToEntityState(playerState_t *ps, entityState_t *s, qboolean s
 void AnglesToAxis(vec3_t angles, vec3_t axis[3]);
 float LerpAngle(float from, float to, float frac);
 void R_LerpTag(orientation_t *tag, qhandle_t handle, int startFrame, int endFrame, float frac, const char *tagName);
-void fn_8c050c40(int entityNum, const vec3_t origin);
-void fn_8c050b80(int entityNum, const vec3_t origin, sfxHandle_t sfx);
+void S_UpdateEntityPosition(int entityNum, const vec3_t origin);
+void S_AddLoopingSound(int entityNum, const vec3_t origin, sfxHandle_t sfx);
 void RE_AddDynamicLightToScene(const vec3_t org, float intensity, float r, float g, float b);
 void RE_AddRefEntityToScene(const refEntity_t *re);
-void fn_8c050994(vec3_t origin, int entityNum, int entchannel, sfxHandle_t sfx);
+void S_StartSound(vec3_t origin, int entityNum, int entchannel, sfxHandle_t sfx);
 void CG_AddRefEntityWithPowerups(refEntity_t *ent, int powerups, int team);
 void CG_GrappleTrail(centity_t *ent, const weaponInfo_t *wi);
 void CG_Player(centity_t *cent);
@@ -294,11 +294,11 @@ void CG_SetEntitySoundPosition(centity_t *cent)
         vec3_t origin;
         float *v;
 
-        v = g_8c17d7a0.inlineModelMidpoints[cent->currentState.modelindex];
+        v = cgs.inlineModelMidpoints[cent->currentState.modelindex];
         VectorAdd(cent->lerpOrigin, v, origin);
-        fn_8c050c40(cent->currentState.number, origin);
+        S_UpdateEntityPosition(cent->currentState.number, origin);
     } else {
-        fn_8c050c40(cent->currentState.number, cent->lerpOrigin);
+        S_UpdateEntityPosition(cent->currentState.number, cent->lerpOrigin);
     }
 }
 
@@ -307,8 +307,8 @@ static void CG_EntityEffects(centity_t *cent)
     CG_SetEntitySoundPosition(cent);
 
     if (cent->currentState.loopSound) {
-        fn_8c050b80(cent->currentState.number, cent->lerpOrigin,
-                    g_8c17d7a0.gameSounds[cent->currentState.loopSound]);
+        S_AddLoopingSound(cent->currentState.number, cent->lerpOrigin,
+                    cgs.gameSounds[cent->currentState.loopSound]);
     }
 
     if (cent->currentState.constantLight) {
@@ -344,7 +344,7 @@ static void CG_General(centity_t *cent)
     VectorCopy(cent->lerpOrigin, ent.origin);
     VectorCopy(cent->lerpOrigin, ent.oldorigin);
 
-    ent.hModel = g_8c17d7a0.gameModels[s1->modelindex];
+    ent.hModel = cgs.gameModels[s1->modelindex];
 
     if (s1->number == g_client->snap->ps.clientNum) {
         ent.renderfx |= RF_THIRD_PERSON;
@@ -365,7 +365,7 @@ static void CG_Speaker(centity_t *cent)
         return;
     }
 
-    fn_8c050994(NULL, cent->currentState.number, CHAN_ITEM, g_8c17d7a0.gameSounds[cent->currentState.eventParm]);
+    S_StartSound(NULL, cent->currentState.number, CHAN_ITEM, cgs.gameSounds[cent->currentState.eventParm]);
 
     cent->miscTime = g_client->time + cent->currentState.frame * 100 + cent->currentState.clientNum * 100 * crandom();
 }
@@ -389,12 +389,12 @@ static void CG_Item(centity_t *cent)
     }
 
     item = &bg_itemlist[es->modelindex];
-    if (g_8c228d58 && item->giType != IT_TEAM) {
+    if (cg_simpleItems && item->giType != IT_TEAM) {
         memset(&ent, 0, sizeof(ent));
         ent.reType = RT_SPRITE;
         VectorCopy(cent->lerpOrigin, ent.origin);
         ent.radius = 14;
-        ent.customShader = g_8c227528[es->modelindex].icon;
+        ent.customShader = cg_items[es->modelindex].icon;
         ent.shaderRGBA[0] = 255;
         ent.shaderRGBA[1] = 255;
         ent.shaderRGBA[2] = 255;
@@ -419,7 +419,7 @@ static void CG_Item(centity_t *cent)
     if (item->giType == IT_WEAPON) {
         weaponInfo_t *wi;
 
-        wi = &g_8c226ce8[item->giTag];
+        wi = &cg_weapons[item->giTag];
         cent->lerpOrigin[0] -=
             wi->weaponMidpoint[0] * ent.axis[0][0] +
             wi->weaponMidpoint[1] * ent.axis[1][0] +
@@ -436,7 +436,7 @@ static void CG_Item(centity_t *cent)
         cent->lerpOrigin[2] += 8;
     }
 
-    ent.hModel = g_8c227528[es->modelindex].models[0];
+    ent.hModel = cg_items[es->modelindex].models[0];
 
     VectorCopy(cent->lerpOrigin, ent.origin);
     VectorCopy(cent->lerpOrigin, ent.oldorigin);
@@ -468,13 +468,13 @@ static void CG_Item(centity_t *cent)
 
     RE_AddRefEntityToScene(&ent);
 
-    if (!g_8c228d58) {
+    if (!cg_simpleItems) {
         vec3_t spinAngles;
 
         VectorClear(spinAngles);
 
         if (item->giType == IT_HEALTH || item->giType == IT_POWERUP) {
-            if ((ent.hModel = g_8c227528[es->modelindex].models[1]) != 0) {
+            if ((ent.hModel = cg_items[es->modelindex].models[1]) != 0) {
                 if (item->giType == IT_POWERUP) {
                     ent.origin[2] += 12;
                     spinAngles[1] = (g_client->time & 1023) * 360 / -1024.0f;
@@ -503,7 +503,7 @@ static void CG_Missile(centity_t *cent)
     if (s1->weapon > WP_NUM_WEAPONS) {
         s1->weapon = 0;
     }
-    weapon = &g_8c226ce8[s1->weapon];
+    weapon = &cg_weapons[s1->weapon];
 
     VectorCopy(s1->angles, cent->lerpAngles);
 
@@ -517,7 +517,7 @@ static void CG_Missile(centity_t *cent)
     }
 
     if (weapon->missileSound) {
-        fn_8c050b80(cent->currentState.number, cent->lerpOrigin, weapon->missileSound);
+        S_AddLoopingSound(cent->currentState.number, cent->lerpOrigin, weapon->missileSound);
     }
 
     memset(&ent, 0, sizeof(ent));
@@ -528,7 +528,7 @@ static void CG_Missile(centity_t *cent)
         ent.reType = RT_SPRITE;
         ent.radius = 16;
         ent.rotation = 0;
-        ent.customShader = g_8c180afc;
+        ent.customShader = cgsPlasmaBallShader;
         RE_AddRefEntityToScene(&ent);
         return;
     }
@@ -560,7 +560,7 @@ static void CG_Grapple(centity_t *cent)
     if (s1->weapon > WP_NUM_WEAPONS) {
         s1->weapon = 0;
     }
-    weapon = &g_8c226ce8[s1->weapon];
+    weapon = &cg_weapons[s1->weapon];
 
     VectorCopy(s1->angles, cent->lerpAngles);
 
@@ -598,16 +598,16 @@ static void CG_Mover(centity_t *cent)
     ent.skinNum = (g_client->time >> 6) & 1;
 
     if (s1->solid == SOLID_BMODEL) {
-        ent.hModel = g_8c17d7a0.inlineDrawModel[s1->modelindex];
+        ent.hModel = cgs.inlineDrawModel[s1->modelindex];
     } else {
-        ent.hModel = g_8c17d7a0.gameModels[s1->modelindex];
+        ent.hModel = cgs.gameModels[s1->modelindex];
     }
 
     RE_AddRefEntityToScene(&ent);
 
     if (s1->modelindex2) {
         ent.skinNum = 0;
-        ent.hModel = g_8c17d7a0.gameModels[s1->modelindex2];
+        ent.hModel = cgs.gameModels[s1->modelindex2];
         RE_AddRefEntityToScene(&ent);
     }
 }
@@ -711,7 +711,7 @@ static void CG_InterpolateEntityPosition(centity_t *cent)
 static void CG_CalcEntityLerpPositions(centity_t *cent)
 {
     if (cent->interpolate && cent->currentState.pos.trType == TR_INTERPOLATE
-        && (cent->currentState.eType != ET_PLAYER || g_8c2d136c == 1)) {
+        && (cent->currentState.eType != ET_PLAYER || numLocalViews == 1)) {
         CG_InterpolateEntityPosition(cent);
         return;
     }

@@ -214,7 +214,7 @@ typedef struct {
     int pad4;
     int frameCount;
     int pad12[2];
-    int unknown20;
+    int frameSceneNum;
     int pad24[3];
     image_t *defaultImage;
     image_t *pad40;
@@ -264,64 +264,60 @@ typedef struct {
     float s, t;
 } polyVert_t;
 
-extern trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
-#define backEnd g_8c3ef03c
+extern trGlobals_t tr;
 extern glstate_t glState;
-extern shaderCommands_t g_8c4b49e0;
-#define tess g_8c4b49e0
+extern shaderCommands_t tess;
 extern cvar_t *r_nobind;
 extern cvar_t *r_speeds;
-extern void (*g_8c4a83cc)(int unit);
-extern void (*g_8c4a83d0)(int unit);
-extern void (*g_8c1073d0[])(void *surface);
-#define rb_surfaceTable g_8c1073d0
+extern void (*qglActiveTextureARB)(int unit);
+extern void (*qglClientActiveTextureARB)(int unit);
+extern void (*rb_surfaceTable[])(void *surface);
 
 void Com_DPrintf(const char *fmt, ...);
 void Com_Error(int code, const char *fmt, ...);
 void *memset(void *dest, int c, unsigned long count);
 float _builtin_fsrra(float x);
 
-void fn_8c05632e(image_t *image);
-void fn_8c05636e(int src, int dst);
-void fn_8c056378(int bits);
-void fn_8c056392(int plane, float *equation);
-void fn_8c0563b8(int mode);
-void fn_8c0563de(int func);
-void fn_8c0563e4(int flag);
-void fn_8c056440(int cap);
-void fn_8c0566b4(int cap);
-void fn_8c056a92(void);
-void fn_8c056afc(const float *m);
-void fn_8c056b82(int mode);
-void fn_8c056bb8(float left, float right, float bottom, float top, float zNear, float zFar);
-void fn_8c057426(int x, int y, int w, int h);
-void fn_8c057522(int x, int y, int w, int h);
-void fn_8c0577b4(void);
-void fn_8c05785a(int arg);
-int fn_8c057fb0(void);
+void qglBindTexture(image_t *image);
+void qglBlendFunc(int src, int dst);
+void qglClear(int bits);
+void qglClipPlane(int plane, float *equation);
+void qglCullFace(int mode);
+void qglDepthFunc(int func);
+void qglDepthMask(int flag);
+void qglDisable(int cap);
+void qglEnable(int cap);
+void qglLoadIdentity(void);
+void qglLoadMatrixf(const float *m);
+void qglMatrixMode(int mode);
+void qglOrtho(float left, float right, float bottom, float top, float zNear, float zFar);
+void DC_SetRenderArea(int x, int y, int w, int h);
+void qglViewport(int x, int y, int w, int h);
+void DC_BeginFrame(void);
+void DC_EndFrame(int show);
+int Sys_Milliseconds(void);
 int LongSwap(int l);
 int R_SumOfUsedImages(void);
-void fn_8c080686(image_t *image);
+void R_ReloadImageFile(image_t *image);
 void R_TransformDlights(int count, struct dlight_s *dl, orientationr_t *or);
 void R_RotateForEntity(const trRefEntity_t *ent, const viewParms_t *viewParms, orientationr_t *or);
 void R_DecomposeSort(unsigned sort, int *entityNum, shader_t **shader, int *fogNum, int *dlightMap);
 void R_ToggleSmpFrame(void);
-void fn_8c087436(shader_t *shader, int fogNum);
-void fn_8c088904(void);
+void RB_BeginSurface(shader_t *shader, int fogNum);
+void RB_EndSurface(void);
 shader_t *R_GetShaderByHandle(qhandle_t hShader);
 void RB_CheckOverflow(int verts, int indexes);
 
 void RB_SetGL2D(void);
 
-float g_8c106f00[16] = {
+float s_flipMatrix[16] = {
     0, 0, -1, 0,
     -1, 0, 0, 0,
     0, 1, 0, 0,
     0, 0, 0, 1
 };
 
-int g_8c106f40[7][4] = {
+int re_viewRects[7][4] = {
     { 0, 0, 640, 480 },
     { 32, 0, 576, 224 },
     { 32, 224, 576, 224 },
@@ -331,10 +327,10 @@ int g_8c106f40[7][4] = {
     { 320, 224, 320, 224 }
 };
 
-backEndState_t g_8c3ef03c;
-char g_8c3ef54c[0xb7840];
+backEndState_t backEnd;
+char backEndData[0xb7840];
 
-void fn_8c07bd6c(void)
+void R_SyncRenderThread(void)
 {
 }
 
@@ -355,25 +351,25 @@ void GL_Bind(image_t *image)
 
     if (glState.currenttextures[glState.currenttmu] != texnum) {
         glState.currenttextures[glState.currenttmu] = texnum;
-        fn_8c05632e(image);
+        qglBindTexture(image);
         if (!image->data) {
-            fn_8c080686(image);
+            R_ReloadImageFile(image);
         }
     }
 }
 
-void fn_8c07bddc(int unit)
+void GL_SelectTexture(int unit)
 {
     if (glState.currenttmu == unit) {
         return;
     }
 
     if (unit == 0) {
-        g_8c4a83cc(GL_TEXTURE0_ARB);
-        g_8c4a83d0(GL_TEXTURE0_ARB);
+        qglActiveTextureARB(GL_TEXTURE0_ARB);
+        qglClientActiveTextureARB(GL_TEXTURE0_ARB);
     } else if (unit == 1) {
-        g_8c4a83cc(GL_TEXTURE1_ARB);
-        g_8c4a83d0(GL_TEXTURE1_ARB);
+        qglActiveTextureARB(GL_TEXTURE1_ARB);
+        qglClientActiveTextureARB(GL_TEXTURE1_ARB);
     } else {
         Com_Error(ERR_DROP, "GL_SelectTexture: unit = %i", unit);
     }
@@ -395,14 +391,14 @@ void GL_BindMultitexture(image_t *image0, int env0, image_t *image1, int env1)
     }
 
     if (glState.currenttextures[1] != texnum1) {
-        fn_8c07bddc(1);
+        GL_SelectTexture(1);
         glState.currenttextures[1] = texnum1;
-        fn_8c05632e(image1);
+        qglBindTexture(image1);
     }
     if (glState.currenttextures[0] != texnum0) {
-        fn_8c07bddc(0);
+        GL_SelectTexture(0);
         glState.currenttextures[0] = texnum0;
-        fn_8c05632e(image0);
+        qglBindTexture(image0);
     }
 }
 
@@ -415,27 +411,27 @@ void GL_Cull(int cullType)
     glState.faceCulling = cullType;
 
     if (cullType == CT_TWO_SIDED) {
-        fn_8c056440(GL_CULL_FACE);
+        qglDisable(GL_CULL_FACE);
     } else {
-        fn_8c0566b4(GL_CULL_FACE);
+        qglEnable(GL_CULL_FACE);
 
         if (cullType == CT_BACK_SIDED) {
             if (backEnd.viewParms.isMirror) {
-                fn_8c0563b8(GL_FRONT);
+                qglCullFace(GL_FRONT);
             } else {
-                fn_8c0563b8(GL_BACK);
+                qglCullFace(GL_BACK);
             }
         } else {
             if (backEnd.viewParms.isMirror) {
-                fn_8c0563b8(GL_BACK);
+                qglCullFace(GL_BACK);
             } else {
-                fn_8c0563b8(GL_FRONT);
+                qglCullFace(GL_FRONT);
             }
         }
     }
 }
 
-void fn_8c07bf4c(int env)
+void GL_TexEnv(int env)
 {
     if (env == glState.texEnv[glState.currenttmu]) {
         return;
@@ -454,9 +450,9 @@ void GL_State(unsigned long stateBits)
 
     if (diff & GLS_DEPTHFUNC_EQUAL) {
         if (stateBits & GLS_DEPTHFUNC_EQUAL) {
-            fn_8c0563de(GL_EQUAL);
+            qglDepthFunc(GL_EQUAL);
         } else {
-            fn_8c0563de(GL_LEQUAL);
+            qglDepthFunc(GL_LEQUAL);
         }
     }
 
@@ -529,26 +525,26 @@ void GL_State(unsigned long stateBits)
                 break;
             }
 
-            fn_8c0566b4(GL_BLEND);
-            fn_8c05636e(srcFactor, dstFactor);
+            qglEnable(GL_BLEND);
+            qglBlendFunc(srcFactor, dstFactor);
         } else {
-            fn_8c056440(GL_BLEND);
+            qglDisable(GL_BLEND);
         }
     }
 
     if (diff & GLS_DEPTHMASK_TRUE) {
         if (stateBits & GLS_DEPTHMASK_TRUE) {
-            fn_8c0563e4(1);
+            qglDepthMask(1);
         } else {
-            fn_8c0563e4(0);
+            qglDepthMask(0);
         }
     }
 
     if (diff & GLS_DEPTHTEST_DISABLE) {
         if (stateBits & GLS_DEPTHTEST_DISABLE) {
-            fn_8c056440(GL_DEPTH_TEST);
+            qglDisable(GL_DEPTH_TEST);
         } else {
-            fn_8c0566b4(GL_DEPTH_TEST);
+            qglEnable(GL_DEPTH_TEST);
         }
     }
 
@@ -557,11 +553,11 @@ void GL_State(unsigned long stateBits)
 
 void SetViewportAndScissor(void)
 {
-    fn_8c056b82(GL_PROJECTION);
-    fn_8c056afc(backEnd.viewParms.projectionMatrix);
-    fn_8c056b82(GL_MODELVIEW);
+    qglMatrixMode(GL_PROJECTION);
+    qglLoadMatrixf(backEnd.viewParms.projectionMatrix);
+    qglMatrixMode(GL_MODELVIEW);
 
-    fn_8c057522(backEnd.viewParms.viewportX, backEnd.viewParms.viewportY,
+    qglViewport(backEnd.viewParms.viewportX, backEnd.viewParms.viewportY,
         backEnd.viewParms.viewportWidth, backEnd.viewParms.viewportHeight);
 }
 
@@ -572,7 +568,7 @@ void RB_BeginDrawingView(void)
     SetViewportAndScissor();
 
     GL_State(GLS_DEFAULT);
-    fn_8c056378(GL_DEPTH_BUFFER_BIT);
+    qglClear(GL_DEPTH_BUFFER_BIT);
 
     if (backEnd.refdef.rdflags & RDF_HYPERSPACE) {
         backEnd.isHyperspace = 1;
@@ -599,11 +595,11 @@ void RB_BeginDrawingView(void)
         plane2[2] = DotProduct(backEnd.viewParms.or.axis[2], plane);
         plane2[3] = DotProduct(plane, backEnd.viewParms.or.origin) - plane[3];
 
-        fn_8c056afc(g_8c106f00);
-        fn_8c056392(GL_CLIP_PLANE0, plane2);
-        fn_8c0566b4(GL_CLIP_PLANE0);
+        qglLoadMatrixf(s_flipMatrix);
+        qglClipPlane(GL_CLIP_PLANE0, plane2);
+        qglEnable(GL_CLIP_PLANE0);
     } else {
-        fn_8c056440(GL_CLIP_PLANE0);
+        qglDisable(GL_CLIP_PLANE0);
     }
 }
 
@@ -644,9 +640,9 @@ void RB_RenderDrawSurfList(drawSurf_t *drawSurfs, int numDrawSurfs)
         if (shader != oldShader || fogNum != oldFogNum || dlighted != oldDlighted
             || (entityNum != oldEntityNum && !shader->entityMergable)) {
             if (oldShader != NULL) {
-                fn_8c088904();
+                RB_EndSurface();
             }
-            fn_8c087436(shader, fogNum);
+            RB_BeginSurface(shader, fogNum);
             oldShader = shader;
             oldFogNum = fogNum;
             oldDlighted = dlighted;
@@ -675,7 +671,7 @@ void RB_RenderDrawSurfList(drawSurf_t *drawSurfs, int numDrawSurfs)
                 R_TransformDlights(backEnd.refdef.num_dlights, backEnd.refdef.dlights, &backEnd.or);
             }
 
-            fn_8c056afc(backEnd.or.modelMatrix);
+            qglLoadMatrixf(backEnd.or.modelMatrix);
 
             oldEntityNum = entityNum;
         }
@@ -684,29 +680,29 @@ void RB_RenderDrawSurfList(drawSurf_t *drawSurfs, int numDrawSurfs)
     }
 
     if (oldShader != NULL) {
-        fn_8c088904();
+        RB_EndSurface();
     }
 
-    fn_8c056afc(backEnd.viewParms.world.modelMatrix);
+    qglLoadMatrixf(backEnd.viewParms.world.modelMatrix);
 }
 
 void RB_SetGL2D(void)
 {
     backEnd.projection2D = 1;
 
-    fn_8c056b82(GL_PROJECTION);
-    fn_8c056a92();
-    fn_8c056bb8(0, 640, 480, 0, 0, 1);
-    fn_8c056b82(GL_MODELVIEW);
-    fn_8c056a92();
-    fn_8c057522(tr.refdef.x, tr.refdef.y, tr.refdef.width, tr.refdef.height);
+    qglMatrixMode(GL_PROJECTION);
+    qglLoadIdentity();
+    qglOrtho(0, 640, 480, 0, 0, 1);
+    qglMatrixMode(GL_MODELVIEW);
+    qglLoadIdentity();
+    qglViewport(tr.refdef.x, tr.refdef.y, tr.refdef.width, tr.refdef.height);
 
     GL_State(GLS_DEPTHTEST_DISABLE | GLS_SRCBLEND_SRC_ALPHA | GLS_DSTBLEND_ONE_MINUS_SRC_ALPHA);
 
-    fn_8c056440(GL_CULL_FACE);
-    fn_8c056440(GL_CLIP_PLANE0);
+    qglDisable(GL_CULL_FACE);
+    qglDisable(GL_CLIP_PLANE0);
 
-    backEnd.refdef.time = fn_8c057fb0();
+    backEnd.refdef.time = Sys_Milliseconds();
     backEnd.refdef.floatTime = backEnd.refdef.time * 0.001f;
 }
 
@@ -743,10 +739,10 @@ void R_PerformanceCounters(void)
     memset(&backEnd.pc, 0, sizeof(backEnd.pc));
 }
 
-void fn_8c07c77c(drawSurf_t *drawSurfs, int numDrawSurfs)
+void R_AddDrawSurfCmd(drawSurf_t *drawSurfs, int numDrawSurfs)
 {
     if (tess.numIndexes) {
-        fn_8c088904();
+        RB_EndSurface();
     }
 
     backEnd.refdef = tr.refdef;
@@ -755,7 +751,7 @@ void fn_8c07c77c(drawSurf_t *drawSurfs, int numDrawSurfs)
     RB_RenderDrawSurfList(drawSurfs, numDrawSurfs);
 }
 
-void fn_8c07c7ec(float x, float y, float w, float h,
+void RE_StretchPic(float x, float y, float w, float h,
     float s1, float t1, float s2, float t2, int color, qhandle_t hShader)
 {
     shader_t *shader;
@@ -768,10 +764,10 @@ void fn_8c07c7ec(float x, float y, float w, float h,
     shader = R_GetShaderByHandle(hShader);
     if (shader != tess.shader) {
         if (tess.numIndexes) {
-            fn_8c088904();
+            RB_EndSurface();
         }
         backEnd.currentEntity = &backEnd.entity2D;
-        fn_8c087436(shader, 0);
+        RB_BeginSurface(shader, 0);
     }
 
     if (tess.numVertexes + 4 >= SHADER_MAX_VERTEXES || tess.numIndexes + 6 >= SHADER_MAX_INDEXES) {
@@ -825,7 +821,7 @@ void fn_8c07c7ec(float x, float y, float w, float h,
     tess.texCoords[numVerts + 3][0][1] = t2;
 }
 
-void fn_8c07ca24(polyQuad_t *p, qhandle_t hShader)
+void RE_DrawQuad2D(polyQuad_t *p, qhandle_t hShader)
 {
     shader_t *shader;
     int numVerts, numIndexes;
@@ -837,10 +833,10 @@ void fn_8c07ca24(polyQuad_t *p, qhandle_t hShader)
     shader = R_GetShaderByHandle(hShader);
     if (shader != tess.shader) {
         if (tess.numIndexes) {
-            fn_8c088904();
+            RB_EndSurface();
         }
         backEnd.currentEntity = &backEnd.entity2D;
-        fn_8c087436(shader, 0);
+        RB_BeginSurface(shader, 0);
     }
 
     if (tess.numVertexes + 4 >= SHADER_MAX_VERTEXES || tess.numIndexes + 6 >= SHADER_MAX_INDEXES) {
@@ -894,7 +890,7 @@ void fn_8c07ca24(polyQuad_t *p, qhandle_t hShader)
     tess.texCoords[numVerts + 3][0][1] = p->t[3];
 }
 
-void fn_8c07cc90(polyVert_t *verts, int numVerts, qhandle_t hShader, int color)
+void RE_DrawPoly2D(polyVert_t *verts, int numVerts, qhandle_t hShader, int color)
 {
     shader_t *shader;
     int i, j;
@@ -907,10 +903,10 @@ void fn_8c07cc90(polyVert_t *verts, int numVerts, qhandle_t hShader, int color)
     shader = R_GetShaderByHandle(hShader);
     if (shader != tess.shader) {
         if (tess.numIndexes) {
-            fn_8c088904();
+            RB_EndSurface();
         }
         backEnd.currentEntity = &backEnd.entity2D;
-        fn_8c087436(shader, 0);
+        RB_BeginSurface(shader, 0);
     }
 
     if (tess.numVertexes + numVerts >= SHADER_MAX_VERTEXES
@@ -946,7 +942,7 @@ void fn_8c07cc90(polyVert_t *verts, int numVerts, qhandle_t hShader, int color)
     tess.numIndexes += (numVerts - 2) * 3;
 }
 
-void fn_8c07ce6e(polyVert_t *points, int numPoints, float width, int color)
+void RE_DrawLines2D(polyVert_t *points, int numPoints, float width, int color)
 {
     polyVert_t verts[4];
     int i;
@@ -971,24 +967,24 @@ void fn_8c07ce6e(polyVert_t *points, int numPoints, float width, int color)
         verts[3].x = p[0].x + a;
         verts[3].y = p[0].y + b;
 
-        fn_8c07cc90(verts, 4, tr.whiteShader->index, color);
+        RE_DrawPoly2D(verts, 4, tr.whiteShader->index, color);
     }
 }
 
-void fn_8c07cf94(int mode)
+void RE_BeginFrame(int viewport)
 {
-    int *v = g_8c106f40[mode];
+    int *rect = re_viewRects[viewport];
 
-    tr.refdef.x = v[0];
-    tr.refdef.y = v[1];
-    tr.refdef.width = v[2];
-    tr.refdef.height = v[3];
-    fn_8c057426(v[0], v[1], v[2], v[3]);
+    tr.refdef.x = rect[0];
+    tr.refdef.y = rect[1];
+    tr.refdef.width = rect[2];
+    tr.refdef.height = rect[3];
+    DC_SetRenderArea(rect[0], rect[1], rect[2], rect[3]);
 
     backEnd.projection2D = 0;
-    tr.unknown20 = 0;
+    tr.frameSceneNum = 0;
     R_ToggleSmpFrame();
-    fn_8c0577b4();
+    DC_BeginFrame();
 
     glState.glStateBits = 0x10112;
     glState.faceCulling = CT_TWO_SIDED;
@@ -996,19 +992,19 @@ void fn_8c07cf94(int mode)
     glState.currenttextures[1] = 0;
 }
 
-void fn_8c07d00e(int arg)
+void RE_EndFrame(int show)
 {
     if (!tr.registered) {
         return;
     }
 
     if (tess.numIndexes) {
-        fn_8c088904();
+        RB_EndSurface();
     }
 
-    fn_8c05785a(arg);
+    DC_EndFrame(show);
 
-    if (arg) {
+    if (show) {
         tr.frameCount++;
     }
 

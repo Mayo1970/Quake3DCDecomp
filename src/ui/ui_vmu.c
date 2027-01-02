@@ -80,34 +80,34 @@ typedef struct {
     vmuConfig_t configs[4];
 } vmuData_t;
 
-extern clientStatic_t g_8c232be0;
-extern vmuData_t *g_8c2e2504;
-extern vmuInfo_t *g_8c2e2508;
-extern int g_8c2e250c;
-extern cvar_t *g_8c2d468c;
+extern clientStatic_t cls;
+extern vmuData_t *vmuSaveData;
+extern vmuInfo_t *vmuDrives;
+extern int vmuFileSize;
+extern cvar_t *cl_cheats;
 extern cvar_t *s_volume;
 extern cvar_t *s_musicVolume;
 extern cvar_t *s_stereo;
-extern int g_8c525a9c;
-extern int g_8c525aa0;
-extern int g_8c525b04;
-extern int g_8c525b08;
-extern int g_8c525b24;
-extern int g_8c525b28;
-extern int g_8c525b34;
-extern int g_8c525b3c;
-extern int g_8c525c28[4];
-extern int g_8c525c38;
-extern int g_8c525c3c;
-extern int g_8c525c40;
-extern int g_8c525c48;
-extern int g_8c525c74;
-extern int g_8c525c78;
-extern font_t g_8c10d0f0;
-extern font_t g_8c10d280;
-extern font_t g_8c10d3c0;
-extern font_t g_8c10d550;
-extern font_t g_8c10d578;
+extern int uiShader_startup;
+extern int uiShader_white;
+extern int uiShader_bracket_left;
+extern int uiShader_bracket_right;
+extern int uiShader_back_layer02;
+extern int uiShader_back_layer03;
+extern int uiShader_vmu01;
+extern int uiShader_vmu03;
+extern int uiShader_vmu_ports[4];
+extern int uiShader_button_a;
+extern int uiShader_button_b;
+extern int uiShader_button_x;
+extern int uiShader_button_y2;
+extern int uiSound_move;
+extern int uiSound_out;
+extern font_t fontProp_67x50;
+extern font_t fontProp_80x150;
+extern font_t fontProp_60x100;
+extern font_t fontBig_200x200;
+extern font_t fontBigGlow_200x200;
 
 char *va(char *format, ...);
 void Com_sprintf(char *dest, int size, const char *fmt, ...);
@@ -123,36 +123,36 @@ int Cvar_VariableIntegerValue(const char *name);
 void Cvar_VariableStringBuffer(const char *name, char *buf, int size);
 void Cvar_Set(const char *name, const char *value);
 void Cvar_SetValue(const char *name, float value);
-char *fn_8c06bdd4(const char *in, int size, char *out);
-char *fn_8c0752d0(int player, char *out);
+char *Q_CleanStrCopy(const char *in, int size, char *out);
+char *Cvar_PackPlayerVars(int player, char *out);
 int Key_GetBinding(int player, int key);
 void Key_SetBinding(int player, int key, int bind);
-int fn_8c04c2d0(int player, int key);
-void fn_8c054018(float volume, float music, int stereo);
-int fn_8c053482(int port);
-int fn_8c0532e0(void);
-int fn_8c0534f0(int port);
-int fn_8c053538(int port);
-void fn_8c0536b8(void);
-void fn_8c0537cc(void);
-int fn_8c09e974(int skill);
-void fn_8c09e6f2(void);
-void fn_8c0a8732(int mode, void (*func)(void), int arg);
-void fn_8c0ae612(int sfx);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0ae7a0(menu_t *m, int a);
-void fn_8c0ae940(shaderinfo_t *shaders);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *text);
-void fn_8c0af296(int x, int y, int w, int h, int color, int shader);
-void fn_8c0af2bc(int x, int y, int w, int h, int color, int shader);
-void fn_8c0af4e6(int x, int y, int w, int h, int color);
-int fn_8c0aed34(int color1, int color2, float frac);
-void fn_8c0ada14(helpbox_t *box);
-void fn_8c0adac8(helpbox_t *box);
-void fn_8c0adee0(char *title);
-void fn_8c0ae408(int a, int b, int c, int d, int e, int f, char *text);
-void fn_8c0b65a4(void);
-void fn_8c0b46b4(char *text, int a, int b, int c, void (*func)(int result));
+int Key_IsDown(int player, int key);
+void DC_SetVolumes(float volume, float music, int stereo);
+int DC_VmuCheckFile(int port);
+int DC_VmuChecksum(void);
+int DC_VmuLoad(int port);
+int DC_VmuSave(int port);
+void DC_VmuInit(void);
+void DC_VmuShutdown(void);
+int UI_GetHighestTier(int skill);
+void UI_SPLevelMenu(void);
+void Fade_Start(int mode, void (*func)(void), int arg);
+void UI2_PlaySound(int sfx);
+void UI2_PopMenu(int a, int b);
+void UI2_PushMenu(menu_t *m, int a);
+void UI2_RegisterShaders(shaderinfo_t *shaders);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *text);
+void UI2_DrawPic(int x, int y, int w, int h, int color, int shader);
+void UI2_DrawPicNoClip(int x, int y, int w, int h, int color, int shader);
+void UI2_DrawRect(int x, int y, int w, int h, int color);
+int UI2_LerpColor(int color1, int color2, float frac);
+void UI2_InitHelpBox(helpbox_t *box);
+void UI2_DrawHelpBox(helpbox_t *box);
+void UI2_DrawTitle(char *title);
+void UI2_DrawBracketFrame(int a, int b, int c, int d, int e, int f, char *text);
+void UI2_DrawWeaponBackdrop(void);
+void Confirm_Open(char *text, int a, int b, int c, void (*func)(int result));
 
 static void Vmu_CheckDraw(void);
 static int Vmu_CheckKey(int local, int key);
@@ -162,7 +162,7 @@ static void Vmu_PortFrame(void);
 static void Vmu_PortDraw(void);
 static int Vmu_PortKey(int local, int key);
 
-int g_8c51ecd4;
+int vmuSelectedDrive;
 static int vmuMode;
 static int vmuPlayer;
 static int vmuId;
@@ -173,27 +173,27 @@ static int vmuConfirmId;
 static int vmuCount;
 
 static shaderinfo_t vmuCheckShaders[] = {
-    { &g_8c525b34, "ui/vmu/vmu01" },
-    { &g_8c525b3c, "ui/vmu/vmu03" },
-    { &g_8c525a9c, "ui/startup" },
+    { &uiShader_vmu01, "ui/vmu/vmu01" },
+    { &uiShader_vmu03, "ui/vmu/vmu03" },
+    { &uiShader_startup, "ui/startup" },
     { NULL, NULL }
 };
 
 static shaderinfo_t vmuShaders[] = {
-    { &g_8c525b24, "ui/back_layer02" },
-    { &g_8c525b28, "ui/back_layer03" },
-    { &g_8c525b04, "bracket_left" },
-    { &g_8c525b08, "bracket_right" },
-    { &g_8c525c28[0], "ui/vmu/porta" },
-    { &g_8c525c28[1], "ui/vmu/portb" },
-    { &g_8c525c28[2], "ui/vmu/portc" },
-    { &g_8c525c28[3], "ui/vmu/portd" },
-    { &g_8c525b34, "ui/vmu/vmu01" },
-    { &g_8c525b3c, "ui/vmu/vmu03" },
-    { &g_8c525c38, "ui/button_a" },
-    { &g_8c525c3c, "ui/button_b" },
-    { &g_8c525c40, "ui/button_x" },
-    { &g_8c525c48, "ui/button_y2" },
+    { &uiShader_back_layer02, "ui/back_layer02" },
+    { &uiShader_back_layer03, "ui/back_layer03" },
+    { &uiShader_bracket_left, "bracket_left" },
+    { &uiShader_bracket_right, "bracket_right" },
+    { &uiShader_vmu_ports[0], "ui/vmu/porta" },
+    { &uiShader_vmu_ports[1], "ui/vmu/portb" },
+    { &uiShader_vmu_ports[2], "ui/vmu/portc" },
+    { &uiShader_vmu_ports[3], "ui/vmu/portd" },
+    { &uiShader_vmu01, "ui/vmu/vmu01" },
+    { &uiShader_vmu03, "ui/vmu/vmu03" },
+    { &uiShader_button_a, "ui/button_a" },
+    { &uiShader_button_b, "ui/button_b" },
+    { &uiShader_button_x, "ui/button_x" },
+    { &uiShader_button_y2, "ui/button_y2" },
     { NULL, NULL }
 };
 
@@ -205,15 +205,15 @@ static menu_t vmuPortMenu = { 0, 0, NULL, Vmu_PortFrame, Vmu_PortDraw, Vmu_PortK
 
 static void Vmu_CheckDone(void)
 {
-    fn_8c0ae69c(1, -1);
-    fn_8c0537cc();
+    UI2_PopMenu(1, -1);
+    DC_VmuShutdown();
 }
 
 static void Vmu_CheckTimeout(void)
 {
-    if (vmuCheckMenu.timer && g_8c232be0.realtime - vmuCheckMenu.timer > 4000) {
-        fn_8c0a8732(1, Vmu_CheckDone, 0);
-        fn_8c0ae612(g_8c525c78);
+    if (vmuCheckMenu.timer && cls.realtime - vmuCheckMenu.timer > 4000) {
+        Fade_Start(1, Vmu_CheckDone, 0);
+        UI2_PlaySound(uiSound_out);
         vmuCheckMenu.timer = 0;
     }
 }
@@ -231,7 +231,7 @@ static void Vmu_CheckDraw(void)
 
     state = -1;
     if (vmuCheckMenu.timer) {
-        count = 33 - (g_8c232be0.realtime - vmuCheckMenu.timer) / 1000;
+        count = 33 - (cls.realtime - vmuCheckMenu.timer) / 1000;
     } else {
         count = 0;
     }
@@ -242,20 +242,20 @@ static void Vmu_CheckDraw(void)
     if (count <= 30) {
         found = 0;
         freeBlocks = 0;
-        info = g_8c2e2508;
+        info = vmuDrives;
         for (i = 0; i < 8; i++, info++) {
-            if (!fn_8c053482(i)) {
+            if (!DC_VmuCheckFile(i)) {
                 found = 1;
                 freeBlocks = info->freeBlocks;
                 break;
-            } else if (info->id && info->formatted && info->freeBlocks >= g_8c2e250c / 512) {
+            } else if (info->id && info->formatted && info->freeBlocks >= vmuFileSize / 512) {
                 freeBlocks = info->freeBlocks;
                 break;
             }
         }
         if (freeBlocks || found) {
             if (count > 3) {
-                vmuCheckMenu.timer = g_8c232be0.realtime - 30000;
+                vmuCheckMenu.timer = cls.realtime - 30000;
                 if (!vmuCheckMenu.timer) {
                     vmuCheckMenu.timer = 1;
                 }
@@ -266,48 +266,50 @@ static void Vmu_CheckDraw(void)
             state = 0;
         }
         if (count != vmuCount) {
-            fn_8c0ae612(g_8c525c74);
+            UI2_PlaySound(uiSound_move);
             vmuCount = count;
         }
     }
 
-    fn_8c0af296(0, 0, 640, 480, -1, g_8c525a9c);
+    UI2_DrawPic(0, 0, 640, 480, -1, uiShader_startup);
     if (state < 0) {
-        shader = g_8c525b34;
+        shader = uiShader_vmu01;
         color = 0xffffffa0;
     } else if (state == 0) {
-        shader = g_8c525b3c;
+        shader = uiShader_vmu03;
         color = 0xffffff60;
     } else {
-        shader = g_8c525b3c;
+        shader = uiShader_vmu03;
         color = 0xffffffa0;
     }
-    fn_8c0af296(220, 128, 201, 225, color, shader);
-    fn_8c0aef24(320, 55, &g_8c10d578, 0xc05900ff, 8, "VMU");
-    fn_8c0aef24(320, 55, &g_8c10d550, 255, 8, "VMU");
+    UI2_DrawPic(220, 128, 201, 225, color, shader);
+    UI2_DrawString(320, 55, &fontBigGlow_200x200, 0xc05900ff, 8, "VMU");
+    UI2_DrawString(320, 55, &fontBig_200x200, 255, 8, "VMU");
 
     if (state < 0) {
-        fn_8c0aef24(320, 220, &g_8c10d3c0, 0xa0a0a0ff, 9, "LOOKING FOR VMU...");
+        UI2_DrawString(320, 220, &fontProp_60x100, 0xa0a0a0ff, 9, "LOOKING FOR VMU...");
     } else if (state == 0) {
-        fn_8c0aef24(320, 140, &g_8c10d3c0, 0xa0a0a0ff, 9, "THERE IS NO VMU CONNECTED");
-        fn_8c0aef24(320, 175, &g_8c10d3c0, 0xa0a0a0ff, 9, va("WITH AT LEAST %d FREE BLOCKS.", g_8c2e250c / 512));
-        fn_8c0aef24(320, 225, &g_8c10d3c0, 0xa0a0a0ff, 9, va("%d FREE BLOCKS ARE REQUIRED", g_8c2e250c / 512));
-        fn_8c0aef24(320, 260, &g_8c10d3c0, 0xa0a0a0ff, 9, "FOR SAVING.");
+        UI2_DrawString(320, 140, &fontProp_60x100, 0xa0a0a0ff, 9, "THERE IS NO VMU CONNECTED");
+        UI2_DrawString(320, 175, &fontProp_60x100, 0xa0a0a0ff, 9, va("WITH AT LEAST %d FREE BLOCKS.",
+            vmuFileSize / 512));
+        UI2_DrawString(320, 225, &fontProp_60x100, 0xa0a0a0ff, 9, va("%d FREE BLOCKS ARE REQUIRED", vmuFileSize / 512));
+        UI2_DrawString(320, 260, &fontProp_60x100, 0xa0a0a0ff, 9, "FOR SAVING.");
     } else {
-        fn_8c0aef24(320, 160, &g_8c10d3c0, 0xa0a0a0ff, 9, "VMU FOUND.");
+        UI2_DrawString(320, 160, &fontProp_60x100, 0xa0a0a0ff, 9, "VMU FOUND.");
         if (!found) {
-            fn_8c0aef24(320, 225, &g_8c10d3c0, 0xa0a0a0ff, 9, va("%d FREE BLOCKS REQUIRED.", g_8c2e250c / 512));
+            UI2_DrawString(320, 225, &fontProp_60x100, 0xa0a0a0ff, 9, va("%d FREE BLOCKS REQUIRED.",
+                vmuFileSize / 512));
         } else {
-            fn_8c0aef24(320, 225, &g_8c10d3c0, 0xa0a0a0ff, 9, "GAME FILE FOUND.");
+            UI2_DrawString(320, 225, &fontProp_60x100, 0xa0a0a0ff, 9, "GAME FILE FOUND.");
         }
-        fn_8c0aef24(320, 260, &g_8c10d3c0, 0xa0a0a0ff, 9, va("%d FREE BLOCKS AVAILABLE.", freeBlocks));
+        UI2_DrawString(320, 260, &fontProp_60x100, 0xa0a0a0ff, 9, va("%d FREE BLOCKS AVAILABLE.", freeBlocks));
     }
 
     if (count <= 30) {
         if (count > 0) {
-            fn_8c0aef24(320, 330, &g_8c10d280, 0xa0a0a0ff, 9, va("%d", count));
+            UI2_DrawString(320, 330, &fontProp_80x150, 0xa0a0a0ff, 9, va("%d", count));
         }
-        fn_8c0aef24(320, 420, &g_8c10d3c0, 0xff7700ff, 25, "PRESS ANY KEY");
+        UI2_DrawString(320, 420, &fontProp_60x100, 0xff7700ff, 25, "PRESS ANY KEY");
     }
 }
 
@@ -333,11 +335,11 @@ static void Vmu_Save(void)
     char *q;
 
     if (vmuMode & 1) {
-        p = (char *)&g_8c2e2504->configs[vmuSlot];
+        p = (char *)&vmuSaveData->configs[vmuSlot];
         memset(p, 0, sizeof(vmuConfig_t));
-        fn_8c06bdd4(Cvar_VariableString(va("name%d", vmuPlayer)), 11, p);
+        Q_CleanStrCopy(Cvar_VariableString(va("name%d", vmuPlayer)), 11, p);
         q = p + 16;
-        p = fn_8c0752d0(vmuPlayer, q);
+        p = Cvar_PackPlayerVars(vmuPlayer, q);
         for (i = 0; i < 256; i++) {
             bind = Key_GetBinding(vmuPlayer, i);
             if (!bind) {
@@ -350,23 +352,23 @@ static void Vmu_Save(void)
         *p++ = -1;
         *p = 0;
     } else {
-        save = &g_8c2e2504->saves[vmuSlot];
+        save = &vmuSaveData->saves[vmuSlot];
         memset(save, 0, sizeof(vmuSave_t));
         skill = Cvar_VariableIntegerValue("g_spskill");
-        tier = fn_8c09e974(skill);
+        tier = UI_GetHighestTier(skill);
         Com_sprintf(save->info, 16, "skill %d tier %d", skill, tier);
         sprintf(buf, "g_spscores%d", skill);
         Cvar_VariableStringBuffer(buf, save->scores, 256);
         Cvar_VariableStringBuffer("g_spawards", save->awards, 64);
-        save->cheats = g_8c2d468c->integer;
+        save->cheats = cl_cheats->integer;
     }
     vmuStatus = 2;
-    sum = fn_8c0532e0();
-    if (sum != g_8c2e2504->checksum) {
-        fn_8c053538(g_8c51ecd4);
+    sum = DC_VmuChecksum();
+    if (sum != vmuSaveData->checksum) {
+        DC_VmuSave(vmuSelectedDrive);
         vmuTime = 0;
     } else {
-        vmuTime = g_8c232be0.realtime + 1500;
+        vmuTime = cls.realtime + 1500;
     }
 }
 
@@ -385,7 +387,7 @@ static void Vmu_Load(void)
     int skill;
 
     if (vmuMode & 1) {
-        cfg = &g_8c2e2504->configs[vmuSlot];
+        cfg = &vmuSaveData->configs[vmuSlot];
         p = cfg->binds;
         end = p + 2048;
         while (p < end) {
@@ -428,9 +430,9 @@ static void Vmu_Load(void)
             }
             Key_SetBinding(vmuPlayer, key, bind);
         }
-        fn_8c054018(s_volume->value, s_musicVolume->value, s_stereo->integer);
+        DC_SetVolumes(s_volume->value, s_musicVolume->value, s_stereo->integer);
     } else {
-        save = &g_8c2e2504->saves[vmuSlot];
+        save = &vmuSaveData->saves[vmuSlot];
         if (!Q_strncmp(save->info, "skill ", 6)) {
             skill = save->info[6] - '0';
             if (!(skill < 1 || skill > 5) && Info_Validate(save->scores) && Info_Validate(save->awards)) {
@@ -442,7 +444,7 @@ static void Vmu_Load(void)
         }
     }
     vmuStatus = 1;
-    vmuTime = g_8c232be0.realtime + 1500;
+    vmuTime = cls.realtime + 1500;
 }
 
 static void Vmu_Confirm(int result)
@@ -470,9 +472,9 @@ static void Vmu_DrawSlots(void)
     int i;
     int y;
 
-    info = &g_8c2e2508[g_8c51ecd4];
+    info = &vmuDrives[vmuSelectedDrive];
     if (!info->id) {
-        shader = g_8c525b34;
+        shader = uiShader_vmu01;
         color = -1;
         iconColor = 0x80808080;
         line1 = "PLEASE INSERT VMU";
@@ -480,7 +482,7 @@ static void Vmu_DrawSlots(void)
         vmuStatus = 0;
         vmuTime = 0;
     } else if (!info->formatted) {
-        shader = g_8c525b3c;
+        shader = uiShader_vmu03;
         color = -1;
         iconColor = 0xff7700ff;
         line1 = "VMU NOT FORMATTED";
@@ -488,12 +490,12 @@ static void Vmu_DrawSlots(void)
         vmuStatus = 0;
         vmuTime = 0;
     } else if (info->error) {
-        shader = g_8c525b3c;
+        shader = uiShader_vmu03;
         color = 0xff6060ff;
         iconColor = 0xff7700ff;
         if (info->error == -252) {
             line1 = "VMU FULL";
-            line2 = va("%d BLOCKS NEEDED", g_8c2e250c / 512);
+            line2 = va("%d BLOCKS NEEDED", vmuFileSize / 512);
         } else {
             line1 = "VMU ERROR";
             line2 = "PLEASE RE-INSERT";
@@ -501,16 +503,16 @@ static void Vmu_DrawSlots(void)
         vmuStatus = 0;
         vmuTime = 0;
     } else if (info->busy) {
-        shader = g_8c525b3c;
+        shader = uiShader_vmu03;
         color = 0xffffff40;
         iconColor = 0xff770080;
         line1 = "VMU BUSY";
         line2 = "DO NOT REMOVE!";
         if (vmuStatus) {
-            vmuTime = g_8c232be0.realtime + 1500;
+            vmuTime = cls.realtime + 1500;
         }
     } else {
-        shader = g_8c525b3c;
+        shader = uiShader_vmu03;
         color = -1;
         iconColor = 0xff7700ff;
         line1 = NULL;
@@ -519,13 +521,13 @@ static void Vmu_DrawSlots(void)
 
     if (!line1 && vmuId != info->id) {
         vmuId = info->id;
-        fn_8c0534f0(g_8c51ecd4);
+        DC_VmuLoad(vmuSelectedDrive);
         vmuSlot = 0;
     }
-    valid = !line1 && g_8c2e2504->magic == 0x226842e3;
+    valid = !line1 && vmuSaveData->magic == 0x226842e3;
 
-    fn_8c0af296(90, 177, 112, 125, color, shader);
-    fn_8c0af296(114, 207, 64, 64, iconColor, g_8c525c28[g_8c51ecd4 / 2]);
+    UI2_DrawPic(90, 177, 112, 125, color, shader);
+    UI2_DrawPic(114, 207, 64, 64, iconColor, uiShader_vmu_ports[vmuSelectedDrive / 2]);
 
     if (info->busy) {
         if (info->total > 0) {
@@ -533,22 +535,22 @@ static void Vmu_DrawSlots(void)
         } else {
             frac = 1;
         }
-        fn_8c0af296(110, 306, 82, 8, 0xa0a0a0ff, g_8c525aa0);
-        fn_8c0af296(111, 307, 80, 6, 0x262626ff, g_8c525aa0);
-        fn_8c0af296(111, 307, frac * 80, 6, 0x0070d8ff, g_8c525aa0);
+        UI2_DrawPic(110, 306, 82, 8, 0xa0a0a0ff, uiShader_white);
+        UI2_DrawPic(111, 307, 80, 6, 0x262626ff, uiShader_white);
+        UI2_DrawPic(111, 307, frac * 80, 6, 0x0070d8ff, uiShader_white);
     }
 
     hasData = 0;
     for (i = 0, y = 170; i < 5; i++, y += 30) {
-        fn_8c0af4e6(230, y - 6, 305, 24, 0x0070d8ff);
+        UI2_DrawRect(230, y - 6, 305, 24, 0x0070d8ff);
         if (valid) {
             if (vmuMode & 1) {
-                name = g_8c2e2504->configs[i].name;
+                name = vmuSaveData->configs[i].name;
             } else {
-                name = g_8c2e2504->saves[i].info;
+                name = vmuSaveData->saves[i].info;
             }
             if (i == vmuSlot) {
-                fn_8c0af296(230, y - 6, 305, 24, 0x0070d8ff, g_8c525aa0);
+                UI2_DrawPic(230, y - 6, 305, 24, 0x0070d8ff, uiShader_white);
                 textColor = 255;
                 if (*name) {
                     hasData = 1;
@@ -559,24 +561,24 @@ static void Vmu_DrawSlots(void)
             if (!*name) {
                 name = "EMPTY";
             }
-            fn_8c0aef24(235, y, &g_8c10d0f0, textColor, 2, name);
+            UI2_DrawString(235, y, &fontProp_67x50, textColor, 2, name);
         }
     }
 
     if (line1 != NULL) {
-        if (g_8c232be0.realtime & 512) {
+        if (cls.realtime & 512) {
             line = line1;
         } else {
             line = line2;
         }
-        fn_8c0aef24(320, 140, &g_8c10d0f0, 0xff7700ff, 24, line);
-    } else if (vmuStatus && vmuTime && vmuTime - g_8c232be0.realtime < 1500) {
+        UI2_DrawString(320, 140, &fontProp_67x50, 0xff7700ff, 24, line);
+    } else if (vmuStatus && vmuTime && vmuTime - cls.realtime < 1500) {
         if (vmuStatus == 1) {
             line = "DATA LOADED";
         } else {
             line = "DATA SAVED";
         }
-        fn_8c0aef24(320, 140, &g_8c10d0f0, 0x0070d8ff, 24, line);
+        UI2_DrawString(320, 140, &fontProp_67x50, 0x0070d8ff, 24, line);
     }
 
     if (!info->busy && !vmuStatus) {
@@ -584,22 +586,22 @@ static void Vmu_DrawSlots(void)
     } else {
         tint = 0xffffff30;
     }
-    fn_8c0af2bc(160, 340, 103, 34, tint, g_8c525c3c);
+    UI2_DrawPicNoClip(160, 340, 103, 34, tint, uiShader_button_b);
     if ((vmuMode & 16) && hasData && !vmuStatus) {
         tint = -1;
     } else {
         tint = 0xffffff30;
     }
-    fn_8c0af2bc(285, 340, 103, 34, tint, g_8c525c40);
+    UI2_DrawPicNoClip(285, 340, 103, 34, tint, uiShader_button_x);
     if ((vmuMode & 32) && valid && !vmuStatus) {
         tint = -1;
     } else {
         tint = 0xffffff30;
     }
-    fn_8c0af2bc(400, 340, 103, 34, tint, g_8c525c48);
+    UI2_DrawPicNoClip(400, 340, 103, 34, tint, uiShader_button_y2);
 
-    if (vmuTime && g_8c232be0.realtime > vmuTime) {
-        fn_8c0ae69c(1, -1);
+    if (vmuTime && cls.realtime > vmuTime) {
+        UI2_PopMenu(1, -1);
     }
 }
 
@@ -607,16 +609,16 @@ static void Vmu_SlotDraw(void)
 {
     char *title;
 
-    fn_8c0b65a4();
-    fn_8c0adee0(va("PLAYER %d", vmuPlayer + 1));
+    UI2_DrawWeaponBackdrop();
+    UI2_DrawTitle(va("PLAYER %d", vmuPlayer + 1));
     if (vmuMode & 1) {
         title = "SETTINGS";
     } else {
         title = "SAVED GAMES";
     }
-    fn_8c0ae408(50, 90, 89, 300, 540, 90, title);
+    UI2_DrawBracketFrame(50, 90, 89, 300, 540, 90, title);
     Vmu_DrawSlots();
-    fn_8c0adac8(&vmuHelp);
+    UI2_DrawHelpBox(&vmuHelp);
 }
 
 static int Vmu_SlotKey(int local, int key)
@@ -628,7 +630,7 @@ static int Vmu_SlotKey(int local, int key)
     char *name;
 
     (void)local;
-    info = &g_8c2e2508[g_8c51ecd4];
+    info = &vmuDrives[vmuSelectedDrive];
     ok = info->id && !info->error && info->formatted;
     busy = (ok && info->busy) || vmuStatus;
     if (busy) {
@@ -645,7 +647,7 @@ static int Vmu_SlotKey(int local, int key)
     case 212:
         if (ok) {
             vmuSlot = (vmuSlot + 4) % 5;
-            sound = g_8c525c74;
+            sound = uiSound_move;
         }
         break;
     case 209:
@@ -656,7 +658,7 @@ static int Vmu_SlotKey(int local, int key)
     case 213:
         if (ok) {
             vmuSlot = (vmuSlot + 1) % 5;
-            sound = g_8c525c74;
+            sound = uiSound_move;
         }
         break;
     case 195:
@@ -664,13 +666,13 @@ static int Vmu_SlotKey(int local, int key)
     case 88:
         if (ok && (vmuMode & 16)) {
             if (vmuMode & 1) {
-                name = g_8c2e2504->configs[vmuSlot].name;
+                name = vmuSaveData->configs[vmuSlot].name;
             } else {
-                name = g_8c2e2504->saves[vmuSlot].info;
+                name = vmuSaveData->saves[vmuSlot].info;
             }
             if (*name) {
                 Vmu_Load();
-                sound = g_8c525c74;
+                sound = uiSound_move;
             }
         }
         break;
@@ -680,16 +682,16 @@ static int Vmu_SlotKey(int local, int key)
         if (ok && (vmuMode & 32)) {
             vmuConfirmId = vmuId;
             if (vmuMode & 1) {
-                name = g_8c2e2504->configs[vmuSlot].name;
+                name = vmuSaveData->configs[vmuSlot].name;
             } else {
-                name = g_8c2e2504->saves[vmuSlot].info;
+                name = vmuSaveData->saves[vmuSlot].info;
             }
             if (!*name) {
                 if (vmuConfirmId == vmuId) {
                     Vmu_Save();
                 }
             } else {
-                fn_8c0b46b4("ARE YOU SURE?", 0, 1, 0, Vmu_Confirm);
+                Confirm_Open("ARE YOU SURE?", 0, 1, 0, Vmu_Confirm);
             }
         }
         break;
@@ -698,7 +700,7 @@ static int Vmu_SlotKey(int local, int key)
     case 27:
     case 98:
     case 66:
-        fn_8c0ae69c(1, -1);
+        UI2_PopMenu(1, -1);
         break;
     }
     return sound;
@@ -706,12 +708,12 @@ static int Vmu_SlotKey(int local, int key)
 
 static void Vmu_Exit(void)
 {
-    fn_8c0537cc();
+    DC_VmuShutdown();
     if ((vmuMode & 2) && vmuStatus == 1) {
-        fn_8c0ae69c(5, -1);
-        fn_8c09e6f2();
+        UI2_PopMenu(5, -1);
+        UI_SPLevelMenu();
     } else {
-        fn_8c0ae69c(0, -1);
+        UI2_PopMenu(0, -1);
     }
 }
 
@@ -720,15 +722,15 @@ static int Vmu_NextPort(int dir)
     int i;
     int port;
 
-    port = g_8c51ecd4;
+    port = vmuSelectedDrive;
     for (i = 0; i < 8; i++) {
         port = (dir + port + 8) % 8;
-        if (port == g_8c51ecd4) {
+        if (port == vmuSelectedDrive) {
             break;
         }
-        if (g_8c2e2508[port].id) {
-            g_8c51ecd4 = port;
-            return g_8c525c74;
+        if (vmuDrives[port].id) {
+            vmuSelectedDrive = port;
+            return uiSound_move;
         }
     }
     return 0;
@@ -745,9 +747,9 @@ static void Vmu_DrawPorts(void)
     int shader;
     int tint;
 
-    if (g_8c51ecd4 >= 0) {
-        if (!g_8c2e2508[g_8c51ecd4].id) {
-            g_8c51ecd4 = -1;
+    if (vmuSelectedDrive >= 0) {
+        if (!vmuDrives[vmuSelectedDrive].id) {
+            vmuSelectedDrive = -1;
             Vmu_NextPort(1);
         }
     } else {
@@ -757,66 +759,66 @@ static void Vmu_DrawPorts(void)
     x = 170;
     y = 240;
     for (i = 0; i < 4; i++, x += 100) {
-        if (!g_8c2e2508[i * 2].id) {
+        if (!vmuDrives[i * 2].id) {
             w = 80;
             h = 90;
-            shader = g_8c525b34;
+            shader = uiShader_vmu01;
             color = -1;
-        } else if (g_8c51ecd4 == i * 2) {
+        } else if (vmuSelectedDrive == i * 2) {
             w = 95;
             h = 107;
-            shader = g_8c525b3c;
-            color = fn_8c0aed34(0xffffff00, 0xffffffff, 0.75 + 0.25 * sin(g_8c232be0.realtime * (1.0f / 75)));
+            shader = uiShader_vmu03;
+            color = UI2_LerpColor(0xffffff00, 0xffffffff, 0.75 + 0.25 * sin(cls.realtime * (1.0f / 75)));
         } else {
             w = 80;
             h = 90;
-            shader = g_8c525b3c;
+            shader = uiShader_vmu03;
             color = 0xffffff40;
         }
-        fn_8c0af296(x - w / 2, y - h - 5, w, h, color, shader);
+        UI2_DrawPic(x - w / 2, y - h - 5, w, h, color, shader);
 
-        if (!g_8c2e2508[i * 2 + 1].id) {
+        if (!vmuDrives[i * 2 + 1].id) {
             w = 80;
             h = 90;
-            shader = g_8c525b34;
+            shader = uiShader_vmu01;
             color = -1;
-        } else if (g_8c51ecd4 == i * 2 + 1) {
+        } else if (vmuSelectedDrive == i * 2 + 1) {
             w = 95;
             h = 107;
-            shader = g_8c525b3c;
-            color = fn_8c0aed34(0xffffff00, 0xffffffff, 0.75 + 0.25 * sin(g_8c232be0.realtime * (1.0f / 75)));
+            shader = uiShader_vmu03;
+            color = UI2_LerpColor(0xffffff00, 0xffffffff, 0.75 + 0.25 * sin(cls.realtime * (1.0f / 75)));
         } else {
             w = 80;
             h = 90;
-            shader = g_8c525b3c;
+            shader = uiShader_vmu03;
             color = 0xffffff40;
         }
-        fn_8c0af296(x - w / 2, y + 5, w, h, color, shader);
+        UI2_DrawPic(x - w / 2, y + 5, w, h, color, shader);
 
-        if (g_8c51ecd4 >= 0 && g_8c51ecd4 / 2 == i) {
+        if (vmuSelectedDrive >= 0 && vmuSelectedDrive / 2 == i) {
             color = 0xff7700ff;
         } else {
             color = 0x80808080;
         }
-        fn_8c0af296(x - 32, 208, 64, 64, color, g_8c525c28[i]);
+        UI2_DrawPic(x - 32, 208, 64, 64, color, uiShader_vmu_ports[i]);
     }
 
-    fn_8c0af2bc(200, 345, 103, 34, -1, g_8c525c3c);
-    if (g_8c51ecd4 >= 0) {
+    UI2_DrawPicNoClip(200, 345, 103, 34, -1, uiShader_button_b);
+    if (vmuSelectedDrive >= 0) {
         tint = -1;
     } else {
         tint = 0xffffff30;
     }
-    fn_8c0af2bc(340, 345, 103, 34, tint, g_8c525c38);
+    UI2_DrawPicNoClip(340, 345, 103, 34, tint, uiShader_button_a);
 }
 
 static void Vmu_PortDraw(void)
 {
-    fn_8c0b65a4();
-    fn_8c0adee0(va("PLAYER %d", vmuPlayer + 1));
-    fn_8c0ae408(65, 90, 89, 300, 510, 90, "VMU");
+    UI2_DrawWeaponBackdrop();
+    UI2_DrawTitle(va("PLAYER %d", vmuPlayer + 1));
+    UI2_DrawBracketFrame(65, 90, 89, 300, 510, 90, "VMU");
     Vmu_DrawPorts();
-    fn_8c0adac8(&vmuHelp);
+    UI2_DrawHelpBox(&vmuHelp);
 }
 
 static void Vmu_OpenSlots(void);
@@ -828,7 +830,7 @@ static int Vmu_PortKey(int local, int key)
     sound = 0;
     switch (key) {
     case 9:
-        if (fn_8c04c2d0(local, 137)) {
+        if (Key_IsDown(local, 137)) {
             sound = Vmu_NextPort(-1);
         } else {
             sound = Vmu_NextPort(1);
@@ -866,7 +868,7 @@ static int Vmu_PortKey(int local, int key)
     case 174:
     case 13:
     case 205:
-        if (g_8c51ecd4 >= 0) {
+        if (vmuSelectedDrive >= 0) {
             if (vmuMode & 3) {
                 Vmu_OpenSlots();
             } else {
@@ -879,7 +881,7 @@ static int Vmu_PortKey(int local, int key)
     case 27:
     case 98:
     case 66:
-        g_8c51ecd4 = -1;
+        vmuSelectedDrive = -1;
         Vmu_Exit();
         break;
     }
@@ -891,12 +893,12 @@ static void Vmu_PortFrame(void)
     Vmu_Exit();
 }
 
-void fn_8c09bf7c(void)
+void Vmu_OpenCheck(void)
 {
-    fn_8c0ae940(vmuCheckShaders);
-    fn_8c0536b8();
-    fn_8c0ae7a0(&vmuCheckMenu, 1);
-    fn_8c0a8732(2, NULL, 0);
+    UI2_RegisterShaders(vmuCheckShaders);
+    DC_VmuInit();
+    UI2_PushMenu(&vmuCheckMenu, 1);
+    Fade_Start(2, NULL, 0);
 }
 
 static void Vmu_OpenSlots(void)
@@ -905,23 +907,23 @@ static void Vmu_OpenSlots(void)
     vmuSlot = 0;
     vmuStatus = 0;
     vmuTime = 0;
-    fn_8c0ae7a0(&vmuSlotMenu, 0);
+    UI2_PushMenu(&vmuSlotMenu, 0);
     if (vmuMode & 1) {
         vmuHelp.text = "^/SELECT A CONFIGURATION TO LOAD OR SAVE. ";
     } else {
         vmuHelp.text = "^/SELECT A SLOT TO LOAD OR SAVE YOUR GAME. ";
     }
-    fn_8c0ada14(&vmuHelp);
+    UI2_InitHelpBox(&vmuHelp);
 }
 
-void fn_8c09bfdc(int player, int mode)
+void Vmu_OpenPorts(int player, int mode)
 {
     vmuPlayer = player;
     vmuMode = mode;
-    g_8c51ecd4 = -1;
-    fn_8c0ae940(vmuShaders);
-    fn_8c0ae7a0(&vmuPortMenu, 4);
+    vmuSelectedDrive = -1;
+    UI2_RegisterShaders(vmuShaders);
+    UI2_PushMenu(&vmuPortMenu, 4);
     vmuHelp.text = "^/PLUG IN OR SELECT A VMU TO USE. ";
-    fn_8c0ada14(&vmuHelp);
-    fn_8c0536b8();
+    UI2_InitHelpBox(&vmuHelp);
+    DC_VmuInit();
 }

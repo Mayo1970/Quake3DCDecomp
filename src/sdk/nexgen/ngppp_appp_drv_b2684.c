@@ -18,7 +18,7 @@ typedef struct NGifstat {
 typedef struct NGbuf {
     struct NGbuf *prev;
     struct NGbuf *next;
-    int f8;
+    int chain;
     NGifstat *ifp;
     unsigned long flags;
     unsigned char *data;
@@ -67,9 +67,9 @@ typedef struct NGpppdev {
     NGiocb *iocb;
     unsigned long flags;
     int unit;
-    int f456;
+    int apif_iflags;
     NGbuf *buf;
-    unsigned short f464;
+    unsigned short apif_icrc;
     short pad1;
     int pad2;
     NGbuf *outbuf;
@@ -77,8 +77,8 @@ typedef struct NGpppdev {
 
 extern NGqueue ngBuf_freeq;
 extern NGdrv *ngProtoList;
-extern unsigned long g_8c5272e0;
-extern unsigned long g_8c5270f4;
+extern unsigned long nexgenTimerLast;
+extern unsigned long nexgenTimerInterval;
 extern NGtimer *ngPoll_list;
 extern NGdevtab ngDevioData;
 extern NGqueue ngBuf_inputq;
@@ -95,7 +95,7 @@ int ngIofDevIoctl(NGiocb *, int, int, int *, int *);
 void ngApppDevioUpcall(NGiocb *, void *, int);
 int ngPppifCntl(NGpppdev *, int, int, int *);
 
-int fn_8c0c2684(NGpppdev *p)
+int NG_ApppClose(NGpppdev *p)
 {
     int err; int val; int len; NGbuf *m; int s;
     err = ngPppifClose(p);
@@ -151,7 +151,7 @@ int fn_8c0c2684(NGpppdev *p)
     return 0;
 }
 
-void fn_8c0c2780(NGpppdev *p)
+void NG_ApppStart(NGpppdev *p)
 {
     ngApppDevioUpcall(p->iocb, p, 2);
 }

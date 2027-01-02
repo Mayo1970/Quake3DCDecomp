@@ -64,10 +64,10 @@ typedef struct NGpoe {
     int timeout;
     int maxtries;
     int tries;
-    char *svcname;
-    int f476;
-    char svc[32];
+    char *poeif_acnamereq;
+    int poeif_servnamereq;
     char ac[32];
+    char svc[32];
     char hascookie;
     char cookielen;
     char cookie[66];
@@ -141,7 +141,7 @@ extern void *memcpy(void *, const void *, unsigned long);
         ngOSIntrCtl(s); \
     }
 
-int fn_8c0c3510(NGpoe *ifp)
+int NG_PppoeIfInit(NGpoe *ifp)
 {
     int err;
     NGmod *d;
@@ -162,7 +162,7 @@ int fn_8c0c3510(NGpoe *ifp)
     return 0;
 }
 
-int fn_8c0c3578(NGpoe *ifp)
+int NG_PppoeIfOpen(NGpoe *ifp)
 {
     if (ifp->flags & 64)
         return -10;
@@ -173,7 +173,7 @@ int fn_8c0c3578(NGpoe *ifp)
     return 0;
 }
 
-int fn_8c0c35b0(NGpoe *ifp)
+int NG_PppoeIfClose(NGpoe *ifp)
 {
     NGbuf *m;
     if (!(ifp->flags & 64))
@@ -188,7 +188,7 @@ int fn_8c0c35b0(NGpoe *ifp)
     return 0;
 }
 
-void fn_8c0c367a(NGpoe *ifp)
+void NG_PppoeIfStart(NGpoe *ifp)
 {
     NGbuf *m;
     NGpppoe *h;
@@ -222,7 +222,7 @@ void fn_8c0c367a(NGpoe *ifp)
     dev->output(dev, m, 0);
 }
 
-int fn_8c0c37e0(NGpoe *ifp, int set, int cmd, int *arg)
+int NG_PppoeIfCntl(NGpoe *ifp, int set, int cmd, int *arg)
 {
     if (set == 1) {
         switch (cmd) {
@@ -236,10 +236,10 @@ int fn_8c0c37e0(NGpoe *ifp, int set, int cmd, int *arg)
             ifp->timeout = *arg;
             break;
         case 852:
-            ifp->svcname = *(char **)arg;
+            ifp->poeif_acnamereq = *(char **)arg;
             break;
         case 853:
-            ifp->f476 = *arg;
+            ifp->poeif_servnamereq = *arg;
             break;
         case 854:
             if (*arg)
@@ -273,6 +273,6 @@ extern int ngPppifOutput();
 
 const NGnetdrv ngNetDrv_PPPOE = {
     "PPPOE", 3, 0x10, 1492, 0,
-    {(NGfn)fn_8c0c3510, (NGfn)fn_8c0c3578, (NGfn)fn_8c0c35b0, (NGfn)ngPppifOutput,
-     (NGfn)fn_8c0c367a, (NGfn)fn_8c0c37e0}
+    {(NGfn)NG_PppoeIfInit, (NGfn)NG_PppoeIfOpen, (NGfn)NG_PppoeIfClose, (NGfn)ngPppifOutput,
+     (NGfn)NG_PppoeIfStart, (NGfn)NG_PppoeIfCntl}
 };

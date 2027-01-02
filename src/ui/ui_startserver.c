@@ -69,33 +69,33 @@ typedef struct {
     int pad56[2];
 } botslot_t;
 
-extern clientStatic_t g_8c232be0;
-extern char *g_8c101b74[38];
-extern char *g_8c109cb4[];
-extern botslot_t g_8c5209a8[4];
-extern int g_8c5219d8;
-extern int g_8c525b04;
-extern int g_8c525b08;
-extern int g_8c525b0c;
-extern int g_8c525b10;
-extern int g_8c525b14;
-extern int g_8c525b18;
-extern int g_8c525b1c;
-extern int g_8c525b20;
-extern int g_8c525b24;
-extern int g_8c525b28;
-extern int g_8c525b84;
-extern int g_8c525b88;
-extern int g_8c525ba8;
-extern int g_8c525c60;
-extern int g_8c525c64;
-extern int g_8c525c70;
-extern int g_8c525c74;
-extern int g_8c525cc4;
-extern int g_8c525cc8;
-extern font_t g_8c10d0a0;
-extern font_t g_8c10d0f0;
-extern font_t g_8c10d1e0;
+extern clientStatic_t cls;
+extern char *g_arenaInfos[38];
+extern char *gameTypeArenaKeys[];
+extern botslot_t playerSlots[4];
+extern int uiGameType;
+extern int uiShader_bracket_left;
+extern int uiShader_bracket_right;
+extern int uiShader_button3_left0;
+extern int uiShader_button3_left1;
+extern int uiShader_button3_center0;
+extern int uiShader_button3_center1;
+extern int uiShader_button3_right0;
+extern int uiShader_button3_right1;
+extern int uiShader_back_layer02;
+extern int uiShader_back_layer03;
+extern int uiShader_setup_arrow_left;
+extern int uiShader_setup_arrow_right;
+extern int uiShader_select;
+extern int uiShader_bracket1_layer;
+extern int uiShader_bracket2_layer;
+extern int uiSound_in;
+extern int uiSound_move;
+extern int uiShader_bracket1;
+extern int uiShader_bracket2;
+extern font_t fontProp_59x44;
+extern font_t fontProp_67x50;
+extern font_t fontProp_67x70;
 
 char *Info_ValueForKey(const char *s, const char *key);
 int Q_stricmp(const char *a, const char *b);
@@ -107,52 +107,52 @@ int sprintf(char *buf, const char *format, ...);
 char *strstr(const char *s, const char *find);
 float sin(float x);
 int RE_RegisterShaderNoMip(char *name);
-void fn_8c0a8732(int mode, void (*func)(void), int arg);
-void fn_8c0a14de(void);
-void fn_8c0ae612(int sound);
-void fn_8c0ae69c(int a, int b);
-unsigned int fn_8c0aed34(unsigned int from, unsigned int to, float frac);
-void fn_8c0af296(int x, int y, int w, int h, int color, int shader);
-void fn_8c0ae34c(int x, int y, int w, int h, int a, int b);
-void fn_8c0aef24(int x, int y, font_t *font, int color, int style, char *text);
-void fn_8c0af64c(int x, int y, int w, int h);
-void fn_8c0b637c(void);
-void fn_8c0ae408(int a, int b, int c, int d, int e, int f, char *text);
-void fn_8c0adee0(char *title);
-void fn_8c0adf18(menu_t *m);
-void fn_8c0ae940(shaderinfo_t *shaders);
-void fn_8c0ae7a0(menu_t *m, int a);
+void Fade_Start(int mode, void (*func)(void), int arg);
+void UI_ArenaOptsMenu(void);
+void UI2_PlaySound(int sound);
+void UI2_PopMenu(int a, int b);
+unsigned int UI2_LerpColor(unsigned int from, unsigned int to, float frac);
+void UI2_DrawPic(int x, int y, int w, int h, int color, int shader);
+void UI2_DrawBracketBox(int x, int y, int w, int h, int a, int b);
+void UI2_DrawString(int x, int y, font_t *font, int color, int style, char *text);
+void UI2_SetClipRect(int x, int y, int w, int h);
+void UI2_DrawCharacterBackdrop(void);
+void UI2_DrawBracketFrame(int a, int b, int c, int d, int e, int f, char *text);
+void UI2_DrawTitle(char *title);
+void UI2_DrawMenu(menu_t *m);
+void UI2_RegisterShaders(shaderinfo_t *shaders);
+void UI2_PushMenu(menu_t *m, int a);
 
-static item_t g_8c10993c;
-static item_t g_8c10995c;
-static item_t g_8c10997c;
-static button_t g_8c10999c;
-static button_t g_8c1099fc;
-static menu_t g_8c109a48;
+static item_t startServerArenaItem;
+static item_t startServerScoreLimitItem;
+static item_t startServerTimeLimitItem;
+static button_t startServerBackButton;
+static button_t startServerMoreButton;
+static menu_t startServerMenu;
 
-static int g_8c5207c0;
-static arena_t g_8c5207c4[38];
-static int g_8c52098c;
-static int g_8c520990;
-static int g_8c520994;
-static int g_8c520998;
-static int g_8c52099c;
-static int g_8c5209a0;
-static float g_8c5209a4;
+static int startServerSelected;
+static arena_t startServerArenas[38];
+static int startServerNumHumans;
+static int startServerNumBots;
+static int startServerFragLimit;
+static int startServerTimeLimit;
+static int startServerCaptureLimit;
+static int startServerNumArenas;
+static float startServerScroll;
 
-char *fn_8c0a2478(char *map)
+char *StartServer_NextMap(char *map)
 {
     int i;
 
-    for (i = 0; i < g_8c5209a0; i++) {
-        if (!Q_stricmp(Info_ValueForKey(g_8c5207c4[i].info, "map"), map)) {
-            return Info_ValueForKey(g_8c5207c4[(i + 1) % g_8c5209a0].info, "map");
+    for (i = 0; i < startServerNumArenas; i++) {
+        if (!Q_stricmp(Info_ValueForKey(startServerArenas[i].info, "map"), map)) {
+            return Info_ValueForKey(startServerArenas[(i + 1) % startServerNumArenas].info, "map");
         }
     }
     return map;
 }
 
-static void fn_8c0a250c(void)
+static void StartServer_LaunchGame(void)
 {
     char *map;
     char buf[128];
@@ -160,25 +160,25 @@ static void fn_8c0a250c(void)
     botslot_t *b;
     char *team;
 
-    map = Info_ValueForKey(g_8c5207c4[g_8c5207c0].info, "map");
-    Cvar_SetValue("g_gameType", g_8c5219d8);
-    Cvar_SetValue("bot_enable", g_8c520990 > 0);
-    Cvar_SetValue("sv_maxclients", g_8c52098c + g_8c520990);
-    Cvar_SetValue("timelimit", g_8c520998);
-    Cvar_SetValue("fraglimit", g_8c520994);
-    Cvar_SetValue("capturelimit", g_8c52099c);
+    map = Info_ValueForKey(startServerArenas[startServerSelected].info, "map");
+    Cvar_SetValue("g_gameType", uiGameType);
+    Cvar_SetValue("bot_enable", startServerNumBots > 0);
+    Cvar_SetValue("sv_maxclients", startServerNumHumans + startServerNumBots);
+    Cvar_SetValue("timelimit", startServerTimeLimit);
+    Cvar_SetValue("fraglimit", startServerFragLimit);
+    Cvar_SetValue("capturelimit", startServerCaptureLimit);
     Cvar_Set("sv_hostname", "");
     Cvar_SetValue("dedicated", 0);
     Cvar_SetValue("sv_pure", 0);
     Cbuf_ExecuteText(2, va("map %s\n", map));
-    for (i = 0, b = g_8c5209a8; i < 4; i++, b++) {
+    for (i = 0, b = playerSlots; i < 4; i++, b++) {
         if (!b->active) {
             continue;
         }
         if (!Q_stricmp(b->name, "OFF")) {
             continue;
         }
-        if (g_8c5219d8 >= 3) {
+        if (uiGameType >= 3) {
             team = b->team;
         } else {
             team = "?";
@@ -188,15 +188,15 @@ static void fn_8c0a250c(void)
     }
 }
 
-void fn_8c0a26a8(void)
+void StartServer_Fight(void)
 {
     char *map;
 
-    map = Info_ValueForKey(g_8c5207c4[g_8c5207c0].info, "map");
-    fn_8c0a8732(3, fn_8c0a250c, 0);
+    map = Info_ValueForKey(startServerArenas[startServerSelected].info, "map");
+    Fade_Start(3, StartServer_LaunchGame, 0);
 }
 
-static int fn_8c0a26cc(item_t *item, int key)
+static int StartServer_Event(item_t *item, int key)
 {
     int next;
 
@@ -208,8 +208,8 @@ static int fn_8c0a26cc(item_t *item, int key)
         } else if (key == 102) {
             next = 101;
         } else if (key == 100) {
-            fn_8c0ae612(g_8c525c70);
-            fn_8c0a26a8();
+            UI2_PlaySound(uiSound_in);
+            StartServer_Fight();
             next = -1;
         }
         break;
@@ -237,8 +237,8 @@ static int fn_8c0a26cc(item_t *item, int key)
         } else if (key == 104) {
             next = 104;
         } else if (key == 100) {
-            fn_8c0ae612(g_8c525c70);
-            fn_8c0a26a8();
+            UI2_PlaySound(uiSound_in);
+            StartServer_Fight();
             next = -1;
         }
         break;
@@ -252,7 +252,7 @@ static int fn_8c0a26cc(item_t *item, int key)
         } else if (key == 104) {
             next = 105;
         } else if (key == 100) {
-            fn_8c0ae69c(0, -1);
+            UI2_PopMenu(0, -1);
         }
         break;
     case 104:
@@ -265,14 +265,14 @@ static int fn_8c0a26cc(item_t *item, int key)
         } else if (key == 104) {
             next = 103;
         } else if (key == 100) {
-            fn_8c0a14de();
+            UI_ArenaOptsMenu();
         }
         break;
     }
     return next;
 }
 
-static int fn_8c0a2810(void *m, item_t *item, int down, int key)
+static int StartServer_Key(void *m, item_t *item, int down, int key)
 {
     int step;
     int ret;
@@ -282,24 +282,24 @@ static int fn_8c0a2810(void *m, item_t *item, int down, int key)
     (void)down;
     (void)m;
     ret = 0;
-    if (item == &g_8c10993c) {
-        if (g_8c5209a4) {
+    if (item == &startServerArenaItem) {
+        if (startServerScroll) {
             return 1;
         }
         step = 1;
-        value = &g_8c5207c0;
-        max = g_8c5209a0;
+        value = &startServerSelected;
+        max = startServerNumArenas;
     } else {
         step = 5;
-        if (item == &g_8c10995c) {
-            if (g_8c5219d8 == 4) {
-                value = &g_8c52099c;
+        if (item == &startServerScoreLimitItem) {
+            if (uiGameType == 4) {
+                value = &startServerCaptureLimit;
             } else {
-                value = &g_8c520994;
+                value = &startServerFragLimit;
             }
             max = 105;
-        } else if (item == &g_8c10997c) {
-            value = &g_8c520998;
+        } else if (item == &startServerTimeLimitItem) {
+            value = &startServerTimeLimit;
             max = 65;
         }
     }
@@ -310,17 +310,17 @@ static int fn_8c0a2810(void *m, item_t *item, int down, int key)
     case 133:
     case 168:
         *value = (*value - step + max) % max;
-        if (value == &g_8c5207c0) {
-            g_8c5209a4 = -160.0f;
+        if (value == &startServerSelected) {
+            startServerScroll = -160.0f;
         }
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     case 207:
     case 191:
     case 13:
     case 174:
-        if (value == &g_8c5207c0) {
+        if (value == &startServerSelected) {
             break;
         }
         /* fall through */
@@ -330,17 +330,17 @@ static int fn_8c0a2810(void *m, item_t *item, int down, int key)
     case 134:
     case 170:
         *value = (*value + step) % max;
-        if (value == &g_8c5207c0) {
-            g_8c5209a4 = 160.0f;
+        if (value == &startServerSelected) {
+            startServerScroll = 160.0f;
         }
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     }
     return ret;
 }
 
-static void fn_8c0a2964(item_t *item, int focus)
+static void StartServer_DrawLimit(item_t *item, int focus)
 {
     int x;
     int y;
@@ -351,19 +351,19 @@ static void fn_8c0a2964(item_t *item, int focus)
 
     x = item->x;
     y = item->y;
-    if (item == &g_8c10995c) {
-        if (g_8c5219d8 == 4) {
+    if (item == &startServerScoreLimitItem) {
+        if (uiGameType == 4) {
             label = "CAPTURE LIMIT:";
-            value = g_8c52099c;
+            value = startServerCaptureLimit;
         } else {
             label = "FRAG LIMIT:";
-            value = g_8c520994;
+            value = startServerFragLimit;
         }
-    } else if (item == &g_8c10997c) {
-        value = g_8c520998;
+    } else if (item == &startServerTimeLimitItem) {
+        value = startServerTimeLimit;
         label = "TIME LIMIT:";
     }
-    fn_8c0ae34c(x, y - 7, 36, 28, 130, 8368);
+    UI2_DrawBracketBox(x, y - 7, 36, 28, 130, 8368);
     if (focus) {
         color = 0xff7700ff;
         style = 21;
@@ -371,15 +371,15 @@ static void fn_8c0a2964(item_t *item, int focus)
         color = 0x707070ff;
         style = 5;
     }
-    fn_8c0aef24(x - 10, y, &g_8c10d0f0, color, style, label);
+    UI2_DrawString(x - 10, y, &fontProp_67x50, color, style, label);
     if (!value) {
-        fn_8c0aef24(x + 64, y, &g_8c10d0f0, color, 9, "--");
+        UI2_DrawString(x + 64, y, &fontProp_67x50, color, 9, "--");
     } else {
-        fn_8c0aef24(x + 64, y, &g_8c10d0f0, color, 9, va("%d", value));
+        UI2_DrawString(x + 64, y, &fontProp_67x50, color, 9, va("%d", value));
     }
 }
 
-static void fn_8c0a2a7c(item_t *item, int focus)
+static void StartServer_DrawArenas(item_t *item, int focus)
 {
     int x;
     int y;
@@ -393,54 +393,55 @@ static void fn_8c0a2a7c(item_t *item, int focus)
     (void)d;
     x = item->x;
     y = item->y;
-    if (g_8c5209a4 > 0) {
-        g_8c5209a4 -= g_8c232be0.frametime * 0.65f;
-        if (g_8c5209a4 < 0) {
-            g_8c5209a4 = 0;
+    if (startServerScroll > 0) {
+        startServerScroll -= cls.frametime * 0.65f;
+        if (startServerScroll < 0) {
+            startServerScroll = 0;
         }
-    } else if (g_8c5209a4 < 0) {
-        g_8c5209a4 += g_8c232be0.frametime * 0.65f;
-        if (g_8c5209a4 > 0) {
-            g_8c5209a4 = 0;
+    } else if (startServerScroll < 0) {
+        startServerScroll += cls.frametime * 0.65f;
+        if (startServerScroll > 0) {
+            startServerScroll = 0;
         }
     }
-    if (!g_8c5209a4) {
-        fn_8c0aef24(320, y + 125, &g_8c10d1e0, 0x7080d0ff, 9, Info_ValueForKey(g_8c5207c4[g_8c5207c0].info, "longname"));
+    if (!startServerScroll) {
+        UI2_DrawString(320, y + 125, &fontProp_67x70, 0x7080d0ff, 9,
+            Info_ValueForKey(startServerArenas[startServerSelected].info, "longname"));
     } else {
-        fn_8c0af64c(x, 0, 464, 480);
+        UI2_SetClipRect(x, 0, 464, 480);
     }
-    cx = x + g_8c5209a4 - 160;
+    cx = x + startServerScroll - 160;
     for (i = -1; i < 4; i++, cx += 160) {
-        if (!g_8c5209a4 && (i < 0 || i > 2)) {
+        if (!startServerScroll && (i < 0 || i > 2)) {
             continue;
         }
-        n = (g_8c5207c0 + g_8c5209a0 + i - 1) % g_8c5209a0;
-        if (!g_8c5207c4[n].shader) {
-            map = Info_ValueForKey(g_8c5207c4[n].info, "map");
+        n = (startServerSelected + startServerNumArenas + i - 1) % startServerNumArenas;
+        if (!startServerArenas[n].shader) {
+            map = Info_ValueForKey(startServerArenas[n].info, "map");
             if (*map == '!') {
                 map = "dc_nomap";
             }
-            g_8c5207c4[n].shader = RE_RegisterShaderNoMip(va("ui/mappix/%s", map));
+            startServerArenas[n].shader = RE_RegisterShaderNoMip(va("ui/mappix/%s", map));
         }
-        if (i == 1 && !g_8c5209a4) {
+        if (i == 1 && !startServerScroll) {
             color = -1;
         } else {
             color = 0x666666ff;
         }
-        fn_8c0af296(cx, y, 144, 108, color, g_8c5207c4[n].shader);
+        UI2_DrawPic(cx, y, 144, 108, color, startServerArenas[n].shader);
     }
-    if (g_8c5209a4) {
-        fn_8c0af64c(0, 0, 0, 0);
+    if (startServerScroll) {
+        UI2_SetClipRect(0, 0, 0, 0);
     }
-    if (focus && !g_8c5209a4) {
-        color = fn_8c0aed34(0, 0x6666ddc0, sin(g_8c232be0.realtime * 0.013333333f) * 0.15f + 0.85f);
-        fn_8c0af296(172, y + 11, 38, 85, color, g_8c525b84);
-        fn_8c0af296(430, y + 11, 38, 85, color, g_8c525b88);
-        fn_8c0af296(x + 138, y - 15, 188, 137, color, g_8c525ba8);
+    if (focus && !startServerScroll) {
+        color = UI2_LerpColor(0, 0x6666ddc0, sin(cls.realtime * 0.013333333f) * 0.15f + 0.85f);
+        UI2_DrawPic(172, y + 11, 38, 85, color, uiShader_setup_arrow_left);
+        UI2_DrawPic(430, y + 11, 38, 85, color, uiShader_setup_arrow_right);
+        UI2_DrawPic(x + 138, y - 15, 188, 137, color, uiShader_select);
     }
 }
 
-static void fn_8c0a2d34(void *self, int focus)
+static void StartServer_DrawButton(void *self, int focus)
 {
     button_t *b;
     int style;
@@ -448,11 +449,11 @@ static void fn_8c0a2d34(void *self, int focus)
 
     b = self;
     if (focus) {
-        color = fn_8c0aed34(0x808080ff, -1, sin(g_8c232be0.realtime * 0.013333333f) * 0.5f + 0.5f);
-        fn_8c0af296(b->generic.x, b->generic.y, b->w, b->h, color, *b->focusshader);
+        color = UI2_LerpColor(0x808080ff, -1, sin(cls.realtime * 0.013333333f) * 0.5f + 0.5f);
+        UI2_DrawPic(b->generic.x, b->generic.y, b->w, b->h, color, *b->focusshader);
     }
     color = -1;
-    fn_8c0af296(b->generic.x, b->generic.y, b->w, b->h, color, *b->shader);
+    UI2_DrawPic(b->generic.x, b->generic.y, b->w, b->h, color, *b->shader);
     if (focus) {
         color = 0xff7700ff;
         style = 24;
@@ -460,111 +461,118 @@ static void fn_8c0a2d34(void *self, int focus)
         color = 255;
         style = 8;
     }
-    if (b == &g_8c10999c) {
-        fn_8c0aef24(b->generic.x + 84, b->generic.y + 30, &g_8c10d0a0, color, style, "BACK");
-    } else if (b == &g_8c1099fc) {
-        fn_8c0aef24(b->generic.x + 96, b->generic.y + 30, &g_8c10d0a0, color, style, "MORE");
+    if (b == &startServerBackButton) {
+        UI2_DrawString(b->generic.x + 84, b->generic.y + 30, &fontProp_59x44, color, style, "BACK");
+    } else if (b == &startServerMoreButton) {
+        UI2_DrawString(b->generic.x + 96, b->generic.y + 30, &fontProp_59x44, color, style, "MORE");
     } else {
-        fn_8c0aef24(b->generic.x + 76, b->generic.y + 30, &g_8c10d0a0, color, style, "FIGHT");
+        UI2_DrawString(b->generic.x + 76, b->generic.y + 30, &fontProp_59x44, color, style, "FIGHT");
     }
 }
 
-static void fn_8c0a2e08(void)
+static void StartServer_Draw(void)
 {
-    fn_8c0b637c();
-    fn_8c0ae408(15, 90, 89, 360, 610, 0xaf38, NULL);
-    fn_8c0adee0("SELECT ARENA");
-    fn_8c0adf18(&g_8c109a48);
+    UI2_DrawCharacterBackdrop();
+    UI2_DrawBracketFrame(15, 90, 89, 360, 610, 0xaf38, NULL);
+    UI2_DrawTitle("SELECT ARENA");
+    UI2_DrawMenu(&startServerMenu);
 }
 
-static shaderinfo_t g_8c1098ac[] = {
-    { &g_8c525b24, "ui/back_layer02" },
-    { &g_8c525b28, "ui/back_layer03" },
-    { &g_8c525b04, "bracket_left" },
-    { &g_8c525b08, "bracket_right" },
-    { &g_8c525ba8, "select" },
-    { &g_8c525b84, "ui/setup/arrow_left" },
-    { &g_8c525b88, "ui/setup/arrow_right" },
-    { &g_8c525b0c, "button3_left0" },
-    { &g_8c525b10, "button3_left1" },
-    { &g_8c525b1c, "button3_right0" },
-    { &g_8c525b20, "button3_right1" },
-    { &g_8c525b14, "button3_center0" },
-    { &g_8c525b18, "button3_center1" },
-    { &g_8c525cc4, "bracket1" },
-    { &g_8c525cc8, "bracket2" },
-    { &g_8c525c60, "ui/bracket1_layer" },
-    { &g_8c525c64, "ui/bracket2_layer" },
+static shaderinfo_t startServerShaders[] = {
+    { &uiShader_back_layer02, "ui/back_layer02" },
+    { &uiShader_back_layer03, "ui/back_layer03" },
+    { &uiShader_bracket_left, "bracket_left" },
+    { &uiShader_bracket_right, "bracket_right" },
+    { &uiShader_select, "select" },
+    { &uiShader_setup_arrow_left, "ui/setup/arrow_left" },
+    { &uiShader_setup_arrow_right, "ui/setup/arrow_right" },
+    { &uiShader_button3_left0, "button3_left0" },
+    { &uiShader_button3_left1, "button3_left1" },
+    { &uiShader_button3_right0, "button3_right0" },
+    { &uiShader_button3_right1, "button3_right1" },
+    { &uiShader_button3_center0, "button3_center0" },
+    { &uiShader_button3_center1, "button3_center1" },
+    { &uiShader_bracket1, "bracket1" },
+    { &uiShader_bracket2, "bracket2" },
+    { &uiShader_bracket1_layer, "ui/bracket1_layer" },
+    { &uiShader_bracket2_layer, "ui/bracket2_layer" },
     { NULL, NULL }
 };
 
-static item_t g_8c10993c = { 105, 100, 88, 120, 0, (int (*)(void *, int))fn_8c0a26cc, (int (*)(void *, void *, int, int))fn_8c0a2810, (void (*)(void *, int))fn_8c0a2a7c };
-static item_t g_8c10995c = { 105, 101, 375, 295, 0, (int (*)(void *, int))fn_8c0a26cc, (int (*)(void *, void *, int, int))fn_8c0a2810, (void (*)(void *, int))fn_8c0a2964 };
-static item_t g_8c10997c = { 105, 102, 375, 330, 0, (int (*)(void *, int))fn_8c0a26cc, (int (*)(void *, void *, int, int))fn_8c0a2810, (void (*)(void *, int))fn_8c0a2964 };
-static button_t g_8c10999c = { { 104, 103, 90, 375, 1, (int (*)(void *, int))fn_8c0a26cc, NULL, fn_8c0a2d34 }, 171, 72, &g_8c525b0c, &g_8c525b10 };
-static button_t g_8c1099cc = { { 104, 105, 246, 370, 1, (int (*)(void *, int))fn_8c0a26cc, NULL, fn_8c0a2d34 }, 147, 78, &g_8c525b14, &g_8c525b18 };
-static button_t g_8c1099fc = { { 104, 104, 379, 375, 1, (int (*)(void *, int))fn_8c0a26cc, NULL, fn_8c0a2d34 }, 171, 72, &g_8c525b1c, &g_8c525b20 };
-static void *g_8c109a2c[7] = { &g_8c10993c, &g_8c10995c, &g_8c10997c, &g_8c10999c, &g_8c1099cc, &g_8c1099fc, NULL };
-static menu_t g_8c109a48 = { 1, 6, g_8c109a2c, NULL, fn_8c0a2e08 };
+static item_t startServerArenaItem = { 105, 100, 88, 120, 0, (int (*)(void *, int))StartServer_Event, (int (*)(void *,
+    void *, int, int))StartServer_Key, (void (*)(void *, int))StartServer_DrawArenas };
+static item_t startServerScoreLimitItem = { 105, 101, 375, 295, 0, (int (*)(void *, int))StartServer_Event,
+    (int (*)(void *, void *, int, int))StartServer_Key, (void (*)(void *, int))StartServer_DrawLimit };
+static item_t startServerTimeLimitItem = { 105, 102, 375, 330, 0, (int (*)(void *, int))StartServer_Event,
+    (int (*)(void *, void *, int, int))StartServer_Key, (void (*)(void *, int))StartServer_DrawLimit };
+static button_t startServerBackButton = { { 104, 103, 90, 375, 1, (int (*)(void *, int))StartServer_Event, NULL,
+    StartServer_DrawButton }, 171, 72, &uiShader_button3_left0, &uiShader_button3_left1 };
+static button_t startServerFightButton = { { 104, 105, 246, 370, 1, (int (*)(void *, int))StartServer_Event, NULL,
+    StartServer_DrawButton }, 147, 78, &uiShader_button3_center0, &uiShader_button3_center1 };
+static button_t startServerMoreButton = { { 104, 104, 379, 375, 1, (int (*)(void *, int))StartServer_Event, NULL,
+    StartServer_DrawButton }, 171, 72, &uiShader_button3_right0, &uiShader_button3_right1 };
+static void *startServerItems[7] = { &startServerArenaItem, &startServerScoreLimitItem, &startServerTimeLimitItem,
+    &startServerBackButton, &startServerFightButton, &startServerMoreButton, NULL };
+static menu_t startServerMenu = { 1, 6, startServerItems, NULL, StartServer_Draw };
 
-void fn_8c0a2e98(void)
+void UI_StartServerMenu(void)
 {
     int i;
     botslot_t *b;
     char *type;
 
-    fn_8c0ae940(g_8c1098ac);
-    g_8c520990 = 0;
-    g_8c52098c = 0;
-    for (i = 0, b = g_8c5209a8; i < 4; i++, b++) {
+    UI2_RegisterShaders(startServerShaders);
+    startServerNumBots = 0;
+    startServerNumHumans = 0;
+    for (i = 0, b = playerSlots; i < 4; i++, b++) {
         if (b->active) {
             if (!Q_stricmp(b->name, "OFF")) {
                 continue;
             }
-            g_8c520990++;
+            startServerNumBots++;
         } else {
-            g_8c52098c++;
+            startServerNumHumans++;
         }
     }
-    g_8c5209a0 = 0;
+    startServerNumArenas = 0;
     for (i = 0; i < 38; i++) {
-        type = Info_ValueForKey(g_8c101b74[i], "type");
-        if (!strstr(type, g_8c109cb4[g_8c5219d8])) {
+        type = Info_ValueForKey(g_arenaInfos[i], "type");
+        if (!strstr(type, gameTypeArenaKeys[uiGameType])) {
             continue;
         }
-        if (g_8c52098c > 1) {
-            if (g_8c52098c == 2 && !strstr(type, "ss2")) {
+        if (startServerNumHumans > 1) {
+            if (startServerNumHumans == 2 && !strstr(type, "ss2")) {
                 continue;
             }
-            if (g_8c52098c >= 3 && !strstr(type, "ss4")) {
+            if (startServerNumHumans >= 3 && !strstr(type, "ss4")) {
                 continue;
             }
         } else if (strstr(type, "ss2") && !strstr(type, "ss4")) {
             continue;
         }
-        g_8c5207c4[g_8c5209a0].info = g_8c101b74[i];
-        g_8c5207c4[g_8c5209a0].shader = 0;
-        g_8c5209a0++;
+        startServerArenas[startServerNumArenas].info = g_arenaInfos[i];
+        startServerArenas[startServerNumArenas].shader = 0;
+        startServerNumArenas++;
     }
-    g_8c5209a4 = 0;
-    g_8c5207c0 = 0;
-    g_8c520994 = 0;
-    g_8c520998 = 0;
-    g_8c52099c = 0;
-    switch (g_8c5219d8) {
+    startServerScroll = 0;
+    startServerSelected = 0;
+    startServerFragLimit = 0;
+    startServerTimeLimit = 0;
+    startServerCaptureLimit = 0;
+    switch (uiGameType) {
     case 0:
-        g_8c520994 = 20;
+        startServerFragLimit = 20;
         break;
     case 1:
-        g_8c520998 = 15;
+        startServerTimeLimit = 15;
         break;
     case 3:
-        g_8c520998 = 20;
+        startServerTimeLimit = 20;
         break;
     case 4:
-        g_8c520998 = 30;
-        g_8c52099c = 5;
+        startServerTimeLimit = 30;
+        startServerCaptureLimit = 5;
         break;
     }
-    fn_8c0ae7a0(&g_8c109a48, 0);
+    UI2_PushMenu(&startServerMenu, 0);
 }

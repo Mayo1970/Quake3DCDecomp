@@ -3,7 +3,7 @@ typedef struct {
     unsigned long type;
     unsigned long size;
     unsigned long x8;
-    unsigned long xc;
+    unsigned long page_size;
     unsigned long count;
 } KmVQDesc;
 
@@ -29,15 +29,15 @@ typedef struct {
 
 extern KmVQState kmytex_TW;
 
-int fn_8c0dbef8(KmVQDesc *d, void *tex);
-int fn_8c0dc018(unsigned long *a, unsigned long *b);
-int fn_8c0dbc8a(int n, unsigned long size, void *out, int flag);
-int fn_8c0dbb78(int n, unsigned long size, void *out, int flag);
-void fn_8c0dbfb4(KmVQBlock *b);
+int kmytex_GetSmallVQprofile(KmVQDesc *d, void *tex);
+int kmytex_GetfreememEx(unsigned long *a, unsigned long *b);
+int kmytex_TXalloc2(int n, unsigned long size, void *out, int flag);
+int kmytex_TXalloc(int n, unsigned long size, void *out, int flag);
+void kmytex_VQFreeEntry(KmVQBlock *b);
 
-static int fn_8c0c7c70(int flag, KmVQArea *area, KmVQDesc d);
-static KmVQBlock *fn_8c0c7dba(void);
-static void fn_8c0c7df4(KmVQBlock **head, KmVQBlock *b);
+static int kmyAllocateSmallVQSlot(int flag, KmVQArea *area, KmVQDesc d);
+static KmVQBlock *kmyGetFreeVQPage(void);
+static void kmyLinkVQPage(KmVQBlock **head, KmVQBlock *b);
 
 int kmyAllocateSmallVQArea(unsigned long flags, void *tex, KmVQArea *area)
 {
@@ -46,16 +46,16 @@ int kmyAllocateSmallVQArea(unsigned long flags, void *tex, KmVQArea *area)
 
     /* Dead code; it makes the compiler's register choice match the disc's. */
     if (0) { return ret; }
-    fn_8c0dbef8(&d, tex);
+    kmytex_GetSmallVQprofile(&d, tex);
     if (flags & 1) {
-        ret = fn_8c0c7c70(1, area, d);
+        ret = kmyAllocateSmallVQSlot(1, area, d);
     } else {
-        ret = fn_8c0c7c70(0, area, d);
+        ret = kmyAllocateSmallVQSlot(0, area, d);
     }
     return ret;
 }
 
-static int fn_8c0c7c70(int flag, KmVQArea *area, KmVQDesc d)
+static int kmyAllocateSmallVQSlot(int flag, KmVQArea *area, KmVQDesc d)
 {
     KmVQState *g = &kmytex_TW;
     KmVQBlock *p;
@@ -89,7 +89,7 @@ static int fn_8c0c7c70(int flag, KmVQArea *area, KmVQDesc d)
     if (found == 0) {
         void **q;
 
-        found = fn_8c0c7dba();
+        found = kmyGetFreeVQPage();
         if (found == 0) {
             return 3;
         }
@@ -97,33 +97,33 @@ static int fn_8c0c7c70(int flag, KmVQArea *area, KmVQDesc d)
             *q = 0;
         }
         idx = 0;
-        fn_8c0c7df4(&g->list, found);
+        kmyLinkVQPage(&g->list, found);
         found->flags |= d.type;
-        size = d.xc;
+        size = d.page_size;
         if (g->mode == 1) {
             if (flag) {
-                ret = fn_8c0dbc8a(4, size, &found->base, 0);
+                ret = kmytex_TXalloc2(4, size, &found->base, 0);
             } else {
-                ret = fn_8c0dbb78(4, size, &found->base, 0);
+                ret = kmytex_TXalloc(4, size, &found->base, 0);
             }
         } else {
-            fn_8c0dc018(&a, &b);
+            kmytex_GetfreememEx(&a, &b);
             if (a < b) {
                 if (flag) {
-                    ret = fn_8c0dbc8a(4, size, &found->base, 1);
+                    ret = kmytex_TXalloc2(4, size, &found->base, 1);
                 } else {
-                    ret = fn_8c0dbb78(4, size, &found->base, 1);
+                    ret = kmytex_TXalloc(4, size, &found->base, 1);
                 }
             } else {
                 if (flag) {
-                    ret = fn_8c0dbc8a(4, size, &found->base, 0);
+                    ret = kmytex_TXalloc2(4, size, &found->base, 0);
                 } else {
-                    ret = fn_8c0dbb78(4, size, &found->base, 0);
+                    ret = kmytex_TXalloc(4, size, &found->base, 0);
                 }
             }
         }
         if (ret != 0) {
-            fn_8c0dbfb4(found);
+            kmytex_VQFreeEntry(found);
             return 3;
         }
     }
@@ -133,7 +133,7 @@ static int fn_8c0c7c70(int flag, KmVQArea *area, KmVQDesc d)
     return 0;
 }
 
-static KmVQBlock *fn_8c0c7dba(void)
+static KmVQBlock *kmyGetFreeVQPage(void)
 {
     long i;
 
@@ -146,7 +146,7 @@ static KmVQBlock *fn_8c0c7dba(void)
     return 0;
 }
 
-static void fn_8c0c7df4(KmVQBlock **head, KmVQBlock *b)
+static void kmyLinkVQPage(KmVQBlock **head, KmVQBlock *b)
 {
     if (*head == 0) {
         b->next = 0;

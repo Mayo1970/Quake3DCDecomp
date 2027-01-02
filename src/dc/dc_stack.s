@@ -1,9 +1,9 @@
 ! Moves the live stack (r15 up to the boot stack top) to below r4 and switches r15 to it.
         .text
-        .global _fn_8c057964
+        .global _DC_RelocateStack
 
 ! r4 new stack top
-_fn_8c057964:
+_DC_RelocateStack:
         mov.l   r5,@-r15
         mov.l   r6,@-r15
         mov.l   r7,@-r15

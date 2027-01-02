@@ -185,7 +185,7 @@ char *strcat(char *d, const char *s);
 char *strncat(char *d, const char *s, unsigned long n);
 int strcmp(const char *a, const char *b);
 void *memset(void *d, int c, unsigned long n);
-void *fn_8c055d78(void *d, const void *s, unsigned long n);
+void *Com_Memcpy(void *d, const void *s, unsigned long n);
 int abs(int n);
 typedef long time_t;
 time_t time(time_t *t);
@@ -370,7 +370,7 @@ token_t *PC_CopyToken(token_t *token)
         return (void *)0;
     }
 
-    fn_8c055d78(t, token, sizeof(token_t));
+    Com_Memcpy(t, token, sizeof(token_t));
     t->next = (void *)0;
     numtokens++;
     return t;
@@ -410,7 +410,7 @@ int PC_ReadSourceToken(source_t *source, token_t *token)
         FreeScript(script);
     }
 
-    fn_8c055d78(token, source->tokens, sizeof(token_t));
+    Com_Memcpy(token, source->tokens, sizeof(token_t));
 
     t = source->tokens;
     source->tokens = source->tokens->next;
@@ -651,7 +651,7 @@ int PC_ExpandBuiltinDefine(source_t *source, define_t *define, token_t **firstto
 {
     token_t token;
 
-    fn_8c055d78(&token, &source->token, sizeof(token_t));
+    Com_Memcpy(&token, &source->token, sizeof(token_t));
     switch (define->builtin) {
         case BUILTIN_LINE: {
             sprintf(token.string, "%d", source->token.line);
@@ -2058,7 +2058,7 @@ int PC_ReadToken(source_t *source, token_t *token)
             }
         }
 
-        fn_8c055d78(&source->token, token, sizeof(token_t));
+        Com_Memcpy(&source->token, token, sizeof(token_t));
 
         return 1;
     }
@@ -2151,7 +2151,7 @@ int PC_CheckTokenType(source_t *source, int type, int subtype, token_t *token)
 
     if (tok.type == type &&
             (tok.subtype & subtype) == subtype) {
-        fn_8c055d78(token, &tok, sizeof(token_t));
+        Com_Memcpy(token, &tok, sizeof(token_t));
         return 1;
     }
 

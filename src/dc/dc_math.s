@@ -1,22 +1,22 @@
 ! SH-4 vector and matrix helpers: XMTRX loads (FRCHG/FSCHG), FIPR/FTRV math, a sized copy
-! and a store-queue display list copy. g_8c301490 is cleared after each XMTRX change.
+! and a store-queue display list copy. dcgl_xmtrxValid is cleared after each XMTRX change.
         .text
-        .global _fn_8c055a2c
-        .global _fn_8c055a52
-        .global _fn_8c055a6e
-        .global _fn_8c055aac
-        .global _fn_8c055b0c
+        .global _DC_LoadXMTRX
+        .global _DC_StoreXMTRX
+        .global _DC_MultXMTRX
+        .global _DC_MultMatrixAligned
+        .global _myGlMultMatrix
         .global _VectorNormalize
         .global _VectorNormalize2
         .global _VectorLength
         .global _CrossProduct
         .global _MatrixMultiply
         .global _BoxOnPlaneSide
-        .global _fn_8c055d78
-        .global _fn_8c055dd0
+        .global _Com_Memcpy
+        .global _DC_CopyStripToSQ
 
 ! r4 matrix: load 16 floats into XMTRX
-_fn_8c055a2c:
+_DC_LoadXMTRX:
         frchg
         fschg
         fmov    @r4+,dr0
@@ -34,11 +34,11 @@ _fn_8c055a2c:
         rts
         mov.l   r4,@r0
 .Lflag1:
-        .long   _g_8c301490
+        .long   _dcgl_xmtrxValid
         nop
 
 ! r4 matrix: store XMTRX
-_fn_8c055a52:
+_DC_StoreXMTRX:
         frchg
         fschg
         add     #64,r4
@@ -55,7 +55,7 @@ _fn_8c055a52:
         frchg
 
 ! r4 matrix: XMTRX = XMTRX * r4
-_fn_8c055a6e:
+_DC_MultXMTRX:
         fmov    fr12,@-r15
         fmov    fr13,@-r15
         fmov    fr14,@-r15
@@ -86,10 +86,10 @@ _fn_8c055a6e:
         fmov    @r15+,fr12
         .p2align 2,0
 .Lflag2:
-        .long   _g_8c301490
+        .long   _dcgl_xmtrxValid
 
 ! r6 = r4 * r5 with r5 kept in XMTRX
-_fn_8c055aac:
+_DC_MultMatrixAligned:
         fmov    fr12,@-r15
         fmov    fr13,@-r15
         fmov    fr14,@-r15
@@ -137,10 +137,10 @@ _fn_8c055aac:
         fmov    @r15+,fr12
         .p2align 2,0
 .Lflag3:
-        .long   _g_8c301490
+        .long   _dcgl_xmtrxValid
 
 ! the same product with single moves
-_fn_8c055b0c:
+_myGlMultMatrix:
         fmov    fr12,@-r15
         fmov    fr13,@-r15
         fmov    fr14,@-r15
@@ -210,7 +210,7 @@ _fn_8c055b0c:
         fmov    @r15+,fr12
         .p2align 2,0
 .Lflag4:
-        .long   _g_8c301490
+        .long   _dcgl_xmtrxValid
 
 ! r4 vec3 in place; returns the old length
 _VectorNormalize:
@@ -355,7 +355,7 @@ _MatrixMultiply:
         mov.l   r4,@r0
         .p2align 2,0
 .Lflag5:
-        .long   _g_8c301490
+        .long   _dcgl_xmtrxValid
 
 ! r4 emins, r5 emaxs, r6 plane; the signbits pick which corner goes to fv4 and fv8
 _BoxOnPlaneSide:
@@ -473,7 +473,7 @@ _BoxOnPlaneSide:
         .long   .Lbops7
 
 ! r4 destination, r5 source, r6 bytes; copies in the widest unit all three allow
-_fn_8c055d78:
+_Com_Memcpy:
         cmp/pl  r6
         bf/s    .Lcp_ret
         mov     r4,r0
@@ -527,7 +527,7 @@ _fn_8c055d78:
         nop
 
 ! r4 list of indices, r5 count: copies 32-byte vertices through store queue 0
-_fn_8c055dd0:
+_DC_CopyStripToSQ:
         fschg
         mov.l   .Lbuf,r6
         mov.l   @(8,r6),r1
@@ -589,7 +589,7 @@ _fn_8c055dd0:
         fschg
         .p2align 2,0
 .Lbuf:
-        .long   _g_8c2e54a4
+        .long   _dc_vertexBuffDesc
 .Lqacr0:
         .long   0xff000038
 .Lqacr1:
@@ -599,6 +599,6 @@ _fn_8c055dd0:
 .Lsqbase:
         .long   0xe0000000
 .Lverts:
-        .long   _g_8c304c00
+        .long   _dcgl_vertexes
 .Leos:
         .long   0xf0000000

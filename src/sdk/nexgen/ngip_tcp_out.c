@@ -114,7 +114,7 @@ typedef struct NGtcpcb {
 
 extern NGbufq ngBuf_freeq;
 extern int ngTcpBufDataOffset;
-const int g_8c0fcc28[11] = {0x14, 0, 0x2, 0x12, 0x10, 0x10, 0x11, 0x11, 0x11, 0x10, 0x10};
+const int nexgenTcpOutflags[11] = {0x14, 0, 0x2, 0x12, 0x10, 0x10, 0x11, 0x11, 0x11, 0x10, 0x10};
 extern const int ngTcp_Backoff[13];
 extern int ngOSIntrCtl(int level);
 extern void ngTcpSetPersist(NGtcpcb *tp);
@@ -152,7 +152,7 @@ again:
     sendalot = 0;
     off = tp->snd_nxt - tp->snd_una;
     win = tp->snd_wnd < tp->snd_cwnd ? tp->snd_wnd : tp->snd_cwnd;
-    flags = g_8c0fcc28[tp->state];
+    flags = nexgenTcpOutflags[tp->state];
     if (tp->force) {
         if (win == 0) {
             if (off < tp->so->snd_cc) {

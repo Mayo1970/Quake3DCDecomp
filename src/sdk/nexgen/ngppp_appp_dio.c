@@ -50,7 +50,7 @@ struct NGppp {
     int opackets;
     int pad136[8];
     int flags;
-    int f172;
+    int pif_options;
     int pad176[38];
     int rxopts;
     int pad332[5];
@@ -74,7 +74,7 @@ extern NGbufq ngBuf_freeq;
 extern int ngBufDataOffset;
 extern unsigned long ngBufDataMax;
 /* CRC-16 table of the PPP frame check (RFC 1662). */
-unsigned short g_8c117c9c[256] = {
+unsigned short nexgenPppFcsTable[256] = {
     0x0000, 0x1189, 0x2312, 0x329b, 0x4624, 0x57ad, 0x6536, 0x74bf,
     0x8c48, 0x9dc1, 0xaf5a, 0xbed3, 0xca6c, 0xdbe5, 0xe97e, 0xf8f7,
     0x1081, 0x0108, 0x3393, 0x221a, 0x56a5, 0x472c, 0x75b7, 0x643e,
@@ -113,9 +113,9 @@ extern void ngIfGenInput(NGppp *u, NGbuf *m, int a);
 extern void ngPppLinkProgress(NGppp *u, int flags);
 extern void *memcpy(void *dst, const void *src, unsigned long n);
 
-static void fn_8c0d2652(NGppp *u);
-static void fn_8c0d291c(NGppp *u);
-static void fn_8c0d2c60(NGppp *u);
+static void NG_ApppReceive(NGppp *u);
+static void NG_ApppTransmit(NGppp *u);
+static void NG_ApppLineStatus(NGppp *u);
 
 #define NG_BUFFREE(m) { \
     int s_; \
@@ -189,17 +189,17 @@ void ngApppDevioUpcall(void *a, NGppp *u, int ev)
 {
     (void)a;
     if (ev & 1) {
-        fn_8c0d2652(u);
+        NG_ApppReceive(u);
     }
     if (ev & 2) {
-        fn_8c0d291c(u);
+        NG_ApppTransmit(u);
     }
     if (ev & 4) {
-        fn_8c0d2c60(u);
+        NG_ApppLineStatus(u);
     }
 }
 
-static void fn_8c0d2652(NGppp *u)
+static void NG_ApppReceive(NGppp *u)
 {
     NGdev *d;
     NGbuf *m;
@@ -265,7 +265,7 @@ static void fn_8c0d2652(NGppp *u)
                 c ^= 0x20;
                 flags &= ~2;
             }
-            fcs = (fcs >> 8) ^ g_8c117c9c[(fcs ^ c) & 0xff];
+            fcs = (fcs >> 8) ^ nexgenPppFcsTable[(fcs ^ c) & 0xff];
             len++;
             *wp++ = c;
             q = wp - 2;
@@ -331,7 +331,7 @@ static void fn_8c0d2652(NGppp *u)
     d->cb(d, 1, 24, 0);
 }
 
-static void fn_8c0d291c(NGppp *u)
+static void NG_ApppTransmit(NGppp *u)
 {
     NGdev *d;
     NGbuf *m;
@@ -436,7 +436,7 @@ static void fn_8c0d291c(NGppp *u)
             out = c;
         }
         if (cnt > 3) {
-            fcs = (fcs >> 8) ^ g_8c117c9c[(fcs ^ c) & 0xff];
+            fcs = (fcs >> 8) ^ nexgenPppFcsTable[(fcs ^ c) & 0xff];
             u->obytes++;
             rp++;
         }
@@ -469,7 +469,7 @@ static void fn_8c0d291c(NGppp *u)
     }
 }
 
-static void fn_8c0d2c60(NGppp *u)
+static void NG_ApppLineStatus(NGppp *u)
 {
     int old;
     int s;
@@ -482,7 +482,7 @@ static void fn_8c0d2c60(NGppp *u)
         old ^= u->devstat;
         if (old & 0x50) {
             if ((u->devstat & 0x50) == 0x50) {
-                if (u->f172 & 4) {
+                if (u->pif_options & 4) {
                     u->flags |= 1;
                 }
             } else {

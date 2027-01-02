@@ -3,12 +3,12 @@
 #define VA_START(ap, last) ((ap) = ((unsigned long)((char *)&(last) + 4) & 3) ? \
     (char *)&(last) + 8 : (char *)&(last) + 4)
 
-int fn_8c0c5374(int mode, void *fp, const char *s, const char *fmt, char *ap);
+int _fmtin(int mode, void *fp, const char *s, const char *fmt, char *ap);
 
 int sscanf(const char *s, const char *fmt, ...)
 {
     char *ap;
 
     VA_START(ap, fmt);
-    return fn_8c0c5374(1, 0, s, fmt, ap);
+    return _fmtin(1, 0, s, fmt, ap);
 }

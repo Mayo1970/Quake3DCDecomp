@@ -23,7 +23,6 @@
 #define VectorMA(v, s, b, o) {vec_t _s = (s); (o)[0] = (v)[0] + (b)[0] * _s; (o)[1] = (v)[1] + (b)[1] * _s; (o)[2] = (v)[2] + (b)[2] * _s;}
 #define fabs _builtin_fabsf
 #define Com_Memset memset
-#define Com_Memcpy fn_8c055d78
 
 typedef enum {qfalse, qtrue} qboolean;
 typedef float vec_t;
@@ -37,11 +36,11 @@ typedef struct {
 
 float _builtin_fabsf(float x);
 void *memset(void *dest, int c, unsigned long count);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 void Com_Error(int level, const char *error, ...);
-void *fn_8c06c816(memzone_t *zone, int size);
-void fn_8c06c86c(memzone_t *zone, void *ptr);
-memzone_t *fn_8c06cac2(void *buf, int size, const char *name);
+void *Zone_Alloc(memzone_t *zone, int size);
+void Zone_Free(memzone_t *zone, void *ptr);
+memzone_t *Z_CreateZone(void *buf, int size, const char *name);
 vec_t VectorNormalize2(const vec3_t v, vec3_t out);
 vec_t VectorLength(const vec3_t v);
 void CrossProduct(const vec3_t v1, const vec3_t v2, vec3_t cross);
@@ -49,9 +48,9 @@ extern vec3_t vec3_origin;
 
 static memzone_t *windingZone;
 
-void fn_8c0711d8(void *buf, int size)
+void CM_InitWindingZone(void *buf, int size)
 {
-	windingZone = fn_8c06cac2(buf, size, "winding");
+	windingZone = Z_CreateZone(buf, size, "winding");
 }
 
 /*
@@ -65,7 +64,7 @@ winding_t	*AllocWinding (int points)
 	int			s;
 
 	s = sizeof(vec_t)*3*points + sizeof(int);
-	w = fn_8c06c816 (windingZone, s);
+	w = Zone_Alloc (windingZone, s);
 	if (!w)
 		Com_Error (ERR_FATAL, "AllocWinding: out of memory");
 	Com_Memset (w, 0, s); 
@@ -78,7 +77,7 @@ void FreeWinding (winding_t *w)
 		Com_Error (ERR_FATAL, "FreeWinding: freed a freed winding");
 	*(unsigned *)w = 0xdeaddead;
 
-	fn_8c06c86c (windingZone, w);
+	Zone_Free (windingZone, w);
 }
 
 /*

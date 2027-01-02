@@ -219,8 +219,7 @@ typedef struct {
     char pad22968[25604];
 } trGlobals_t;
 
-trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
+trGlobals_t tr;
 
 surfaceType_t entitySurface = SF_ENTITY;
 
@@ -230,31 +229,28 @@ extern cvar_t *r_noportals;
 extern cvar_t *r_portalOnly;
 extern cvar_t *r_drawentities;
 
-extern float g_8c106f00[16];
-#define s_flipMatrix g_8c106f00
-extern shaderCommands_t g_8c4b49e0;
-#define tess g_8c4b49e0
-extern void (*g_8c1073d0[])(void *);
-#define rb_surfaceTable g_8c1073d0
+extern float s_flipMatrix[16];
+extern shaderCommands_t tess;
+extern void (*rb_surfaceTable[])(void *);
 extern vec3_t vec3_origin;
 
 void *memset(void *dest, int c, unsigned long count);
 void Com_DPrintf(const char *fmt, ...);
 void Com_Error(int code, const char *fmt, ...);
-void fn_8c054f68(const char *file, int line);
+void DC_AssertFailed(const char *file, int line);
 vec_t VectorLength(const vec3_t v);
 void CrossProduct(const vec3_t v1, const vec3_t v2, vec3_t cross);
-void fn_8c055b0c(const float *a, const float *b, float *out);
+void myGlMultMatrix(const float *a, const float *b, float *out);
 qboolean PlaneFromPoints(vec4_t plane, const vec3_t a, const vec3_t b, const vec3_t c);
 void RotatePointAroundVector(vec3_t dst, const vec3_t dir, const vec3_t point, float degrees);
 void AxisCopy(vec3_t in[3], vec3_t out[3]);
 void SetPlaneSignbits(cplane_t *out);
 void PerpendicularVector(vec3_t dst, const vec3_t src);
-float fn_8c0b7930(float x);
+float tanf(float x);
 void _builtin_fsca(long angle, float *sinv, float *cosv);
 float _builtin_sqrtf(float x);
-void fn_8c087436(shader_t *shader, int fogNum);
-void fn_8c07c77c(drawSurf_t *drawSurfs, int numDrawSurfs);
+void RB_BeginSurface(shader_t *shader, int fogNum);
+void R_AddDrawSurfCmd(drawSurf_t *drawSurfs, int numDrawSurfs);
 shader_t *R_GetShaderByHandle(int hShader);
 model_t *R_GetModelByHandle(int index);
 void R_AddMD3Surfaces(trRefEntity_t *e);
@@ -465,7 +461,7 @@ void R_RotateForEntity(const trRefEntity_t *ent, const viewParms_t *viewParms,
     glMatrix[11] = 0;
     glMatrix[15] = 1;
 
-    fn_8c055b0c(glMatrix, viewParms->world.modelMatrix, or->modelMatrix);
+    myGlMultMatrix(glMatrix, viewParms->world.modelMatrix, or->modelMatrix);
 
     VectorSubtract(viewParms->or.origin, or->origin, delta);
 
@@ -518,7 +514,7 @@ void R_RotateForViewer(void)
     viewerMatrix[11] = 0;
     viewerMatrix[15] = 1;
 
-    fn_8c055b0c(viewerMatrix, s_flipMatrix, tr.or.modelMatrix);
+    myGlMultMatrix(viewerMatrix, s_flipMatrix, tr.or.modelMatrix);
 
     tr.viewParms.world = tr.or;
 }
@@ -579,10 +575,10 @@ void R_SetupProjection(void)
     zNear = r_znear->value;
     zFar = tr.viewParms.zFar;
 
-    ymax = zNear * fn_8c0b7930(tr.refdef.fov_y * M_PI / 360.0f);
+    ymax = zNear * tanf(tr.refdef.fov_y * M_PI / 360.0f);
     ymin = -ymax;
 
-    xmax = zNear * fn_8c0b7930(tr.refdef.fov_x * M_PI / 360.0f);
+    xmax = zNear * tanf(tr.refdef.fov_x * M_PI / 360.0f);
     xmin = -xmax;
 
     width = xmax - xmin;
@@ -848,11 +844,11 @@ static qboolean SurfIsOffscreen(const drawSurf_t *drawSurf, vec4_t clipDest[128]
     R_RotateForViewer();
 
     R_DecomposeSort(drawSurf->sort, &entityNum, &shader, &fogNum, &dlighted);
-    fn_8c087436(shader, fogNum);
+    RB_BeginSurface(shader, fogNum);
     rb_surfaceTable[*drawSurf->surface](drawSurf->surface);
 
     if (tess.numVertexes >= 128) {
-        fn_8c054f68("renderer/tr_main.c", 772);
+        DC_AssertFailed("renderer/tr_main.c", 772);
     }
 
     for (i = 0; i < tess.numVertexes; i++) {
@@ -1120,7 +1116,7 @@ void R_SortDrawSurfs(drawSurf_t *drawSurfs, int numDrawSurfs)
     int i;
 
     if (numDrawSurfs < 1) {
-        fn_8c07c77c(drawSurfs, numDrawSurfs);
+        R_AddDrawSurfCmd(drawSurfs, numDrawSurfs);
         return;
     }
 
@@ -1149,7 +1145,7 @@ void R_SortDrawSurfs(drawSurf_t *drawSurfs, int numDrawSurfs)
         }
     }
 
-    fn_8c07c77c(drawSurfs, numDrawSurfs);
+    R_AddDrawSurfCmd(drawSurfs, numDrawSurfs);
 }
 
 void R_AddEntitySurfaces(void)

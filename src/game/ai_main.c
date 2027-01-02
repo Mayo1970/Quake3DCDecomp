@@ -486,14 +486,14 @@ void Com_DPrintf(const char *fmt, ...);
 void G_Error(const char *fmt, ...);
 void Com_sprintf(char *dest, int size, const char *fmt, ...);
 int Q_stricmp(const char *s1, const char *s2);
-char *fn_8c06bdd4(char *in, int size, char *out);
+char *Q_CleanStrCopy(char *in, int size, char *out);
 float AngleMod(float a);
 void AngleVectors(const vec3_t angles, vec3_t forward, vec3_t right, vec3_t up);
 unsigned long strlen(const char *s);
 char *strcpy(char *d, const char *s);
 char *strchr(const char *s, int c);
 void *memset(void *d, int c, unsigned long n);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 int abs(int v);
 cvar_t *Cvar_Get(const char *name, const char *value, int flags);
 void Cvar_Set(const char *name, const char *value);
@@ -624,7 +624,7 @@ int BotAI_GetClientState(int clientNum, playerState_t *state) {
         return 0;
     }
 
-    fn_8c055d78(state, &ent->client->ps, sizeof(playerState_t));
+    Com_Memcpy(state, &ent->client->ps, sizeof(playerState_t));
     return 1;
 }
 
@@ -636,7 +636,7 @@ int BotAI_GetEntityState(int entityNum, entityState_t *state) {
     if (!ent->inuse) return 0;
     if (!ent->r.linked) return 0;
     if (ent->r.svFlags & SVF_NOCLIENT) return 0;
-    fn_8c055d78(state, &ent->s, sizeof(entityState_t));
+    Com_Memcpy(state, &ent->s, sizeof(entityState_t));
     return 1;
 }
 
@@ -858,7 +858,7 @@ int BotAI(int client, float thinktime) {
         if (!args) continue;
         *args++ = '\0';
 
-        fn_8c06bdd4(args, strlen(args) + 1, args);
+        Q_CleanStrCopy(args, strlen(args) + 1, args);
 
         if (!Q_stricmp(buf, "cp "))
             { }
@@ -930,7 +930,7 @@ int BotAISetupClient(int client, bot_settings_t *settings) {
         BotAI_Print(PRT_FATAL, "couldn't load skill %d from %s\n", settings->skill, settings->characterfile);
         return 0;
     }
-    fn_8c055d78(&bs->settings, settings, sizeof(bot_settings_t));
+    Com_Memcpy(&bs->settings, settings, sizeof(bot_settings_t));
     bs->gs = BotAllocGoalState(client);
     Characteristic_String(bs->character, CHARACTERISTIC_ITEMWEIGHTS, filename, MAX_PATH);
     errnum = BotLoadItemWeights(bs->gs, filename);
@@ -1012,8 +1012,8 @@ void BotResetState(bot_state_t *bs) {
     playerState_t ps;
     float entergame_time;
 
-    fn_8c055d78(&settings, &bs->settings, sizeof(bot_settings_t));
-    fn_8c055d78(&ps, &bs->cur_ps, sizeof(playerState_t));
+    Com_Memcpy(&settings, &bs->settings, sizeof(bot_settings_t));
+    Com_Memcpy(&ps, &bs->cur_ps, sizeof(playerState_t));
     inuse = bs->inuse;
     client = bs->client;
     entitynum = bs->entitynum;
@@ -1030,8 +1030,8 @@ void BotResetState(bot_state_t *bs) {
     bs->gs = goalstate;
     bs->cs = chatstate;
     bs->ws = weaponstate;
-    fn_8c055d78(&bs->cur_ps, &ps, sizeof(playerState_t));
-    fn_8c055d78(&bs->settings, &settings, sizeof(bot_settings_t));
+    Com_Memcpy(&bs->cur_ps, &ps, sizeof(playerState_t));
+    Com_Memcpy(&bs->settings, &settings, sizeof(bot_settings_t));
     bs->inuse = inuse;
     bs->client = client;
     bs->entitynum = entitynum;

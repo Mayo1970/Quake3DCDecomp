@@ -5,7 +5,7 @@ typedef struct {
     int rcvmod;
     int filter;
     int trns;
-    int f20;
+    int mode;
 } EtdCfg;
 
 typedef struct {
@@ -91,7 +91,7 @@ int ETD_DiagMain(void)
     ETMainControl.rcvmod = 0;
     ETMainControl.filter = -1;
     ETMainControl.trns = 0;
-    ETMainControl.f20 = 3;
+    ETMainControl.mode = 3;
     ETD_DriverInit();
     r = ETD_CardInit();
     if (r < 0) {
@@ -111,7 +111,7 @@ int ETD_DiagMain(void)
     ETMainControl.rcvmod = 5;
     ETMainControl.filter = -1;
     ETMainControl.trns = 0;
-    ETMainControl.f20 = 3;
+    ETMainControl.mode = 3;
     ETD_DriverInit();
     r = ETD_CardInit();
     if (r < 0) {
@@ -149,7 +149,7 @@ int ETD_DiagMain(void)
     ETMainControl.rcvmod = 5;
     ETMainControl.filter = 0;
     ETMainControl.trns = 0;
-    ETMainControl.f20 = 3;
+    ETMainControl.mode = 3;
     ETD_DriverInit();
     r = ETD_CardInit();
     if (r < 0) {

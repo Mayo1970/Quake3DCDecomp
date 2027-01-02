@@ -100,25 +100,25 @@ typedef struct {
     int realtime;
 } clientStatic_t;
 
-extern clientStatic_t g_8c232be0;
-extern int g_8c525aa0;
-extern int g_8c525b04;
-extern int g_8c525b08;
-extern int g_8c525b24;
-extern int g_8c525b28;
-extern int g_8c525b8c;
-extern int g_8c525b90;
-extern int g_8c525ba4;
-extern int g_8c525c74;
-extern int g_8c525c78;
-extern int g_8c525c7c;
-extern int g_8c525c80;
-extern menu_t *g_8c525b44[];
-extern font_t g_8c10d118;
-extern font_t g_8c10d6e0;
-extern font_t g_8c10d7a8;
-extern font_t g_8c10d7d0;
-extern font_t g_8c10d7f8;
+extern clientStatic_t cls;
+extern int uiShader_white;
+extern int uiShader_bracket_left;
+extern int uiShader_bracket_right;
+extern int uiShader_back_layer02;
+extern int uiShader_back_layer03;
+extern int uiShader_setup_bar;
+extern int uiShader_setup_thumb;
+extern int uiShader_setup_preset_sel;
+extern int uiSound_move;
+extern int uiSound_out;
+extern int uiSound_buzz;
+extern int uiKeyDown;
+extern menu_t *menuStack[];
+extern font_t fontProp_81x60;
+extern font_t fontFixed_100x100;
+extern font_t fontFixed_100x140;
+extern font_t fontFixed_200x200;
+extern font_t fontFixed_150x150;
 
 char *va(char *format, ...);
 int sprintf(char *s, const char *format, ...);
@@ -137,59 +137,59 @@ double atof(const char *s);
 int Key_StringToKeynum(char *name);
 void Key_SetBinding(int local, int key, int id);
 int Key_GetBinding(int local, int key);
-void fn_8c0ae612(int sfx);
-void fn_8c0ada14(helpbox_t *box);
-void fn_8c0adac8(helpbox_t *box);
-int fn_8c0aed34(int from, int to, float frac);
-void fn_8c0af296(int x, int y, int w, int h, int color, int shader);
-void fn_8c0af39c(int x, int y, int w, int h, int c1, int c2, int shader);
-void fn_8c0af4e6(int x, int y, int w, int h, int color);
-void fn_8c0af64c(int x, int y, int w, int h);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *text);
-void fn_8c0b65a4(void);
-void fn_8c0adee0(char *title);
-void fn_8c0ae408(int a, int b, int c, int d, int e, int f, char *text);
-void fn_8c0adf18(menu_t *m);
-void fn_8c09fecc(int x, int y, int w, int h, char *text);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0a029a(void);
-void fn_8c0a0202(int a);
-void fn_8c0ae940(shaderinfo_t *shaders);
-void fn_8c0ae7a0(menu_t *m, int a);
-void fn_8c0ae066(menu_t *m, int id);
-int fn_8c0ae092(menu_t *m, void *item, int key);
+void UI2_PlaySound(int sfx);
+void UI2_InitHelpBox(helpbox_t *box);
+void UI2_DrawHelpBox(helpbox_t *box);
+int UI2_LerpColor(int from, int to, float frac);
+void UI2_DrawPic(int x, int y, int w, int h, int color, int shader);
+void UI2_DrawPicGradientH(int x, int y, int w, int h, int c1, int c2, int shader);
+void UI2_DrawRect(int x, int y, int w, int h, int color);
+void UI2_SetClipRect(int x, int y, int w, int h);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *text);
+void UI2_DrawWeaponBackdrop(void);
+void UI2_DrawTitle(char *title);
+void UI2_DrawBracketFrame(int a, int b, int c, int d, int e, int f, char *text);
+void UI2_DrawMenu(menu_t *m);
+void UI2_DrawPopupFrame(int x, int y, int w, int h, char *text);
+void UI2_PopMenu(int a, int b);
+void ListMenu_Pop(void);
+void ListMenu_Push(int a);
+void UI2_RegisterShaders(shaderinfo_t *shaders);
+void UI2_PushMenu(menu_t *m, int a);
+void UI2_SetCursorToId(menu_t *m, int id);
+int UI2_DefaultKey(menu_t *m, void *item, int key);
 
-static int g_8c522e00;
-static int g_8c522e04;
-static int g_8c522e08;
-static int g_8c522e0c;
-static float g_8c522e10;
-static int g_8c522e14;
-static int g_8c522e18;
-static int g_8c522e1c;
-static int g_8c522e20;
-static int g_8c522e24;
-static int g_8c522e28;
-static char g_8c522e2c[8];
+static int controlsGroupNum;
+static int controlsItemCount;
+static int controlsCursor;
+static int controlsTopItem;
+static float controlsScrollOffset;
+static int controlsWaitingForKey;
+static int controlsPresetNum;
+static int controlsChanged;
+static int controlsSlideTime;
+static int controlsSlideX;
+static int controlsClientNum;
+static char controlsKeyNameBuf[8];
 
-static shaderinfo_t g_8c10a5b8[8];
-static menuitem_t g_8c10a638;
-static menuitem_t g_8c10a658;
-static helpbox_t g_8c10a678;
-static menu_t g_8c10a6c4;
-static char *g_8c10a6f0[7];
-static char *g_8c10abfc[5];
-static item_t *g_8c10ac10[5];
-static keyname_t g_8c10ac24[82];
-static preset_t g_8c10bc24[43];
-static preset_t *g_8c10bf80[5];
+static shaderinfo_t controlsShaders[8];
+static menuitem_t controlsPresetItem;
+static menuitem_t controlsDoneItem;
+static helpbox_t controlsHelpBox;
+static menu_t controlsMenu;
+static char *controlsHelpText[7];
+static char *controlsGroupNames[5];
+static item_t *controlsGroups[5];
+static keyname_t controlsKeyNames[82];
+static preset_t controlsPresetCustom[43];
+static preset_t *controlsPresetTables[5];
 
-void fn_8c0a690c(int n)
+void Controls_ApplyPreset(int n)
 {
     int i;
     preset_t *table;
 
-    table = g_8c10bf80[n];
+    table = controlsPresetTables[n];
     for (i = 0; ; i++) {
         if (!table[i].rec) {
             break;
@@ -206,15 +206,15 @@ void fn_8c0a690c(int n)
             break;
         }
     }
-    g_8c522e1c = 0;
+    controlsChanged = 0;
 }
 
-void fn_8c0a6972(void)
+void Controls_SaveCustomPreset(void)
 {
     int i;
     preset_t *table;
 
-    table = g_8c10bc24;
+    table = controlsPresetCustom;
     for (i = 0; ; i++) {
         if (!table[i].rec) {
             break;
@@ -233,31 +233,31 @@ void fn_8c0a6972(void)
     }
 }
 
-void fn_8c0a69cc(void)
+void Controls_UpdateHelp(void)
 {
     char *help;
     item_t *item;
 
     help = NULL;
-    if (g_8c522e14) {
-        help = g_8c10a6f0[4];
+    if (controlsWaitingForKey) {
+        help = controlsHelpText[4];
     } else {
-        item = &g_8c10ac10[g_8c522e00][g_8c522e08];
+        item = &controlsGroups[controlsGroupNum][controlsCursor];
         if (item->type == 1) {
-            help = g_8c10a6f0[2];
+            help = controlsHelpText[2];
         } else if (item->type == 2 || item->type == 3) {
-            help = g_8c10a6f0[1];
+            help = controlsHelpText[1];
         } else if (item->type == 0) {
-            help = g_8c10a6f0[3];
+            help = controlsHelpText[3];
         }
     }
-    if (help && g_8c10a678.text != help) {
-        g_8c10a678.text = help;
-        fn_8c0ada14(&g_8c10a678);
+    if (help && controlsHelpBox.text != help) {
+        controlsHelpBox.text = help;
+        UI2_InitHelpBox(&controlsHelpBox);
     }
 }
 
-static void fn_8c0a6a32(item_t *item)
+static void Controls_ClearBind(item_t *item)
 {
     bindrec_t *b;
 
@@ -270,12 +270,12 @@ static void fn_8c0a6a32(item_t *item)
     } else {
         b->key1 = -1;
     }
-    fn_8c0ae612(g_8c525c74);
-    g_8c522e1c = 1;
-    g_8c522e18 = 4;
+    UI2_PlaySound(uiSound_move);
+    controlsChanged = 1;
+    controlsPresetNum = 4;
 }
 
-static void fn_8c0a6aa4(int key)
+static void Controls_AssignKey(int key)
 {
     item_t *item;
     bindrec_t *b;
@@ -290,12 +290,12 @@ static void fn_8c0a6aa4(int key)
         return;
     case 27:
     case 204:
-        g_8c522e14 = 0;
-        fn_8c0a69cc();
-        fn_8c0ae612(g_8c525c78);
+        controlsWaitingForKey = 0;
+        Controls_UpdateHelp();
+        UI2_PlaySound(uiSound_out);
         return;
     }
-    item = &g_8c10ac10[g_8c522e00][g_8c522e08];
+    item = &controlsGroups[controlsGroupNum][controlsCursor];
     b = item->rec;
     if (key >= 'A' && key <= 'Z') {
         key += 32;
@@ -308,7 +308,7 @@ static void fn_8c0a6aa4(int key)
         b->key1 = b->key2;
         b->key2 = key;
     }
-    for (group = g_8c10ac10; group < &g_8c10ac10[5]; ) {
+    for (group = controlsGroups; group < &controlsGroups[5]; ) {
         for (it = *group++; ; it++) {
             if (!it->label) {
                 break;
@@ -330,14 +330,14 @@ static void fn_8c0a6aa4(int key)
             }
         }
     }
-    g_8c522e14 = 0;
-    fn_8c0a69cc();
-    fn_8c0ae612(g_8c525c74);
-    g_8c522e1c = 1;
-    g_8c522e18 = 4;
+    controlsWaitingForKey = 0;
+    Controls_UpdateHelp();
+    UI2_PlaySound(uiSound_move);
+    controlsChanged = 1;
+    controlsPresetNum = 4;
 }
 
-static void fn_8c0a6bd2(item_t *item, int dir)
+static void Controls_AdjustSlider(item_t *item, int dir)
 {
     cvarrec_t *c;
     float step;
@@ -350,9 +350,9 @@ static void fn_8c0a6bd2(item_t *item, int dir)
             if (c->value > c->max) {
                 c->value = c->max;
             }
-            fn_8c0ae612(g_8c525c74);
+            UI2_PlaySound(uiSound_move);
         } else {
-            fn_8c0ae612(g_8c525c7c);
+            UI2_PlaySound(uiSound_buzz);
         }
     } else if (dir < 0) {
         if (c->value > c->min) {
@@ -360,16 +360,16 @@ static void fn_8c0a6bd2(item_t *item, int dir)
             if (c->value < c->min) {
                 c->value = c->min;
             }
-            fn_8c0ae612(g_8c525c74);
+            UI2_PlaySound(uiSound_move);
         } else {
-            fn_8c0ae612(g_8c525c7c);
+            UI2_PlaySound(uiSound_buzz);
         }
     }
-    g_8c522e1c = 1;
-    g_8c522e18 = 4;
+    controlsChanged = 1;
+    controlsPresetNum = 4;
 }
 
-static void fn_8c0a6c76(item_t *item)
+static void Controls_ToggleValue(item_t *item)
 {
     cvarrec_t *c;
 
@@ -379,12 +379,12 @@ static void fn_8c0a6c76(item_t *item)
     } else if (c->value == c->max) {
         c->value = c->min;
     }
-    fn_8c0ae612(g_8c525c74);
-    g_8c522e1c = 1;
-    g_8c522e18 = 4;
+    UI2_PlaySound(uiSound_move);
+    controlsChanged = 1;
+    controlsPresetNum = 4;
 }
 
-static char *fn_8c0a6cbc(int key)
+static char *Controls_KeyName(int key)
 {
     keyname_t *kn;
 
@@ -392,12 +392,12 @@ static char *fn_8c0a6cbc(int key)
         if (key >= 'a' && key <= 'z') {
             key -= 32;
         }
-        g_8c522e2c[0] = 'K';
-        g_8c522e2c[1] = key;
-        g_8c522e2c[2] = 0;
-        return g_8c522e2c;
+        controlsKeyNameBuf[0] = 'K';
+        controlsKeyNameBuf[1] = key;
+        controlsKeyNameBuf[2] = 0;
+        return controlsKeyNameBuf;
     }
-    for (kn = g_8c10ac24; kn->name; kn++) {
+    for (kn = controlsKeyNames; kn->name; kn++) {
         if (key == kn->key) {
             return kn->name;
         }
@@ -405,47 +405,47 @@ static char *fn_8c0a6cbc(int key)
     return "K???";
 }
 
-static void fn_8c0a6d30(int x, int y, float frac)
+static void Controls_DrawSlider(int x, int y, float frac)
 {
     int color;
 
-    color = fn_8c0aed34(0xff000020, 0x00ff0070, frac);
-    fn_8c0af296(x + 10, y + 3, 165, 12, color, g_8c525aa0);
-    fn_8c0af296(x, y, 185, 18, -1, g_8c525b8c);
-    fn_8c0af296(x + 20 + frac * 138, y - 2, 9, 20, -1, g_8c525b90);
+    color = UI2_LerpColor(0xff000020, 0x00ff0070, frac);
+    UI2_DrawPic(x + 10, y + 3, 165, 12, color, uiShader_white);
+    UI2_DrawPic(x, y, 185, 18, -1, uiShader_setup_bar);
+    UI2_DrawPic(x + 20 + frac * 138, y - 2, 9, 20, -1, uiShader_setup_thumb);
 }
 
-static void fn_8c0a6da8(int x, int y, int on)
+static void Controls_DrawToggle(int x, int y, int on)
 {
     if (!on) {
-        fn_8c0aef24(x, y, &g_8c10d6e0, -1, 2, "\215");
-        fn_8c0aef24(x + 20, y, &g_8c10d6e0, 0x707070ff, 2, "OFF");
+        UI2_DrawString(x, y, &fontFixed_100x100, -1, 2, "\215");
+        UI2_DrawString(x + 20, y, &fontFixed_100x100, 0x707070ff, 2, "OFF");
     } else {
-        fn_8c0aef24(x, y, &g_8c10d6e0, -1, 2, "\214");
-        fn_8c0aef24(x + 20, y, &g_8c10d6e0, 0x707070ff, 2, "ON");
+        UI2_DrawString(x, y, &fontFixed_100x100, -1, 2, "\214");
+        UI2_DrawString(x + 20, y, &fontFixed_100x100, 0x707070ff, 2, "ON");
     }
 }
 
-static int fn_8c0a6e00(int x, int y, int key, int blink)
+static int Controls_DrawKey(int x, int y, int key, int blink)
 {
     int w;
     char *name;
     unsigned int color;
 
-    if (blink && g_8c522e14 && (g_8c232be0.realtime / 150) & 1) {
+    if (blink && controlsWaitingForKey && (cls.realtime / 150) & 1) {
         return 0;
     }
     if (key == -1) {
-        fn_8c0aef24(x, y, &g_8c10d6e0, 0x707070ff, 2, "???");
+        UI2_DrawString(x, y, &fontFixed_100x100, 0x707070ff, 2, "???");
         return 0;
     }
-    name = fn_8c0a6cbc(key);
+    name = Controls_KeyName(key);
     switch (name[0]) {
     case 'K':
         w = strlen(name + 1);
-        fn_8c0af296(x - 4, y - 2, w * 16 + 8, 20, 0x404040ff, g_8c525aa0);
-        fn_8c0af4e6(x - 4, y - 2, w * 16 + 8, 20, 0xa0a0a0ff);
-        fn_8c0aef24(x, y - 1, &g_8c10d6e0, 0xa0a0a0ff, 2, name + 1);
+        UI2_DrawPic(x - 4, y - 2, w * 16 + 8, 20, 0x404040ff, uiShader_white);
+        UI2_DrawRect(x - 4, y - 2, w * 16 + 8, 20, 0xa0a0a0ff);
+        UI2_DrawString(x, y - 1, &fontFixed_100x100, 0xa0a0a0ff, 2, name + 1);
         x += w * 16;
         break;
     case 'J':
@@ -471,36 +471,36 @@ static int fn_8c0a6e00(int x, int y, int key, int blink)
             color = 0x707070ff;
             break;
         }
-        fn_8c0aef24(x - 4, y - 4, &g_8c10d7f8, color, 2, name + 1);
+        UI2_DrawString(x - 4, y - 4, &fontFixed_150x150, color, 2, name + 1);
         x += 16;
         break;
     case 'M':
-        fn_8c0af296(x - 4, y - 4, 25, 25, 0xd030d0ff, g_8c525ba4);
-        fn_8c0aef24(x, y - 1, &g_8c10d6e0, 0xd030d0ff, 2, name + 1);
+        UI2_DrawPic(x - 4, y - 4, 25, 25, 0xd030d0ff, uiShader_setup_preset_sel);
+        UI2_DrawString(x, y - 1, &fontFixed_100x100, 0xd030d0ff, 2, name + 1);
         x += 16;
         break;
     }
     return x;
 }
 
-static void fn_8c0a6ff8(void)
+static void Controls_InitGroup(void)
 {
     item_t *items;
     int n;
 
-    items = g_8c10ac10[g_8c522e00];
+    items = controlsGroups[controlsGroupNum];
     for (n = 0; ; n++) {
         if (!items[n].label) {
             break;
         }
     }
-    g_8c522e04 = n;
-    g_8c522e08 = 0;
-    g_8c522e0c = 0;
-    g_8c522e10 = 0;
+    controlsItemCount = n;
+    controlsCursor = 0;
+    controlsTopItem = 0;
+    controlsScrollOffset = 0;
 }
 
-static int fn_8c0a7030(void *a, int b, int c, int key)
+static int Controls_GroupKey(void *a, int b, int c, int key)
 {
     int ret;
 
@@ -514,51 +514,51 @@ static int fn_8c0a7030(void *a, int b, int c, int key)
     case 202:
     case 133:
     case 168:
-        g_8c522e00--;
-        if (g_8c522e00 < 0) {
-            g_8c522e00 = 4;
+        controlsGroupNum--;
+        if (controlsGroupNum < 0) {
+            controlsGroupNum = 4;
         }
-        fn_8c0a6ff8();
+        Controls_InitGroup();
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     case 211:
     case 186:
     case 203:
     case 134:
     case 170:
-        g_8c522e00++;
-        if (g_8c522e00 > 4) {
-            g_8c522e00 = 0;
+        controlsGroupNum++;
+        if (controlsGroupNum > 4) {
+            controlsGroupNum = 0;
         }
-        fn_8c0a6ff8();
+        Controls_InitGroup();
         ret = 1;
-        fn_8c0ae612(g_8c525c74);
+        UI2_PlaySound(uiSound_move);
         break;
     }
     return ret;
 }
 
-static void fn_8c0a7100(void *item, int focus)
+static void Controls_GroupDraw(void *item, int focus)
 {
     int x;
     unsigned int color;
     int style;
 
     (void)item;
-    x = g_8c522e24 + 320;
+    x = controlsSlideX + 320;
     if (focus) {
-        fn_8c0aef24(x, 88, &g_8c10d7d0, 0x7080d0ff, 24, "\002        \003");
+        UI2_DrawString(x, 88, &fontFixed_200x200, 0x7080d0ff, 24, "\002        \003");
         color = 0x7080d0ff;
         style = 24;
     } else {
         color = 0x7080d0b0;
         style = 8;
     }
-    fn_8c0aef24(x, 98, &g_8c10d118, color, style, g_8c10abfc[g_8c522e00]);
+    UI2_DrawString(x, 98, &fontProp_81x60, color, style, controlsGroupNames[controlsGroupNum]);
 }
 
-static int fn_8c0a7150(void *a, int b, int c, int key)
+static int Controls_ListKey(void *a, int b, int c, int key)
 {
     item_t *item;
     int ret;
@@ -567,8 +567,8 @@ static int fn_8c0a7150(void *a, int b, int c, int key)
     (void)a;
     (void)b;
     (void)c;
-    if (g_8c522e14) {
-        fn_8c0a6aa4(g_8c525c80);
+    if (controlsWaitingForKey) {
+        Controls_AssignKey(uiKeyDown);
         return 1;
     }
     ret = 0;
@@ -579,17 +579,17 @@ static int fn_8c0a7150(void *a, int b, int c, int key)
     case 131:
     case 166:
     case 212:
-        if (!g_8c522e10) {
-            if (g_8c522e08 <= 0) {
+        if (!controlsScrollOffset) {
+            if (controlsCursor <= 0) {
                 break;
             } else {
-                g_8c522e08--;
-                fn_8c0ae612(g_8c525c74);
-                if (g_8c522e0c > g_8c522e08) {
-                    g_8c522e0c = g_8c522e08;
-                    g_8c522e10 = -25.0f;
+                controlsCursor--;
+                UI2_PlaySound(uiSound_move);
+                if (controlsTopItem > controlsCursor) {
+                    controlsTopItem = controlsCursor;
+                    controlsScrollOffset = -25.0f;
                 }
-                fn_8c0a69cc();
+                Controls_UpdateHelp();
             }
         }
 one:
@@ -601,16 +601,16 @@ one:
     case 132:
     case 172:
     case 213:
-        if (!g_8c522e10) {
-            if (g_8c522e08 < g_8c522e04 - 1) {
-                g_8c522e08++;
-                fn_8c0ae612(g_8c525c74);
-                i = g_8c522e08 - 6;
-                if (g_8c522e0c < i) {
-                    g_8c522e0c = i;
-                    g_8c522e10 = 25.0f;
+        if (!controlsScrollOffset) {
+            if (controlsCursor < controlsItemCount - 1) {
+                controlsCursor++;
+                UI2_PlaySound(uiSound_move);
+                i = controlsCursor - 6;
+                if (controlsTopItem < i) {
+                    controlsTopItem = i;
+                    controlsScrollOffset = 25.0f;
                 }
-                fn_8c0a69cc();
+                Controls_UpdateHelp();
                 goto one;
             }
         } else {
@@ -622,11 +622,11 @@ one:
     case 202:
     case 133:
     case 168:
-        item = &g_8c10ac10[g_8c522e00][g_8c522e08];
+        item = &controlsGroups[controlsGroupNum][controlsCursor];
         if (item->type == 1) {
-            fn_8c0a6bd2(item, -1);
+            Controls_AdjustSlider(item, -1);
         } else if (item->type == 2 || item->type == 3) {
-            fn_8c0a6c76(item);
+            Controls_ToggleValue(item);
         }
         ret = 1;
         break;
@@ -635,11 +635,11 @@ one:
     case 203:
     case 134:
     case 170:
-        item = &g_8c10ac10[g_8c522e00][g_8c522e08];
+        item = &controlsGroups[controlsGroupNum][controlsCursor];
         if (item->type == 1) {
-            fn_8c0a6bd2(item, 1);
+            Controls_AdjustSlider(item, 1);
         } else if (item->type == 2 || item->type == 3) {
-            fn_8c0a6c76(item);
+            Controls_ToggleValue(item);
         }
         ret = 1;
         break;
@@ -647,25 +647,25 @@ one:
     case 191:
     case 13:
     case 174:
-        item = &g_8c10ac10[g_8c522e00][g_8c522e08];
+        item = &controlsGroups[controlsGroupNum][controlsCursor];
         if (item->type == 1) {
-            fn_8c0a6bd2(item, 1);
+            Controls_AdjustSlider(item, 1);
             ret = 1;
         } else if (item->type == 2 || item->type == 3) {
-            fn_8c0a6c76(item);
+            Controls_ToggleValue(item);
             ret = 1;
         } else if (item->type == 0) {
-            g_8c522e14 = 1;
-            fn_8c0a69cc();
-            fn_8c0ae612(g_8c525c74);
+            controlsWaitingForKey = 1;
+            Controls_UpdateHelp();
+            UI2_PlaySound(uiSound_move);
             ret = 1;
         }
         break;
     case 195:
     case 127:
-        item = &g_8c10ac10[g_8c522e00][g_8c522e08];
+        item = &controlsGroups[controlsGroupNum][controlsCursor];
         if (item->type == 0) {
-            fn_8c0a6a32(item);
+            Controls_ClearBind(item);
             ret = 1;
         }
         break;
@@ -673,7 +673,7 @@ one:
     return ret;
 }
 
-static void fn_8c0a7470(void *self, int focus)
+static void Controls_ListDraw(void *self, int focus)
 {
     int x;
     int y;
@@ -688,14 +688,14 @@ static void fn_8c0a7470(void *self, int focus)
 
     (void)self;
     if (0) {
-        i = g_8c522e00;
+        i = controlsGroupNum;
         focus = i;
     }
-    x = g_8c522e24;
-    color = g_8c522e0c ? 0x7080d0ff : 0x606060ff;
-    fn_8c0af39c(x + 100, 124, 220, 4, color & ~0xff, color, g_8c525aa0);
-    fn_8c0af39c(x + 320, 124, 220, 4, color, color & ~0xff, g_8c525aa0);
-    if (g_8c522e0c + 7 < g_8c522e04) {
+    x = controlsSlideX;
+    color = controlsTopItem ? 0x7080d0ff : 0x606060ff;
+    UI2_DrawPicGradientH(x + 100, 124, 220, 4, color & ~0xff, color, uiShader_white);
+    UI2_DrawPicGradientH(x + 320, 124, 220, 4, color, color & ~0xff, uiShader_white);
+    if (controlsTopItem + 7 < controlsItemCount) {
         color = 0x7080d0ff;
     } else {
         if (0) {
@@ -704,54 +704,54 @@ static void fn_8c0a7470(void *self, int focus)
         }
         color = 0x606060ff;
     }
-    fn_8c0af39c(x + 100, 308, 220, 4, color & ~0xff, color, g_8c525aa0);
-    fn_8c0af39c(x + 320, 308, 220, 4, color, color & ~0xff, g_8c525aa0);
+    UI2_DrawPicGradientH(x + 100, 308, 220, 4, color & ~0xff, color, uiShader_white);
+    UI2_DrawPicGradientH(x + 320, 308, 220, 4, color, color & ~0xff, uiShader_white);
 
-    if (g_8c522e10 > 0) {
-        g_8c522e10 -= g_8c232be0.frametime * 0.11999999f;
-        if (g_8c522e10 < 0) {
-            g_8c522e10 = 0;
+    if (controlsScrollOffset > 0) {
+        controlsScrollOffset -= cls.frametime * 0.11999999f;
+        if (controlsScrollOffset < 0) {
+            controlsScrollOffset = 0;
         }
-    } else if (g_8c522e10 < 0) {
-        g_8c522e10 += g_8c232be0.frametime * 0.11999999f;
-        if (g_8c522e10 > 0) {
-            g_8c522e10 = 0;
+    } else if (controlsScrollOffset < 0) {
+        controlsScrollOffset += cls.frametime * 0.11999999f;
+        if (controlsScrollOffset > 0) {
+            controlsScrollOffset = 0;
         }
     }
-    if (g_8c522e10) {
-        fn_8c0af64c(x, 130, 640, 175);
+    if (controlsScrollOffset) {
+        UI2_SetClipRect(x, 130, 640, 175);
     }
-    if (g_8c522e04 > 7) {
-        y = g_8c522e10 + 110.0f;
+    if (controlsItemCount > 7) {
+        y = controlsScrollOffset + 110.0f;
     } else {
-        y = 197 - g_8c522e04 * 25 / 2;
+        y = 197 - controlsItemCount * 25 / 2;
     }
-    items = g_8c10ac10[g_8c522e00];
+    items = controlsGroups[controlsGroupNum];
     for (i = -1; i < 8; i++, y += 25) {
-        if (!g_8c522e10) {
+        if (!controlsScrollOffset) {
             if (i < 0 || i > 6) {
                 continue;
             }
         }
-        n = g_8c522e0c + i;
-        if (n >= g_8c522e04) {
+        n = controlsTopItem + i;
+        if (n >= controlsItemCount) {
             break;
         }
         if (n < 0) {
             continue;
         }
-        if (n == g_8c522e08 && !g_8c522e10 && focus) {
+        if (n == controlsCursor && !controlsScrollOffset && focus) {
             color = 0xff7700ff;
-            if (!g_8c522e14) {
+            if (!controlsWaitingForKey) {
                 style = 16;
             } else {
                 style = 0;
             }
-            fn_8c0af39c(x + 80, y - 2, 160, 21, 0xff770000, 0xff770050, g_8c525aa0);
+            UI2_DrawPicGradientH(x + 80, y - 2, 160, 21, 0xff770000, 0xff770050, uiShader_white);
             if (0) {
                 n = 16;
             }
-            fn_8c0af39c(x + 240, y - 2, 100, 21, 0xff770050, 0xff770000, g_8c525aa0);
+            UI2_DrawPicGradientH(x + 240, y - 2, 100, 21, 0xff770050, 0xff770000, uiShader_white);
         } else {
             color = 0x707070ff;
             if (0) {
@@ -759,45 +759,45 @@ static void fn_8c0a7470(void *self, int focus)
             }
             style = 0;
         }
-        fn_8c0aef24(x + 305, y, &g_8c10d6e0, color, style | 4, items[n].label);
-        fn_8c0aef24(x + 320, y, &g_8c10d6e0, color, style | 8, "=");
+        UI2_DrawString(x + 305, y, &fontFixed_100x100, color, style | 4, items[n].label);
+        UI2_DrawString(x + 320, y, &fontFixed_100x100, color, style | 8, "=");
         switch (items[n].type) {
         case 0:
             key = BD(&items[n])->key1;
-            if ((w = fn_8c0a6e00(x + 340, y, key, n == g_8c522e08 && focus)) == 0) {
+            if ((w = Controls_DrawKey(x + 340, y, key, n == controlsCursor && focus)) == 0) {
                 break;
             }
             key = BD(&items[n])->key2;
             if (key != -1) {
-                fn_8c0aef24(w, y, &g_8c10d6e0, 0x707070ff, 2, " or ");
-                fn_8c0a6e00(w + 64, y, key, n == g_8c522e08 && focus);
+                UI2_DrawString(w, y, &fontFixed_100x100, 0x707070ff, 2, " or ");
+                Controls_DrawKey(w + 64, y, key, n == controlsCursor && focus);
             }
             break;
         case 2:
-            fn_8c0a6da8(x + 340, y, CV(&items[n])->value == CV(&items[n])->max);
+            Controls_DrawToggle(x + 340, y, CV(&items[n])->value == CV(&items[n])->max);
             break;
         case 3:
-            fn_8c0a6da8(x + 340, y, CV(&items[n])->value == CV(&items[n])->min);
+            Controls_DrawToggle(x + 340, y, CV(&items[n])->value == CV(&items[n])->min);
             break;
         case 1:
             frac = (CV(&items[n])->value - CV(&items[n])->min) / (CV(&items[n])->max - CV(&items[n])->min);
-            fn_8c0a6d30(x + 340, y, frac);
+            Controls_DrawSlider(x + 340, y, frac);
             break;
         }
     }
-    if (g_8c522e10) {
-        fn_8c0af64c(x, 0, 0, 0);
+    if (controlsScrollOffset) {
+        UI2_SetClipRect(x, 0, 0, 0);
     }
 }
 
-static void fn_8c0a783c(void *self, int focus)
+static void Controls_DoneDraw(void *self, int focus)
 {
     int x;
     unsigned int color;
     int style;
 
     (void)self;
-    x = g_8c522e24 + 320;
+    x = controlsSlideX + 320;
     if (focus) {
         color = 0xc05900ff;
         style = 24;
@@ -805,12 +805,12 @@ static void fn_8c0a783c(void *self, int focus)
         color = 0x202020ff;
         style = 8;
     }
-    fn_8c0aef24(x, g_8c10a658.y, &g_8c10d7a8, color, style, "\010\t\t\t\t\t\t\n");
-    fn_8c0aef24(x, g_8c10a658.y, &g_8c10d7a8, 0xc0c0c0ff, 8, "\005\006\006\006\006\006\006\007");
-    fn_8c0aef24(x, g_8c10a658.y + 2, &g_8c10d6e0, 0xc0c0c0ff, 8, "DONE");
+    UI2_DrawString(x, controlsDoneItem.y, &fontFixed_100x140, color, style, "\010\t\t\t\t\t\t\n");
+    UI2_DrawString(x, controlsDoneItem.y, &fontFixed_100x140, 0xc0c0c0ff, 8, "\005\006\006\006\006\006\006\007");
+    UI2_DrawString(x, controlsDoneItem.y + 2, &fontFixed_100x100, 0xc0c0c0ff, 8, "DONE");
 }
 
-static int fn_8c0a78a0(void *a, int b, int c, int key)
+static int Controls_PresetKey(void *a, int b, int c, int key)
 {
     int ret;
 
@@ -824,15 +824,15 @@ static int fn_8c0a78a0(void *a, int b, int c, int key)
     case 202:
     case 133:
     case 168:
-        g_8c522e18--;
-        if (g_8c522e18 < 0) {
-            g_8c522e18 = 4;
+        controlsPresetNum--;
+        if (controlsPresetNum < 0) {
+            controlsPresetNum = 4;
         }
-        if (g_8c522e1c) {
-            fn_8c0a6972();
+        if (controlsChanged) {
+            Controls_SaveCustomPreset();
         }
-        fn_8c0a690c(g_8c522e18);
-        fn_8c0ae612(g_8c525c74);
+        Controls_ApplyPreset(controlsPresetNum);
+        UI2_PlaySound(uiSound_move);
         ret = 1;
         break;
     case 211:
@@ -840,22 +840,22 @@ static int fn_8c0a78a0(void *a, int b, int c, int key)
     case 203:
     case 134:
     case 170:
-        g_8c522e18++;
-        if (g_8c522e18 > 4) {
-            g_8c522e18 = 0;
+        controlsPresetNum++;
+        if (controlsPresetNum > 4) {
+            controlsPresetNum = 0;
         }
-        if (g_8c522e1c) {
-            fn_8c0a6972();
+        if (controlsChanged) {
+            Controls_SaveCustomPreset();
         }
-        fn_8c0a690c(g_8c522e18);
-        fn_8c0ae612(g_8c525c74);
+        Controls_ApplyPreset(controlsPresetNum);
+        UI2_PlaySound(uiSound_move);
         ret = 1;
         break;
     }
     return ret;
 }
 
-static void fn_8c0a7992(void *self, int focus)
+static void Controls_PresetDraw(void *self, int focus)
 {
     int x;
     int y;
@@ -863,10 +863,11 @@ static void fn_8c0a7992(void *self, int focus)
     int style;
 
     (void)self;
-    x = g_8c522e24;
-    y = g_8c10a638.y;
-    fn_8c0aef24(x + 320, y, &g_8c10d7a8, 0x202050ff, 8, "\010\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n");
-    fn_8c0aef24(x + 320, y, &g_8c10d7a8, 0xc0c0c0ff, 8, "\005\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\007");
+    x = controlsSlideX;
+    y = controlsPresetItem.y;
+    UI2_DrawString(x + 320, y, &fontFixed_100x140, 0x202050ff, 8, "\010\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\n");
+    UI2_DrawString(x + 320, y, &fontFixed_100x140, 0xc0c0c0ff, 8,
+        "\005\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\006\007");
     style = 0;
     if (focus) {
         color = 0xff7700ff;
@@ -874,10 +875,10 @@ static void fn_8c0a7992(void *self, int focus)
     } else {
         color = 0xc0c0c0ff;
     }
-    fn_8c0aef24(x + 190, y + 2, &g_8c10d6e0, color, style | 2, "PRESET");
+    UI2_DrawString(x + 190, y + 2, &fontFixed_100x100, color, style | 2, "PRESET");
 
     style = 0;
-    if (g_8c522e18 == 0) {
+    if (controlsPresetNum == 0) {
         color = 0xff7700ff;
         if (focus) {
             style = 16;
@@ -885,11 +886,11 @@ static void fn_8c0a7992(void *self, int focus)
     } else {
         color = 0xc0c0c0ff;
     }
-    fn_8c0af296(x + 306, y - 2, 25, 25, color, g_8c525ba4);
-    fn_8c0aef24(x + 310, y + 2, &g_8c10d6e0, color, style | 2, "1");
+    UI2_DrawPic(x + 306, y - 2, 25, 25, color, uiShader_setup_preset_sel);
+    UI2_DrawString(x + 310, y + 2, &fontFixed_100x100, color, style | 2, "1");
 
     style = 0;
-    if (g_8c522e18 == 1) {
+    if (controlsPresetNum == 1) {
         color = 0xff7700ff;
         if (focus) {
             style = 16;
@@ -897,11 +898,11 @@ static void fn_8c0a7992(void *self, int focus)
     } else {
         color = 0xc0c0c0ff;
     }
-    fn_8c0af296(x + 336, y - 2, 25, 25, color, g_8c525ba4);
-    fn_8c0aef24(x + 340, y + 2, &g_8c10d6e0, color, style | 2, "2");
+    UI2_DrawPic(x + 336, y - 2, 25, 25, color, uiShader_setup_preset_sel);
+    UI2_DrawString(x + 340, y + 2, &fontFixed_100x100, color, style | 2, "2");
 
     style = 0;
-    if (g_8c522e18 == 2) {
+    if (controlsPresetNum == 2) {
         color = 0xff7700ff;
         if (focus) {
             style = 16;
@@ -909,11 +910,11 @@ static void fn_8c0a7992(void *self, int focus)
     } else {
         color = 0xc0c0c0ff;
     }
-    fn_8c0af296(x + 366, y - 2, 25, 25, color, g_8c525ba4);
-    fn_8c0aef24(x + 370, y + 2, &g_8c10d6e0, color, style | 2, "3");
+    UI2_DrawPic(x + 366, y - 2, 25, 25, color, uiShader_setup_preset_sel);
+    UI2_DrawString(x + 370, y + 2, &fontFixed_100x100, color, style | 2, "3");
 
     style = 0;
-    if (g_8c522e18 == 3) {
+    if (controlsPresetNum == 3) {
         color = 0xff7700ff;
         if (focus) {
             style = 16;
@@ -921,11 +922,11 @@ static void fn_8c0a7992(void *self, int focus)
     } else {
         color = 0xc0c0c0ff;
     }
-    fn_8c0af296(x + 396, y - 2, 25, 25, color, g_8c525ba4);
-    fn_8c0aef24(x + 400, y + 2, &g_8c10d6e0, color, style | 2, "4");
+    UI2_DrawPic(x + 396, y - 2, 25, 25, color, uiShader_setup_preset_sel);
+    UI2_DrawString(x + 400, y + 2, &fontFixed_100x100, color, style | 2, "4");
 
     style = 0;
-    if (g_8c522e18 == 4) {
+    if (controlsPresetNum == 4) {
         color = 0xff7700ff;
         if (focus) {
             style = 16;
@@ -933,45 +934,45 @@ static void fn_8c0a7992(void *self, int focus)
     } else {
         color = 0xc0c0c0ff;
     }
-    fn_8c0af296(x + 426, y - 2, 25, 25, color, g_8c525ba4);
-    fn_8c0aef24(x + 430, y + 2, &g_8c10d6e0, color, style | 2, "C");
+    UI2_DrawPic(x + 426, y - 2, 25, 25, color, uiShader_setup_preset_sel);
+    UI2_DrawString(x + 430, y + 2, &fontFixed_100x100, color, style | 2, "C");
 }
 
-static void fn_8c0a7c0a(void)
+static void Controls_Draw(void)
 {
     float t;
 
     if (!cl_paused->integer) {
-        fn_8c0b65a4();
-        fn_8c0adee0(va("PLAYER %d", g_8c522e28 + 1));
-        fn_8c0ae408(60, 80, 89, 320, 520, 90, NULL);
-        fn_8c0adf18(&g_8c10a6c4);
-        fn_8c0adac8(&g_8c10a678);
+        UI2_DrawWeaponBackdrop();
+        UI2_DrawTitle(va("PLAYER %d", controlsClientNum + 1));
+        UI2_DrawBracketFrame(60, 80, 89, 320, 520, 90, NULL);
+        UI2_DrawMenu(&controlsMenu);
+        UI2_DrawHelpBox(&controlsHelpBox);
     } else {
-        g_8c525b44[g_8c10a6c4.depth - 1]->draw();
-        if (g_8c522e20 > 0) {
-            t = (g_8c232be0.realtime - g_8c522e20) * 0.003f;
+        menuStack[controlsMenu.depth - 1]->draw();
+        if (controlsSlideTime > 0) {
+            t = (cls.realtime - controlsSlideTime) * 0.003f;
             if (t > 1.0f) {
                 t = 1.0f;
-                g_8c522e20 = 0;
+                controlsSlideTime = 0;
             }
-        } else if (g_8c522e20 < 0) {
-            t = 1 - (g_8c232be0.realtime + g_8c522e20) * 0.003f;
+        } else if (controlsSlideTime < 0) {
+            t = 1 - (cls.realtime + controlsSlideTime) * 0.003f;
             if (t < 0) {
-                g_8c522e20 = 0;
-                fn_8c0ae69c(1, -1);
+                controlsSlideTime = 0;
+                UI2_PopMenu(1, -1);
                 return;
             }
         } else {
             t = 1.0f;
         }
-        g_8c522e24 = 560 - t * 560;
-        fn_8c09fecc(g_8c522e24 + 80, 84, 480, 295, va("PLAYER %d", g_8c522e28 + 1));
-        fn_8c0adf18(&g_8c10a6c4);
+        controlsSlideX = 560 - t * 560;
+        UI2_DrawPopupFrame(controlsSlideX + 80, 84, 480, 295, va("PLAYER %d", controlsClientNum + 1));
+        UI2_DrawMenu(&controlsMenu);
     }
 }
 
-static void fn_8c0a7d6e(int id, int *keys)
+static void Controls_GetKeyAssignment(int id, int *keys)
 {
     int count;
     int j;
@@ -980,7 +981,7 @@ static void fn_8c0a7d6e(int id, int *keys)
     keys[0] = keys[1] = -1;
     count = 0;
     for (j = 0; j < 256; j++) {
-        b = Key_GetBinding(g_8c522e28, j);
+        b = Key_GetBinding(controlsClientNum, j);
         if (!b) {
             continue;
         }
@@ -1001,7 +1002,7 @@ static void fn_8c0a7d6e(int id, int *keys)
     }
 }
 
-static void fn_8c0a7e28(void)
+static void Controls_GetConfig(void)
 {
     item_t **group;
     item_t *it;
@@ -1013,28 +1014,29 @@ static void fn_8c0a7e28(void)
     int i;
     int j;
 
-    for (group = g_8c10ac10; group < &g_8c10ac10[5]; ) {
+    for (group = controlsGroups; group < &controlsGroups[5]; ) {
         for (it = *group++; ; it++) {
             if (!it->label) {
                 break;
             }
             switch (it->type) {
             case 0:
-                fn_8c0a7d6e(BD(it)->id, keys);
+                Controls_GetKeyAssignment(BD(it)->id, keys);
                 BD(it)->key1 = keys[0];
                 BD(it)->key2 = keys[1];
                 break;
             case 2:
             case 3:
             case 1:
-                CV(it)->value = Com_Clamp(CV(it)->min, CV(it)->max, Cvar_VariableValue(va(CV(it)->name, g_8c522e28)));
+                CV(it)->value = Com_Clamp(CV(it)->min, CV(it)->max, Cvar_VariableValue(va(CV(it)->name,
+                    controlsClientNum)));
                 break;
             }
         }
     }
     for (i = 0; i < 5; i++) {
         match = 1;
-        table = g_8c10bf80[i];
+        table = controlsPresetTables[i];
         for (j = 0; ; j++) {
             if (!table[j].rec) {
                 break;
@@ -1068,24 +1070,24 @@ static void fn_8c0a7e28(void)
         }
     }
     if (!match) {
-        fn_8c0a6972();
-        g_8c522e18 = 4;
+        Controls_SaveCustomPreset();
+        controlsPresetNum = 4;
     } else {
-        g_8c522e18 = i;
+        controlsPresetNum = i;
     }
-    g_8c522e1c = 0;
+    controlsChanged = 0;
 }
 
-static void fn_8c0a7fa0(void)
+static void Controls_SetConfig(void)
 {
     item_t **group;
     item_t *it;
     int j;
 
     for (j = 0; j < 256; j++) {
-        Key_SetBinding(g_8c522e28, j, 0);
+        Key_SetBinding(controlsClientNum, j, 0);
     }
-    for (group = g_8c10ac10; group < &g_8c10ac10[5]; ) {
+    for (group = controlsGroups; group < &controlsGroups[5]; ) {
         for (it = *group++; ; it++) {
             if (!it->label) {
                 break;
@@ -1093,37 +1095,37 @@ static void fn_8c0a7fa0(void)
             switch (it->type) {
             case 0:
                 if (BD(it)->key1 != -1) {
-                    Key_SetBinding(g_8c522e28, BD(it)->key1, BD(it)->id);
+                    Key_SetBinding(controlsClientNum, BD(it)->key1, BD(it)->id);
                     if (BD(it)->key2 != -1) {
-                        Key_SetBinding(g_8c522e28, BD(it)->key2, BD(it)->id);
+                        Key_SetBinding(controlsClientNum, BD(it)->key2, BD(it)->id);
                     }
                 }
                 break;
             case 2:
             case 3:
             case 1:
-                Cvar_SetValue(va(CV(it)->name, g_8c522e28), CV(it)->value);
+                Cvar_SetValue(va(CV(it)->name, controlsClientNum), CV(it)->value);
                 break;
             }
         }
     }
-    if (g_8c522e1c) {
-        fn_8c0a6972();
+    if (controlsChanged) {
+        Controls_SaveCustomPreset();
     }
 }
 
-static void fn_8c0a8072(void)
+static void Controls_Close(void)
 {
-    fn_8c0a7fa0();
+    Controls_SetConfig();
     if (!cl_paused->integer) {
-        fn_8c0ae69c(0, -1);
+        UI2_PopMenu(0, -1);
         return;
     }
-    fn_8c0a029a();
-    g_8c522e20 = -g_8c232be0.realtime;
+    ListMenu_Pop();
+    controlsSlideTime = -cls.realtime;
 }
 
-static int fn_8c0a80c8(menuitem_t *item, int key)
+static int Controls_ItemCallback(menuitem_t *item, int key)
 {
     int next;
     char *help;
@@ -1133,58 +1135,58 @@ static int fn_8c0a80c8(menuitem_t *item, int key)
     switch (item->id) {
     case 100:
         if (key == 101) {
-            help = g_8c10a6f0[6];
+            help = controlsHelpText[6];
             next = 103;
         } else if (key == 102) {
-            g_8c522e08 = g_8c522e0c;
-            fn_8c0a69cc();
+            controlsCursor = controlsTopItem;
+            Controls_UpdateHelp();
             next = 101;
         }
         break;
     case 101:
         if (key == 101) {
-            help = g_8c10a6f0[0];
+            help = controlsHelpText[0];
             next = 100;
         } else if (key == 102) {
-            help = g_8c10a6f0[5];
+            help = controlsHelpText[5];
             next = 102;
         }
         break;
     case 102:
         if (key == 101) {
-            g_8c522e08 = g_8c522e0c + 6;
-            if (g_8c522e08 > g_8c522e04 - 1) {
-                g_8c522e08 = g_8c522e04 - 1;
+            controlsCursor = controlsTopItem + 6;
+            if (controlsCursor > controlsItemCount - 1) {
+                controlsCursor = controlsItemCount - 1;
             }
-            fn_8c0a69cc();
+            Controls_UpdateHelp();
             next = 101;
         } else if (key == 102) {
-            help = g_8c10a6f0[6];
+            help = controlsHelpText[6];
             next = 103;
         }
         break;
     case 103:
         if (key == 101) {
-            help = g_8c10a6f0[5];
+            help = controlsHelpText[5];
             next = 102;
         } else if (key == 102) {
-            help = g_8c10a6f0[0];
+            help = controlsHelpText[0];
             next = 100;
         } else if (key == 100) {
-            fn_8c0a8072();
+            Controls_Close();
         }
         break;
     }
     if (help) {
-        g_8c10a678.text = help;
-        fn_8c0ada14(&g_8c10a678);
+        controlsHelpBox.text = help;
+        UI2_InitHelpBox(&controlsHelpBox);
     }
     return next;
 }
 
-static int fn_8c0a81b4(void *item, int key)
+static int Controls_Key(void *item, int key)
 {
-    if (g_8c522e20) {
+    if (controlsSlideTime) {
         return 0;
     }
     switch (key) {
@@ -1192,21 +1194,21 @@ static int fn_8c0a81b4(void *item, int key)
         if (!cl_paused->integer) {
             break;
         }
-        fn_8c0a8072();
+        Controls_Close();
         return 0;
     case 207:
     case 192:
     case 27:
-        if (g_8c522e14) {
+        if (controlsWaitingForKey) {
             break;
         }
-        fn_8c0a8072();
+        Controls_Close();
         return 0;
     }
-    return fn_8c0ae092(&g_8c10a6c4, item, key);
+    return UI2_DefaultKey(&controlsMenu, item, key);
 }
 
-void fn_8c0a821c(void)
+void UI2_LoadPresets(void)
 {
     char *p;
     preset_t *table;
@@ -1223,7 +1225,7 @@ void fn_8c0a821c(void)
     int j;
 
     for (i = 0; i < 5; i++) {
-        table = g_8c10bf80[i];
+        table = controlsPresetTables[i];
         for (j = 0; ; j++) {
             if (!table[j].rec) {
                 break;
@@ -1233,11 +1235,11 @@ void fn_8c0a821c(void)
             case 3:
             case 1:
                 cv = CV(&table[j]);
-                table[j].value = Com_Clamp(cv->min, cv->max, Cvar_VariableValue(va(cv->name, g_8c522e28)));
+                table[j].value = Com_Clamp(cv->min, cv->max, Cvar_VariableValue(va(cv->name, controlsClientNum)));
                 break;
             case 0:
                 bd = BD(&table[j]);
-                fn_8c0a7d6e(bd->id, keys);
+                Controls_GetKeyAssignment(bd->id, keys);
                 table[j].key1 = keys[0];
                 table[j].key2 = keys[1];
                 break;
@@ -1250,7 +1252,7 @@ void fn_8c0a821c(void)
         if (!buf) {
             Com_Error(0, "UI2_LoadPresets: cannot find %s", filename);
         }
-        table = g_8c10bf80[i];
+        table = controlsPresetTables[i];
         p = buf;
         for (;;) {
             token = COM_Parse(&p);
@@ -1297,53 +1299,57 @@ void fn_8c0a821c(void)
         }
         FS_FreeFile(buf);
     }
-    fn_8c0a690c(0);
-    fn_8c0a6972();
+    Controls_ApplyPreset(0);
+    Controls_SaveCustomPreset();
     for (i = 0; i < 4; i++) {
-        g_8c522e28 = i;
-        fn_8c0a7fa0();
+        controlsClientNum = i;
+        Controls_SetConfig();
     }
 }
 
-void fn_8c0a84e8(int localClient)
+void Controls_Open(int localClient)
 {
-    g_8c522e14 = 0;
-    g_8c522e28 = localClient;
-    fn_8c0a7e28();
-    g_8c522e00 = 0;
-    fn_8c0a6ff8();
+    controlsWaitingForKey = 0;
+    controlsClientNum = localClient;
+    Controls_GetConfig();
+    controlsGroupNum = 0;
+    Controls_InitGroup();
     if (!cl_paused->integer) {
-        fn_8c0ae940(g_8c10a5b8);
-        g_8c522e20 = 0;
-        g_8c522e24 = 0;
+        UI2_RegisterShaders(controlsShaders);
+        controlsSlideTime = 0;
+        controlsSlideX = 0;
     } else {
-        fn_8c0a0202(0);
-        g_8c522e20 = g_8c232be0.realtime;
+        ListMenu_Push(0);
+        controlsSlideTime = cls.realtime;
     }
-    fn_8c0ae7a0(&g_8c10a6c4, 0);
-    fn_8c0ae066(&g_8c10a6c4, 101);
-    fn_8c0a69cc();
+    UI2_PushMenu(&controlsMenu, 0);
+    UI2_SetCursorToId(&controlsMenu, 101);
+    Controls_UpdateHelp();
 }
 
-static shaderinfo_t g_8c10a5b8[8] = {
-    { &g_8c525b24, "ui/back_layer02" },
-    { &g_8c525b28, "ui/back_layer03" },
-    { &g_8c525b04, "bracket_left" },
-    { &g_8c525b08, "bracket_right" },
-    { &g_8c525b8c, "ui/setup/bar" },
-    { &g_8c525b90, "ui/setup/thumb" },
-    { &g_8c525ba4, "ui/setup/preset_sel" },
+static shaderinfo_t controlsShaders[8] = {
+    { &uiShader_back_layer02, "ui/back_layer02" },
+    { &uiShader_back_layer03, "ui/back_layer03" },
+    { &uiShader_bracket_left, "bracket_left" },
+    { &uiShader_bracket_right, "bracket_right" },
+    { &uiShader_setup_bar, "ui/setup/bar" },
+    { &uiShader_setup_thumb, "ui/setup/thumb" },
+    { &uiShader_setup_preset_sel, "ui/setup/preset_sel" },
     { NULL, NULL }
 };
 
-static menuitem_t g_8c10a5f8 = { 105, 100, 0, 0, 0, (int (*)(void *, int))fn_8c0a80c8, fn_8c0a7030, fn_8c0a7100 };
-static menuitem_t g_8c10a618 = { 105, 101, 0, 0, 0, (int (*)(void *, int))fn_8c0a80c8, fn_8c0a7150, fn_8c0a7470 };
-static menuitem_t g_8c10a638 = { 105, 102, 0, 328, 0, (int (*)(void *, int))fn_8c0a80c8, fn_8c0a78a0, fn_8c0a7992 };
-static menuitem_t g_8c10a658 = { 105, 103, 0, 363, 0, (int (*)(void *, int))fn_8c0a80c8, NULL, fn_8c0a783c };
-static helpbox_t g_8c10a678 = { 102, 104, 0, 415, 16, { 0, 0, 0 }, NULL, 0, 26, { 0, 0, 0, 0 } };
-static void *g_8c10a6b4[] = { &g_8c10a5f8, &g_8c10a618, &g_8c10a638, &g_8c10a658 };
-static menu_t g_8c10a6c4 = { 1, 4, g_8c10a6b4, 0, fn_8c0a7c0a, fn_8c0a81b4, 0, 0, { 0, 0 }, 0 };
-static char *g_8c10a6f0[7] = {
+static menuitem_t controlsGroupItem = { 105, 100, 0, 0, 0, (int (*)(void *, int))Controls_ItemCallback,
+    Controls_GroupKey, Controls_GroupDraw };
+static menuitem_t controlsListItem = { 105, 101, 0, 0, 0, (int (*)(void *, int))Controls_ItemCallback,
+    Controls_ListKey, Controls_ListDraw };
+static menuitem_t controlsPresetItem = { 105, 102, 0, 328, 0, (int (*)(void *, int))Controls_ItemCallback,
+    Controls_PresetKey, Controls_PresetDraw };
+static menuitem_t controlsDoneItem = { 105, 103, 0, 363, 0, (int (*)(void *, int))Controls_ItemCallback, NULL,
+    Controls_DoneDraw };
+static helpbox_t controlsHelpBox = { 102, 104, 0, 415, 16, { 0, 0, 0 }, NULL, 0, 26, { 0, 0, 0, 0 } };
+static void *controlsItems[] = { &controlsGroupItem, &controlsListItem, &controlsPresetItem, &controlsDoneItem };
+static menu_t controlsMenu = { 1, 4, controlsItems, 0, Controls_Draw, Controls_Key, 0, 0, { 0, 0 }, 0 };
+static char *controlsHelpText[7] = {
     "USE \002\003 TO CHANGE CONTROL GROUP. ",
     "USE \023 OR ENTER OR \002\003 TO TOGGLE. ",
     "USE \002\003 TO SLIDE THUMB. ",
@@ -1352,7 +1358,7 @@ static char *g_8c10a6f0[7] = {
     "USE \002\003 TO SELECT A PRESET. SELECT C FOR YOUR CUSTOM SETTINGS. ",
     "RETURN TO PREVIOUS MENU. "
 };
-static cvarrec_t g_8c10a70c[] = {
+static cvarrec_t controlsCvars[] = {
     { "run%d", 0.0f, 1.0f, 0.0f },
     { "lookspring%d", 0.0f, 1.0f, 0.0f },
     { "invertmouse%d", 0.0f, 1.0f, 0.0f },
@@ -1364,7 +1370,7 @@ static cvarrec_t g_8c10a70c[] = {
     { "mousex%d", 0.0f, 100.0f, 0.0f },
     { "mousey%d", 0.0f, 100.0f, 0.0f },
 };
-static bindrec_t g_8c10a7ac[] = {
+static bindrec_t controlsBinds[] = {
     { "speed", 13, -1, -1 },
     { "forward", 6, -1, -1 },
     { "back", 7, -1, -1 },
@@ -1399,67 +1405,68 @@ static bindrec_t g_8c10a7ac[] = {
     { "messagemode4", 33, -1, -1 },
     { "gesture", 16, -1, -1 },
 };
-static item_t g_8c10a9bc[] = {
-    { "ALWAYS RUN", 2, &g_8c10a70c[0] },
-    { "RUN or WALK", 0, &g_8c10a7ac[0] },
-    { "WALK FORWARD", 0, &g_8c10a7ac[1] },
-    { "BACKPEDAL", 0, &g_8c10a7ac[2] },
-    { "STEP LEFT", 0, &g_8c10a7ac[3] },
-    { "STEP RIGHT", 0, &g_8c10a7ac[4] },
-    { "JUMP", 0, &g_8c10a7ac[5] },
-    { "CROUCH", 0, &g_8c10a7ac[6] },
-    { "TURN LEFT", 0, &g_8c10a7ac[7] },
-    { "TURN RIGHT", 0, &g_8c10a7ac[8] },
-    { "SIDESTEP", 0, &g_8c10a7ac[9] },
+static item_t controlsMovementItems[] = {
+    { "ALWAYS RUN", 2, &controlsCvars[0] },
+    { "RUN or WALK", 0, &controlsBinds[0] },
+    { "WALK FORWARD", 0, &controlsBinds[1] },
+    { "BACKPEDAL", 0, &controlsBinds[2] },
+    { "STEP LEFT", 0, &controlsBinds[3] },
+    { "STEP RIGHT", 0, &controlsBinds[4] },
+    { "JUMP", 0, &controlsBinds[5] },
+    { "CROUCH", 0, &controlsBinds[6] },
+    { "TURN LEFT", 0, &controlsBinds[7] },
+    { "TURN RIGHT", 0, &controlsBinds[8] },
+    { "SIDESTEP", 0, &controlsBinds[9] },
     { NULL, 0, NULL }
 };
-static item_t g_8c10aa4c[] = {
-    { "LOOK UP", 0, &g_8c10a7ac[10] },
-    { "LOOK DOWN", 0, &g_8c10a7ac[11] },
-    { "CENTER VIEW", 0, &g_8c10a7ac[12] },
-    { "ZOOM VIEW", 0, &g_8c10a7ac[13] },
-    { "INVERT MOUSE", 2, &g_8c10a70c[2] },
-    { "AUTO CENTER", 2, &g_8c10a70c[1] },
+static item_t controlsLookingItems[] = {
+    { "LOOK UP", 0, &controlsBinds[10] },
+    { "LOOK DOWN", 0, &controlsBinds[11] },
+    { "CENTER VIEW", 0, &controlsBinds[12] },
+    { "ZOOM VIEW", 0, &controlsBinds[13] },
+    { "INVERT MOUSE", 2, &controlsCvars[2] },
+    { "AUTO CENTER", 2, &controlsCvars[1] },
     { NULL, 0, NULL }
 };
-static item_t g_8c10aaa0[] = {
-    { "ATTACK", 0, &g_8c10a7ac[14] },
-    { "NEXT WEAPON", 0, &g_8c10a7ac[15] },
-    { "PREV WEAPON", 0, &g_8c10a7ac[16] },
-    { "AUTO SWITCH", 2, &g_8c10a70c[3] },
-    { "GAUNTLET", 0, &g_8c10a7ac[17] },
-    { "MACHINEGUN", 0, &g_8c10a7ac[18] },
-    { "SHOTGUN", 0, &g_8c10a7ac[19] },
-    { "G.LAUNCHER", 0, &g_8c10a7ac[20] },
-    { "R.LAUNCHER", 0, &g_8c10a7ac[21] },
-    { "LIGHTNING", 0, &g_8c10a7ac[22] },
-    { "RAILGUN", 0, &g_8c10a7ac[23] },
-    { "PLASMA GUN", 0, &g_8c10a7ac[24] },
-    { "BFG", 0, &g_8c10a7ac[25] },
+static item_t controlsWeaponsItems[] = {
+    { "ATTACK", 0, &controlsBinds[14] },
+    { "NEXT WEAPON", 0, &controlsBinds[15] },
+    { "PREV WEAPON", 0, &controlsBinds[16] },
+    { "AUTO SWITCH", 2, &controlsCvars[3] },
+    { "GAUNTLET", 0, &controlsBinds[17] },
+    { "MACHINEGUN", 0, &controlsBinds[18] },
+    { "SHOTGUN", 0, &controlsBinds[19] },
+    { "G.LAUNCHER", 0, &controlsBinds[20] },
+    { "R.LAUNCHER", 0, &controlsBinds[21] },
+    { "LIGHTNING", 0, &controlsBinds[22] },
+    { "RAILGUN", 0, &controlsBinds[23] },
+    { "PLASMA GUN", 0, &controlsBinds[24] },
+    { "BFG", 0, &controlsBinds[25] },
     { NULL, 0, NULL }
 };
-static item_t g_8c10ab48[] = {
-    { "JOYSTICK X", 1, &g_8c10a70c[4] },
-    { "JOYSTICK Y", 1, &g_8c10a70c[5] },
-    { "LEFT TRIGGER", 1, &g_8c10a70c[6] },
-    { "RIGHT TRIGGER", 1, &g_8c10a70c[7] },
-    { "MOUSE X", 1, &g_8c10a70c[8] },
-    { "MOUSE Y", 1, &g_8c10a70c[9] },
+static item_t controlsSensitivityItems[] = {
+    { "JOYSTICK X", 1, &controlsCvars[4] },
+    { "JOYSTICK Y", 1, &controlsCvars[5] },
+    { "LEFT TRIGGER", 1, &controlsCvars[6] },
+    { "RIGHT TRIGGER", 1, &controlsCvars[7] },
+    { "MOUSE X", 1, &controlsCvars[8] },
+    { "MOUSE Y", 1, &controlsCvars[9] },
     { NULL, 0, NULL }
 };
-static item_t g_8c10ab9c[] = {
-    { "SHOW SCORES", 0, &g_8c10a7ac[26] },
-    { "USE ITEM", 0, &g_8c10a7ac[27] },
-    { "GESTURE", 0, &g_8c10a7ac[32] },
-    { "CHAT", 0, &g_8c10a7ac[28] },
-    { "TO: TEAM", 0, &g_8c10a7ac[29] },
-    { "TO: TARGET", 0, &g_8c10a7ac[30] },
-    { "TO: ATTACKER", 0, &g_8c10a7ac[31] },
+static item_t controlsMiscItems[] = {
+    { "SHOW SCORES", 0, &controlsBinds[26] },
+    { "USE ITEM", 0, &controlsBinds[27] },
+    { "GESTURE", 0, &controlsBinds[32] },
+    { "CHAT", 0, &controlsBinds[28] },
+    { "TO: TEAM", 0, &controlsBinds[29] },
+    { "TO: TARGET", 0, &controlsBinds[30] },
+    { "TO: ATTACKER", 0, &controlsBinds[31] },
     { NULL, 0, NULL }
 };
-static char *g_8c10abfc[5] = { "MOVEMENT", "LOOKING", "WEAPONS", "SENSITIVITY", "MISC" };
-static item_t *g_8c10ac10[5] = { g_8c10a9bc, g_8c10aa4c, g_8c10aaa0, g_8c10ab48, g_8c10ab9c };
-static keyname_t g_8c10ac24[82] = {
+static char *controlsGroupNames[5] = { "MOVEMENT", "LOOKING", "WEAPONS", "SENSITIVITY", "MISC" };
+static item_t *controlsGroups[5] = { controlsMovementItems, controlsLookingItems, controlsWeaponsItems,
+    controlsSensitivityItems, controlsMiscItems };
+static keyname_t controlsKeyNames[82] = {
     { "KS1", 146 },
     { "KS2", 147 },
     { "KS3", 148 },
@@ -1543,229 +1550,230 @@ static keyname_t g_8c10ac24[82] = {
     { "M\014", 213 },
     { NULL, 0 }
 };
-static preset_t g_8c10aeb4[] = {
-    { -1, -1, 0.0f, 2, &g_8c10a70c[0] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[0] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[1] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[2] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[3] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[4] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[5] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[6] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[7] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[8] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[9] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[10] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[11] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[12] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[13] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[2] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[1] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[14] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[15] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[16] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[3] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[17] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[18] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[19] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[20] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[21] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[22] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[23] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[24] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[25] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[4] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[5] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[6] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[7] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[8] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[9] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[26] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[27] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[28] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[29] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[30] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[31] },
+static preset_t controlsPreset1[] = {
+    { -1, -1, 0.0f, 2, &controlsCvars[0] },
+    { -1, -1, 0.0f, 0, &controlsBinds[0] },
+    { -1, -1, 0.0f, 0, &controlsBinds[1] },
+    { -1, -1, 0.0f, 0, &controlsBinds[2] },
+    { -1, -1, 0.0f, 0, &controlsBinds[3] },
+    { -1, -1, 0.0f, 0, &controlsBinds[4] },
+    { -1, -1, 0.0f, 0, &controlsBinds[5] },
+    { -1, -1, 0.0f, 0, &controlsBinds[6] },
+    { -1, -1, 0.0f, 0, &controlsBinds[7] },
+    { -1, -1, 0.0f, 0, &controlsBinds[8] },
+    { -1, -1, 0.0f, 0, &controlsBinds[9] },
+    { -1, -1, 0.0f, 0, &controlsBinds[10] },
+    { -1, -1, 0.0f, 0, &controlsBinds[11] },
+    { -1, -1, 0.0f, 0, &controlsBinds[12] },
+    { -1, -1, 0.0f, 0, &controlsBinds[13] },
+    { -1, -1, 0.0f, 2, &controlsCvars[2] },
+    { -1, -1, 0.0f, 2, &controlsCvars[1] },
+    { -1, -1, 0.0f, 0, &controlsBinds[14] },
+    { -1, -1, 0.0f, 0, &controlsBinds[15] },
+    { -1, -1, 0.0f, 0, &controlsBinds[16] },
+    { -1, -1, 0.0f, 2, &controlsCvars[3] },
+    { -1, -1, 0.0f, 0, &controlsBinds[17] },
+    { -1, -1, 0.0f, 0, &controlsBinds[18] },
+    { -1, -1, 0.0f, 0, &controlsBinds[19] },
+    { -1, -1, 0.0f, 0, &controlsBinds[20] },
+    { -1, -1, 0.0f, 0, &controlsBinds[21] },
+    { -1, -1, 0.0f, 0, &controlsBinds[22] },
+    { -1, -1, 0.0f, 0, &controlsBinds[23] },
+    { -1, -1, 0.0f, 0, &controlsBinds[24] },
+    { -1, -1, 0.0f, 0, &controlsBinds[25] },
+    { -1, -1, 0.0f, 1, &controlsCvars[4] },
+    { -1, -1, 0.0f, 1, &controlsCvars[5] },
+    { -1, -1, 0.0f, 1, &controlsCvars[6] },
+    { -1, -1, 0.0f, 1, &controlsCvars[7] },
+    { -1, -1, 0.0f, 1, &controlsCvars[8] },
+    { -1, -1, 0.0f, 1, &controlsCvars[9] },
+    { -1, -1, 0.0f, 0, &controlsBinds[26] },
+    { -1, -1, 0.0f, 0, &controlsBinds[27] },
+    { -1, -1, 0.0f, 0, &controlsBinds[28] },
+    { -1, -1, 0.0f, 0, &controlsBinds[29] },
+    { -1, -1, 0.0f, 0, &controlsBinds[30] },
+    { -1, -1, 0.0f, 0, &controlsBinds[31] },
     { 0, 0, 0, 0, NULL }
 };
-static preset_t g_8c10b210[] = {
-    { -1, -1, 0.0f, 2, &g_8c10a70c[0] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[0] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[1] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[2] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[3] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[4] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[5] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[6] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[7] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[8] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[9] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[10] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[11] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[12] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[13] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[2] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[1] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[14] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[15] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[16] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[3] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[17] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[18] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[19] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[20] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[21] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[22] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[23] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[24] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[25] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[4] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[5] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[6] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[7] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[8] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[9] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[26] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[27] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[28] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[29] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[30] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[31] },
+static preset_t controlsPreset2[] = {
+    { -1, -1, 0.0f, 2, &controlsCvars[0] },
+    { -1, -1, 0.0f, 0, &controlsBinds[0] },
+    { -1, -1, 0.0f, 0, &controlsBinds[1] },
+    { -1, -1, 0.0f, 0, &controlsBinds[2] },
+    { -1, -1, 0.0f, 0, &controlsBinds[3] },
+    { -1, -1, 0.0f, 0, &controlsBinds[4] },
+    { -1, -1, 0.0f, 0, &controlsBinds[5] },
+    { -1, -1, 0.0f, 0, &controlsBinds[6] },
+    { -1, -1, 0.0f, 0, &controlsBinds[7] },
+    { -1, -1, 0.0f, 0, &controlsBinds[8] },
+    { -1, -1, 0.0f, 0, &controlsBinds[9] },
+    { -1, -1, 0.0f, 0, &controlsBinds[10] },
+    { -1, -1, 0.0f, 0, &controlsBinds[11] },
+    { -1, -1, 0.0f, 0, &controlsBinds[12] },
+    { -1, -1, 0.0f, 0, &controlsBinds[13] },
+    { -1, -1, 0.0f, 2, &controlsCvars[2] },
+    { -1, -1, 0.0f, 2, &controlsCvars[1] },
+    { -1, -1, 0.0f, 0, &controlsBinds[14] },
+    { -1, -1, 0.0f, 0, &controlsBinds[15] },
+    { -1, -1, 0.0f, 0, &controlsBinds[16] },
+    { -1, -1, 0.0f, 2, &controlsCvars[3] },
+    { -1, -1, 0.0f, 0, &controlsBinds[17] },
+    { -1, -1, 0.0f, 0, &controlsBinds[18] },
+    { -1, -1, 0.0f, 0, &controlsBinds[19] },
+    { -1, -1, 0.0f, 0, &controlsBinds[20] },
+    { -1, -1, 0.0f, 0, &controlsBinds[21] },
+    { -1, -1, 0.0f, 0, &controlsBinds[22] },
+    { -1, -1, 0.0f, 0, &controlsBinds[23] },
+    { -1, -1, 0.0f, 0, &controlsBinds[24] },
+    { -1, -1, 0.0f, 0, &controlsBinds[25] },
+    { -1, -1, 0.0f, 1, &controlsCvars[4] },
+    { -1, -1, 0.0f, 1, &controlsCvars[5] },
+    { -1, -1, 0.0f, 1, &controlsCvars[6] },
+    { -1, -1, 0.0f, 1, &controlsCvars[7] },
+    { -1, -1, 0.0f, 1, &controlsCvars[8] },
+    { -1, -1, 0.0f, 1, &controlsCvars[9] },
+    { -1, -1, 0.0f, 0, &controlsBinds[26] },
+    { -1, -1, 0.0f, 0, &controlsBinds[27] },
+    { -1, -1, 0.0f, 0, &controlsBinds[28] },
+    { -1, -1, 0.0f, 0, &controlsBinds[29] },
+    { -1, -1, 0.0f, 0, &controlsBinds[30] },
+    { -1, -1, 0.0f, 0, &controlsBinds[31] },
     { 0, 0, 0, 0, NULL }
 };
-static preset_t g_8c10b56c[] = {
-    { -1, -1, 0.0f, 2, &g_8c10a70c[0] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[0] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[1] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[2] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[3] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[4] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[5] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[6] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[7] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[8] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[9] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[10] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[11] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[12] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[13] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[2] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[1] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[14] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[15] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[16] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[3] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[17] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[18] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[19] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[20] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[21] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[22] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[23] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[24] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[25] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[4] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[5] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[6] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[7] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[8] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[9] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[26] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[27] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[28] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[29] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[30] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[31] },
+static preset_t controlsPreset3[] = {
+    { -1, -1, 0.0f, 2, &controlsCvars[0] },
+    { -1, -1, 0.0f, 0, &controlsBinds[0] },
+    { -1, -1, 0.0f, 0, &controlsBinds[1] },
+    { -1, -1, 0.0f, 0, &controlsBinds[2] },
+    { -1, -1, 0.0f, 0, &controlsBinds[3] },
+    { -1, -1, 0.0f, 0, &controlsBinds[4] },
+    { -1, -1, 0.0f, 0, &controlsBinds[5] },
+    { -1, -1, 0.0f, 0, &controlsBinds[6] },
+    { -1, -1, 0.0f, 0, &controlsBinds[7] },
+    { -1, -1, 0.0f, 0, &controlsBinds[8] },
+    { -1, -1, 0.0f, 0, &controlsBinds[9] },
+    { -1, -1, 0.0f, 0, &controlsBinds[10] },
+    { -1, -1, 0.0f, 0, &controlsBinds[11] },
+    { -1, -1, 0.0f, 0, &controlsBinds[12] },
+    { -1, -1, 0.0f, 0, &controlsBinds[13] },
+    { -1, -1, 0.0f, 2, &controlsCvars[2] },
+    { -1, -1, 0.0f, 2, &controlsCvars[1] },
+    { -1, -1, 0.0f, 0, &controlsBinds[14] },
+    { -1, -1, 0.0f, 0, &controlsBinds[15] },
+    { -1, -1, 0.0f, 0, &controlsBinds[16] },
+    { -1, -1, 0.0f, 2, &controlsCvars[3] },
+    { -1, -1, 0.0f, 0, &controlsBinds[17] },
+    { -1, -1, 0.0f, 0, &controlsBinds[18] },
+    { -1, -1, 0.0f, 0, &controlsBinds[19] },
+    { -1, -1, 0.0f, 0, &controlsBinds[20] },
+    { -1, -1, 0.0f, 0, &controlsBinds[21] },
+    { -1, -1, 0.0f, 0, &controlsBinds[22] },
+    { -1, -1, 0.0f, 0, &controlsBinds[23] },
+    { -1, -1, 0.0f, 0, &controlsBinds[24] },
+    { -1, -1, 0.0f, 0, &controlsBinds[25] },
+    { -1, -1, 0.0f, 1, &controlsCvars[4] },
+    { -1, -1, 0.0f, 1, &controlsCvars[5] },
+    { -1, -1, 0.0f, 1, &controlsCvars[6] },
+    { -1, -1, 0.0f, 1, &controlsCvars[7] },
+    { -1, -1, 0.0f, 1, &controlsCvars[8] },
+    { -1, -1, 0.0f, 1, &controlsCvars[9] },
+    { -1, -1, 0.0f, 0, &controlsBinds[26] },
+    { -1, -1, 0.0f, 0, &controlsBinds[27] },
+    { -1, -1, 0.0f, 0, &controlsBinds[28] },
+    { -1, -1, 0.0f, 0, &controlsBinds[29] },
+    { -1, -1, 0.0f, 0, &controlsBinds[30] },
+    { -1, -1, 0.0f, 0, &controlsBinds[31] },
     { 0, 0, 0, 0, NULL }
 };
-static preset_t g_8c10b8c8[] = {
-    { -1, -1, 0.0f, 2, &g_8c10a70c[0] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[0] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[1] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[2] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[3] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[4] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[5] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[6] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[7] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[8] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[9] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[10] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[11] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[12] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[13] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[2] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[1] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[14] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[15] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[16] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[3] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[17] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[18] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[19] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[20] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[21] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[22] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[23] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[24] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[25] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[4] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[5] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[6] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[7] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[8] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[9] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[26] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[27] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[28] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[29] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[30] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[31] },
+static preset_t controlsPreset4[] = {
+    { -1, -1, 0.0f, 2, &controlsCvars[0] },
+    { -1, -1, 0.0f, 0, &controlsBinds[0] },
+    { -1, -1, 0.0f, 0, &controlsBinds[1] },
+    { -1, -1, 0.0f, 0, &controlsBinds[2] },
+    { -1, -1, 0.0f, 0, &controlsBinds[3] },
+    { -1, -1, 0.0f, 0, &controlsBinds[4] },
+    { -1, -1, 0.0f, 0, &controlsBinds[5] },
+    { -1, -1, 0.0f, 0, &controlsBinds[6] },
+    { -1, -1, 0.0f, 0, &controlsBinds[7] },
+    { -1, -1, 0.0f, 0, &controlsBinds[8] },
+    { -1, -1, 0.0f, 0, &controlsBinds[9] },
+    { -1, -1, 0.0f, 0, &controlsBinds[10] },
+    { -1, -1, 0.0f, 0, &controlsBinds[11] },
+    { -1, -1, 0.0f, 0, &controlsBinds[12] },
+    { -1, -1, 0.0f, 0, &controlsBinds[13] },
+    { -1, -1, 0.0f, 2, &controlsCvars[2] },
+    { -1, -1, 0.0f, 2, &controlsCvars[1] },
+    { -1, -1, 0.0f, 0, &controlsBinds[14] },
+    { -1, -1, 0.0f, 0, &controlsBinds[15] },
+    { -1, -1, 0.0f, 0, &controlsBinds[16] },
+    { -1, -1, 0.0f, 2, &controlsCvars[3] },
+    { -1, -1, 0.0f, 0, &controlsBinds[17] },
+    { -1, -1, 0.0f, 0, &controlsBinds[18] },
+    { -1, -1, 0.0f, 0, &controlsBinds[19] },
+    { -1, -1, 0.0f, 0, &controlsBinds[20] },
+    { -1, -1, 0.0f, 0, &controlsBinds[21] },
+    { -1, -1, 0.0f, 0, &controlsBinds[22] },
+    { -1, -1, 0.0f, 0, &controlsBinds[23] },
+    { -1, -1, 0.0f, 0, &controlsBinds[24] },
+    { -1, -1, 0.0f, 0, &controlsBinds[25] },
+    { -1, -1, 0.0f, 1, &controlsCvars[4] },
+    { -1, -1, 0.0f, 1, &controlsCvars[5] },
+    { -1, -1, 0.0f, 1, &controlsCvars[6] },
+    { -1, -1, 0.0f, 1, &controlsCvars[7] },
+    { -1, -1, 0.0f, 1, &controlsCvars[8] },
+    { -1, -1, 0.0f, 1, &controlsCvars[9] },
+    { -1, -1, 0.0f, 0, &controlsBinds[26] },
+    { -1, -1, 0.0f, 0, &controlsBinds[27] },
+    { -1, -1, 0.0f, 0, &controlsBinds[28] },
+    { -1, -1, 0.0f, 0, &controlsBinds[29] },
+    { -1, -1, 0.0f, 0, &controlsBinds[30] },
+    { -1, -1, 0.0f, 0, &controlsBinds[31] },
     { 0, 0, 0, 0, NULL }
 };
-static preset_t g_8c10bc24[43] = {
-    { -1, -1, 0.0f, 2, &g_8c10a70c[0] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[0] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[1] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[2] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[3] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[4] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[5] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[6] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[7] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[8] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[9] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[10] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[11] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[12] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[13] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[2] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[1] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[14] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[15] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[16] },
-    { -1, -1, 0.0f, 2, &g_8c10a70c[3] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[17] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[18] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[19] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[20] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[21] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[22] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[23] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[24] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[25] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[4] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[5] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[6] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[7] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[8] },
-    { -1, -1, 0.0f, 1, &g_8c10a70c[9] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[26] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[27] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[28] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[29] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[30] },
-    { -1, -1, 0.0f, 0, &g_8c10a7ac[31] },
+static preset_t controlsPresetCustom[43] = {
+    { -1, -1, 0.0f, 2, &controlsCvars[0] },
+    { -1, -1, 0.0f, 0, &controlsBinds[0] },
+    { -1, -1, 0.0f, 0, &controlsBinds[1] },
+    { -1, -1, 0.0f, 0, &controlsBinds[2] },
+    { -1, -1, 0.0f, 0, &controlsBinds[3] },
+    { -1, -1, 0.0f, 0, &controlsBinds[4] },
+    { -1, -1, 0.0f, 0, &controlsBinds[5] },
+    { -1, -1, 0.0f, 0, &controlsBinds[6] },
+    { -1, -1, 0.0f, 0, &controlsBinds[7] },
+    { -1, -1, 0.0f, 0, &controlsBinds[8] },
+    { -1, -1, 0.0f, 0, &controlsBinds[9] },
+    { -1, -1, 0.0f, 0, &controlsBinds[10] },
+    { -1, -1, 0.0f, 0, &controlsBinds[11] },
+    { -1, -1, 0.0f, 0, &controlsBinds[12] },
+    { -1, -1, 0.0f, 0, &controlsBinds[13] },
+    { -1, -1, 0.0f, 2, &controlsCvars[2] },
+    { -1, -1, 0.0f, 2, &controlsCvars[1] },
+    { -1, -1, 0.0f, 0, &controlsBinds[14] },
+    { -1, -1, 0.0f, 0, &controlsBinds[15] },
+    { -1, -1, 0.0f, 0, &controlsBinds[16] },
+    { -1, -1, 0.0f, 2, &controlsCvars[3] },
+    { -1, -1, 0.0f, 0, &controlsBinds[17] },
+    { -1, -1, 0.0f, 0, &controlsBinds[18] },
+    { -1, -1, 0.0f, 0, &controlsBinds[19] },
+    { -1, -1, 0.0f, 0, &controlsBinds[20] },
+    { -1, -1, 0.0f, 0, &controlsBinds[21] },
+    { -1, -1, 0.0f, 0, &controlsBinds[22] },
+    { -1, -1, 0.0f, 0, &controlsBinds[23] },
+    { -1, -1, 0.0f, 0, &controlsBinds[24] },
+    { -1, -1, 0.0f, 0, &controlsBinds[25] },
+    { -1, -1, 0.0f, 1, &controlsCvars[4] },
+    { -1, -1, 0.0f, 1, &controlsCvars[5] },
+    { -1, -1, 0.0f, 1, &controlsCvars[6] },
+    { -1, -1, 0.0f, 1, &controlsCvars[7] },
+    { -1, -1, 0.0f, 1, &controlsCvars[8] },
+    { -1, -1, 0.0f, 1, &controlsCvars[9] },
+    { -1, -1, 0.0f, 0, &controlsBinds[26] },
+    { -1, -1, 0.0f, 0, &controlsBinds[27] },
+    { -1, -1, 0.0f, 0, &controlsBinds[28] },
+    { -1, -1, 0.0f, 0, &controlsBinds[29] },
+    { -1, -1, 0.0f, 0, &controlsBinds[30] },
+    { -1, -1, 0.0f, 0, &controlsBinds[31] },
     { 0, 0, 0, 0, NULL }
 };
-static preset_t *g_8c10bf80[5] = { g_8c10aeb4, g_8c10b210, g_8c10b56c, g_8c10b8c8, g_8c10bc24 };
+static preset_t *controlsPresetTables[5] = { controlsPreset1, controlsPreset2, controlsPreset3, controlsPreset4,
+    controlsPresetCustom };

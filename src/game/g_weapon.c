@@ -471,8 +471,8 @@ typedef struct {
 
 extern level_locals_t level;
 extern gentity_t g_entities[];
-extern cvar_t *g_8c316948;
-extern cvar_t *g_8c316980;
+extern cvar_t *g_gametype;
+extern cvar_t *g_quadfactor;
 
 int rand(void);
 void AngleVectors(const vec3_t angles, vec3_t forward, vec3_t right, vec3_t up);
@@ -540,7 +540,7 @@ qboolean CheckGauntletAttack(gentity_t *ent) {
 
     if (ent->client->ps.powerups[PW_QUAD]) {
         G_AddEvent(ent, EV_POWERUP_QUAD, 0);
-        s_quadFactor = g_8c316980->value;
+        s_quadFactor = g_quadfactor->value;
     } else {
         s_quadFactor = 1;
     }
@@ -883,7 +883,7 @@ void CalcMuzzlePoint(gentity_t *ent, vec3_t forward, vec3_t right, vec3_t up, ve
 
 void FireWeapon(gentity_t *ent) {
     if (ent->client->ps.powerups[PW_QUAD]) {
-        s_quadFactor = g_8c316980->value;
+        s_quadFactor = g_quadfactor->value;
     } else {
         s_quadFactor = 1;
     }
@@ -907,7 +907,7 @@ void FireWeapon(gentity_t *ent) {
         weapon_supershotgun_fire(ent);
         break;
     case WP_MACHINEGUN:
-        if (g_8c316948->integer != GT_TEAM) {
+        if (g_gametype->integer != GT_TEAM) {
             Bullet_Fire(ent, MACHINEGUN_SPREAD, MACHINEGUN_DAMAGE);
         } else {
             Bullet_Fire(ent, MACHINEGUN_SPREAD, MACHINEGUN_TEAM_DAMAGE);

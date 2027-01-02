@@ -111,37 +111,37 @@ typedef struct {
 } netClient_t;
 
 extern cg_t *g_client;
-extern cgs_t g_8c17d7a0;
-extern scoreboard_t g_8c228d64;
-extern cl_t g_8c232be0;
-extern int g_8c525aa0;
-extern netClient_t g_8c2d1370[];
-extern font_t g_8c10d0a0;
-extern font_t g_8c10d0f0;
-extern font_t g_8c10d118;
-extern font_t g_8c10d3c0;
-extern font_t g_8c10d3e8;
-extern font_t g_8c10d500;
-extern font_t g_8c10d528;
-extern font_t g_8c10d640;
-extern font_t g_8c10d668;
-extern font_t g_8c10d690;
-extern font_t g_8c10d6b8;
-extern font_t g_8c10d6e0;
-extern font_t g_8c10d870;
-extern font_t g_8c10d8e8;
+extern cgs_t cgs;
+extern scoreboard_t cgScoreboard;
+extern cl_t cls;
+extern int uiShader_white;
+extern netClient_t clsLocalClients[];
+extern font_t fontProp_59x44;
+extern font_t fontProp_67x50;
+extern font_t fontProp_81x60;
+extern font_t fontProp_60x100;
+extern font_t fontProp_100x100;
+extern font_t fontBig_60x100;
+extern font_t fontBigGlow_60x100;
+extern font_t fontBig_75x200;
+extern font_t fontBigGlow_75x200;
+extern font_t fontBig_100x150;
+extern font_t fontBigGlow_100x150;
+extern font_t fontFixed_100x100;
+extern font_t fontFixed_120x120Tight;
+extern font_t fontScoreboard;
 
 char *va(char *format, ...);
 const char *CG_PlaceString(int rank);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned color, int flags, const char *s);
-unsigned fn_8c0aed34(unsigned from, unsigned to, float frac);
-void fn_8c0af39c(int x, int y, int w, int h, unsigned c1, unsigned c2, int shader);
-void fn_8c0af2bc(int x, int y, int w, int h, unsigned color, int shader);
-void fn_8c07cc90(sbVert_t *verts, int n, int shader, unsigned color);
-void fn_8c07ce6e(sbVert_t *verts, int n, float width, int color);
+void UI2_DrawString(int x, int y, font_t *font, unsigned color, int flags, const char *s);
+unsigned UI2_LerpColor(unsigned from, unsigned to, float frac);
+void UI2_DrawPicGradientH(int x, int y, int w, int h, unsigned c1, unsigned c2, int shader);
+void UI2_DrawPicNoClip(int x, int y, int w, int h, unsigned color, int shader);
+void RE_DrawPoly2D(sbVert_t *verts, int n, int shader, unsigned color);
+void RE_DrawLines2D(sbVert_t *verts, int n, float width, int color);
 void CG_DrawFlagModel(int x, int y, int w, int h, int team);
-void fn_8c0af84c(const char *src, int size, int maxChars, char *dest);
-void fn_8c04d614(netClient_t *cl, const char *cmd);
+void UI2_CopyVisibleChars(const char *src, int size, int maxChars, char *dest);
+void CL_AddReliableCommand(netClient_t *cl, const char *cmd);
 
 static sbVert_t sb_tab1[7] = {
     { 504, 32, 0, 0 }, { 106, 32, 0, 0 }, { 74, 64, 0, 0 }, { 0, 64, 0, 0 },
@@ -151,15 +151,15 @@ static sbVert_t sb_tab2[5] = {
     { -2, 0, 0, 0 }, { 392, 0, 0, 0 }, { 366, 24, 0, 0 }, { -26, 24, 0, 0 }, { -2, 0, 0, 0 }
 };
 
-void fn_8c044f0c(int team, int numScores, score_t **list, int *count)
+void CG_CollectTeamScores(int team, int numScores, score_t **list, int *count)
 {
     int i;
     score_t *score;
     clientInfo_t *ci;
 
     for (i = 0; i < numScores; i++) {
-        score = &g_8c228d64.scores[i];
-        ci = &g_8c17d7a0.clientinfo[score->client];
+        score = &cgScoreboard.scores[i];
+        ci = &cgs.clientinfo[score->client];
         if (!ci->infoValid || team != ci->team) {
             continue;
         }
@@ -168,13 +168,13 @@ void fn_8c044f0c(int team, int numScores, score_t **list, int *count)
     }
 }
 
-static void fn_8c044f6a(int x, int y, int ping)
+static void CG_DrawPingBar(int x, int y, int ping)
 {
     float frac;
     unsigned int color;
 
-    g_8c10d8e8.scale = 95.0f / 16.0f;
-    fn_8c0aef24(x, y - 2, &g_8c10d8e8, 0x606060ff, 2, "\4");
+    fontScoreboard.scale = 95.0f / 16.0f;
+    UI2_DrawString(x, y - 2, &fontScoreboard, 0x606060ff, 2, "\4");
     frac = 1.0f - ping * 0.00125f;
     if (frac < 0.1f) {
         frac = 0.1f;
@@ -188,11 +188,11 @@ static void fn_8c044f6a(int x, int y, int ping)
     } else {
         color = 0x00ff0050;
     }
-    g_8c10d8e8.scale = frac * 95.0f / 16.0f;
-    fn_8c0aef24(x, y - 2, &g_8c10d8e8, color, 2, "\4");
+    fontScoreboard.scale = frac * 95.0f / 16.0f;
+    UI2_DrawString(x, y - 2, &fontScoreboard, color, 2, "\4");
 }
 
-void fn_8c04504c(float fade, int count, score_t **list)
+void CG_DrawScoreboard1Player(float fade, int count, score_t **list)
 {
     int i;
     unsigned int j;
@@ -218,7 +218,7 @@ void fn_8c04504c(float fade, int count, score_t **list)
     y2 = y + 40;
     for (i = 0; i < count; i++) {
         score = list[i];
-        ci = &g_8c17d7a0.clientinfo[score->client];
+        ci = &cgs.clientinfo[score->client];
         isBot = ci->botSkill >= 1 && ci->botSkill <= 5;
         isLocal = score->client == g_client->snap->clientNum;
         frac = fade - i * 0.5f;
@@ -243,33 +243,33 @@ void fn_8c04504c(float fade, int count, score_t **list)
             fill = 0x202020c0;
             line = 0xff;
         }
-        fn_8c07cc90(verts, j - 1, g_8c525aa0, fill);
-        fn_8c07ce6e(verts, j, 1.5f, line);
+        RE_DrawPoly2D(verts, j - 1, uiShader_white, fill);
+        RE_DrawLines2D(verts, j, 1.5f, line);
         x2 = 820.0f - frac * 640.0f;
         for (v = verts, j = 0; j < sizeof(sb_tab2) / sizeof(sb_tab2[0]); j++, v++) {
             v->x = sb_tab2[j].x + x2;
             v->y = sb_tab2[j].y + y2;
             v->s = v->t = 0;
         }
-        fn_8c07cc90(verts, j - 1, g_8c525aa0, 0x101010c0);
-        fn_8c07ce6e(verts, j, 1.5f, 0xff);
+        RE_DrawPoly2D(verts, j - 1, uiShader_white, 0x101010c0);
+        RE_DrawLines2D(verts, j, 1.5f, 0xff);
 
         if (i == 0) {
-            fn_8c0aef24(x + 180, y - 34, &g_8c10d528, 0x8888ffff, 8, "SCORE");
-            fn_8c0aef24(x + 180, y - 34, &g_8c10d500, 0xff, 8, "SCORE");
-            if (g_8c17d7a0.gametype == GT_TOURNAMENT) {
+            UI2_DrawString(x + 180, y - 34, &fontBigGlow_60x100, 0x8888ffff, 8, "SCORE");
+            UI2_DrawString(x + 180, y - 34, &fontBig_60x100, 0xff, 8, "SCORE");
+            if (cgs.gametype == GT_TOURNAMENT) {
                 s = "WINS";
             } else {
                 s = "TIME";
             }
-            fn_8c0aef24(x + 310, y - 34, &g_8c10d528, 0x8888ffff, 8, s);
-            fn_8c0aef24(x + 310, y - 34, &g_8c10d500, 0xff, 8, s);
-            fn_8c0aef24(x + 440, y - 34, &g_8c10d528, 0x8888ffff, 8, "SPEED");
-            fn_8c0aef24(x + 440, y - 34, &g_8c10d500, 0xff, 8, "SPEED");
+            UI2_DrawString(x + 310, y - 34, &fontBigGlow_60x100, 0x8888ffff, 8, s);
+            UI2_DrawString(x + 310, y - 34, &fontBig_60x100, 0xff, 8, s);
+            UI2_DrawString(x + 440, y - 34, &fontBigGlow_60x100, 0x8888ffff, 8, "SPEED");
+            UI2_DrawString(x + 440, y - 34, &fontBig_60x100, 0xff, 8, "SPEED");
         }
 
         if (isLocal) {
-            if (g_8c232be0.time & 256) {
+            if (cls.time & 256) {
                 color = 0xffffffff;
             } else {
                 color = 0xffffff30;
@@ -278,15 +278,15 @@ void fn_8c04504c(float fade, int count, score_t **list)
             color = 0xa0a0a0ff;
         }
         if (ci->modelIcon) {
-            fn_8c0af2bc(x + 7, y + 5, 52, 52, color, ci->modelIcon);
+            UI2_DrawPicNoClip(x + 7, y + 5, 52, 52, color, ci->modelIcon);
         }
 
         textY = y + 10;
         if (score->ping == -1) {
-            fn_8c0aef24(x + 248, textY, &g_8c10d0f0, 0x808080ff, 136, "CONNECTING...");
+            UI2_DrawString(x + 248, textY, &fontProp_67x50, 0x808080ff, 136, "CONNECTING...");
         } else {
             if (isBot) {
-                fn_8c0aef24(x + 65, y + 5, &g_8c10d870, 0x303000ff, 2, "\x98\x98\x98\x98");
+                UI2_DrawString(x + 65, y + 5, &fontFixed_120x120Tight, 0x303000ff, 2, "\x98\x98\x98\x98");
                 if (ci->botSkill == 2) {
                     s = "\x98";
                 } else if (ci->botSkill == 3) {
@@ -299,45 +299,46 @@ void fn_8c04504c(float fade, int count, score_t **list)
                     s = NULL;
                 }
                 if (s) {
-                    fn_8c0aef24(x + 65, y + 5, &g_8c10d870, 0xc0c000ff, 2, s);
+                    UI2_DrawString(x + 65, y + 5, &fontFixed_120x120Tight, 0xc0c000ff, 2, s);
                 }
             } else if (ci->handicap < 100) {
-                fn_8c0aef24(x + 65, textY, &g_8c10d0a0, 0x808080ff, 2, va("%d", ci->handicap));
+                UI2_DrawString(x + 65, textY, &fontProp_59x44, 0x808080ff, 2, va("%d", ci->handicap));
             }
             if (ci->team == TEAM_SPECTATOR) {
-                fn_8c0aef24(x + 248, textY, &g_8c10d0f0, 0x808080ff, 8, "SPECTATOR");
+                UI2_DrawString(x + 248, textY, &fontProp_67x50, 0x808080ff, 8, "SPECTATOR");
             } else {
                 if (isLocal) {
                     color = 0xff7700ff;
                 } else {
                     color = 0x808080ff;
                 }
-                fn_8c0aef24(x + 180, y + 8, &g_8c10d118, color, 8, va("%d", score->score % 999));
-                if (g_8c17d7a0.gametype == GT_TOURNAMENT) {
-                    fn_8c0aef24(x + 310, textY, &g_8c10d0a0, 0x808080ff, 8, va("%d/%d", ci->wins % 99, ci->losses % 99));
+                UI2_DrawString(x + 180, y + 8, &fontProp_81x60, color, 8, va("%d", score->score % 999));
+                if (cgs.gametype == GT_TOURNAMENT) {
+                    UI2_DrawString(x + 310, textY, &fontProp_59x44, 0x808080ff, 8, va("%d/%d", ci->wins % 99,
+                        ci->losses % 99));
                 } else {
-                    fn_8c0aef24(x + 310, textY, &g_8c10d0a0, 0x808080ff, 8, va("%2.2d:00", score->time % 99));
+                    UI2_DrawString(x + 310, textY, &fontProp_59x44, 0x808080ff, 8, va("%2.2d:00", score->time % 99));
                 }
             }
-            fn_8c044f6a(x + 394, y + 9, score->ping);
+            CG_DrawPingBar(x + 394, y + 9, score->ping);
         }
 
         if (isBot) {
-            fn_8c0aef24(x2 + 305, y2 + 4, &g_8c10d6e0, 0x606060ff, 2, "CPU");
+            UI2_DrawString(x2 + 305, y2 + 4, &fontFixed_100x100, 0x606060ff, 2, "CPU");
         }
 
         s = NULL;
         if ((isBot && g_client->pm_type == PM_INTERMISSION)
             || (g_client->snap->clientsReady & (1 << score->client))) {
             s = "READY!";
-        } else if ((g_8c232be0.time & 512) && isLocal && ci->team != TEAM_SPECTATOR) {
-            if (g_8c17d7a0.gametype >= GT_TEAM) {
-                if (g_8c228d64.teamScores[0] == g_8c228d64.teamScores[1]) {
-                    s = va("TIED AT %d", g_8c228d64.teamScores[0]);
-                } else if (g_8c228d64.teamScores[0] > g_8c228d64.teamScores[1]) {
-                    s = va("RED LEADS %d TO %d", g_8c228d64.teamScores[0], g_8c228d64.teamScores[1]);
+        } else if ((cls.time & 512) && isLocal && ci->team != TEAM_SPECTATOR) {
+            if (cgs.gametype >= GT_TEAM) {
+                if (cgScoreboard.teamScores[0] == cgScoreboard.teamScores[1]) {
+                    s = va("TIED AT %d", cgScoreboard.teamScores[0]);
+                } else if (cgScoreboard.teamScores[0] > cgScoreboard.teamScores[1]) {
+                    s = va("RED LEADS %d TO %d", cgScoreboard.teamScores[0], cgScoreboard.teamScores[1]);
                 } else {
-                    s = va("BLUE LEADS %d TO %d", g_8c228d64.teamScores[1], g_8c228d64.teamScores[0]);
+                    s = va("BLUE LEADS %d TO %d", cgScoreboard.teamScores[1], cgScoreboard.teamScores[0]);
                 }
             } else {
                 s = va("%s", CG_PlaceString(g_client->snap->rank + 1));
@@ -349,9 +350,9 @@ void fn_8c04504c(float fade, int count, score_t **list)
             flags = 1538;
         }
         if (!s) {
-            fn_8c0aef24(x2, y2 + 5, &g_8c10d0f0, 0x0080ffff, flags, ci->name);
+            UI2_DrawString(x2, y2 + 5, &fontProp_67x50, 0x0080ffff, flags, ci->name);
         } else {
-            fn_8c0aef24(x2, y2 + 6, &g_8c10d0a0, 0xff7700ff, flags, s);
+            UI2_DrawString(x2, y2 + 6, &fontProp_59x44, 0xff7700ff, flags, s);
         }
 
         if (ci->powerups & 128) {
@@ -365,16 +366,16 @@ void fn_8c04504c(float fade, int count, score_t **list)
 
     if ((g_client->pm_type == PM_INTERMISSION || g_client->pm_type == PM_DEAD) && !g_client->sbFadeTime) {
         if (g_client->snap->clientsReady & (1 << g_client->snap->clientNum)) {
-            fn_8c0aef24(320, 415, &g_8c10d118, 0xa0a0ffff, 137, "WAITING FOR PLAYERS");
+            UI2_DrawString(320, 415, &fontProp_81x60, 0xa0a0ffff, 137, "WAITING FOR PLAYERS");
         } else {
-            fn_8c0aef24(320, 403, &g_8c10d118, 0xa0a0ffff, 25, "PRESS FIRE");
-            fn_8c0aef24(320, 427, &g_8c10d118, 0xa0a0ffff, 25, "TO CONTINUE");
+            UI2_DrawString(320, 403, &fontProp_81x60, 0xa0a0ffff, 25, "PRESS FIRE");
+            UI2_DrawString(320, 427, &fontProp_81x60, 0xa0a0ffff, 25, "TO CONTINUE");
         }
     }
 }
 
 
-static void fn_8c0457a8(float fade, int count, score_t **list)
+static void CG_DrawScoreboard2Player(float fade, int count, score_t **list)
 {
     int winsX;
     int y;
@@ -396,7 +397,7 @@ static void fn_8c0457a8(float fade, int count, score_t **list)
     y = 240 - count * 45 / 2;
     for (i = 0; i < count; i++) {
         score = list[i];
-        ci = &g_8c17d7a0.clientinfo[score->client];
+        ci = &cgs.clientinfo[score->client];
         isBot = (ci->botSkill >= 1 && ci->botSkill <= 5);
         isLocal = score->client == g_client->snap->clientNum;
         frac = fade - i * 0.5f;
@@ -414,8 +415,8 @@ static void fn_8c0457a8(float fade, int count, score_t **list)
             } else {
                 tc = 0;
             }
-            fn_8c0af39c(-64, y - 10, 384, 48, tc, alpha | tc, g_8c525aa0);
-            fn_8c0af39c(320, y - 10, 384, 48, alpha | tc, tc, g_8c525aa0);
+            UI2_DrawPicGradientH(-64, y - 10, 384, 48, tc, alpha | tc, uiShader_white);
+            UI2_DrawPicGradientH(320, y - 10, 384, 48, alpha | tc, tc, uiShader_white);
         }
         if (isLocal) {
             color = 0xff770000 | alpha;
@@ -428,7 +429,7 @@ static void fn_8c0457a8(float fade, int count, score_t **list)
         }
 
         if (i == 0) {
-            if (g_8c17d7a0.gametype == GT_TOURNAMENT) {
+            if (cgs.gametype == GT_TOURNAMENT) {
                 hdr = "PLAYER       SCORE    WINS";
                 nameX = 45;
                 scoreX = 365;
@@ -438,9 +439,9 @@ static void fn_8c0457a8(float fade, int count, score_t **list)
                 nameX = 108;
                 scoreX = 430;
             }
-            fn_8c0aef24(320, y - 75, &g_8c10d668, fn_8c0aed34(255, 0x8888ffff, frac), 8, hdr);
+            UI2_DrawString(320, y - 75, &fontBigGlow_75x200, UI2_LerpColor(255, 0x8888ffff, frac), 8, hdr);
             if (alpha) {
-                fn_8c0aef24(320, y - 75, &g_8c10d640, alpha, 8, hdr);
+                UI2_DrawString(320, y - 75, &fontBig_75x200, alpha, 8, hdr);
             }
         }
 
@@ -448,20 +449,20 @@ static void fn_8c0457a8(float fade, int count, score_t **list)
         if (ci->team == TEAM_SPECTATOR) {
             s = "SPECTATOR";
         }
-        if (g_8c232be0.time & 512) {
+        if (cls.time & 512) {
             if (score->ping == -1) {
                 s = "CONNECTING...";
             } else if ((isBot && g_client->pm_type == PM_INTERMISSION)
                        || (g_client->snap->clientsReady & (1 << score->client))) {
                 s = "READY!";
             } else if (isLocal && ci->team != TEAM_SPECTATOR) {
-                if (g_8c17d7a0.gametype >= GT_TEAM) {
-                    if (g_8c228d64.teamScores[0] == g_8c228d64.teamScores[1]) {
-                        s = va("Tied at %d", g_8c228d64.teamScores[0]);
-                    } else if (g_8c228d64.teamScores[0] > g_8c228d64.teamScores[1]) {
-                        s = va("Red leads %d to %d", g_8c228d64.teamScores[0], g_8c228d64.teamScores[1]);
+                if (cgs.gametype >= GT_TEAM) {
+                    if (cgScoreboard.teamScores[0] == cgScoreboard.teamScores[1]) {
+                        s = va("Tied at %d", cgScoreboard.teamScores[0]);
+                    } else if (cgScoreboard.teamScores[0] > cgScoreboard.teamScores[1]) {
+                        s = va("Red leads %d to %d", cgScoreboard.teamScores[0], cgScoreboard.teamScores[1]);
                     } else {
-                        s = va("Blue leads %d to %d", g_8c228d64.teamScores[1], g_8c228d64.teamScores[0]);
+                        s = va("Blue leads %d to %d", cgScoreboard.teamScores[1], cgScoreboard.teamScores[0]);
                     }
                 } else {
                     s = va("%s", CG_PlaceString(g_client->snap->rank + 1));
@@ -469,29 +470,29 @@ static void fn_8c0457a8(float fade, int count, score_t **list)
             }
         }
         if (!s) {
-            fn_8c0af84c(ci->name, 64, 11, name);
-            fn_8c0aef24(nameX, y, &g_8c10d3c0, color, 1539, name);
-            fn_8c0aef24(scoreX, y, &g_8c10d3c0, color, 9, va("%d", score->score % 999));
-            if (g_8c17d7a0.gametype == GT_TOURNAMENT) {
-                fn_8c0aef24(winsX, y, &g_8c10d3c0, color, 9, va("%d/%d", ci->wins % 99, ci->losses % 99));
+            UI2_CopyVisibleChars(ci->name, 64, 11, name);
+            UI2_DrawString(nameX, y, &fontProp_60x100, color, 1539, name);
+            UI2_DrawString(scoreX, y, &fontProp_60x100, color, 9, va("%d", score->score % 999));
+            if (cgs.gametype == GT_TOURNAMENT) {
+                UI2_DrawString(winsX, y, &fontProp_60x100, color, 9, va("%d/%d", ci->wins % 99, ci->losses % 99));
             }
         } else {
-            fn_8c0aef24(nameX, y, &g_8c10d3c0, color, 3, s);
+            UI2_DrawString(nameX, y, &fontProp_60x100, color, 3, s);
         }
         y += 45;
     }
 
     if ((g_client->pm_type == PM_INTERMISSION || g_client->pm_type == PM_DEAD) && !g_client->sbFadeTime) {
         if (g_client->snap->clientsReady & (1 << g_client->snap->clientNum)) {
-            fn_8c0aef24(320, 407, &g_8c10d3c0, 0xa0a0ffff, 137, "WAITING FOR PLAYERS");
+            UI2_DrawString(320, 407, &fontProp_60x100, 0xa0a0ffff, 137, "WAITING FOR PLAYERS");
         } else {
-            fn_8c0aef24(320, 388, &g_8c10d3c0, 0xa0a0ffff, 25, "PRESS FIRE");
-            fn_8c0aef24(320, 427, &g_8c10d3c0, 0xa0a0ffff, 25, "TO CONTINUE");
+            UI2_DrawString(320, 388, &fontProp_60x100, 0xa0a0ffff, 25, "PRESS FIRE");
+            UI2_DrawString(320, 427, &fontProp_60x100, 0xa0a0ffff, 25, "TO CONTINUE");
         }
     }
 }
 
-static void fn_8c045c46(float fade, int count, score_t **list)
+static void CG_DrawScoreboard4Player(float fade, int count, score_t **list)
 {
     int i;
     int y;
@@ -513,7 +514,7 @@ static void fn_8c045c46(float fade, int count, score_t **list)
     y = 240 - count * 45 / 2;
     for (i = 0; i < count; i++) {
         score = list[i];
-        ci = &g_8c17d7a0.clientinfo[score->client];
+        ci = &cgs.clientinfo[score->client];
         isBot = (ci->botSkill >= 1 && ci->botSkill <= 5);
         isLocal = score->client == g_client->snap->clientNum;
         frac = fade - i * 0.5f;
@@ -531,8 +532,8 @@ static void fn_8c045c46(float fade, int count, score_t **list)
             } else {
                 tc = 0;
             }
-            fn_8c0af39c(-64, y - 10, 384, 48, tc, alpha | tc, g_8c525aa0);
-            fn_8c0af39c(320, y - 10, 384, 48, alpha | tc, tc, g_8c525aa0);
+            UI2_DrawPicGradientH(-64, y - 10, 384, 48, tc, alpha | tc, uiShader_white);
+            UI2_DrawPicGradientH(320, y - 10, 384, 48, alpha | tc, tc, uiShader_white);
         }
         if (isLocal) {
             color = 0xff770000 | alpha;
@@ -545,7 +546,7 @@ static void fn_8c045c46(float fade, int count, score_t **list)
         }
 
         if (i == 0) {
-            if (g_8c17d7a0.gametype == GT_TOURNAMENT) {
+            if (cgs.gametype == GT_TOURNAMENT) {
                 hdr = "PLAYER  SCORE  WINS";
                 nameX = 55;
                 scoreX = 365;
@@ -555,9 +556,9 @@ static void fn_8c045c46(float fade, int count, score_t **list)
                 nameX = 130;
                 scoreX = 430;
             }
-            fn_8c0aef24(320, y - 55, &g_8c10d6b8, fn_8c0aed34(255, 0x8888ffff, frac), 8, hdr);
+            UI2_DrawString(320, y - 55, &fontBigGlow_100x150, UI2_LerpColor(255, 0x8888ffff, frac), 8, hdr);
             if (alpha) {
-                fn_8c0aef24(320, y - 55, &g_8c10d690, alpha, 8, hdr);
+                UI2_DrawString(320, y - 55, &fontBig_100x150, alpha, 8, hdr);
             }
         }
 
@@ -565,20 +566,20 @@ static void fn_8c045c46(float fade, int count, score_t **list)
         if (ci->team == TEAM_SPECTATOR) {
             s = "SPECTATOR";
         }
-        if (g_8c232be0.time & 512) {
+        if (cls.time & 512) {
             if (score->ping == -1) {
                 s = "CONNECTING...";
             } else if ((isBot && g_client->pm_type == PM_INTERMISSION)
                        || (g_client->snap->clientsReady & (1 << score->client))) {
                 s = "READY!";
             } else if (isLocal && ci->team != TEAM_SPECTATOR) {
-                if (g_8c17d7a0.gametype >= GT_TEAM) {
-                    if (g_8c228d64.teamScores[0] == g_8c228d64.teamScores[1]) {
-                        s = va("Tied at %d", g_8c228d64.teamScores[0]);
-                    } else if (g_8c228d64.teamScores[0] > g_8c228d64.teamScores[1]) {
-                        s = va("Red leads %d to %d", g_8c228d64.teamScores[0], g_8c228d64.teamScores[1]);
+                if (cgs.gametype >= GT_TEAM) {
+                    if (cgScoreboard.teamScores[0] == cgScoreboard.teamScores[1]) {
+                        s = va("Tied at %d", cgScoreboard.teamScores[0]);
+                    } else if (cgScoreboard.teamScores[0] > cgScoreboard.teamScores[1]) {
+                        s = va("Red leads %d to %d", cgScoreboard.teamScores[0], cgScoreboard.teamScores[1]);
                     } else {
-                        s = va("Blue leads %d to %d", g_8c228d64.teamScores[1], g_8c228d64.teamScores[0]);
+                        s = va("Blue leads %d to %d", cgScoreboard.teamScores[1], cgScoreboard.teamScores[0]);
                     }
                 } else {
                     s = va("%s", CG_PlaceString(g_client->snap->rank + 1));
@@ -586,55 +587,55 @@ static void fn_8c045c46(float fade, int count, score_t **list)
             }
         }
         if (!s) {
-            fn_8c0af84c(ci->name, 32, 6, name);
-            fn_8c0aef24(nameX, y, &g_8c10d3e8, color, 1539, name);
-            fn_8c0aef24(scoreX, y, &g_8c10d3e8, color, 9, va("%d", score->score % 999));
-            if (g_8c17d7a0.gametype == GT_TOURNAMENT) {
-                fn_8c0aef24(winsX, y, &g_8c10d3e8, color, 9, va("%d/%d", ci->wins % 99, ci->losses % 99));
+            UI2_CopyVisibleChars(ci->name, 32, 6, name);
+            UI2_DrawString(nameX, y, &fontProp_100x100, color, 1539, name);
+            UI2_DrawString(scoreX, y, &fontProp_100x100, color, 9, va("%d", score->score % 999));
+            if (cgs.gametype == GT_TOURNAMENT) {
+                UI2_DrawString(winsX, y, &fontProp_100x100, color, 9, va("%d/%d", ci->wins % 99, ci->losses % 99));
             }
         } else {
-            fn_8c0aef24(320, y, &g_8c10d3e8, color, 9, s);
+            UI2_DrawString(320, y, &fontProp_100x100, color, 9, s);
         }
         y += 45;
     }
 
     if ((g_client->pm_type == PM_INTERMISSION || g_client->pm_type == PM_DEAD) && !g_client->sbFadeTime) {
         if (g_client->snap->clientsReady & (1 << g_client->snap->clientNum)) {
-            fn_8c0aef24(320, 415, &g_8c10d3e8, 0xa0a0ffff, 137, "WAITING...");
+            UI2_DrawString(320, 415, &fontProp_100x100, 0xa0a0ffff, 137, "WAITING...");
         } else {
-            fn_8c0aef24(320, 403, &g_8c10d3e8, 0xa0a0ffff, 25, "PRESS FIRE");
+            UI2_DrawString(320, 403, &fontProp_100x100, 0xa0a0ffff, 25, "PRESS FIRE");
         }
     }
 }
 
-qboolean fn_8c0460cc(void)
+qboolean CG_DrawScoreboard(void)
 {
     float fade;
     int count;
     int numLocal;
     score_t *list[MAX_CLIENTS];
 
-    if (!g_client->sbHideTime || g_8c232be0.demoPlayback) {
+    if (!g_client->sbHideTime || cls.demoPlayback) {
         goto hidden;
     }
     if (g_client->pm_type == PM_INTERMISSION || g_client->pm_type == PM_DEAD) {
-        g_client->sbHideTime = g_8c232be0.time;
+        g_client->sbHideTime = cls.time;
     }
     if (g_client->sbFadeTime) {
         if (g_client->sbFadeTime > 0) {
-            fade = (g_8c232be0.time - g_client->sbFadeTime) * 0.004f;
+            fade = (cls.time - g_client->sbFadeTime) * 0.004f;
             if (fade >= 1.0f + g_client->sbNumScores * 0.5f) {
                 g_client->sbFadeTime = 0;
             }
         } else {
-            fade = g_client->sbNumScores * 0.5f - (g_8c232be0.time + g_client->sbFadeTime) * 0.004f + 1.0f;
+            fade = g_client->sbNumScores * 0.5f - (cls.time + g_client->sbFadeTime) * 0.004f + 1.0f;
             if (fade <= 0) {
                 g_client->sbFadeTime = 0;
-                g_client->sbNumScores = g_8c228d64.numScores;
+                g_client->sbNumScores = cgScoreboard.numScores;
                 g_client->sbPad = 0;
                 if (g_client->sbRefresh) {
                     g_client->sbRefresh = 0;
-                    g_client->sbFadeTime = g_8c232be0.time;
+                    g_client->sbFadeTime = cls.time;
                     return qtrue;
                 } else {
                     g_client->sbHideTime = 0;
@@ -644,8 +645,8 @@ hidden:
             }
         }
     } else {
-        if ((g_client->sbHideTime && g_client->sbHideTime < g_8c232be0.time) || g_client->sbRefresh) {
-            g_client->sbFadeTime = -g_8c232be0.time;
+        if ((g_client->sbHideTime && g_client->sbHideTime < cls.time) || g_client->sbRefresh) {
+            g_client->sbFadeTime = -cls.time;
             fade = 1.0f + g_client->sbNumScores * 0.5f;
         } else {
             fade = 1.0f + g_client->sbNumScores * 0.5f;
@@ -653,31 +654,31 @@ hidden:
     }
 
     count = 0;
-    if (g_8c17d7a0.gametype >= GT_TEAM) {
-        if (g_8c228d64.teamScores[0] >= g_8c228d64.teamScores[1]) {
-            fn_8c044f0c(TEAM_RED, g_client->sbNumScores, list, &count);
-            fn_8c044f0c(TEAM_BLUE, g_client->sbNumScores, list, &count);
+    if (cgs.gametype >= GT_TEAM) {
+        if (cgScoreboard.teamScores[0] >= cgScoreboard.teamScores[1]) {
+            CG_CollectTeamScores(TEAM_RED, g_client->sbNumScores, list, &count);
+            CG_CollectTeamScores(TEAM_BLUE, g_client->sbNumScores, list, &count);
         } else {
-            fn_8c044f0c(TEAM_BLUE, g_client->sbNumScores, list, &count);
-            fn_8c044f0c(TEAM_RED, g_client->sbNumScores, list, &count);
+            CG_CollectTeamScores(TEAM_BLUE, g_client->sbNumScores, list, &count);
+            CG_CollectTeamScores(TEAM_RED, g_client->sbNumScores, list, &count);
         }
     } else {
-        fn_8c044f0c(TEAM_FREE, g_client->sbNumScores, list, &count);
+        CG_CollectTeamScores(TEAM_FREE, g_client->sbNumScores, list, &count);
     }
-    fn_8c044f0c(TEAM_SPECTATOR, g_client->sbNumScores, list, &count);
+    CG_CollectTeamScores(TEAM_SPECTATOR, g_client->sbNumScores, list, &count);
 
-    numLocal = g_8c232be0.numLocalClients;
+    numLocal = cls.numLocalClients;
     if (numLocal == 1) {
-        fn_8c04504c(fade, count, list);
+        CG_DrawScoreboard1Player(fade, count, list);
     } else if (numLocal == 2) {
-        fn_8c0457a8(fade, count, list);
+        CG_DrawScoreboard2Player(fade, count, list);
     } else if (numLocal >= 3) {
-        fn_8c045c46(fade, count, list);
+        CG_DrawScoreboard4Player(fade, count, list);
     }
     return qtrue;
 }
 
-void fn_8c046300(void)
+void CG_DrawTourneyScoreboard(void)
 {
     int count;
     int i;
@@ -692,37 +693,37 @@ void fn_8c046300(void)
     char name[32];
     score_t *list[MAX_CLIENTS];
 
-    fn_8c0af2bc(0, 0, 640, 480, 0xffffffff, g_8c17d7a0.blackShader);
+    UI2_DrawPicNoClip(0, 0, 640, 480, 0xffffffff, cgs.blackShader);
     count = 0;
-    if (g_8c17d7a0.gametype >= GT_TEAM) {
-        if (g_8c228d64.teamScores[0] >= g_8c228d64.teamScores[1]) {
-            fn_8c044f0c(TEAM_RED, g_8c228d64.numScores, list, &count);
-            fn_8c044f0c(TEAM_BLUE, g_8c228d64.numScores, list, &count);
+    if (cgs.gametype >= GT_TEAM) {
+        if (cgScoreboard.teamScores[0] >= cgScoreboard.teamScores[1]) {
+            CG_CollectTeamScores(TEAM_RED, cgScoreboard.numScores, list, &count);
+            CG_CollectTeamScores(TEAM_BLUE, cgScoreboard.numScores, list, &count);
         } else {
-            fn_8c044f0c(TEAM_BLUE, g_8c228d64.numScores, list, &count);
-            fn_8c044f0c(TEAM_RED, g_8c228d64.numScores, list, &count);
+            CG_CollectTeamScores(TEAM_BLUE, cgScoreboard.numScores, list, &count);
+            CG_CollectTeamScores(TEAM_RED, cgScoreboard.numScores, list, &count);
         }
-        fn_8c044f0c(TEAM_SPECTATOR, g_8c228d64.numScores, list, &count);
+        CG_CollectTeamScores(TEAM_SPECTATOR, cgScoreboard.numScores, list, &count);
     } else {
-        fn_8c044f0c(TEAM_FREE, g_8c228d64.numScores, list, &count);
-        fn_8c044f0c(TEAM_SPECTATOR, g_8c228d64.numScores, list, &count);
+        CG_CollectTeamScores(TEAM_FREE, cgScoreboard.numScores, list, &count);
+        CG_CollectTeamScores(TEAM_SPECTATOR, cgScoreboard.numScores, list, &count);
     }
 
     y = 240 - count * 45 / 2;
-    if (g_8c17d7a0.gametype >= GT_TEAM) {
-        if (g_8c228d64.teamScores[0] == g_8c228d64.teamScores[1]) {
-            s = va("Tied at %d", g_8c228d64.teamScores[0]);
-        } else if (g_8c228d64.teamScores[0] > g_8c228d64.teamScores[1]) {
-            s = va("Red leads %d to %d", g_8c228d64.teamScores[0], g_8c228d64.teamScores[1]);
+    if (cgs.gametype >= GT_TEAM) {
+        if (cgScoreboard.teamScores[0] == cgScoreboard.teamScores[1]) {
+            s = va("Tied at %d", cgScoreboard.teamScores[0]);
+        } else if (cgScoreboard.teamScores[0] > cgScoreboard.teamScores[1]) {
+            s = va("Red leads %d to %d", cgScoreboard.teamScores[0], cgScoreboard.teamScores[1]);
         } else {
-            s = va("Blue leads %d to %d", g_8c228d64.teamScores[1], g_8c228d64.teamScores[0]);
+            s = va("Blue leads %d to %d", cgScoreboard.teamScores[1], cgScoreboard.teamScores[0]);
         }
-        fn_8c0aef24(320, y - 105, &g_8c10d3e8, color, 9, s);
+        UI2_DrawString(320, y - 105, &fontProp_100x100, color, 9, s);
     }
 
     for (i = 0; i < count; i++) {
         score = list[i];
-        ci = &g_8c17d7a0.clientinfo[score->client];
+        ci = &cgs.clientinfo[score->client];
         isBot = ci->botSkill >= 1 && ci->botSkill <= 5;
         if (ci->team == TEAM_RED) {
             color = 0xd02020ff;
@@ -732,7 +733,7 @@ void fn_8c046300(void)
             color = 0xa0a0a0ff;
         }
         if (i == 0) {
-            if (g_8c17d7a0.gametype == GT_TOURNAMENT) {
+            if (cgs.gametype == GT_TOURNAMENT) {
                 hdr = "PLAYER  SCORE  WINS";
                 nameX = 55;
                 scoreX = 365;
@@ -742,72 +743,72 @@ void fn_8c046300(void)
                 nameX = 130;
                 scoreX = 430;
             }
-            fn_8c0aef24(320, y - 55, &g_8c10d6b8, 0x8888ffff, 8, hdr);
-            fn_8c0aef24(320, y - 55, &g_8c10d690, 255, 8, hdr);
+            UI2_DrawString(320, y - 55, &fontBigGlow_100x150, 0x8888ffff, 8, hdr);
+            UI2_DrawString(320, y - 55, &fontBig_100x150, 255, 8, hdr);
         }
         s = NULL;
         if (ci->team == TEAM_SPECTATOR) {
             s = "SPECTATOR";
         }
-        if ((g_8c232be0.time & 512) && score->ping == -1) {
+        if ((cls.time & 512) && score->ping == -1) {
             s = "CONNECTING...";
         }
         if (!s) {
-            fn_8c0af84c(ci->name, 32, 6, name);
-            fn_8c0aef24(nameX, y, &g_8c10d3e8, color, 1539, name);
-            fn_8c0aef24(scoreX, y, &g_8c10d3e8, color, 9, va("%d", score->score % 999));
-            if (g_8c17d7a0.gametype == GT_TOURNAMENT) {
-                fn_8c0aef24(winsX, y, &g_8c10d3e8, color, 9, va("%d/%d", ci->wins % 99, ci->losses % 99));
+            UI2_CopyVisibleChars(ci->name, 32, 6, name);
+            UI2_DrawString(nameX, y, &fontProp_100x100, color, 1539, name);
+            UI2_DrawString(scoreX, y, &fontProp_100x100, color, 9, va("%d", score->score % 999));
+            if (cgs.gametype == GT_TOURNAMENT) {
+                UI2_DrawString(winsX, y, &fontProp_100x100, color, 9, va("%d/%d", ci->wins % 99, ci->losses % 99));
             }
         } else {
-            fn_8c0aef24(nameX, y, &g_8c10d3e8, color, 3, s);
+            UI2_DrawString(nameX, y, &fontProp_100x100, color, 3, s);
         }
         y += 45;
     }
 }
 
-void fn_8c046634(cg_t *cg)
+void CG_ShowScoreboard(cg_t *cg)
 {
-    if (!g_8c228d64.numScores) {
+    if (!cgScoreboard.numScores) {
         return;
     }
     if (cg->sbBlock > 0) {
         return;
     }
     if (!cg->sbFadeTime && !cg->sbHideTime) {
-        cg->sbFadeTime = g_8c232be0.time;
-        cg->sbNumScores = g_8c228d64.numScores;
-    } else if (cg->sbFadeTime < 0 || cg->sbNumScores != g_8c228d64.numScores) {
+        cg->sbFadeTime = cls.time;
+        cg->sbNumScores = cgScoreboard.numScores;
+    } else if (cg->sbFadeTime < 0 || cg->sbNumScores != cgScoreboard.numScores) {
         cg->sbRefresh = 1;
     }
     if (cg->pm_type == PM_DEAD) {
         cg->sbHideTime = 0x7fffffff;
     } else if (!cg->sbHideTime) {
-        cg->sbHideTime = g_8c232be0.time + 4000;
+        cg->sbHideTime = cls.time + 4000;
     }
 }
 
-void fn_8c0466a4(cg_t *cg)
+void CG_ScoresDown_f(cg_t *cg)
 {
     if (cg->sbBlock > 0) {
         return;
     }
-    fn_8c046634(cg);
-    if (g_8c228d64.scoresRequestTime + 2000 < g_8c232be0.time) {
-        g_8c228d64.scoresRequestTime = g_8c232be0.time;
-        fn_8c04d614(&g_8c2d1370[cg->localClient], "score");
+    CG_ShowScoreboard(cg);
+    if (cgScoreboard.scoresRequestTime + 2000 < cls.time) {
+        cgScoreboard.scoresRequestTime = cls.time;
+        CL_AddReliableCommand(&clsLocalClients[cg->localClient], "score");
     }
 }
 
-void fn_8c0466e4(cg_t *cg)
+void CG_ScoresUp_f(cg_t *cg)
 {
     if (cg->sbFadeTime >= 0 && cg->sbHideTime) {
-        cg->sbHideTime = g_8c232be0.time;
+        cg->sbHideTime = cls.time;
         cg->sbRefresh = 0;
     }
 }
 
-void fn_8c046740(cg_t *cg)
+void CG_ResetScoreboard(cg_t *cg)
 {
     cg->sbNumScores = 0;
     cg->sbFadeTime = 0;

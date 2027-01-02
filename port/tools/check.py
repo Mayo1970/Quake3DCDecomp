@@ -17,7 +17,7 @@ BASE, OLD_END, HEAP_END = 0x8c010000, 0x8c54b460, 0x8cff0000
 NOT_ADDRESSES = {
     ('src/botlib/precomp.o', '.rodata.CSWTCH.107'): 'the table that GCC makes of a switch: operator priorities',
     ('src/sdk/audio64/acsystem.o', '.rodata.acg_volumeTable'): 'bytes',
-    ('src/sdk/nexgen/ngppp_appp_dio.o', '.data.g_8c117c9c'): 'the CRC table of PPP',
+    ('src/sdk/nexgen/ngppp_appp_dio.o', '.data.nexgenPppFcsTable'): 'the CRC table of PPP',
     ('src/sdk/shinobi/pdLcd.o', '.rodata.owner'): 'bytes',
     ('src/sdk/shinobi/pdVib.o', '.rodata.owner'): 'bytes',
     ('src/sdk/modem/roc_k56.o', '.rodata.v90Index'): 'bytes',
@@ -28,24 +28,24 @@ NOT_ADDRESSES = {
 }
 # Functions with a loop that has no end in the source either.
 ENDLESS = {
-    'fn_8c054fb8': 'the end of the program',
-    'fn_8c0cb154': 'stops on an unknown graphics chip',
+    'Sys_Quit': 'the end of the program',
+    'kmyInitializeHardware': 'stops on an unknown graphics chip',
     '_set_dumb_bit__Fv': 'stops when a table has no entry for S49',
     '_v14_transmit__FUc': 'the case for a phase that does not exist',
 }
 # Declarations that disagree with the definition, but do no harm: (function, unit): reason.
 DECLARATIONS = {
-    ('fn_8c0b79c0', 'src/dc/dc_init.c'): 'one argument more than the function reads',
+    ('kmSetPALEXTCallback', 'src/dc/dc_init.c'): 'one argument more than the function reads',
     ('ngIofDevOpen', 'src/sdk/nexgen/ngos_du_open.c'): 'variadic: the third argument is on the stack, where flags is',
     ('ngIofDevOpen', 'src/sdk/nexgen/ngppp_appp_drv.c'): 'the same',
     ('ngIofDevOpen', 'src/sdk/nexgen/ngppp_appp_drv_b2684.c'): 'the same, and no call',
     ('ngIofDevOpen', 'src/sdk/nexgen/ngos_yield.c'): 'no call',
     ('ngApppDevioUpcall', 'src/sdk/nexgen/ngos_yield.c'): 'no call',
     ('ngApppDevioUpcall', 'src/sdk/nexgen/ngppp_appp_drv.c'): 'only stored as a callback; the first three match',
-    ('fn_8c0ca51e', 'src/sdk/kamui/fn_8c0cb018.c'): 'the caller of this callback drops the result',
-    ('fn_8c0db2d8', 'src/sdk/kamui/fn_8c0cb6d8.c'): 'result not used',
-    ('fn_8c0db308', 'src/sdk/kamui/fn_8c0cb6d8.c'): 'result not used',
-    ('fn_8c134b16', 'src/sdk/shinobi/syIntChkDump.c'): 'the caller casts the result to char',
+    ('kmiInitializeDisplayModule', 'src/sdk/kamui/kmyInit.c'): 'the caller of this callback drops the result',
+    ('kmySetDMACallback', 'src/sdk/kamui/kmFlowControl.c'): 'result not used',
+    ('kmySetDMAValue', 'src/sdk/kamui/kmFlowControl.c'): 'result not used',
+    ('syIntAdrChk_getchar', 'src/sdk/shinobi/syIntChkDump.c'): 'the caller casts the result to char',
 }
 
 

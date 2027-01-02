@@ -10,10 +10,10 @@ typedef struct {
     KMDWORD itp1;
 } KmyItp;
 
-KMDWORD fn_8c0d9e5a(KMDWORD off);
+KMDWORD kmiReadRegister(KMDWORD off);
 
 void kmiGetITPCurrent(KmyItp *p)
 {
-    p->itp0 = fn_8c0d9e5a(TA_ITP_CURRENT);
-    p->itp1 = fn_8c0d9e5a(TA_NEXT_OPB);
+    p->itp0 = kmiReadRegister(TA_ITP_CURRENT);
+    p->itp1 = kmiReadRegister(TA_NEXT_OPB);
 }

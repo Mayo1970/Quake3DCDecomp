@@ -1,6 +1,6 @@
 /* DC modem link: dial string, chat script and PPP over the NexGen modem driver. */
 #ifdef __GNUC__
-/* Host build only: g_8c100e50 stores a function pointer as void *, which -Wpedantic warns about. */
+/* Host build only: modemStackConfig stores a function pointer as void *, which -Wpedantic warns about. */
 #pragma GCC diagnostic ignored "-Wpedantic"
 #endif
 #define NULL ((void *)0)
@@ -53,7 +53,7 @@ typedef struct {
     char reply[24];
 } chat_t;
 
-int fn_8c057fb0(void);
+int Sys_Milliseconds(void);
 void Com_Printf(const char *fmt, ...);
 void Com_Error(int level, const char *fmt, ...);
 void Com_sprintf(char *dest, int size, const char *fmt, ...);
@@ -64,7 +64,7 @@ int strncmp(const char *s1, const char *s2, unsigned long n);
 int atoi(const char *s);
 void Cvar_Set(const char *var_name, const char *value);
 void Cvar_SetValue(const char *var_name, float value);
-int fn_8c06beae(const char *in, int size, int flags, char *out);
+int Q_FilterString(const char *in, int size, int flags, char *out);
 int ngIfGetOption(ngIfnet_t *ifp, int opt, void *arg);
 ngIfnet_t *ngIfGetPtr(const char *name);
 int ngIfOpen(ngIfnet_t *ifp);
@@ -81,13 +81,13 @@ int ngPppStop(ngIfnet_t *ifp);
 int ngPppStart(ngIfnet_t *ifp);
 int ngPppGetState(ngIfnet_t *ifp);
 int ngDnsInit(const char *domain, unsigned int dns1, unsigned int dns2);
-int fn_8c0520e6(const char *s, unsigned int *out);
-int fn_8c052222(int port);
-void fn_8c052638(void);
-void *fn_8c0521cc(unsigned int size);
+int NET_ParseIP(const char *s, unsigned int *out);
+int NET_IPSocket(int port);
+void NET_Disconnect(void);
+void *NG_Alloc(unsigned int size);
 
-extern char g_8c2e1328[];
-extern char g_8c2e17c8[];
+extern char netSocketTable[];
+extern char netTcpTable[];
 extern char ngProto_TCP[];
 extern char ngProto_UDP[];
 extern char ngProto_RAWIP[];
@@ -95,33 +95,33 @@ extern char ngProto_IP[];
 extern char ngProto_PPP[];
 extern char ngSerDrv_Trisignal[];
 extern char ngNetDrv_AHDLC[];
-extern int g_8c101028;
-extern int g_8c2e130c;
-extern int g_8c2e1310;
-extern cvar_t *g_8c2e1314;
-extern int g_8c2e1e68;
-extern unsigned int g_8c2e1e78;
-extern unsigned int g_8c2e1e7c;
-extern char g_8c2e1e80[32];
-extern char g_8c2e1ea0[16];
+extern int ip_socket;
+extern int netError;
+extern int netState;
+extern cvar_t *net_whoami;
+extern int netStateTime;
+extern unsigned int netDns1;
+extern unsigned int netDns2;
+extern char netPppUser[32];
+extern char netPppPass[16];
 
-char g_8c2dd78c[4096];
-char g_8c2de78c[4096];
-chat_t g_8c2df78c;
-char g_8c2df7b8[32];
+char modemRecvBuf[4096];
+char modemSendBuf[4096];
+chat_t modemChatState;
+char modemVjSlots[32];
 char g_8c2df7d8[4320];
-char g_8c2e08b8[476];
-char g_8c2e0a94[184];
-char g_8c2e0b4c[64];
-ngIfnet_t *g_8c2e0b8c;
-int g_8c2e0b90;
-char g_8c2e0b94[80];
+char modemPppMem[476];
+char modemSerialDev[184];
+char modemDialString[64];
+ngIfnet_t *modemIface;
+int modemFd;
+char modemDevTable[80];
 
-chatEnt_t g_8c100d60[] = {
+chatEnt_t modemChat[] = {
     { "ATZ", "OK", 0, 1, 0, 5 },
     { "ATM1", "OK", 0, 2, 0, 5 },
     { "ATH0", "OK", 0, 3, 0, 5 },
-    { g_8c2e0b4c, "CONNECT", 0, -1, 0, 60 },
+    { modemDialString, "CONNECT", 0, -1, 0, 60 },
     { NULL, "NO CARRIER", 0, -1, 5, 0 },
     { NULL, "NO ANSWER", 0, -1, 7, 0 },
     { NULL, "NO DIALTONE", 0, -1, 4, 0 },
@@ -130,46 +130,46 @@ chatEnt_t g_8c100d60[] = {
     { NULL, NULL, 0, -1, 8, 0 }
 };
 
-ngCfgEnt_t g_8c100e50[] = {
+ngCfgEnt_t modemStackConfig[] = {
     { 0xfe00, (void *)0x20 },
-    { 0xfe03, (void *)fn_8c0521cc },
+    { 0xfe03, (void *)NG_Alloc },
     { 0xfe01, (void *)14 },
     { 0xfe02, (void *)1500 },
     { 0xfe05, (void *)8 },
-    { 0xfe06, g_8c2e1328 },
+    { 0xfe06, netSocketTable },
     { 0xfe09, (void *)0xbebc2 },
     { 0xfe12, (void *)2 },
-    { 0xfe13, g_8c2e0b94 },
+    { 0xfe13, modemDevTable },
     { 0xff01, ngProto_TCP },
     { 0x420, (void *)8 },
-    { 0x421, g_8c2e17c8 },
+    { 0x421, netTcpTable },
     { 0xff01, ngProto_UDP },
     { 0xff01, ngProto_RAWIP },
     { 0xff01, ngProto_IP },
     { 0xff01, ngProto_PPP },
-    { 0xff03, g_8c2e0a94 },
+    { 0xff03, modemSerialDev },
     { 0xff04, ngSerDrv_Trisignal },
     { 0x0c, (void *)115200 },
     { 0x0d, (void *)50000000 },
-    { 0x10, g_8c2dd78c },
+    { 0x10, modemRecvBuf },
     { 0x11, (void *)4096 },
-    { 0x12, g_8c2de78c },
+    { 0x12, modemSendBuf },
     { 0x13, (void *)4096 },
-    { 0xff05, g_8c2e08b8 },
+    { 0xff05, modemPppMem },
     { 0xff04, ngNetDrv_AHDLC },
     { 0x100, "pppmdm" },
-    { 0x10e, g_8c100d60 },
-    { 0x300, g_8c2e0a94 },
+    { 0x10e, modemChat },
+    { 0x300, modemSerialDev },
     { 0x306, (void *)-1 },
     { 0x320, (void *)-1 },
     { 0x321, (void *)-1 },
     { 0x324, NULL },
     { 0x327, (void *)-1 },
     { 0x328, (void *)-1 },
-    { 0x338, g_8c2e1e80 },
-    { 0x339, g_8c2e1ea0 },
+    { 0x338, netPppUser },
+    { 0x339, netPppPass },
     { 0x333, (void *)-1 },
-    { 0x334, g_8c2df7b8 },
+    { 0x334, modemVjSlots },
     { 0x335, (void *)32 },
     { 0x331, (void *)-1 },
     { 0x332, (void *)-1 },
@@ -182,7 +182,7 @@ ngCfgEnt_t g_8c100e50[] = {
     { 0xffff, NULL }
 };
 
-char *g_8c100fd8[] = {
+char *modemErrorText[] = {
     "OK",
     "No Carrier",
     "No Answer",
@@ -191,7 +191,7 @@ char *g_8c100fd8[] = {
     "Timed-out"
 };
 
-void fn_8c051054(char *out, int size, mdmCfg_t *cfg)
+void MDM_BuildDialString(char *out, int size, mdmCfg_t *cfg)
 {
     int alen;
     int nlen;
@@ -219,8 +219,8 @@ void fn_8c051054(char *out, int size, mdmCfg_t *cfg)
     n = strlen(p);
     left -= n;
     p += n;
-    alen = fn_8c06beae(cfg->area, 64, 3, area);
-    nlen = fn_8c06beae(cfg->number, 64, 3, number);
+    alen = Q_FilterString(cfg->area, 64, 3, area);
+    nlen = Q_FilterString(cfg->number, 64, 3, number);
     if (nlen <= 7) {
         Com_sprintf(number, 64, va("%s%s", area, number));
         nlen = strlen(number);
@@ -243,7 +243,7 @@ void fn_8c051054(char *out, int size, mdmCfg_t *cfg)
     }
     Q_strncpyz(p, number, left);
     strlen(p);
-    fn_8c06beae(dial, 128, 2, dial);
+    Q_FilterString(dial, 128, 2, dial);
     if (cfg->pulse) {
         mode = "ATDP";
     } else {
@@ -252,7 +252,7 @@ void fn_8c051054(char *out, int size, mdmCfg_t *cfg)
     Com_sprintf(out, size, "%s%s", mode, dial);
 }
 
-void fn_8c0511f2(void)
+void MDM_RunConnection(void)
 {
     int rc;
     int val;
@@ -265,36 +265,36 @@ void fn_8c0511f2(void)
     int speed;
     int rate;
 
-    switch (g_8c2e1310) {
+    switch (netState) {
     case 1:
-        g_8c2e1e68 = fn_8c057fb0();
-        g_8c2e1310 = 2;
+        netStateTime = Sys_Milliseconds();
+        netState = 2;
         break;
     case 2:
-        ngIfGetOption(g_8c2e0b8c, 0x300, &fd);
-        rc = ngDevioOpen(fd, 0, &g_8c2e0b90);
+        ngIfGetOption(modemIface, 0x300, &fd);
+        rc = ngDevioOpen(fd, 0, &modemFd);
         if (rc) {
-            g_8c2e1310 = 0;
+            netState = 0;
             break;
         }
         rc = 4;
-        ngDevioIoctl(g_8c2e0b90, 0x101, 10, &val, &rc);
+        ngDevioIoctl(modemFd, 0x101, 10, &val, &rc);
         val |= 0x2006;
-        ngDevioIoctl(g_8c2e0b90, 0x101, 9, &val, &rc);
-        ngModemInit(&g_8c2df78c, g_8c2e0b90, g_8c100d60);
-        g_8c2e1e68 = fn_8c057fb0();
-        g_8c2e1310 = 3;
+        ngDevioIoctl(modemFd, 0x101, 9, &val, &rc);
+        ngModemInit(&modemChatState, modemFd, modemChat);
+        netStateTime = Sys_Milliseconds();
+        netState = 3;
         break;
     case 3:
-        rc = ngModemPoll(&g_8c2df78c);
+        rc = ngModemPoll(&modemChatState);
         if (rc == 0) {
-            g_8c2e1e68 = fn_8c057fb0();
-            g_8c2e1310 = 4;
-            Q_strncpyz(reply, g_8c2df78c.reply, 64);
+            netStateTime = Sys_Milliseconds();
+            netState = 4;
+            Q_strncpyz(reply, modemChatState.reply, 64);
             p = reply + strlen(reply);
             end = reply + 63;
             while (p < end) {
-                rc = ngDevioReadByte(g_8c2e0b90, 0);
+                rc = ngDevioReadByte(modemFd, 0);
                 if (rc >= 0) {
                     if (rc < 32 || rc > 126) {
                         break;
@@ -323,63 +323,63 @@ void fn_8c0511f2(void)
             Cvar_SetValue("rate", rate);
         } else if (rc != -6) {
             if (rc < 0) {
-                g_8c2e130c = 8;
+                netError = 8;
             } else {
-                g_8c2e130c = rc;
+                netError = rc;
             }
-            fn_8c052638();
+            NET_Disconnect();
         }
         break;
     case 4:
-        ngIfOpen(g_8c2e0b8c);
-        ngPppStart(g_8c2e0b8c);
-        g_8c2e1e68 = fn_8c057fb0();
-        g_8c2e1310 = 5;
+        ngIfOpen(modemIface);
+        ngPppStart(modemIface);
+        netStateTime = Sys_Milliseconds();
+        netState = 5;
         break;
     case 5:
-        rc = ngPppGetState(g_8c2e0b8c);
+        rc = ngPppGetState(modemIface);
         if (rc == 1 || rc == 16) {
-            g_8c2e130c = 8;
+            netError = 8;
 fail:
-            fn_8c052638();
+            NET_Disconnect();
             break;
         }
         if (rc != 0x100) {
             break;
         }
-        if (g_8c101028 == -1) {
-            if (!g_8c2e1e78) {
-                ngIfGetOption(g_8c2e0b8c, 0x344, &g_8c2e1e78);
-                ngIfGetOption(g_8c2e0b8c, 0x345, &g_8c2e1e7c);
+        if (ip_socket == -1) {
+            if (!netDns1) {
+                ngIfGetOption(modemIface, 0x344, &netDns1);
+                ngIfGetOption(modemIface, 0x345, &netDns2);
             }
-            g_8c101028 = fn_8c052222(27960);
-            if (g_8c101028 == -1) {
-                g_8c2e130c = 2;
+            ip_socket = NET_IPSocket(27960);
+            if (ip_socket == -1) {
+                netError = 2;
                 goto fail;
             }
-            ip.s_addr = g_8c2e0b8c->addr;
+            ip.s_addr = modemIface->addr;
             *(unsigned int *)b = ip.s_addr;
             Cvar_Set("net_whoami", va("%d.%d.%d.%d", b[0], b[1], b[2], b[3]));
-            Com_Printf("Connected As %s\n", g_8c2e1314->string);
-            if (g_8c2e1e78) {
-                ngDnsInit(NULL, g_8c2e1e78, g_8c2e1e7c);
-                g_8c2e1310 = 6;
+            Com_Printf("Connected As %s\n", net_whoami->string);
+            if (netDns1) {
+                ngDnsInit(NULL, netDns1, netDns2);
+                netState = 6;
             } else {
-                g_8c2e1310 = 8;
+                netState = 8;
             }
         }
         break;
     }
 }
 
-int fn_8c051526(void)
+int MDM_LinkStatus(void)
 {
     int st;
 
-    if (g_8c2e1310 < 5) {
+    if (netState < 5) {
         return -1;
     }
-    st = ngPppGetState(g_8c2e0b8c);
+    st = ngPppGetState(modemIface);
     if (st == 0x100) {
         return 1;
     }
@@ -389,45 +389,45 @@ int fn_8c051526(void)
     return 0;
 }
 
-void fn_8c051594(void)
+void MDM_Disconnect(void)
 {
     int val;
     int len;
 
-    if (g_8c2e1310 >= 5) {
-        ngPppStop(g_8c2e0b8c);
-        ngIfClose(g_8c2e0b8c);
+    if (netState >= 5) {
+        ngPppStop(modemIface);
+        ngIfClose(modemIface);
     }
-    if (g_8c2e0b90) {
+    if (modemFd) {
         len = 4;
-        ngDevioIoctl(g_8c2e0b90, 0x101, 10, &val, &len);
+        ngDevioIoctl(modemFd, 0x101, 10, &val, &len);
         val &= ~0x2002;
-        ngDevioIoctl(g_8c2e0b90, 0x101, 9, &val, &len);
-        ngDevioClose(g_8c2e0b90);
-        g_8c2e0b90 = 0;
+        ngDevioIoctl(modemFd, 0x101, 9, &val, &len);
+        ngDevioClose(modemFd);
+        modemFd = 0;
     }
-    if (g_8c2e0b8c) {
+    if (modemIface) {
         ngExit(0);
-        g_8c2e0b8c = NULL;
+        modemIface = NULL;
     }
 }
 
-void fn_8c051616(mdmCfg_t *cfg)
+void MDM_Connect(mdmCfg_t *cfg)
 {
     int unused[3]; /* never read; keeps the 12-byte stack frame of the disc's function */
 
     (void)unused;
-    Com_sprintf(g_8c2e1e80, 32, "%s", cfg->user);
-    Com_sprintf(g_8c2e1ea0, 16, "%s", cfg->pass);
-    fn_8c051054(g_8c2e0b4c, 64, cfg);
-    fn_8c0520e6(cfg->dns1, &g_8c2e1e78);
-    fn_8c0520e6(cfg->dns2, &g_8c2e1e7c);
-    if (!g_8c2e1e78 && g_8c2e1e7c) {
-        g_8c2e1e78 = g_8c2e1e7c;
-        g_8c2e1e7c = 0;
+    Com_sprintf(netPppUser, 32, "%s", cfg->user);
+    Com_sprintf(netPppPass, 16, "%s", cfg->pass);
+    MDM_BuildDialString(modemDialString, 64, cfg);
+    NET_ParseIP(cfg->dns1, &netDns1);
+    NET_ParseIP(cfg->dns2, &netDns2);
+    if (!netDns1 && netDns2) {
+        netDns1 = netDns2;
+        netDns2 = 0;
     }
-    if (ngInit(g_8c100e50)) {
+    if (ngInit(modemStackConfig)) {
         Com_Error(ERR_FATAL, "MDM_Connect: stack failure");
     }
-    g_8c2e0b8c = ngIfGetPtr("pppmdm");
+    modemIface = ngIfGetPtr("pppmdm");
 }

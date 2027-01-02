@@ -44,8 +44,8 @@ void BotShutdownWeights(void);
 void BotShutdownCharacters(void);
 void BotInitLevelItems(void);
 void BotSetBrushModelTypes(void);
-void fn_8c03396c(void);
-void fn_8c033988(void);
+void BotLib_InitMemory(void);
+void BotLib_ClearMemory(void);
 
 int ValidClientNumber(int num, char *str)
 {
@@ -132,7 +132,7 @@ int Export_BotLibVarGet(char *var_name, char *value, int size)
     return BLERR_NOERROR;
 }
 
-int fn_8c033524(char *string)
+int Export_BotLibDefine(char *string)
 {
     if (!PC_AddGlobalDefine(string)) {
         BotImport_Print(PRT_ERROR, "couldn't add define %s\n", string);
@@ -167,12 +167,12 @@ int Export_BotLibUpdateEntity(int ent, bot_entitystate_t *state)
     return AAS_UpdateEntity(ent, state);
 }
 
-void fn_8c0336b4(void)
+void Export_BotLibInitMemory(void)
 {
-    fn_8c03396c();
+    BotLib_InitMemory();
 }
 
-void fn_8c0336ba(void)
+void Export_BotLibClearMemory(void)
 {
-    fn_8c033988();
+    BotLib_ClearMemory();
 }

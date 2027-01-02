@@ -120,13 +120,12 @@ typedef struct {
     char pad31164[17408];
 } trGlobals_t;
 
-extern trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
+extern trGlobals_t tr;
 
 extern cvar_t *r_ambientScale;
 extern cvar_t *r_directedScale;
 
-float fn_8c0b72a0(float x);
+float floorf(float x);
 vec_t VectorLength(const vec3_t v);
 vec_t VectorNormalize(vec3_t v);
 vec_t VectorNormalize2(const vec3_t v, vec3_t out);
@@ -217,7 +216,7 @@ static void R_SetupEntityLightingGrid(trRefEntity_t *ent)
         float v;
 
         v = lightOrigin[i] * tr.world->lightGridInverseSize[i];
-        pos[i] = fn_8c0b72a0(v);
+        pos[i] = floorf(v);
         frac[i] = v - pos[i];
         if (pos[i] < 0) {
             pos[i] = 0;

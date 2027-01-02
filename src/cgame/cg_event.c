@@ -34,7 +34,7 @@
 #define GENDER_FEMALE 1
 #define GENDER_NEUTER 2
 #define strcpy _builtin_strcpy
-#define DEBUGNAME(x) if (g_8c228d2c->integer) { Com_DPrintf(x "\n"); }
+#define DEBUGNAME(x) if (cg_debugEvents->integer) { Com_DPrintf(x "\n"); }
 
 typedef int qboolean;
 typedef int sfxHandle_t;
@@ -228,13 +228,13 @@ typedef struct {
 } gitem_t;
 
 extern cg_t *g_client;
-extern cgs_t g_8c17d7a0;
-extern cvar_t *g_8c228d2c;
-extern cvar_t *g_8c228d34;
-extern cvar_t *g_8c228d40;
-extern int g_8c228d5c;
-extern int g_8c2334ac;
-extern int g_8c2d136c;
+extern cgs_t cgs;
+extern cvar_t *cg_debugEvents;
+extern cvar_t *cg_nopredict;
+extern cvar_t *cg_synchronousClients;
+extern int cg_footsteps;
+extern int clsDemoPlayback;
+extern int numLocalViews;
 extern gitem_t bg_itemlist[];
 extern int bg_numItems;
 
@@ -248,14 +248,14 @@ int rand(void);
 void ByteToDir(int v, vec3_t dir);
 void BG_EvaluateTrajectory(const trajectory_t *tr, int atTime, vec3_t result);
 gitem_t *BG_FindItemForHoldable(int pw);
-const char *fn_8c040c34(int index);
-void fn_8c0af84c(const char *src, int size, int maxChars, char *dest);
-void fn_8c038ae4(const char *str);
-void fn_8c0466a4(cg_t *cg);
-void fn_8c0466e4(cg_t *cg);
-void fn_8c043764(int clientNum, int type);
-void fn_8c050994(vec3_t origin, int entityNum, int entchannel, sfxHandle_t sfx);
-sfxHandle_t fn_8c0507cc(const char *sample);
+const char *CG_ConfigString(int index);
+void UI2_CopyVisibleChars(const char *src, int size, int maxChars, char *dest);
+void CG_CenterPrint(const char *str);
+void CG_ScoresDown_f(cg_t *cg);
+void CG_ScoresUp_f(cg_t *cg);
+void CG_RumbleClient(int clientNum, int type);
+void S_StartSound(vec3_t origin, int entityNum, int entchannel, sfxHandle_t sfx);
+sfxHandle_t S_RegisterSound(const char *sample);
 sfxHandle_t CG_CustomSound(int clientNum, int soundIndex);
 sfxHandle_t CG_CustomSoundName(int clientNum, const char *soundName);
 void CG_OutOfAmmoChange(void);
@@ -328,16 +328,16 @@ static void CG_Obituary(entityState_t *ent)
     if (target < 0 || target >= MAX_CLIENTS) {
         ErrorDrop("CG_Obituary: target out of range");
     }
-    ci = &g_8c17d7a0.clientinfo[target];
+    ci = &cgs.clientinfo[target];
 
     if (attacker < 0 || attacker >= MAX_CLIENTS) {
         attacker = ENTITYNUM_WORLD;
         attackerInfo = NULL;
     } else {
-        attackerInfo = fn_8c040c34(CS_PLAYERS + attacker);
+        attackerInfo = CG_ConfigString(CS_PLAYERS + attacker);
     }
 
-    targetInfo = fn_8c040c34(CS_PLAYERS + target);
+    targetInfo = CG_ConfigString(CS_PLAYERS + target);
     if (!targetInfo) {
         return;
     }
@@ -348,10 +348,10 @@ static void CG_Obituary(entityState_t *ent)
         } else {
             g_client->killer = 0;
         }
-        fn_8c0466a4(g_client);
+        CG_ScoresDown_f(g_client);
     }
 
-    fn_8c0af84c(Info_ValueForKey(targetInfo, "n"), sizeof(targetName), 11, targetName);
+    UI2_CopyVisibleChars(Info_ValueForKey(targetInfo, "n"), sizeof(targetName), 11, targetName);
 
     switch (mod) {
     case MOD_SUICIDE:
@@ -432,21 +432,21 @@ static void CG_Obituary(entityState_t *ent)
     if (attacker == g_client->snap->ps.clientNum) {
         char *s;
 
-        if (g_8c17d7a0.gametype < GT_TEAM) {
+        if (cgs.gametype < GT_TEAM) {
             s = va("You fragged %s\n^7%s place with %i", targetName,
                    CG_PlaceString(g_client->snap->ps.persistant[PERS_RANK] + 1),
                    g_client->snap->ps.persistant[PERS_SCORE]);
         } else {
             s = va("You fragged %s", targetName);
         }
-        fn_8c038ae4(s);
+        CG_CenterPrint(s);
     }
 
     if (!attackerInfo) {
         attacker = ENTITYNUM_WORLD;
         strcpy(attackerName, "NONAME");
     } else {
-        fn_8c0af84c(Info_ValueForKey(attackerInfo, "n"), sizeof(attackerName), 11, attackerName);
+        UI2_CopyVisibleChars(Info_ValueForKey(attackerInfo, "n"), sizeof(attackerName), 11, attackerName);
     }
 
     message2 = "";
@@ -533,24 +533,24 @@ static void CG_UseItem(centity_t *cent)
 
     if (es->number == g_client->snap->ps.clientNum) {
         if (!itemNum) {
-            fn_8c038ae4("No item to use");
+            CG_CenterPrint("No item to use");
         } else {
             item = BG_FindItemForHoldable(itemNum);
-            fn_8c038ae4(va("Use %s", item->pickup_name));
+            CG_CenterPrint(va("Use %s", item->pickup_name));
         }
     }
 
     switch (itemNum) {
     default:
     case HI_NONE:
-        fn_8c050994(NULL, es->number, CHAN_BODY, g_8c17d7a0.useNothingSound);
+        S_StartSound(NULL, es->number, CHAN_BODY, cgs.useNothingSound);
         break;
 
     case HI_TELEPORTER:
         break;
 
     case HI_MEDKIT:
-        fn_8c050994(NULL, es->number, CHAN_BODY, g_8c17d7a0.medkitSound);
+        S_StartSound(NULL, es->number, CHAN_BODY, cgs.medkitSound);
         break;
     }
 }
@@ -566,7 +566,7 @@ static void CG_ItemPickup(int itemNum)
             g_client->weaponSelect = bg_itemlist[itemNum].giTag;
         }
     }
-    fn_8c043764(g_client->snap->ps.clientNum, 9);
+    CG_RumbleClient(g_client->snap->ps.clientNum, 9);
 }
 
 void CG_PainEvent(centity_t *cent, int health)
@@ -586,7 +586,7 @@ void CG_PainEvent(centity_t *cent, int health)
     } else {
         snd = SND_PAIN100;
     }
-    fn_8c050994(NULL, cent->currentState.number, CHAN_VOICE,
+    S_StartSound(NULL, cent->currentState.number, CHAN_VOICE,
                 CG_CustomSound(cent->currentState.number, snd));
 
     cent->painTime = g_client->time;
@@ -605,7 +605,7 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
     es = &cent->currentState;
     event = es->event & ~EV_EVENT_BITS;
 
-    if (g_8c228d2c->integer) {
+    if (cg_debugEvents->integer) {
         Com_DPrintf("ent:%3i  event:%3i ", es->number, event);
     }
 
@@ -618,48 +618,48 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
     if (clientNum < 0 || clientNum >= MAX_CLIENTS) {
         clientNum = 0;
     }
-    ci = &g_8c17d7a0.clientinfo[clientNum];
+    ci = &cgs.clientinfo[clientNum];
 
     switch (event) {
     case EV_FOOTSTEP:
         DEBUGNAME("EV_FOOTSTEP");
-        if (g_8c228d5c) {
-            fn_8c050994(NULL, es->number, CHAN_BODY,
-                        g_8c17d7a0.footsteps[ci->footsteps][rand() & 1]);
+        if (cg_footsteps) {
+            S_StartSound(NULL, es->number, CHAN_BODY,
+                        cgs.footsteps[ci->footsteps][rand() & 1]);
         }
         break;
     case EV_FOOTSTEP_METAL:
         DEBUGNAME("EV_FOOTSTEP_METAL");
-        if (g_8c228d5c) {
-            fn_8c050994(NULL, es->number, CHAN_BODY,
-                        g_8c17d7a0.footsteps[FOOTSTEP_METAL][rand() & 1]);
+        if (cg_footsteps) {
+            S_StartSound(NULL, es->number, CHAN_BODY,
+                        cgs.footsteps[FOOTSTEP_METAL][rand() & 1]);
         }
         break;
     case EV_FOOTSPLASH:
         DEBUGNAME("EV_FOOTSPLASH");
-        if (g_8c228d5c) {
-            fn_8c050994(NULL, es->number, CHAN_BODY,
-                        g_8c17d7a0.footsteps[FOOTSTEP_SPLASH][rand() & 1]);
+        if (cg_footsteps) {
+            S_StartSound(NULL, es->number, CHAN_BODY,
+                        cgs.footsteps[FOOTSTEP_SPLASH][rand() & 1]);
         }
         break;
     case EV_FOOTWADE:
         DEBUGNAME("EV_FOOTWADE");
-        if (g_8c228d5c) {
-            fn_8c050994(NULL, es->number, CHAN_BODY,
-                        g_8c17d7a0.footsteps[FOOTSTEP_SPLASH][rand() & 1]);
+        if (cg_footsteps) {
+            S_StartSound(NULL, es->number, CHAN_BODY,
+                        cgs.footsteps[FOOTSTEP_SPLASH][rand() & 1]);
         }
         break;
     case EV_SWIM:
         DEBUGNAME("EV_SWIM");
-        if (g_8c228d5c) {
-            fn_8c050994(NULL, es->number, CHAN_BODY,
-                        g_8c17d7a0.footsteps[FOOTSTEP_SPLASH][rand() & 1]);
+        if (cg_footsteps) {
+            S_StartSound(NULL, es->number, CHAN_BODY,
+                        cgs.footsteps[FOOTSTEP_SPLASH][rand() & 1]);
         }
         break;
 
     case EV_FALL_SHORT:
         DEBUGNAME("EV_FALL_SHORT");
-        fn_8c050994(NULL, es->number, CHAN_AUTO, g_8c17d7a0.landSound);
+        S_StartSound(NULL, es->number, CHAN_AUTO, cgs.landSound);
         if (clientNum == g_client->predictedClientNum) {
             g_client->landChange = -8;
             g_client->landTime = g_client->time;
@@ -674,7 +674,7 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
         break;
     case EV_FALL_FAR:
         DEBUGNAME("EV_FALL_FAR");
-        fn_8c050994(NULL, es->number, CHAN_AUTO, CG_CustomSound(es->number, SND_FALL1));
+        S_StartSound(NULL, es->number, CHAN_AUTO, CG_CustomSound(es->number, SND_FALL1));
         cent->painTime = g_client->time;
         if (clientNum == g_client->predictedClientNum) {
             g_client->landChange = -24;
@@ -695,8 +695,8 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
         if (clientNum != g_client->predictedClientNum) {
             break;
         }
-        if (g_8c2334ac || (g_client->snap->ps.pm_flags & PMF_FOLLOW) ||
-            g_8c228d34->integer || g_8c228d40->integer) {
+        if (clsDemoPlayback || (g_client->snap->ps.pm_flags & PMF_FOLLOW) ||
+            cg_nopredict->integer || cg_synchronousClients->integer) {
             break;
         }
         delta = g_client->time - g_client->stepTime;
@@ -717,33 +717,33 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
 
     case EV_JUMP_PAD:
         DEBUGNAME("EV_JUMP_PAD");
-        fn_8c050994(cent->lerpOrigin, -1, CHAN_VOICE, g_8c17d7a0.jumpPadSound);
-        fn_8c050994(NULL, es->number, CHAN_VOICE, CG_CustomSound(es->number, SND_JUMP1));
+        S_StartSound(cent->lerpOrigin, -1, CHAN_VOICE, cgs.jumpPadSound);
+        S_StartSound(NULL, es->number, CHAN_VOICE, CG_CustomSound(es->number, SND_JUMP1));
         break;
 
     case EV_JUMP:
         DEBUGNAME("EV_JUMP");
-        fn_8c050994(NULL, es->number, CHAN_VOICE, CG_CustomSound(es->number, SND_JUMP1));
+        S_StartSound(NULL, es->number, CHAN_VOICE, CG_CustomSound(es->number, SND_JUMP1));
         break;
     case EV_TAUNT:
         DEBUGNAME("EV_TAUNT");
-        fn_8c050994(NULL, es->number, CHAN_VOICE, CG_CustomSound(es->number, SND_TAUNT));
+        S_StartSound(NULL, es->number, CHAN_VOICE, CG_CustomSound(es->number, SND_TAUNT));
         break;
     case EV_WATER_TOUCH:
         DEBUGNAME("EV_WATER_TOUCH");
-        fn_8c050994(NULL, es->number, CHAN_AUTO, g_8c17d7a0.watrInSound);
+        S_StartSound(NULL, es->number, CHAN_AUTO, cgs.watrInSound);
         break;
     case EV_WATER_LEAVE:
         DEBUGNAME("EV_WATER_LEAVE");
-        fn_8c050994(NULL, es->number, CHAN_AUTO, g_8c17d7a0.watrOutSound);
+        S_StartSound(NULL, es->number, CHAN_AUTO, cgs.watrOutSound);
         break;
     case EV_WATER_UNDER:
         DEBUGNAME("EV_WATER_UNDER");
-        fn_8c050994(NULL, es->number, CHAN_AUTO, g_8c17d7a0.watrUnSound);
+        S_StartSound(NULL, es->number, CHAN_AUTO, cgs.watrUnSound);
         break;
     case EV_WATER_CLEAR:
         DEBUGNAME("EV_WATER_CLEAR");
-        fn_8c050994(NULL, es->number, CHAN_AUTO, CG_CustomSound(es->number, SND_GASP));
+        S_StartSound(NULL, es->number, CHAN_AUTO, CG_CustomSound(es->number, SND_GASP));
         break;
 
     case EV_ITEM_PICKUP:
@@ -760,9 +760,9 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
             item = &bg_itemlist[index];
 
             if (item->giType == IT_POWERUP || item->giType == IT_TEAM) {
-                fn_8c050994(NULL, es->number, CHAN_AUTO, fn_8c0507cc("sound/items/n_health.adp"));
+                S_StartSound(NULL, es->number, CHAN_AUTO, S_RegisterSound("sound/items/n_health.adp"));
             } else {
-                fn_8c050994(NULL, es->number, CHAN_AUTO, fn_8c0507cc(item->pickup_sound));
+                S_StartSound(NULL, es->number, CHAN_AUTO, S_RegisterSound(item->pickup_sound));
             }
 
             if (es->number == g_client->snap->ps.clientNum) {
@@ -783,7 +783,7 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
                 break;
             }
             item = &bg_itemlist[index];
-            fn_8c050994(NULL, g_client->snap->ps.clientNum, CHAN_AUTO, fn_8c0507cc(item->pickup_sound));
+            S_StartSound(NULL, g_client->snap->ps.clientNum, CHAN_AUTO, S_RegisterSound(item->pickup_sound));
 
             if (es->number == g_client->snap->ps.clientNum) {
                 CG_ItemPickup(index);
@@ -793,14 +793,14 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
 
     case EV_NOAMMO:
         DEBUGNAME("EV_NOAMMO");
-        fn_8c050994(NULL, es->number, CHAN_AUTO, g_8c17d7a0.noAmmoSound);
+        S_StartSound(NULL, es->number, CHAN_AUTO, cgs.noAmmoSound);
         if (es->number == g_client->snap->ps.clientNum) {
             CG_OutOfAmmoChange();
         }
         break;
     case EV_CHANGE_WEAPON:
         DEBUGNAME("EV_CHANGE_WEAPON");
-        fn_8c050994(NULL, es->number, CHAN_AUTO, g_8c17d7a0.selectSound);
+        S_StartSound(NULL, es->number, CHAN_AUTO, cgs.selectSound);
         break;
     case EV_FIRE_WEAPON:
         DEBUGNAME("EV_FIRE_WEAPON");
@@ -870,43 +870,43 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
 
     case EV_PLAYER_TELEPORT_IN:
         DEBUGNAME("EV_PLAYER_TELEPORT_IN");
-        if (g_8c2d136c == 1) {
+        if (numLocalViews == 1) {
             if (clientNum == g_client->snap->ps.clientNum) {
-                fn_8c0466e4(g_client);
+                CG_ScoresUp_f(g_client);
             }
         } else {
-            cg_t *lcg = g_8c17d7a0.localCg[clientNum];
+            cg_t *lcg = cgs.localCg[clientNum];
 
             if (lcg) {
-                fn_8c0466e4(lcg);
+                CG_ScoresUp_f(lcg);
             }
         }
-        fn_8c050994(NULL, es->number, CHAN_AUTO, g_8c17d7a0.teleInSound);
+        S_StartSound(NULL, es->number, CHAN_AUTO, cgs.teleInSound);
         CG_SpawnEffect(position);
         break;
 
     case EV_PLAYER_TELEPORT_OUT:
         DEBUGNAME("EV_PLAYER_TELEPORT_OUT");
-        fn_8c050994(NULL, es->number, CHAN_AUTO, g_8c17d7a0.teleOutSound);
+        S_StartSound(NULL, es->number, CHAN_AUTO, cgs.teleOutSound);
         CG_SpawnEffect(position);
         break;
 
     case EV_ITEM_POP:
         DEBUGNAME("EV_ITEM_POP");
-        fn_8c050994(NULL, es->number, CHAN_AUTO, g_8c17d7a0.respawnSound);
+        S_StartSound(NULL, es->number, CHAN_AUTO, cgs.respawnSound);
         break;
     case EV_ITEM_RESPAWN:
         DEBUGNAME("EV_ITEM_RESPAWN");
         cent->miscTime = g_client->time;
-        fn_8c050994(NULL, es->number, CHAN_AUTO, g_8c17d7a0.respawnSound);
+        S_StartSound(NULL, es->number, CHAN_AUTO, cgs.respawnSound);
         break;
 
     case EV_GRENADE_BOUNCE:
         DEBUGNAME("EV_GRENADE_BOUNCE");
         if (rand() & 1) {
-            fn_8c050994(NULL, es->number, CHAN_AUTO, fn_8c0507cc("sound/weapons/grenade/hgrenb1a.adp"));
+            S_StartSound(NULL, es->number, CHAN_AUTO, S_RegisterSound("sound/weapons/grenade/hgrenb1a.adp"));
         } else {
-            fn_8c050994(NULL, es->number, CHAN_AUTO, fn_8c0507cc("sound/weapons/grenade/hgrenb2a.adp"));
+            S_StartSound(NULL, es->number, CHAN_AUTO, S_RegisterSound("sound/weapons/grenade/hgrenb2a.adp"));
         }
         break;
 
@@ -950,21 +950,21 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
 
     case EV_GENERAL_SOUND:
         DEBUGNAME("EV_GENERAL_SOUND");
-        if (g_8c17d7a0.gameSounds[es->eventParm]) {
-            fn_8c050994(NULL, es->number, CHAN_VOICE, g_8c17d7a0.gameSounds[es->eventParm]);
+        if (cgs.gameSounds[es->eventParm]) {
+            S_StartSound(NULL, es->number, CHAN_VOICE, cgs.gameSounds[es->eventParm]);
         } else {
-            s = fn_8c040c34(CS_SOUNDS + es->eventParm);
-            fn_8c050994(NULL, es->number, CHAN_VOICE, CG_CustomSoundName(es->number, s));
+            s = CG_ConfigString(CS_SOUNDS + es->eventParm);
+            S_StartSound(NULL, es->number, CHAN_VOICE, CG_CustomSoundName(es->number, s));
         }
         break;
 
     case EV_GLOBAL_SOUND:
         DEBUGNAME("EV_GLOBAL_SOUND");
-        if (g_8c17d7a0.gameSounds[es->eventParm]) {
-            fn_8c050994(NULL, g_client->snap->ps.clientNum, CHAN_AUTO, g_8c17d7a0.gameSounds[es->eventParm]);
+        if (cgs.gameSounds[es->eventParm]) {
+            S_StartSound(NULL, g_client->snap->ps.clientNum, CHAN_AUTO, cgs.gameSounds[es->eventParm]);
         } else {
-            s = fn_8c040c34(CS_SOUNDS + es->eventParm);
-            fn_8c050994(NULL, g_client->snap->ps.clientNum, CHAN_AUTO, CG_CustomSoundName(es->number, s));
+            s = CG_ConfigString(CS_SOUNDS + es->eventParm);
+            S_StartSound(NULL, g_client->snap->ps.clientNum, CHAN_AUTO, CG_CustomSoundName(es->number, s));
         }
         break;
 
@@ -979,7 +979,7 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
     case EV_DEATH2:
     case EV_DEATH3:
         DEBUGNAME("EV_DEATHx");
-        fn_8c050994(NULL, es->number, CHAN_VOICE, CG_CustomSound(es->number, event - EV_DEATH1));
+        S_StartSound(NULL, es->number, CHAN_VOICE, CG_CustomSound(es->number, event - EV_DEATH1));
         break;
 
     case EV_OBITUARY:
@@ -993,7 +993,7 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
             g_client->powerupActive = PW_QUAD;
             g_client->powerupTime = g_client->time;
         }
-        fn_8c050994(NULL, es->number, CHAN_ITEM, g_8c17d7a0.quadSound);
+        S_StartSound(NULL, es->number, CHAN_ITEM, cgs.quadSound);
         break;
     case EV_POWERUP_BATTLESUIT:
         DEBUGNAME("EV_POWERUP_BATTLESUIT");
@@ -1001,7 +1001,7 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
             g_client->powerupActive = PW_BATTLESUIT;
             g_client->powerupTime = g_client->time;
         }
-        fn_8c050994(NULL, es->number, CHAN_ITEM, fn_8c0507cc("sound/items/protect3.adp"));
+        S_StartSound(NULL, es->number, CHAN_ITEM, S_RegisterSound("sound/items/protect3.adp"));
         break;
     case EV_POWERUP_REGEN:
         DEBUGNAME("EV_POWERUP_REGEN");
@@ -1009,12 +1009,12 @@ void CG_EntityEvent(centity_t *cent, vec3_t position)
             g_client->powerupActive = PW_REGEN;
             g_client->powerupTime = g_client->time;
         }
-        fn_8c050994(NULL, es->number, CHAN_ITEM, fn_8c0507cc("sound/items/regen.adp"));
+        S_StartSound(NULL, es->number, CHAN_ITEM, S_RegisterSound("sound/items/regen.adp"));
         break;
 
     case EV_GIB_PLAYER:
         DEBUGNAME("EV_GIB_PLAYER");
-        fn_8c050994(NULL, es->number, CHAN_BODY, g_8c17d7a0.gibSound);
+        S_StartSound(NULL, es->number, CHAN_BODY, cgs.gibSound);
         CG_GibPlayer(cent->lerpOrigin);
         break;
 

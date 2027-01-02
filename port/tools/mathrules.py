@@ -6,11 +6,11 @@ ROOT = Path(__file__).resolve().parents[2]
 BODIES = ROOT / 'port/math'
 HEADER = '#include "port_math.h"\n'
 
-# SHC's runtime functions. Q3 calls most of them by address, because the runtime's own names are unknown.
+# SHC's runtime functions and their sh4zam forms.
 RUNTIME = {
     'sin': 'shz_sinf', 'cos': 'shz_cosf', 'ceil': 'shz_ceilf', 'logf': 'shz_logf',
-    'fn_8c0b7148': 'shz_acosf', 'fn_8c0b7198': 'shz_atan2f', 'fn_8c0b72a0': 'shz_floorf', 'fn_8c0b74b4': 'shz_powf',
-    'fn_8c0b7930': 'shz_tanf'}
+    'acosf': 'shz_acosf', 'atan2f': 'shz_atan2f', 'floorf': 'shz_floorf', 'powf': 'shz_powf',
+    'tanf': 'shz_tanf'}
 # The unit of vector and matrix assembly. port/math/dc/dc_math.c has its functions, but not its two copy routines.
 DC_MATH = 'src/dc/dc_math.s'
 INTRINSICS = re.compile(r'\b_builtin_(?:fsca|fsrra|sqrtf|fabsf|ftrv)\b')
@@ -34,13 +34,12 @@ MACROS = {
 # docs/port.md lists the divisions that stay, because the code cuts their exact result to an integer.
 INVERSE_FRAMETIME = ('1/frametime', 'shz_invf_fsrra(frametime)')
 EDITS = {
-    # fn_8c0c7298 is log10.
     'src/sdk/audio64/ac.c': [
-        ('fn_8c0c7298(r) / fn_8c0c7298(2.0f)', 'shz_log2f(r)'),
-        ('fn_8c0b74b4(2.0f, ', 'shz_pow2f(', 3)],
+        ('log10f(r) / log10f(2.0f)', 'shz_log2f(r)'),
+        ('powf(2.0f, ', 'shz_pow2f(', 3)],
     'src/qcommon/q_math.c': [
-        ('(fn_8c0b7198(value1[1], value1[0]) * 180 / M_PI)', 'fn_8c0b7198(value1[1], value1[0]) * (float)(180 / M_PI)'),
-        ('(fn_8c0b7198(value1[2], forward) * 180 / M_PI)', 'fn_8c0b7198(value1[2], forward) * (float)(180 / M_PI)'),
+        ('(atan2f(value1[1], value1[0]) * 180 / M_PI)', 'atan2f(value1[1], value1[0]) * (float)(180 / M_PI)'),
+        ('(atan2f(value1[2], forward) * 180 / M_PI)', 'atan2f(value1[2], forward) * (float)(180 / M_PI)'),
         ('from + frac * (to - from)', 'shz_lerpf(from, to, frac)')],
     'src/renderer/tr_surface.c': [
         ('''tess.xyz[ndx][0] = origin[0] + left[0] + up[0];
@@ -171,11 +170,13 @@ EDITS = {
         ('(float)(g_client->time - lf->oldFrameTime) / (lf->frameTime - lf->oldFrameTime)',
          'shz_divf(g_client->time - lf->oldFrameTime, lf->frameTime - lf->oldFrameTime)')],
     'src/cgame/cg_predict.c': [
-        ('(g_8c228d30->value - t) / g_8c228d30->value', 'shz_divf(g_8c228d30->value - t, g_8c228d30->value)')],
+        ('(cg_errorDecay->value - t) / cg_errorDecay->value',
+         'shz_divf(cg_errorDecay->value - t, cg_errorDecay->value)')],
     'src/cgame/cg_view.c': [
         ('g_client->refdef.width * c / s', 'shz_divf(g_client->refdef.width * c, s)'),
         ('(float)t / maxTime', 'shz_divf((float)t, maxTime)'),
-        ('(g_8c228d30->value - t) / g_8c228d30->value', 'shz_divf(g_8c228d30->value - t, g_8c228d30->value)')],
+        ('(cg_errorDecay->value - t) / cg_errorDecay->value',
+         'shz_divf(cg_errorDecay->value - t, cg_errorDecay->value)')],
     'src/cgame/cg_weapons.c': [
         ('''xoffset[0] = offset[0] * v[0][0] + offset[1] * v[1][0] + offset[2] * v[2][0];
     xoffset[1] = offset[0] * v[0][1] + offset[1] * v[1][1] + offset[2] * v[2][1];
@@ -198,10 +199,10 @@ EDITS = {
         ('15 / _builtin_fsrra(volume)', '15 * shz_sqrtf_fsrra(volume)')],
     'src/dc/dc_gl.c': [
         # Of the two matrix products, one is in a function of port/math/dc/dc_gl.c.
-        ('''fn_8c055a2c(g_8c312c00[0][g_8c301494[0]].m);
-            fn_8c055a6e(g_8c312c00[1][g_8c301494[1]].m);''',
-         '''shz_xmtrx_load_4x4((shz_mat4x4_t *)g_8c312c00[0][g_8c301494[0]].m);
-            shz_xmtrx_apply_reverse_4x4((shz_mat4x4_t *)g_8c312c00[1][g_8c301494[1]].m);''', 2),
+        ('''DC_LoadXMTRX(dcgl_matrixStack[0][dcgl_matrixDepth[0]].m);
+            DC_MultXMTRX(dcgl_matrixStack[1][dcgl_matrixDepth[1]].m);''',
+         '''shz_xmtrx_load_4x4((shz_mat4x4_t *)dcgl_matrixStack[0][dcgl_matrixDepth[0]].m);
+            shz_xmtrx_apply_reverse_4x4((shz_mat4x4_t *)dcgl_matrixStack[1][dcgl_matrixDepth[1]].m);''', 2),
         ('oow = 1.0f / v->w;', 'oow = shz_invf_fsrra(v->w);', 3)],
     'src/dc/dc_strip.c': [
         ('(va->w + va->z) / (va->w + va->z - vb->w - vb->z)',
@@ -233,8 +234,8 @@ EDITS = {
          'shz_divf_fsrra((float)pm->ps->speed * max, 127.0f * total)'),
         ('(-b - sqrt( den ) ) / ( 2 * a )', 'shz_divf(-b - sqrt( den ), 2 * a)')],
     'src/game/g_combat.c': [
-        ('g_8c31697c->value * (float)knockback / mass',
-         'shz_divf_fsrra(g_8c31697c->value * (float)knockback, mass)'),
+        ('g_knockback->value * (float)knockback / mass',
+         'shz_divf_fsrra(g_knockback->value * (float)knockback, mass)'),
         ('dist / radius', 'shz_divf_fsrra(dist, radius)')],
     'src/game/g_mover.c': [
         ('abs_movedir[0] * size[0] + abs_movedir[1] * size[1] + abs_movedir[2] * size[2]',
@@ -320,13 +321,13 @@ EDITS = {
         ('(CV(&items[n])->value - CV(&items[n])->min) / (CV(&items[n])->max - CV(&items[n])->min)',
          'shz_divf(CV(&items[n])->value - CV(&items[n])->min, CV(&items[n])->max - CV(&items[n])->min)')],
     'src/ui/ui_font.c': [
-        ('(float)(g_8c525cb4 - x1) / (float)(x2 - x1 + 1)', 'shz_divf(g_8c525cb4 - x1, x2 - x1 + 1)'),
-        ('(float)(g_8c525cbc - x1) / (float)(x2 - x1 + 1)', 'shz_divf(g_8c525cbc - x1, x2 - x1 + 1)'),
-        ('(float)(g_8c525cb8 - y1) / (float)(y2 - y1 + 1)', 'shz_divf(g_8c525cb8 - y1, y2 - y1 + 1)'),
-        ('(float)(g_8c525cc0 - y1) / (float)(y2 - y1 + 1)', 'shz_divf(g_8c525cc0 - y1, y2 - y1 + 1)')],
+        ('(float)(uiClipLeft - x1) / (float)(x2 - x1 + 1)', 'shz_divf(uiClipLeft - x1, x2 - x1 + 1)'),
+        ('(float)(uiClipRight - x1) / (float)(x2 - x1 + 1)', 'shz_divf(uiClipRight - x1, x2 - x1 + 1)'),
+        ('(float)(uiClipTop - y1) / (float)(y2 - y1 + 1)', 'shz_divf(uiClipTop - y1, y2 - y1 + 1)'),
+        ('(float)(uiClipBottom - y1) / (float)(y2 - y1 + 1)', 'shz_divf(uiClipBottom - y1, y2 - y1 + 1)')],
     'src/ui/ui_players.c': [
-        ('(float)(g_8c5259f0 - lf->oldFrameTime) / (lf->frameTime - lf->oldFrameTime)',
-         'shz_divf(g_8c5259f0 - lf->oldFrameTime, lf->frameTime - lf->oldFrameTime)')],
+        ('(float)(dp_realtime - lf->oldFrameTime) / (lf->frameTime - lf->oldFrameTime)',
+         'shz_divf(dp_realtime - lf->oldFrameTime, lf->frameTime - lf->oldFrameTime)')],
     'src/ui/ui_setup.c': [
         ('1.0f / z', 'shz_invf(z)')],
     'src/ui/ui_sound.c': [
@@ -337,9 +338,9 @@ EDITS = {
 
 def without_math(text):
     """dc_math.s from its first copy routine on, with only the symbols it still defines."""
-    kept = text[text.index('\n_fn_8c055d78:'):]
+    kept = text[text.index('\n_Com_Memcpy:'):]
     exported = [n for n in re.findall(r'(?m)^\s+\.global (\w+)', text) if f'\n{n}:' in kept]
-    if exported != ['_fn_8c055d78', '_fn_8c055dd0'] or 'xmtrx' in kept:
+    if exported != ['_Com_Memcpy', '_DC_CopyStripToSQ'] or 'xmtrx' in kept:
         raise ValueError(f'{DC_MATH}: expected only the two copy routines')
     return '.text\n' + ''.join(f'.global {n}\n' for n in exported) + '.p2align 2\n' + kept
 

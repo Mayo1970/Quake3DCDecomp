@@ -239,17 +239,17 @@ typedef struct {
 
 int _builtin_strcmp(const char *s1, const char *s2);
 void *memset(void *dest, int c, unsigned long count);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 void Com_Error(int level, const char *error, ...);
 void Com_DPrintf(const char *msg, ...);
 void *Hunk_Alloc(int size, const char *name);
 cvar_t *Cvar_Get(const char *var_name, const char *value, int flags);
 int FS_ReadFile(const char *name, void **buffer);
-void fn_8c0ad838(void);
+void UI_UpdateLoadingScreen(void);
 void Q_strncpyz(char *dest, const char *src, int destsize);
 void SetPlaneSignbits(cplane_t *out);
 int PlaneTypeForNormal(vec3_t normal);
-struct patchCollide_s *fn_8c0707e4(int width, int height, vec3_t *points);
+struct patchCollide_s *CM_GeneratePatchCollide(int width, int height, vec3_t *points);
 void CM_ClearLevelPatches(void);
 void CM_FloodAreaConnections(void);
 void RE_SetWorldVisData(byte *vis);
@@ -272,7 +272,7 @@ void CMod_LoadShaders(lump_t *l)
     dshader_t *in;
     int count;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     in = (void *)(cmod_base + l->fileofs);
     if (!l->filelen || l->filelen % sizeof(*in)) {
         Com_Error(ERR_DROP, "CMod_LoadShaders: funny lump size");
@@ -282,7 +282,7 @@ void CMod_LoadShaders(lump_t *l)
     cm.shaders = Hunk_Alloc(count * sizeof(*cm.shaders), "map");
     cm.numShaders = count;
 
-    fn_8c055d78(cm.shaders, in, count * sizeof(*cm.shaders));
+    Com_Memcpy(cm.shaders, in, count * sizeof(*cm.shaders));
 }
 
 void CMod_LoadSubmodels(lump_t *l)
@@ -292,7 +292,7 @@ void CMod_LoadSubmodels(lump_t *l)
     int i, j, count;
     int *indexes;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     in = (void *)(cmod_base + l->fileofs);
     if (!l->filelen || l->filelen % sizeof(*in)) {
         Com_Error(ERR_DROP, "CMod_LoadSubmodels: funny lump size");
@@ -340,7 +340,7 @@ void CMod_LoadNodes(lump_t *l)
     cNode_t *out;
     int i, count;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     in = (void *)(cmod_base + l->fileofs);
     if (!l->filelen || l->filelen % sizeof(*in)) {
         Com_Error(ERR_DROP, "MOD_LoadBmodel: funny lump size");
@@ -376,7 +376,7 @@ void CMod_LoadBrushes(lump_t *l)
     cbrush_t *out;
     int i, count;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     in = (void *)(cmod_base + l->fileofs);
     if (l->filelen % sizeof(*in)) {
         Com_Error(ERR_DROP, "MOD_LoadBmodel: funny lump size");
@@ -408,7 +408,7 @@ void CMod_LoadLeafs(lump_t *l)
     dleaf_t *in;
     int count;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     in = (void *)(cmod_base + l->fileofs);
     if (!l->filelen || l->filelen % sizeof(*in)) {
         Com_Error(ERR_DROP, "MOD_LoadBmodel: funny lump size");
@@ -447,7 +447,7 @@ void CMod_LoadPlanes(lump_t *l)
     int count;
     int bits;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     in = (void *)(cmod_base + l->fileofs);
     if (!l->filelen || l->filelen % sizeof(*in)) {
         Com_Error(ERR_DROP, "MOD_LoadBmodel: funny lump size");
@@ -478,7 +478,7 @@ void CMod_LoadLeafBrushes(lump_t *l)
     int *in;
     int count;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     in = (void *)(cmod_base + l->fileofs);
     if (l->filelen % sizeof(*in)) {
         Com_Error(ERR_DROP, "MOD_LoadBmodel: funny lump size");
@@ -488,7 +488,7 @@ void CMod_LoadLeafBrushes(lump_t *l)
     cm.leafbrushes = Hunk_Alloc((count + BOX_BRUSHES) * sizeof(*cm.leafbrushes), "map");
     cm.numLeafBrushes = count;
 
-    fn_8c055d78(cm.leafbrushes, in, count * sizeof(*cm.leafbrushes));
+    Com_Memcpy(cm.leafbrushes, in, count * sizeof(*cm.leafbrushes));
 }
 
 void CMod_LoadLeafSurfaces(lump_t *l)
@@ -496,7 +496,7 @@ void CMod_LoadLeafSurfaces(lump_t *l)
     int *in;
     int count;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     in = (void *)(cmod_base + l->fileofs);
     if (l->filelen % sizeof(*in)) {
         Com_Error(ERR_DROP, "MOD_LoadBmodel: funny lump size");
@@ -506,7 +506,7 @@ void CMod_LoadLeafSurfaces(lump_t *l)
     cm.leafsurfaces = Hunk_Alloc(count * sizeof(*cm.leafsurfaces), "map");
     cm.numLeafSurfaces = count;
 
-    fn_8c055d78(cm.leafsurfaces, in, count * sizeof(*cm.leafsurfaces));
+    Com_Memcpy(cm.leafsurfaces, in, count * sizeof(*cm.leafsurfaces));
 }
 
 void CMod_LoadBrushSides(lump_t *l)
@@ -517,7 +517,7 @@ void CMod_LoadBrushSides(lump_t *l)
     int count;
     int num;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     in = (void *)(cmod_base + l->fileofs);
     if (l->filelen % sizeof(*in)) {
         Com_Error(ERR_DROP, "MOD_LoadBmodel: funny lump size");
@@ -541,10 +541,10 @@ void CMod_LoadBrushSides(lump_t *l)
 
 void CMod_LoadEntityString(lump_t *l)
 {
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     cm.entityString = Hunk_Alloc(l->filelen, "map");
     cm.numEntityChars = l->filelen;
-    fn_8c055d78(cm.entityString, cmod_base + l->fileofs, l->filelen);
+    Com_Memcpy(cm.entityString, cmod_base + l->fileofs, l->filelen);
 }
 
 void CMod_LoadVisibility(lump_t *l)
@@ -552,7 +552,7 @@ void CMod_LoadVisibility(lump_t *l)
     int len;
     byte *buf;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     len = l->filelen;
     if (!len) {
         cm.clusterBytes = (cm.numClusters + 31) & ~31;
@@ -566,7 +566,7 @@ void CMod_LoadVisibility(lump_t *l)
     cm.visibility = Hunk_Alloc(len, "map");
     cm.numClusters = ((int *)buf)[0];
     cm.clusterBytes = ((int *)buf)[1];
-    fn_8c055d78(cm.visibility, buf + VIS_HEADER, len - VIS_HEADER);
+    Com_Memcpy(cm.visibility, buf + VIS_HEADER, len - VIS_HEADER);
     RE_SetWorldVisData(cm.visibility);
 }
 
@@ -581,7 +581,7 @@ void CMod_LoadPatches(lump_t *surfs, lump_t *verts)
     vec3_t points[MAX_PATCH_VERTS];
     int width, height;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
     in = (void *)(cmod_base + surfs->fileofs);
     if (surfs->filelen % sizeof(*in)) {
         Com_Error(ERR_DROP, "MOD_LoadBmodel: funny lump size");
@@ -617,7 +617,7 @@ void CMod_LoadPatches(lump_t *surfs, lump_t *verts)
         patch->contents = cm.shaders[in->shaderNum].contentFlags;
         patch->surfaceFlags = cm.shaders[in->shaderNum].surfaceFlags;
 
-        patch->pc = fn_8c0707e4(width, height, points);
+        patch->pc = CM_GeneratePatchCollide(width, height, points);
     }
 }
 

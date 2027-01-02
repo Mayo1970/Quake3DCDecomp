@@ -20,7 +20,7 @@ extern void amErrorSet(Sint32 code, const char *msg);
 extern Bool acG2ReadLong(Uint32 *address, Uint32 *value);
 extern Bool acG2Read(void *target, void *source, Uint32 sizeInBytes);
 extern Bool acG2Write(void *target, void *source, Uint32 sizeInBytes);
-extern Bool fn_8c0bb32a(void *address);
+extern Bool acSystemIsSoundMemory(void *address);
 extern Bool a64FileGetSize(char *fileName, Uint32 *size);
 extern Bool a64FileLoad(char *fileName, void *buffer, Uint32 size);
 
@@ -60,7 +60,7 @@ Bool amBankTransfer(void *target, void *source, Uint32 size)
         amErrorSet(501, "amBankTransfer - source is not a 32 byte aligned address");
         return FALSE;
     }
-    if (!fn_8c0bb32a(target)) {
+    if (!acSystemIsSoundMemory(target)) {
         amErrorSet(516, "amBankTransfer - target buffer must be in sound memory");
         return FALSE;
     }
@@ -97,7 +97,7 @@ Bool amBankLoad(char *fileName, void *sh4Buffer, Uint32 size)
         amErrorSet(501, "amBankLoad - sh4buffer is not a 32 byte aligned address");
         return FALSE;
     }
-    if (fn_8c0bb32a(sh4Buffer) == TRUE) {
+    if (acSystemIsSoundMemory(sh4Buffer) == TRUE) {
         amErrorSet(517, "amBankLoad - can't read an asset into aica memory using gdfs");
         return FALSE;
     }
@@ -107,6 +107,53 @@ Bool amBankLoad(char *fileName, void *sh4Buffer, Uint32 size)
     return TRUE;
 }
 
+
+/* The next three functions share the strings of amBankFetchMidiPpqn. The bank header gives the field of each. */
+Bool amBankFetchMidiUspqn(void *theBank, Uint32 assetNumber, Uint32 *uspqn)
+{
+    AM_BANK_ASSET *assets = (AM_BANK_ASSET *)((Uint32)theBank + 4);
+    Uint32 value = 0;
+
+    if (theBank == NULL || uspqn == NULL) {
+        amErrorSet(101, "amBankFetchMidiPpqn - Null pointer passed as argument");
+        return FALSE;
+    }
+    *uspqn = 0;
+    if (!amBankAssetNumberIsValid(theBank, assetNumber)) {
+        amErrorSet(601, "amBankFetchMidiPpqn - Bank does not contain this many assets");
+        return FALSE;
+    }
+    if (!amBankAssetTypeIs(theBank, assetNumber, 2)) {
+        amErrorSet(602, "amBankFetchMidiPpqn - not a midi type asset");
+        return FALSE;
+    }
+    acG2ReadLong(&assets[assetNumber].parameters[5], &value);
+    *uspqn = value;
+    return TRUE;
+}
+
+Bool amBankFetchMidiLoop(void *theBank, Uint32 assetNumber, Uint32 *loop)
+{
+    AM_BANK_ASSET *assets = (AM_BANK_ASSET *)((Uint32)theBank + 4);
+    Uint32 value = 0;
+
+    if (theBank == NULL || loop == NULL) {
+        amErrorSet(101, "amBankFetchMidiPpqn - Null pointer passed as argument");
+        return FALSE;
+    }
+    *loop = 0;
+    if (!amBankAssetNumberIsValid(theBank, assetNumber)) {
+        amErrorSet(601, "amBankFetchMidiPpqn - Bank does not contain this many assets");
+        return FALSE;
+    }
+    if (!amBankAssetTypeIs(theBank, assetNumber, 2)) {
+        amErrorSet(602, "amBankFetchMidiPpqn - not a midi type asset");
+        return FALSE;
+    }
+    acG2ReadLong(&assets[assetNumber].parameters[3], &value);
+    *loop = value;
+    return TRUE;
+}
 
 Bool amBankFetchMidiPpqn(void *theBank, Uint32 assetNumber, Uint32 *ppqn)
 {
@@ -126,54 +173,8 @@ Bool amBankFetchMidiPpqn(void *theBank, Uint32 assetNumber, Uint32 *ppqn)
         amErrorSet(602, "amBankFetchMidiPpqn - not a midi type asset");
         return FALSE;
     }
-    acG2ReadLong(&assets[assetNumber].parameters[5], &value);
-    *ppqn = value;
-    return TRUE;
-}
-
-Bool fn_8c0e1d3e(void *theBank, Uint32 assetNumber, Uint32 *result)
-{
-    AM_BANK_ASSET *assets = (AM_BANK_ASSET *)((Uint32)theBank + 4);
-    Uint32 value = 0;
-
-    if (theBank == NULL || result == NULL) {
-        amErrorSet(101, "amBankFetchMidiPpqn - Null pointer passed as argument");
-        return FALSE;
-    }
-    *result = 0;
-    if (!amBankAssetNumberIsValid(theBank, assetNumber)) {
-        amErrorSet(601, "amBankFetchMidiPpqn - Bank does not contain this many assets");
-        return FALSE;
-    }
-    if (!amBankAssetTypeIs(theBank, assetNumber, 2)) {
-        amErrorSet(602, "amBankFetchMidiPpqn - not a midi type asset");
-        return FALSE;
-    }
-    acG2ReadLong(&assets[assetNumber].parameters[3], &value);
-    *result = value;
-    return TRUE;
-}
-
-Bool fn_8c0e1dc0(void *theBank, Uint32 assetNumber, Uint32 *result)
-{
-    AM_BANK_ASSET *assets = (AM_BANK_ASSET *)((Uint32)theBank + 4);
-    Uint32 value = 0;
-
-    if (theBank == NULL || result == NULL) {
-        amErrorSet(101, "amBankFetchMidiPpqn - Null pointer passed as argument");
-        return FALSE;
-    }
-    *result = 0;
-    if (!amBankAssetNumberIsValid(theBank, assetNumber)) {
-        amErrorSet(601, "amBankFetchMidiPpqn - Bank does not contain this many assets");
-        return FALSE;
-    }
-    if (!amBankAssetTypeIs(theBank, assetNumber, 2)) {
-        amErrorSet(602, "amBankFetchMidiPpqn - not a midi type asset");
-        return FALSE;
-    }
     acG2ReadLong(&assets[assetNumber].parameters[0], &value);
-    *result = value;
+    *ppqn = value;
     return TRUE;
 }
 

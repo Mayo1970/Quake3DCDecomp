@@ -256,10 +256,10 @@ void Cmd_TokenizeString(const char *text);
 char *Cmd_Argv(int arg);
 void NET_OutOfBandPrint(int sock, netadr_t *adr, const char *format, ...);
 void Netchan_Setup(int sock, netchan_t *chan, netadr_t *adr, int qport);
-void fn_8c07673c(msg_t *buf, byte *data, int length);
+void MSG_Init(msg_t *buf, byte *data, int length);
 void MSG_WriteByte(msg_t *sb, int c);
-void fn_8c0769e0(msg_t *sb, int c);
-void fn_8c0769e4(msg_t *sb, int c);
+void MSG_WriteShort(msg_t *sb, int c);
+void MSG_WriteLong(msg_t *sb, int c);
 void MSG_WriteString(msg_t *sb, const char *s);
 void MSG_WriteDeltaEntity(msg_t *msg, entityState_t *from, entityState_t *to, qboolean force);
 int MSG_ReadByte(msg_t *msg);
@@ -427,17 +427,17 @@ void SV_SendGameState( client_t *client ) {
 	/* gamestate message was not just sent, forcing a retransmit */
 	client->gamestateMessageNum = client->netchan.outgoingSequence;
 
-	fn_8c07673c( &msg, msgBuffer, sizeof( msgBuffer ) );
+	MSG_Init( &msg, msgBuffer, sizeof( msgBuffer ) );
 
 	/* send the gamestate */
 	MSG_WriteByte( &msg, svc_gamestate );
-	fn_8c0769e4( &msg, client->reliableSequence );
+	MSG_WriteLong( &msg, client->reliableSequence );
 
 	/* write the configstrings */
 	for ( start = 0 ; start < MAX_CONFIGSTRINGS ; start++ ) {
 		if (sv.configstrings[start][0]) {
 			MSG_WriteByte( &msg, svc_configstring );
-			fn_8c0769e0( &msg, start );
+			MSG_WriteShort( &msg, start );
 			MSG_WriteString( &msg, sv.configstrings[start] );
 		}
 	}

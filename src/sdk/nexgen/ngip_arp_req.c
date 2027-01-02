@@ -5,8 +5,8 @@ void *memset(void *d, int c, size_t n);
 typedef struct NGbuf {
     struct NGbuf *prev;
     struct NGbuf *next;
-    int f8;
-    int f12;
+    int chain;
+    int buf_ifnetp;
     int flags;
     unsigned char *data;
     int len;
@@ -71,8 +71,8 @@ void ngArpRequest(NGifnet *netp, unsigned long addr)
     ngOSIntrCtl(s);
     if (bufp) {
         bufp->flags = 0;
-        bufp->f12 = 0;
-        bufp->f8 = 0;
+        bufp->buf_ifnetp = 0;
+        bufp->chain = 0;
     }
     if (bufp == 0) {
         return;

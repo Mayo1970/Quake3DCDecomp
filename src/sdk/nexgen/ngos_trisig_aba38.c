@@ -28,11 +28,11 @@ typedef struct {
     Uint32 want;
 } RingReq;
 
-extern RingState g_8c526ed0;
+extern RingState trisigState;
 
 void *memcpy(void *s1, const void *s2, unsigned long n);
 
-Uint32 *fn_8c0bba38(RingReq *req)
+Uint32 *Trisig_Write(RingReq *req)
 {
     Uint16 old;
     Uint32 first;
@@ -40,30 +40,30 @@ Uint32 *fn_8c0bba38(RingReq *req)
 
     old = _builtin_get_imask();
     _builtin_set_imask(15);
-    room = g_8c526ed0.s->wsize - g_8c526ed0.s->wcount;
+    room = trisigState.s->wsize - trisigState.s->wcount;
     if (req->want > room) {
-        g_8c526ed0.put = room;
+        trisigState.put = room;
     } else {
-        g_8c526ed0.put = req->want;
+        trisigState.put = req->want;
     }
-    if (g_8c526ed0.put) {
-        g_8c526ed0.s->wtotal += g_8c526ed0.put;
-        if (g_8c526ed0.s->wr + g_8c526ed0.put > g_8c526ed0.s->wsize) {
-            first = g_8c526ed0.s->wsize - g_8c526ed0.s->wr;
-            memcpy(g_8c526ed0.s->wbase + g_8c526ed0.s->wr, req->src, first);
-            g_8c526ed0.s->wr = g_8c526ed0.put - first;
-            memcpy(g_8c526ed0.s->wbase, req->src + first, g_8c526ed0.s->wr);
+    if (trisigState.put) {
+        trisigState.s->wtotal += trisigState.put;
+        if (trisigState.s->wr + trisigState.put > trisigState.s->wsize) {
+            first = trisigState.s->wsize - trisigState.s->wr;
+            memcpy(trisigState.s->wbase + trisigState.s->wr, req->src, first);
+            trisigState.s->wr = trisigState.put - first;
+            memcpy(trisigState.s->wbase, req->src + first, trisigState.s->wr);
         } else {
-            memcpy(g_8c526ed0.s->wbase + g_8c526ed0.s->wr, req->src, g_8c526ed0.put);
-            g_8c526ed0.s->wr += g_8c526ed0.put;
-            if (g_8c526ed0.s->wr == g_8c526ed0.s->wsize) {
-                g_8c526ed0.s->wr = 0;
+            memcpy(trisigState.s->wbase + trisigState.s->wr, req->src, trisigState.put);
+            trisigState.s->wr += trisigState.put;
+            if (trisigState.s->wr == trisigState.s->wsize) {
+                trisigState.s->wr = 0;
             }
         }
-        g_8c526ed0.s->wcount += g_8c526ed0.put;
-        g_8c526ed0.s->flags |= 2;
+        trisigState.s->wcount += trisigState.put;
+        trisigState.s->flags |= 2;
     }
-    g_8c526ed0.room = g_8c526ed0.s->wsize - g_8c526ed0.s->wcount;
+    trisigState.room = trisigState.s->wsize - trisigState.s->wcount;
     _builtin_set_imask(old);
-    return &g_8c526ed0.put;
+    return &trisigState.put;
 }

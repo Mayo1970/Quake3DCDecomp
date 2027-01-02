@@ -56,7 +56,7 @@ typedef struct {
     void *portalindex;
     int numclusters;
     void *clusters;
-    int unknown10c;
+    int numreachabilityareas;
 } aas_world_t;
 
 extern aas_world_t aasworld;
@@ -168,7 +168,7 @@ int AAS_LoadAASFile(char *filename)
         aasworld.reachability = aasworld.buffer + offset;
         aasworld.reachabilitysize = length / sizeof(aas_reachability_t);
         if ((unsigned long)aasworld.reachability & 3) return 11;
-        aasworld.unknown10c = aasworld.numareas + 2;
+        aasworld.numreachabilityareas = aasworld.numareas + 2;
     }
     LOADLUMP(10, nodes, numnodes, aas_node_t)
     LOADLUMP(11, portals, numportals, aas_portal_t)

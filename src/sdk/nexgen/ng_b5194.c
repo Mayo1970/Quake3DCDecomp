@@ -1,62 +1,62 @@
 typedef struct NGdialcfg NGdialcfg;
 typedef struct NGacct NGacct;
 
-extern int g_8c10f8e8;
-extern int g_8c10f8ec;
-int fn_8c0d85d8(void);
-void fn_8c0d85ec(void);
-void fn_8c0d7414(void);
-int fn_8c0d701c(NGdialcfg *cfg);
-int fn_8c0d70a8(NGdialcfg *cfg);
-int fn_8c0d7172(int idx, NGacct *acct);
-int fn_8c0d72a6(int idx, NGacct *acct);
-void fn_8c0d73e0(void);
-int fn_8c0d73f6(void);
+extern int signupReady;
+extern int signupRunning;
+int Signup_Cancel(void);
+void Signup_Shutdown(void);
+void FlashCfg_Shutdown(void);
+int FlashCfg_GetDial(NGdialcfg *cfg);
+int FlashCfg_SetDial(NGdialcfg *cfg);
+int FlashCfg_GetAccount(int idx, NGacct *acct);
+int FlashCfg_SetAccount(int idx, NGacct *acct);
+void FlashCfg_Reload(void);
+int FlashCfg_Save(void);
 
-void fn_8c0c5194(void)
+void NG_SignupStop(void)
 {
-    if (g_8c10f8ec) {
-        fn_8c0d85d8();
-        g_8c10f8ec = 0;
+    if (signupRunning) {
+        Signup_Cancel();
+        signupRunning = 0;
     }
 }
 
-void fn_8c0c51b0(void)
+void NG_SignupShutdown(void)
 {
-    if (g_8c10f8e8) {
-        fn_8c0d85ec();
-        fn_8c0d7414();
-        g_8c10f8ec = 0;
-        g_8c10f8e8 = 0;
+    if (signupReady) {
+        Signup_Shutdown();
+        FlashCfg_Shutdown();
+        signupRunning = 0;
+        signupReady = 0;
     }
 }
 
-int fn_8c0c51d6(NGdialcfg *cfg)
+int NG_GetDialConfig(NGdialcfg *cfg)
 {
-    return fn_8c0d701c(cfg);
+    return FlashCfg_GetDial(cfg);
 }
 
-int fn_8c0c51dc(NGdialcfg *cfg)
+int NG_SetDialConfig(NGdialcfg *cfg)
 {
-    return fn_8c0d70a8(cfg);
+    return FlashCfg_SetDial(cfg);
 }
 
-int fn_8c0c51e2(int idx, NGacct *acct)
+int NG_GetAccount(int idx, NGacct *acct)
 {
-    return fn_8c0d7172(idx, acct);
+    return FlashCfg_GetAccount(idx, acct);
 }
 
-int fn_8c0c51e8(int idx, NGacct *acct)
+int NG_SetAccount(int idx, NGacct *acct)
 {
-    return fn_8c0d72a6(idx, acct);
+    return FlashCfg_SetAccount(idx, acct);
 }
 
-void fn_8c0c51ee(void)
+void NG_ReloadConfig(void)
 {
-    fn_8c0d73e0();
+    FlashCfg_Reload();
 }
 
-int fn_8c0c51f4(void)
+int NG_SaveConfig(void)
 {
-    return fn_8c0d73f6();
+    return FlashCfg_Save();
 }

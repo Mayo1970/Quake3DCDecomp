@@ -175,7 +175,7 @@ void Com_Printf(const char *fmt, ...);
 int atoi(const char *s);
 void Q_strncpyz(char *dest, const char *src, int destsize);
 char *Cvar_InfoString(int bit);
-int fn_8c057fb0(void);
+int Sys_Milliseconds(void);
 char *CM_EntityString(void);
 clipHandle_t CM_InlineModel(int index);
 void CM_ModelBounds(clipHandle_t model, vec3_t mins, vec3_t maxs);
@@ -465,7 +465,7 @@ void SV_InitGameVM( qboolean restart ) {
 	/* start the entity parsing at the beginning */
 	sv.entityParsePoint = CM_EntityString();
 
-	G_InitGame( svs.time, fn_8c057fb0(), restart );
+	G_InitGame( svs.time, Sys_Milliseconds(), restart );
 
 	for ( i = 0 ; i < sv_maxclients->integer ; i++ ) {
 		svs.clients[i].gentity = NULL;

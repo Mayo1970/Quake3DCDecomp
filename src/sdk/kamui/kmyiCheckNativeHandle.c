@@ -13,7 +13,7 @@ typedef struct {
     KmyNativeHandle handles[1];
 } KmyNativeState;
 
-extern KmyNativeState g_8c52ad68;
+extern KmyNativeState kmyTAExtension;
 
 int kmyiCheckNativeHandle(KmyNativeHandle *h)
 {
@@ -22,7 +22,7 @@ int kmyiCheckNativeHandle(KmyNativeHandle *h)
     int found;
     KMDWORD one;
 
-    s = &g_8c52ad68;
+    s = &kmyTAExtension;
     one = 1;
     found = 0;
     for (i = 0; i < s->count; i++) {

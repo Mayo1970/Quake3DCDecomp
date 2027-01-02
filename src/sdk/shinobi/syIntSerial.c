@@ -27,7 +27,7 @@ static Sint32 port;
 
 /* sci is 0 until a call picks SCI, so until then the test reads address 28, not SCI's port register; as in the
    original */
-Sint32 fn_8c134998(void)
+Sint32 syIntAdrChk_init(void)
 {
     volatile Sint32 i;
 
@@ -73,7 +73,7 @@ Sint32 fn_8c134998(void)
     return port;
 }
 
-void fn_8c134a64(const char c)
+void syIntAdrChk_putchar(const char c)
 {
     switch (port) {
     case 0:
@@ -96,7 +96,7 @@ void fn_8c134a64(const char c)
     }
 }
 
-char fn_8c134b16(void)
+char syIntAdrChk_getchar(void)
 {
     char c;
 
@@ -114,7 +114,7 @@ char fn_8c134b16(void)
     return c;
 }
 
-void fn_8c134b50(void)
+void syIntAdrChk_finish(void)
 {
     switch (port) {
     case 0:
@@ -134,13 +134,13 @@ void fn_8c134b50(void)
     STBCR |= 1;
 }
 
-void fn_8c134ba6(const char *s)
+void syIntAdrChk_prints(const char *s)
 {
     while (*s)
-        fn_8c134a64(*s++);
+        syIntAdrChk_putchar(*s++);
 }
 
-void fn_8c134bdc(Uint32 v)
+void syIntAdrChk_printh(Uint32 v)
 {
     Sint32 i;
     Uint8 d;
@@ -151,6 +151,6 @@ void fn_8c134bdc(Uint32 v)
             d += 'A' - 10;
         else
             d += '0';
-        fn_8c134a64(d);
+        syIntAdrChk_putchar(d);
     }
 }

@@ -23,26 +23,26 @@ typedef struct {
     int pad[10];
 } font_t;
 
-extern clientStatic_t g_8c232be0;
-extern int g_8c51f0dc;
-extern int g_8c51f0e0;
-extern int g_8c51f0e4;
-extern qhandle_t g_8c525aa0;
-extern menu_t *g_8c525b44[];
-extern sfxHandle_t g_8c525c74;
-extern font_t g_8c10d2f8;
-extern font_t g_8c10d320;
-extern font_t g_8c10d898;
+extern clientStatic_t cls;
+extern int displayCenterX;
+extern int displayCenterY;
+extern int centerFadeTime;
+extern qhandle_t uiShader_white;
+extern menu_t *menuStack[];
+extern sfxHandle_t uiSound_move;
+extern font_t fontProp_80x80;
+extern font_t fontProp_60x60;
+extern font_t fontFixed_300x300;
 
-void fn_8c0aef24(int x, int y, font_t *font, int color, int style, const char *str);
-void fn_8c0af296(int x, int y, int w, int h, int color, qhandle_t shader);
-void fn_8c0af39c(int x, int y, int w, int h, int color1, int color2, qhandle_t shader);
-void fn_8c0af304(int x, int y, int w, int h, int color1, int color2, qhandle_t shader);
-void fn_8c0ae7a0(menu_t *menu, int flags);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0a029a(void);
-void fn_8c056268(int x, int y);
-void fn_8c0a0202(int a);
+void UI2_DrawString(int x, int y, font_t *font, int color, int style, const char *str);
+void UI2_DrawPic(int x, int y, int w, int h, int color, qhandle_t shader);
+void UI2_DrawPicGradientH(int x, int y, int w, int h, int color1, int color2, qhandle_t shader);
+void UI2_DrawPicGradientV(int x, int y, int w, int h, int color1, int color2, qhandle_t shader);
+void UI2_PushMenu(menu_t *menu, int flags);
+void UI2_PopMenu(int a, int b);
+void ListMenu_Pop(void);
+void DC_SetDisplayCenter(int x, int y);
+void ListMenu_Push(int a);
 
 static void UI_CenterDisplay_Draw(void);
 static int UI_CenterDisplay_Key(int down, int key);
@@ -57,46 +57,46 @@ static void UI_CenterDisplay_Draw(void)
     int color;
     int clear;
 
-    g_8c525b44[centerMenu.depth - 1]->draw();
+    menuStack[centerMenu.depth - 1]->draw();
     clear = 0;
 
-    if (g_8c51f0e4 > 0) {
-        alpha = (g_8c232be0.realtime - g_8c51f0e4) * 0.006f;
+    if (centerFadeTime > 0) {
+        alpha = (cls.realtime - centerFadeTime) * 0.006f;
         if (alpha > 1) {
             alpha = 1;
-            g_8c51f0e4 = clear;
+            centerFadeTime = clear;
         }
-    } else if (g_8c51f0e4 < 0) {
-        alpha = 1 - (g_8c232be0.realtime + g_8c51f0e4) * 0.006f;
+    } else if (centerFadeTime < 0) {
+        alpha = 1 - (cls.realtime + centerFadeTime) * 0.006f;
         if (alpha < 0) {
-            fn_8c0a029a();
-            fn_8c0ae69c(1, -1);
+            ListMenu_Pop();
+            UI2_PopMenu(1, -1);
             return;
         }
     } else {
         alpha = 1;
     }
 
-    fn_8c0af296(0, 0, 640, 480, (int)(alpha * 192) | 0x10101800, g_8c525aa0);
+    UI2_DrawPic(0, 0, 640, 480, (int)(alpha * 192) | 0x10101800, uiShader_white);
 
     color = (int)(alpha * 255) | 0x66ff00;
-    fn_8c0aef24(320, 214, &g_8c10d2f8, color, 8, "CENTER DISPLAY");
-    fn_8c0aef24(320, 245, &g_8c10d320, color, 8, "PRESS START TO EXIT");
+    UI2_DrawString(320, 214, &fontProp_80x80, color, 8, "CENTER DISPLAY");
+    UI2_DrawString(320, 245, &fontProp_60x60, color, 8, "PRESS START TO EXIT");
 
-    fn_8c0af39c(160, 32, 160, 2, clear, 0xc0c0c0ff, g_8c525aa0);
-    fn_8c0af39c(320, 32, 160, 2, 0xc0c0c0ff, clear, g_8c525aa0);
-    fn_8c0af39c(160, 446, 160, 2, clear, 0xc0c0c0ff, g_8c525aa0);
-    fn_8c0af39c(320, 446, 160, 2, 0xc0c0c0ff, clear, g_8c525aa0);
-    fn_8c0af304(32, 120, 2, 120, clear, 0xc0c0c0ff, g_8c525aa0);
-    fn_8c0af304(32, 240, 2, 120, 0xc0c0c0ff, clear, g_8c525aa0);
-    fn_8c0af304(606, 120, 2, 120, clear, 0xc0c0c0ff, g_8c525aa0);
-    fn_8c0af304(606, 240, 2, 120, 0xc0c0c0ff, clear, g_8c525aa0);
+    UI2_DrawPicGradientH(160, 32, 160, 2, clear, 0xc0c0c0ff, uiShader_white);
+    UI2_DrawPicGradientH(320, 32, 160, 2, 0xc0c0c0ff, clear, uiShader_white);
+    UI2_DrawPicGradientH(160, 446, 160, 2, clear, 0xc0c0c0ff, uiShader_white);
+    UI2_DrawPicGradientH(320, 446, 160, 2, 0xc0c0c0ff, clear, uiShader_white);
+    UI2_DrawPicGradientV(32, 120, 2, 120, clear, 0xc0c0c0ff, uiShader_white);
+    UI2_DrawPicGradientV(32, 240, 2, 120, 0xc0c0c0ff, clear, uiShader_white);
+    UI2_DrawPicGradientV(606, 120, 2, 120, clear, 0xc0c0c0ff, uiShader_white);
+    UI2_DrawPicGradientV(606, 240, 2, 120, 0xc0c0c0ff, clear, uiShader_white);
 
     color = (int)(alpha * 255) | 0xff770000;
-    fn_8c0aef24(32, 213, &g_8c10d898, color, 18, "\x02");
-    fn_8c0aef24(608, 213, &g_8c10d898, color, 20, "\x03");
-    fn_8c0aef24(320, 28, &g_8c10d898, color, 24, "\x0b");
-    fn_8c0aef24(320, 406, &g_8c10d898, color, 24, "\x0c");
+    UI2_DrawString(32, 213, &fontFixed_300x300, color, 18, "\x02");
+    UI2_DrawString(608, 213, &fontFixed_300x300, color, 20, "\x03");
+    UI2_DrawString(320, 28, &fontFixed_300x300, color, 24, "\x0b");
+    UI2_DrawString(320, 406, &fontFixed_300x300, color, 24, "\x0c");
 }
 
 static int UI_CenterDisplay_Key(int down, int key)
@@ -113,13 +113,13 @@ static int UI_CenterDisplay_Key(int down, int key)
     case 166:
     case 131:
     case 212:
-        if (g_8c51f0e0 > -32) {
-            g_8c51f0e0--;
-            if (g_8c51f0e0 < -32) {
-                g_8c51f0e0 = -32;
+        if (displayCenterY > -32) {
+            displayCenterY--;
+            if (displayCenterY < -32) {
+                displayCenterY = -32;
             }
-            fn_8c056268(g_8c51f0dc, g_8c51f0e0);
-            sound = g_8c525c74;
+            DC_SetDisplayCenter(displayCenterX, displayCenterY);
+            sound = uiSound_move;
         }
         break;
     case 209:
@@ -128,13 +128,13 @@ static int UI_CenterDisplay_Key(int down, int key)
     case 172:
     case 132:
     case 213:
-        if (g_8c51f0e0 < 32) {
-            g_8c51f0e0++;
-            if (g_8c51f0e0 > 32) {
-                g_8c51f0e0 = 32;
+        if (displayCenterY < 32) {
+            displayCenterY++;
+            if (displayCenterY > 32) {
+                displayCenterY = 32;
             }
-            fn_8c056268(g_8c51f0dc, g_8c51f0e0);
-            sound = g_8c525c74;
+            DC_SetDisplayCenter(displayCenterX, displayCenterY);
+            sound = uiSound_move;
         }
         break;
     case 210:
@@ -142,13 +142,13 @@ static int UI_CenterDisplay_Key(int down, int key)
     case 185:
     case 168:
     case 133:
-        if (g_8c51f0dc > -32) {
-            g_8c51f0dc--;
-            if (g_8c51f0dc < -32) {
-                g_8c51f0dc = -32;
+        if (displayCenterX > -32) {
+            displayCenterX--;
+            if (displayCenterX < -32) {
+                displayCenterX = -32;
             }
-            fn_8c056268(g_8c51f0dc, g_8c51f0e0);
-            sound = g_8c525c74;
+            DC_SetDisplayCenter(displayCenterX, displayCenterY);
+            sound = uiSound_move;
         }
         break;
     case 211:
@@ -156,13 +156,13 @@ static int UI_CenterDisplay_Key(int down, int key)
     case 186:
     case 170:
     case 134:
-        if (g_8c51f0dc < 32) {
-            g_8c51f0dc++;
-            if (g_8c51f0dc > 32) {
-                g_8c51f0dc = 32;
+        if (displayCenterX < 32) {
+            displayCenterX++;
+            if (displayCenterX > 32) {
+                displayCenterX = 32;
             }
-            fn_8c056268(g_8c51f0dc, g_8c51f0e0);
-            sound = g_8c525c74;
+            DC_SetDisplayCenter(displayCenterX, displayCenterY);
+            sound = uiSound_move;
         }
         break;
     case 205:
@@ -172,17 +172,17 @@ static int UI_CenterDisplay_Key(int down, int key)
     case 192:
     case 27:
     case 13:
-        if (!g_8c51f0e4) {
-            g_8c51f0e4 = -g_8c232be0.realtime;
+        if (!centerFadeTime) {
+            centerFadeTime = -cls.realtime;
         }
         break;
     }
     return sound;
 }
 
-void fn_8c09fd20(void)
+void CenterDisplay_Open(void)
 {
-    fn_8c0a0202(0);
-    fn_8c0ae7a0(&centerMenu, 0);
-    g_8c51f0e4 = g_8c232be0.realtime;
+    ListMenu_Push(0);
+    UI2_PushMenu(&centerMenu, 0);
+    centerFadeTime = cls.realtime;
 }

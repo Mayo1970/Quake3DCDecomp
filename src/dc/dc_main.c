@@ -2,24 +2,24 @@
 #define VA_START(ap, last) ((ap) = ((unsigned long)((char *)&(last) + 4) & 3) ? \
     (char *)&(last) + 8 : (char *)&(last) + 4)
 
-extern int g_8c303d7c;
-extern int g_8c303d80;
+extern int dcgl_texMemFree;
+extern int dcgl_texMemReady;
 
-void fn_8c057fa4(const char *fmt, ...);
-void fn_8c054fb8(void);
-void fn_8c057964(void *heap);
-void fn_8c054fea(void);
+void DC_Printf(const char *fmt, ...);
+void Sys_Quit(void);
+void DC_RelocateStack(void *heap);
+void DC_InitSystem(void);
 void Com_Init(void);
 int Q_vsnprintf(char *dest, const char *fmt, char *args, int size);
 
-void fn_8c055950(void)
+void DC_PrintTextureMemory(void)
 {
-    fn_8c057fa4("\nTexture Memory\n----------------\n");
-    fn_8c057fa4("Free:       %d\n", g_8c303d7c);
-    fn_8c057fa4("Ready:      %d\n", g_8c303d80);
+    DC_Printf("\nTexture Memory\n----------------\n");
+    DC_Printf("Free:       %d\n", dcgl_texMemFree);
+    DC_Printf("Ready:      %d\n", dcgl_texMemReady);
 }
 
-void fn_8c05597c(const char *fmt, ...)
+void Sys_Error(const char *fmt, ...)
 {
     char *argptr;
     char text[128];
@@ -30,14 +30,14 @@ void fn_8c05597c(const char *fmt, ...)
     } else {
         text[0] = 0;
     }
-    fn_8c057fa4("%s\n", text);
-    fn_8c054fb8();
+    DC_Printf("%s\n", text);
+    Sys_Quit();
 }
 
 void main(void)
 {
-    fn_8c057964((void *)0x8d000000);
-    fn_8c054fea();
+    DC_RelocateStack((void *)0x8d000000);
+    DC_InitSystem();
     Com_Init();
-    fn_8c054fb8();
+    Sys_Quit();
 }

@@ -15,15 +15,15 @@ typedef struct NGsreq {
     NGsaddr local;
     NGsaddr remote;
     int options;
-    int f36;
-    int f40;
-    int f44;
-    int f48;
-    int f52;
-    int f56;
-    int f60;
-    unsigned long f64;
-    unsigned long f68;
+    int sc_timeo;
+    int sc_backlog;
+    int sc_linger;
+    int sc_rcv_buf;
+    int sc_snd_buf;
+    int sc_rcv_lowat;
+    int sc_snd_lowat;
+    unsigned long sc_rcv_timeo_ms;
+    unsigned long sc_snd_timeo_ms;
 } NGsreq;
 
 typedef struct NGproto {
@@ -40,19 +40,19 @@ struct NGsock {
     int options;
     int state;
     int pad20[2];
-    int f28;
+    int so_linger;
     int pad32[5];
-    int f52;
-    int f56;
+    int so_aqmax;
+    int so_timeo;
     int error;
     int pad64[2];
-    int f72;
-    int f76;
-    unsigned long f80;
+    int so_rcv_hiwat;
+    int so_rcv_lowat;
+    unsigned long so_rcv_timeo;
     int pad84[5];
-    int f104;
-    int f108;
-    unsigned long f112;
+    int so_snd_hiwat;
+    int so_snd_lowat;
+    unsigned long so_snd_timeo;
     NGproto *proto;
     int pad120;
     unsigned long faddr;
@@ -103,26 +103,26 @@ int ngSockOpen(NGsreq *req, NGsock **pso)
         so->state |= 2;
     }
     so->options |= req->options;
-    if (req->f36) {
-        so->f56 = req->f36;
+    if (req->sc_timeo) {
+        so->so_timeo = req->sc_timeo;
     }
-    if (req->f44) {
-        so->f28 = req->f44;
+    if (req->sc_linger) {
+        so->so_linger = req->sc_linger;
     }
-    if (req->f48) {
-        so->f72 = req->f48;
+    if (req->sc_rcv_buf) {
+        so->so_rcv_hiwat = req->sc_rcv_buf;
     }
-    if (req->f52) {
-        so->f104 = req->f52;
+    if (req->sc_snd_buf) {
+        so->so_snd_hiwat = req->sc_snd_buf;
     }
-    if (req->f56) {
-        so->f76 = req->f56;
+    if (req->sc_rcv_lowat) {
+        so->so_rcv_lowat = req->sc_rcv_lowat;
     }
-    if (req->f60) {
-        so->f108 = req->f60;
+    if (req->sc_snd_lowat) {
+        so->so_snd_lowat = req->sc_snd_lowat;
     }
-    so->f80 = req->f64 * ngOS_clock_freq / 1000;
-    so->f112 = req->f68 * ngOS_clock_freq / 1000;
+    so->so_rcv_timeo = req->sc_rcv_timeo_ms * ngOS_clock_freq / 1000;
+    so->so_snd_timeo = req->sc_snd_timeo_ms * ngOS_clock_freq / 1000;
     if (req->local.addr || req->local.port) {
         err = so->proto->usrreq(so, 3, 0, 0, &req->local);
         if (err) {
@@ -146,7 +146,7 @@ int ngSockOpen(NGsreq *req, NGsock **pso)
                 goto bad;
             }
             so->options |= 2;
-            so->f52 = req->f40 > 0 ? req->f40 : 1;
+            so->so_aqmax = req->sc_backlog > 0 ? req->sc_backlog : 1;
         } else {
             while (!(so->state & 0x20) && !so->error) {
                 ngYield();

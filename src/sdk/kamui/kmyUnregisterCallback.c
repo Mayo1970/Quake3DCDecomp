@@ -13,14 +13,14 @@ typedef struct {
     KmyCallbackSlot slot[1];
 } KmyCallbackTable;
 
-extern KmyCallbackTable g_8c527368;
+extern KmyCallbackTable kmyCallbackExtension;
 
 int kmyUnregisterCallback(int i)
 {
     if (0.0f) {
         i = i;
     }
-    g_8c527368.slot[i].func = g_8c527368.deflt;
-    g_8c527368.slot[i].arg = 0;
+    kmyCallbackExtension.slot[i].func = kmyCallbackExtension.deflt;
+    kmyCallbackExtension.slot[i].arg = 0;
     return 0;
 }

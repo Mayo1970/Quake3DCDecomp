@@ -3,7 +3,7 @@
 /* Host build only: the DC library prototypes differ. */
 #pragma GCC diagnostic ignored "-Wbuiltin-declaration-mismatch"
 #endif
-/* Third person view swings from side to side in demo playback and turns with field_a0 - field_8
+/* Third person view swings from side to side in demo playback and turns with realtime - pausetime
    while paused; the run, bob and fov cvars are constants. */
 #define NULL ((void *)0)
 #define qfalse 0
@@ -195,42 +195,42 @@ typedef struct {
 
 typedef struct {
     char pad0[8];
-    int field_8;
+    int pausetime;
     char pad1[160 - 12];
-    int field_a0;
+    int realtime;
     char pad2[0x8cc - 0xa4];
     int demoPlayback;
 } clientStatic_t;
 
 extern cg_t *g_client;
-extern struct { cg_t *c; } g_8c180a54[];
-extern cgs_t g_8c17d7a0;
-extern clientStatic_t g_8c232be0;
+extern struct { cg_t *c; } cgsCgByClientNum[];
+extern cgs_t cgs;
+extern clientStatic_t cls;
 extern cvar_t *cl_paused;
-extern cvar_t *g_8c228d30;
-extern int g_8c2334ac;
+extern cvar_t *cg_errorDecay;
+extern int clsDemoPlayback;
 
 void _builtin_fsca(long angle, float *sinv, float *cosv);
 float _builtin_sqrtf(float);
 float _builtin_fabsf(float);
 float sin(float x);
-float fn_8c0b7198(float y, float x);
+float atan2f(float y, float x);
 void *memset(void *s, int c, unsigned int n);
-void *fn_8c055d78(void *d, const void *s, unsigned int n);
+void *Com_Memcpy(void *d, const void *s, unsigned int n);
 void AngleVectors(const vec3_t angles, vec3_t forward, vec3_t right, vec3_t up);
 void AnglesToAxis(const vec3_t angles, vec3_t axis[3]);
 void CG_Trace(trace_t *result, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int skipNumber, int mask);
 void RE_AddRefEntityToScene(const refEntity_t *re);
-void fn_8c050994(vec3_t origin, int entityNum, int entchannel, int sfx);
+void S_StartSound(vec3_t origin, int entityNum, int entchannel, int sfx);
 void RE_ClearScene(void);
 void CG_ProcessSnapshots(void);
-void fn_8c04b8fc(int localNum, int weaponSelect, float sensitivity);
+void CL_SetUserCmdValue(int localNum, int weaponSelect, float sensitivity);
 void CG_PredictPlayerState(void);
 void CG_AddPacketEntities(void);
 void CG_AddMarks(void);
 void CG_AddLocalEntities(void);
 void CG_AddViewWeapon(playerState_t *ps);
-void fn_8c050cb0(int entityNum, const vec3_t origin, vec3_t axis[3]);
+void S_Respatialize(int entityNum, const vec3_t origin, vec3_t axis[3]);
 void CG_AddLagometerFrameInfo(void);
 void RE_RenderScene(const refdef_t *fd);
 void CG_Draw2D(void);
@@ -251,12 +251,12 @@ static void CG_OffsetThirdPersonView(void)
 
     g_client->refdef.vieworg[2] += g_client->predictedPlayerState.viewheight;
 
-    if (g_8c232be0.demoPlayback) {
+    if (cls.demoPlayback) {
         _builtin_fsca((long)(g_client->time * (0.05f * FSCA_TURN / 360.0f)), &s, &c);
         angle = s * 75;
         SinCos(angle, sideScale, forwardScale);
     } else if (cl_paused->integer) {
-        angle = 135 + (g_8c232be0.field_a0 - g_8c232be0.field_8) * 0.01f;
+        angle = 135 + (cls.realtime - cls.pausetime) * 0.01f;
         SinCos(angle, sideScale, forwardScale);
         g_client->refdefViewAngles[PITCH] = 0;
         g_client->refdefViewAngles[ROLL] = 0;
@@ -308,7 +308,7 @@ static void CG_OffsetThirdPersonView(void)
     if (focusDist < 1) {
         focusDist = 1;
     }
-    g_client->refdefViewAngles[PITCH] = -180 / M_PI * fn_8c0b7198(focusPoint[2], focusDist);
+    g_client->refdefViewAngles[PITCH] = -180 / M_PI * atan2f(focusPoint[2], focusDist);
     g_client->refdefViewAngles[YAW] -= angle;
 }
 
@@ -463,7 +463,7 @@ static void CG_CalcFov(void)
     }
 
     _builtin_fsca((long)(fov_x * 32768.0f / 360.0f), &s, &c);
-    fov_y = fn_8c0b7198(g_client->refdef.height, g_client->refdef.width * c / s) * 360 / M_PI;
+    fov_y = atan2f(g_client->refdef.height, g_client->refdef.width * c / s) * 360 / M_PI;
 
     g_client->refdef.fov_x = fov_x;
     g_client->refdef.fov_y = fov_y;
@@ -500,7 +500,7 @@ static void CG_DamageBlendBlob(void)
     VectorMA(ent.origin, g_client->damageY * 8, g_client->refdef.viewaxis[2], ent.origin);
 
     ent.radius = g_client->damageValue * 3;
-    ent.customShader = g_8c17d7a0.viewBloodShader;
+    ent.customShader = cgs.viewBloodShader;
     ent.shaderRGBA[0] = 255;
     ent.shaderRGBA[1] = 255;
     ent.shaderRGBA[2] = 255;
@@ -536,12 +536,12 @@ static void CG_CalcViewValues(int localClient)
     VectorCopy(ps->origin, g_client->refdef.vieworg);
     VectorCopy(ps->viewangles, g_client->refdefViewAngles);
 
-    if (g_8c228d30->value > 0) {
+    if (cg_errorDecay->value > 0) {
         int t;
         float f;
 
         t = g_client->time - g_client->predictedErrorTime;
-        f = (g_8c228d30->value - t) / g_8c228d30->value;
+        f = (cg_errorDecay->value - t) / cg_errorDecay->value;
         if (f > 0 && f < 1) {
             VectorMA(g_client->refdef.vieworg, f, g_client->predictedError, g_client->refdef.vieworg);
         } else {
@@ -578,15 +578,15 @@ static void CG_PowerupTimerSounds(void)
             continue;
         }
         if ((t - g_client->time) / POWERUP_BLINK_TIME != (t - g_client->oldTime) / POWERUP_BLINK_TIME) {
-            fn_8c050994(NULL, g_client->snap->ps.clientNum, CHAN_ITEM, g_8c17d7a0.wearOffSound);
+            S_StartSound(NULL, g_client->snap->ps.clientNum, CHAN_ITEM, cgs.wearOffSound);
         }
     }
 }
 
 void CG_DrawActiveFrame(int localClient, int serverTime)
 {
-    /* g_8c180a54 wraps each cg_t pointer in a struct so that the compiler uses r2 and r3 as the disc does. */
-    g_client = g_8c180a54[localClient].c;
+    /* cgsCgByClientNum wraps each cg_t pointer in a struct so that the compiler uses r2 and r3 as the disc does. */
+    g_client = cgsCgByClientNum[localClient].c;
     g_client->time = serverTime;
 
     RE_ClearScene();
@@ -597,7 +597,7 @@ void CG_DrawActiveFrame(int localClient, int serverTime)
         return;
     }
 
-    fn_8c04b8fc(g_client->localNum, g_client->weaponSelect, g_client->zoomSensitivity);
+    CL_SetUserCmdValue(g_client->localNum, g_client->weaponSelect, g_client->zoomSensitivity);
 
     g_client->clientFrame++;
 
@@ -605,7 +605,7 @@ void CG_DrawActiveFrame(int localClient, int serverTime)
 
     g_client->renderingThirdPerson = g_client->snap->ps.persistant[PERS_TEAM] != TEAM_SPECTATOR
         && (g_client->snap->ps.stats[STAT_HEALTH] <= 0 || g_client->thirdPerson->integer
-            || g_8c2334ac || cl_paused->integer);
+            || clsDemoPlayback || cl_paused->integer);
 
     CG_CalcViewValues(localClient);
 
@@ -621,9 +621,9 @@ void CG_DrawActiveFrame(int localClient, int serverTime)
     CG_AddViewWeapon(&g_client->predictedPlayerState);
 
     g_client->refdef.time = g_client->time;
-    fn_8c055d78(g_client->refdef.areamask, g_client->snap->areamask, sizeof(g_client->refdef.areamask));
+    Com_Memcpy(g_client->refdef.areamask, g_client->snap->areamask, sizeof(g_client->refdef.areamask));
 
-    fn_8c050cb0(g_client->snap->ps.clientNum, g_client->refdef.vieworg, g_client->refdef.viewaxis);
+    S_Respatialize(g_client->snap->ps.clientNum, g_client->refdef.vieworg, g_client->refdef.viewaxis);
 
     CG_PowerupTimerSounds();
 

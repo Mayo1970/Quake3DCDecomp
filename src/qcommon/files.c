@@ -133,19 +133,19 @@ int Q_stricmp(const char *s1, const char *s2);
 char *Q_strlwr(char *s1);
 int Q_vsnprintf(char *dest, const char *fmt, char *argptr, int size);
 void *memset(void *s, int c, unsigned long n);
-void *fn_8c055d78(void *d, const void *s, int n);
+void *Com_Memcpy(void *d, const void *s, int n);
 unsigned long strlen(const char *s);
 char *strstr(const char *s1, const char *s2);
-FILE *fn_8c054db8(const char *name, const char *mode);
-int fn_8c054e70(FILE *f);
-int fn_8c054ed6(void *buf, int size, int count, FILE *f);
-int fn_8c054f06(FILE *f, long offset, int origin);
-long fn_8c054f18(FILE *f);
-int fn_8c054f26(const void *buf, int size, int count, FILE *f);
-int fn_8c054e82(FILE *f);
-long fn_8c05497c(const char *name, int pos);
-int fn_8c0549c0(FILE *f);
-int fn_8c0549da(const char *name);
+FILE *DC_fopen(const char *name, const char *mode);
+int DC_fclose(FILE *f);
+int DC_fread(void *buf, int size, int count, FILE *f);
+int DC_fseek(FILE *f, long offset, int origin);
+long DC_ftell(FILE *f);
+int DC_fwrite(const void *buf, int size, int count, FILE *f);
+int DC_fflush(FILE *f);
+long DC_OpenMemFile(const char *name, int pos);
+int DC_IsGDFile(FILE *f);
+int DC_GDFileSize(const char *name);
 unzFile unzReOpen(long pos, unzFile handle);
 int unzOpenCurrentFile(unzFile file);
 int unzCloseCurrentFile(unzFile file);
@@ -231,10 +231,10 @@ int FS_filelength(fileHandle_t f)
     FILE *h;
 
     h = FS_FileForHandle(f);
-    pos = fn_8c054f18(h);
-    fn_8c054f06(h, 0, 2);
-    end = fn_8c054f18(h);
-    fn_8c054f06(h, pos, 0);
+    pos = DC_ftell(h);
+    DC_fseek(h, 0, 2);
+    end = DC_ftell(h);
+    DC_fseek(h, pos, 0);
     return end;
 }
 
@@ -279,7 +279,7 @@ void FS_FCloseFile(fileHandle_t f)
         memset(&fsh[f], 0, sizeof(fsh[f]));
         return;
     }
-    fn_8c054e70(fsh[f].handleFiles.file.o);
+    DC_fclose(fsh[f].handleFiles.file.o);
     memset(&fsh[f], 0, sizeof(fsh[f]));
 }
 
@@ -297,7 +297,7 @@ fileHandle_t FS_FOpenFileWrite(const char *filename)
         Com_DPrintf("FS_FOpenFileWrite: %s\n", ospath);
     }
 
-    fsh[f].handleFiles.file.o = fn_8c054db8(ospath, "wb");
+    fsh[f].handleFiles.file.o = DC_fopen(ospath, "wb");
 
     Q_strncpyz(fsh[f].name, filename, sizeof(fsh[f].name));
 
@@ -324,7 +324,7 @@ fileHandle_t FS_FOpenFileAppend(const char *filename)
         Com_DPrintf("FS_FOpenFileAppend: %s\n", ospath);
     }
 
-    fsh[f].handleFiles.file.o = fn_8c054db8(ospath, "ab");
+    fsh[f].handleFiles.file.o = DC_fopen(ospath, "ab");
     fsh[f].handleSync = qfalse;
     if (!fsh[f].handleFiles.file.o) {
         f = 0;
@@ -409,7 +409,7 @@ int FS_FOpenFileRead(const char *filename, fileHandle_t *file, qboolean uniqueFI
                     }
                     if (uniqueFILE) {
                         fsh[f].handleFiles.file.z = unzReOpen(
-                            fn_8c05497c((char *)pak->buf, pakFile->len) + 1, pak->handle);
+                            DC_OpenMemFile((char *)pak->buf, pakFile->len) + 1, pak->handle);
                         if (fsh[f].handleFiles.file.z == NULL) {
                             Com_Error(ERR_FATAL, "Couldn't reopen %s", pak->pakFilename);
                         }
@@ -420,7 +420,7 @@ int FS_FOpenFileRead(const char *filename, fileHandle_t *file, qboolean uniqueFI
                     fsh[f].zipFile = qtrue;
                     zfi = fsh[f].handleFiles.file.z;
                     first = *(int *)zfi;
-                    fn_8c055d78(zfi, pakFile->zipinfo, sizeof(pakFile->zipinfo));
+                    Com_Memcpy(zfi, pakFile->zipinfo, sizeof(pakFile->zipinfo));
                     *(int *)zfi = first;
                     unzOpenCurrentFile(fsh[f].handleFiles.file.z);
                     if (fs_debug->integer) {
@@ -435,7 +435,7 @@ int FS_FOpenFileRead(const char *filename, fileHandle_t *file, qboolean uniqueFI
             netpath = FS_BuildOSPath(dir->path, dir->gamedir, filename);
 
             if (!file) {
-                len = fn_8c0549da(netpath);
+                len = DC_GDFileSize(netpath);
                 if (len > 0) {
                     return len;
                 } else if (!fs_filesearch->integer) {
@@ -445,7 +445,7 @@ int FS_FOpenFileRead(const char *filename, fileHandle_t *file, qboolean uniqueFI
                 }
             }
 
-            fsh[f].handleFiles.file.o = fn_8c054db8(netpath, "rb");
+            fsh[f].handleFiles.file.o = DC_fopen(netpath, "rb");
             if (!fsh[f].handleFiles.file.o) {
                 if (!fs_filesearch->integer) {
                     break;
@@ -483,7 +483,7 @@ int FS_Read(void *buffer, int len, fileHandle_t f)
     buf = (byte *)buffer;
 
     if (fsh[f].zipFile == qfalse) {
-        read = fn_8c054ed6(buf, 1, len, fsh[f].handleFiles.file.o);
+        read = DC_fread(buf, 1, len, fsh[f].handleFiles.file.o);
         if (read != len) {
             Com_Error(ERR_FATAL, "FS_Read: bad read");
         }
@@ -512,7 +512,7 @@ int FS_Write(const void *buffer, int len, fileHandle_t h)
     tries = 0;
     while (remaining) {
         block = remaining;
-        written = fn_8c054f26(buf, 1, block, f);
+        written = DC_fwrite(buf, 1, block, f);
         if (written == 0) {
             if (!tries) {
                 tries = 1;
@@ -531,7 +531,7 @@ int FS_Write(const void *buffer, int len, fileHandle_t h)
         buf += written;
     }
     if (fsh[h].handleSync) {
-        fn_8c054e82(f);
+        DC_fflush(f);
     }
     return len;
 }
@@ -574,7 +574,7 @@ int FS_Seek(fileHandle_t f, long offset, int origin)
         break;
     }
 
-    return fn_8c054f06(file, offset, _origin);
+    return DC_fseek(file, offset, _origin);
 }
 
 int FS_FileIsInPAK(const char *filename)
@@ -650,10 +650,10 @@ int FS_ReadFile(const char *qpath, void **buffer)
         return -1;
     }
 
-    if (fsh[h].zipFile == qfalse && fn_8c0549c0(fsh[h].handleFiles.file.o)) {
+    if (fsh[h].zipFile == qfalse && DC_IsGDFile(fsh[h].handleFiles.file.o)) {
         size = (len + 0x7ff) & ~0x7ff;
         buf = Hunk_AllocateTempMemory(size + 1);
-        read = fn_8c054ed6(buf, 1, size, fsh[h].handleFiles.file.o);
+        read = DC_fread(buf, 1, size, fsh[h].handleFiles.file.o);
         if (read != size) {
             Com_Error(ERR_FATAL, "FS_Read: bad read");
         }
@@ -746,11 +746,11 @@ int FS_LoadZipFile(const char *zipfile)
     if (len < 0) {
         return 1;
     }
-    fp = fn_8c05497c(buf, len) + 1;
+    fp = DC_OpenMemFile(buf, len) + 1;
     uf = unzOpen(fp);
     err = unzGetGlobalInfo(uf, &gi);
     if (err != 0) {
-        fn_8c054e70((FILE *)fp);
+        DC_fclose((FILE *)fp);
         FS_FreeFile(buf);
         return 1;
     }
@@ -776,7 +776,7 @@ int FS_LoadZipFile(const char *zipfile)
         Q_strlwr(filename_inzip);
         hash = FS_HashFileName(filename_inzip);
         strcpy(buildBuffer[i].name, filename_inzip);
-        fn_8c055d78(buildBuffer[i].zipinfo, uf, sizeof(buildBuffer[i].zipinfo));
+        Com_Memcpy(buildBuffer[i].zipinfo, uf, sizeof(buildBuffer[i].zipinfo));
         buildBuffer[i].len = file_info.uncompressed_size;
         buildBuffer[i].next = pack->hashTable[hash];
         pack->hashTable[hash] = &buildBuffer[i];
@@ -812,7 +812,7 @@ void FS_UnloadZipFile(const char *zipfile)
         if (search->pack) {
             if (all || !Q_stricmp(zipfile, search->pack->pakFilename)) {
             unzClose(search->pack->handle);
-            fn_8c054e70(search->pack->fp);
+            DC_fclose(search->pack->fp);
             buf = (pack = search->pack)->buf;
             Hunk_FreeTempMemory(pack->buildBuffer);
             Hunk_FreeTempMemory(search->pack);
@@ -894,7 +894,7 @@ int FS_FOpenFileByMode(const char *qpath, fileHandle_t *f, int mode)
         if (fsh[*f].zipFile == qtrue) {
             fsh[*f].baseOffset = unztell(fsh[*f].handleFiles.file.z);
         } else {
-            fsh[*f].baseOffset = fn_8c054f18(fsh[*f].handleFiles.file.o);
+            fsh[*f].baseOffset = DC_ftell(fsh[*f].handleFiles.file.o);
         }
         fsh[*f].fileSize = r;
     }
@@ -910,14 +910,14 @@ int FS_FTell(fileHandle_t f)
     if (fsh[f].zipFile == qtrue) {
         pos = unztell(fsh[f].handleFiles.file.z);
     } else {
-        pos = fn_8c054f18(fsh[f].handleFiles.file.o);
+        pos = DC_ftell(fsh[f].handleFiles.file.o);
     }
     return pos;
 }
 
 void FS_Flush(fileHandle_t f)
 {
-    fn_8c054e82(fsh[f].handleFiles.file.o);
+    DC_fflush(fsh[f].handleFiles.file.o);
 }
 
 void FS_InitFilesystem(void)

@@ -260,10 +260,8 @@ typedef struct shaderCommands_s {
     shaderStage_t **xstages;
 } shaderCommands_t;
 
-extern trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
-extern backEndState_t g_8c3ef03c;
-#define backEnd g_8c3ef03c
+extern trGlobals_t tr;
+extern backEndState_t backEnd;
 
 extern cvar_t *r_primitives;
 extern cvar_t *r_lightmap;
@@ -272,24 +270,24 @@ extern cvar_t *r_debugSort;
 
 void Com_Error(int code, const char *fmt, ...);
 void *memset(void *s, int c, unsigned long n);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 vec_t VectorLength(const vec3_t v);
 
 void GL_Bind(image_t *image);
 void GL_State(unsigned long stateBits);
 void GL_Cull(int cullType);
-void fn_8c07bddc(int unit);
-void fn_8c07bf4c(int env);
-void fn_8c056538(int mode, int count, int type, const void *indices);
-void fn_8c056f4e(int size, int type, int stride, const void *ptr);
-void fn_8c05639a(int size, int type, int stride, const void *ptr);
-void fn_8c057406(int size, int type, int stride, const void *ptr);
-void fn_8c056722(int array);
-void fn_8c0564bc(int array);
-void fn_8c0566b4(int cap);
-void fn_8c056440(int cap);
-void fn_8c057590(int first, int count);
-void fn_8c0576a2(void);
+void GL_SelectTexture(int unit);
+void GL_TexEnv(int env);
+void qglDrawElements(int mode, int count, int type, const void *indices);
+void qglTexCoordPointer(int size, int type, int stride, const void *ptr);
+void qglColorPointer(int size, int type, int stride, const void *ptr);
+void qglVertexPointer(int size, int type, int stride, const void *ptr);
+void qglEnableClientState(int array);
+void qglDisableClientState(int array);
+void qglEnable(int cap);
+void qglDisable(int cap);
+void qglLockArraysEXT(int first, int count);
+void qglUnlockArraysEXT(void);
 
 void RB_DeformTessGeometry(void);
 void RB_CalcDiffuseColor(unsigned char *colors);
@@ -311,23 +309,8 @@ void RB_CalcScaleTexCoords(const float scale[2], float *st);
 void RB_CalcStretchTexCoords(const waveForm_t *wf, float *st);
 void RB_CalcTransformTexCoords(const texModInfo_t *tmi, float *st);
 void RB_CalcRotateTexCoords(float degsPerSecond, float *st);
-void fn_8c08756a(void);
-void fn_8c0878b0(void);
 
 #define Com_Memset memset
-#define Com_Memcpy fn_8c055d78
-#define GL_SelectTexture fn_8c07bddc
-#define GL_TexEnv fn_8c07bf4c
-#define qglDrawElements fn_8c056538
-#define qglTexCoordPointer fn_8c056f4e
-#define qglColorPointer fn_8c05639a
-#define qglVertexPointer fn_8c057406
-#define qglEnableClientState fn_8c056722
-#define qglDisableClientState fn_8c0564bc
-#define qglEnable fn_8c0566b4
-#define qglDisable fn_8c056440
-#define qglLockArraysEXT fn_8c057590
-#define qglUnlockArraysEXT fn_8c0576a2
 
 #define DotProduct(x, y) ((x)[0] * (y)[0] + (x)[1] * (y)[1] + (x)[2] * (y)[2])
 #define VectorSubtract(a, b, c) ((c)[0] = (a)[0] - (b)[0], (c)[1] = (a)[1] - (b)[1], (c)[2] = (a)[2] - (b)[2])
@@ -342,8 +325,7 @@ void R_DrawElements(int numIndexes, const glIndex_t *indexes)
     qglDrawElements(GL_TRIANGLES, numIndexes, GL_INDEX_TYPE, indexes);
 }
 
-shaderCommands_t g_8c4b49e0;
-#define tess g_8c4b49e0
+shaderCommands_t tess;
 static qboolean setArraysOnce;
 
 static void R_BindAnimatedImage(textureBundle_t *bundle)
@@ -366,7 +348,7 @@ static void R_BindAnimatedImage(textureBundle_t *bundle)
     GL_Bind(bundle->image[index]);
 }
 
-void fn_8c087436(shader_t *shader, int fogNum)
+void RB_BeginSurface(shader_t *shader, int fogNum)
 {
     tess.numIndexes = 0;
     tess.numVertexes = 0;
@@ -850,7 +832,7 @@ static void RB_IterateStagesGeneric(shaderCommands_t *input)
     }
 }
 
-void fn_8c088478(void)
+void RB_StageIteratorGeneric(void)
 {
     shaderCommands_t *input;
 
@@ -896,7 +878,7 @@ void fn_8c088478(void)
     qglUnlockArraysEXT();
 }
 
-void fn_8c088610(void)
+void RB_StageIteratorVertexLitTexture(void)
 {
     shaderCommands_t *input;
     shader_t *shader;
@@ -935,7 +917,7 @@ void fn_8c088610(void)
 
 static byte constantColor255[4] = {255, 255, 255, 255};
 
-void fn_8c088744(void)
+void RB_StageIteratorLightmappedMultitexture(void)
 {
     shaderCommands_t *input;
 
@@ -986,7 +968,7 @@ void fn_8c088744(void)
     qglUnlockArraysEXT();
 }
 
-void fn_8c088904(void)
+void RB_EndSurface(void)
 {
     shaderCommands_t *input;
 

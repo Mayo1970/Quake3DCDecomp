@@ -3,10 +3,10 @@ typedef unsigned long KMDWORD;
 
 #define CHEAP_SHADOW_REG 0x74
 
-int fn_8c0d9e50(KMDWORD off, KMDWORD val);
+int kmiWriteRegister(KMDWORD off, KMDWORD val);
 
 int kmySetCheapShadowMode(KMDWORD mode, KMDWORD intensity)
 {
-    fn_8c0d9e50(CHEAP_SHADOW_REG, (mode << 8) | (intensity & 0xff));
+    kmiWriteRegister(CHEAP_SHADOW_REG, (mode << 8) | (intensity & 0xff));
     return 0;
 }

@@ -19,7 +19,7 @@ typedef struct {
     KMDWORD ymax;
 } KmyStripState;
 
-extern KmyStripState g_8c527644;
+extern KmyStripState kmiExtension;
 
 void kmiHolizontalStripBufferArray(KmyStripPos *p)
 {
@@ -27,7 +27,7 @@ void kmiHolizontalStripBufferArray(KmyStripPos *p)
 
     p->x = p->pos % p->width;
     p->y = p->pos / p->width;
-    s = &g_8c527644;
+    s = &kmiExtension;
     if (p->y > s->ymax || p->y < s->ymin || p->x > s->xmax || p->x < s->xmin) {
         p->outside = 1;
     }

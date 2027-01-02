@@ -22,17 +22,17 @@ typedef struct {
 #define MODE_MULTI 0x10000
 #define MODE_YUV422 0x1000000
 
-void fn_8c0ca1c4(int index);
+void kmyRequestCallback(int index);
 void *kmyGetDMAHANDLE(int queue);
-int fn_8c0db2d8(void *handle, void (*callback)(void));
+int kmySetDMACallback(void *handle, void (*callback)(void));
 int kmySetYUVDMA(void *handle, KMDWORD base, void *source, KMDWORD size, KMDWORD mode, KMDWORD columns, KMDWORD rows);
-int fn_8c0db00e(void *handle);
+int kmyRequestDMA(void *handle);
 int kmyQueryFinishDMA(int id);
 
 /* The callback of the transfer; invented name. */
 void kmy_yuv_finished(void)
 {
-    fn_8c0ca1c4(CALLBACK_END_OF_YUV);
+    kmyRequestCallback(CALLBACK_END_OF_YUV);
 }
 
 int kmLoadYUVTexture(KmSurfaceDesc *desc, KMDWORD *texture, int width, int height, KMDWORD format, int wait)
@@ -94,9 +94,9 @@ int kmLoadYUVTexture(KmSurfaceDesc *desc, KMDWORD *texture, int width, int heigh
     target = desc->surface & 0xfffff8;
     while ((handle = kmyGetDMAHANDLE(1)) == 0) {
     }
-    fn_8c0db2d8(handle, kmy_yuv_finished);
+    kmySetDMACallback(handle, kmy_yuv_finished);
     kmySetYUVDMA(handle, target, texture, size, mode, columns, rows);
-    rows = fn_8c0db00e(handle);
+    rows = kmyRequestDMA(handle);
     if (wait == 1) {
         while (kmyQueryFinishDMA(rows) != DMA_FINISHED) {
         }

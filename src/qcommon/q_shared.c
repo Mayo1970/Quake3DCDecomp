@@ -58,7 +58,7 @@ void Com_Error(int level, const char *error, ...);
 void Com_DPrintf(const char *msg, ...);
 void Com_Printf(const char *msg, ...);
 void *memset(void *dest, int c, unsigned long count);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 
 void Q_strncpyz(char *dest, const char *src, int destsize);
 void Com_sprintf(char *dest, int size, const char *fmt, ...);
@@ -383,7 +383,7 @@ void SkipRestOfLine(char **data)
 
 /* Copies in to out, dropping colour codes, unprintable characters and any blanks before the first
    character kept. ^^ copies as one ^. out holds size bytes, including the terminator. */
-char *fn_8c06bdd4(const char *in, int size, char *out)
+char *Q_CleanStrCopy(const char *in, int size, char *out)
 {
     const char *s;
     char *d;
@@ -439,7 +439,7 @@ char *fn_8c06bdd4(const char *in, int size, char *out)
 
 /* Copies in to out, which holds size bytes, and turns a line's last space into a newline once the
    line reaches width characters. A line with no space by then runs on to its next space or newline. */
-char *fn_8c06be50(const char *in, int size, int width, char *out)
+char *Q_WrapText(const char *in, int size, int width, char *out)
 {
     char *p, *space;
     int count;
@@ -474,7 +474,7 @@ char *fn_8c06be50(const char *in, int size, int width, char *out)
 
 /* Copies the characters that flags allow: 2 dial characters, 1 text with newlines. Original bug: 3 is meant
    for digits only, but the test for 2 comes first, so 3 acts as 2. */
-int fn_8c06beae(const char *in, int size, int flags, char *out)
+int Q_FilterString(const char *in, int size, int flags, char *out)
 {
     int c, ok, count;
 
@@ -679,7 +679,7 @@ void Com_sprintf(char *dest, int size, const char *fmt, ...)
     Q_strncpyz(dest, bigbuffer, size);
 }
 
-int fn_8c06c1f0(char *dest, int size, const char *fmt, ...)
+int Com_sprintfLen(char *dest, int size, const char *fmt, ...)
 {
     int len;
     char *argptr;
@@ -952,7 +952,7 @@ void Zone_Check(memzone_t *zone)
     }
 }
 
-void fn_8c06c78a(memzone_t *zone)
+void Zone_PrintStats(memzone_t *zone)
 {
     memblock_t *block;
     int count, used, free, ready;
@@ -983,7 +983,7 @@ void fn_8c06c78a(memzone_t *zone)
     Com_DPrintf("ready:  %d\n", ready);
 }
 
-void *fn_8c06c816(memzone_t *zone, int size)
+void *Zone_Alloc(memzone_t *zone, int size)
 {
     memblock_t *rover, *new;
 
@@ -1014,7 +1014,7 @@ void *fn_8c06c816(memzone_t *zone, int size)
     return (byte *)rover + sizeof(memblock_t);
 }
 
-void fn_8c06c86c(memzone_t *zone, void *ptr)
+void Zone_Free(memzone_t *zone, void *ptr)
 {
     memblock_t *block, *other;
 
@@ -1043,7 +1043,7 @@ void fn_8c06c86c(memzone_t *zone, void *ptr)
     zone->rover = block;
 }
 
-void *fn_8c06c944(memzone_t *zone, int size)
+void *Zone_AllocAligned(memzone_t *zone, int size)
 {
     memblock_t *rover, *new;
 
@@ -1075,7 +1075,7 @@ void *fn_8c06c944(memzone_t *zone, int size)
     return (byte *)rover + 32;
 }
 
-void fn_8c06c9b8(memzone_t *zone, void *ptr)
+void Zone_FreeAligned(memzone_t *zone, void *ptr)
 {
     memblock_t *block, *other;
 
@@ -1104,7 +1104,7 @@ void fn_8c06c9b8(memzone_t *zone, void *ptr)
     zone->rover = block;
 }
 
-void *fn_8c06ca56(memzone_t *zone, void *ptr, int size)
+void *Zone_ReallocAligned(memzone_t *zone, void *ptr, int size)
 {
     memblock_t *block;
     int oldsize;
@@ -1115,16 +1115,16 @@ void *fn_8c06ca56(memzone_t *zone, void *ptr, int size)
         Com_Error(ERR_FATAL, "Zone_Free: Bad %s tag", zone->name);
     }
     oldsize = block->size - 32;
-    newptr = fn_8c06c944(zone, size);
+    newptr = Zone_AllocAligned(zone, size);
     if (!newptr) {
         return NULL;
     }
-    fn_8c055d78(newptr, ptr, size > oldsize ? oldsize : size);
-    fn_8c06c9b8(zone, ptr);
+    Com_Memcpy(newptr, ptr, size > oldsize ? oldsize : size);
+    Zone_FreeAligned(zone, ptr);
     return newptr;
 }
 
-memzone_t *fn_8c06cac2(void *buf, int size, const char *name)
+memzone_t *Z_CreateZone(void *buf, int size, const char *name)
 {
     memzone_t *zone;
     memblock_t *block;

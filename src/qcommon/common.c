@@ -58,43 +58,43 @@ void longjmp(jmp_buf env, int val);
 void *memset(void *s, int c, unsigned long n);
 unsigned long strlen(const char *s);
 int Q_vsnprintf(char *dest, const char *fmt, char *argptr, int size);
-void *fn_8c06c816(memzone_t *zone, int size);
-void fn_8c06c86c(memzone_t *zone, void *ptr);
-memzone_t *fn_8c06cac2(void *buf, int size, const char *name);
-void fn_8c0aaefa(char *msg);
-void fn_8c057fa4(const char *fmt, ...);
-void fn_8c05597c(const char *fmt, ...);
-int fn_8c057fb0(void);
-void fn_8c055780(void);
+void *Zone_Alloc(memzone_t *zone, int size);
+void Zone_Free(memzone_t *zone, void *ptr);
+memzone_t *Z_CreateZone(void *buf, int size, const char *name);
+void CL_ConsolePrint(char *msg);
+void DC_Printf(const char *fmt, ...);
+void Sys_Error(const char *fmt, ...);
+int Sys_Milliseconds(void);
+void DC_PollPeripherals(void);
 void Cbuf_Execute(void);
 void SV_Frame(int msec);
-void fn_8c04ee20(int msec);
-void fn_8c07673c(msg_t *buf, byte *data, int length);
-int fn_8c052986(sysEvent_t *ev, msg_t *buf);
-void fn_8c04e8b0(sysEvent_t *ev, msg_t *buf);
+void CL_Frame(int msec);
+void MSG_Init(msg_t *buf, byte *data, int length);
+int Sys_GetPacket(sysEvent_t *ev, msg_t *buf);
+void CL_PacketEvent(sysEvent_t *ev, msg_t *buf);
 void Cbuf_Init(void);
 void Cmd_Init(void);
 void Cvar_Init(void);
-void fn_8c0aae50(void);
+void Con_Init(void);
 void FS_InitFilesystem(void);
 int FS_LoadZipFile(char *name);
 cvar_t *Cvar_Get(const char *var_name, const char *var_value, int flags);
-void fn_8c0781a6(void);
+void Netchan_Init(void);
 void SV_Init(void);
-void fn_8c04eec0(void);
-void fn_8c052772(void);
-void fn_8c052638(void);
-void fn_8c054fb8(void);
+void CL_Init(void);
+void NET_Init(void);
+void NET_Disconnect(void);
+void Sys_Quit(void);
 void SV_Shutdown(int a);
-void fn_8c04d9e2(void);
-void fn_8c0aea14(int a, int b);
-void fn_8c04d4a8(void);
-void fn_8c04d53a(void);
+void CL_DisconnectAll(void);
+void UI_SetActiveMenu(int a, int b);
+void CL_FlushMemory(void);
+void CL_StartHunkUsers(void);
 
-extern int g_8c5219d8;
-extern int g_8c525be4;
-extern int g_8c525b6c;
-extern byte g_8c232be0[];
+extern int uiGameType;
+extern int uiMenuCommand;
+extern int menuStackDepth;
+extern byte cls[];
 
 void Com_DPrintf(const char *fmt, ...);
 void Com_Error(int code, const char *fmt, ...);
@@ -102,17 +102,17 @@ void *Z_Malloc(int size);
 void *Hunk_Alloc(int size, const char *name);
 void Hunk_Clear(void);
 void Com_Frame(void);
-void fn_8c07444e(void *ptr);
+void Z_FreeBlock(void *ptr);
 
-cvar_t *g_8c3e9e18;
+cvar_t *com_raster;
 cvar_t *com_timescale;
 cvar_t *com_sv_running;
 cvar_t *com_cl_running;
 cvar_t *com_blood;
 cvar_t *cl_paused;
-int g_8c3e9e30;
-int g_8c3e9e34;
-int g_8c3e9e38;
+int time_game;
+int time_frontend;
+int time_backend;
 int com_frameTime;
 int com_errorEntered;
 jmp_buf abortframe;
@@ -132,8 +132,8 @@ void Com_Printf(const char *fmt, ...)
 
     VA_START(argptr, fmt);
     Q_vsnprintf(msg, fmt, argptr, sizeof(msg));
-    fn_8c0aaefa(msg);
-    fn_8c057fa4(msg);
+    CL_ConsolePrint(msg);
+    DC_Printf(msg);
 }
 
 void Com_DPrintf(const char *fmt, ...)
@@ -141,15 +141,15 @@ void Com_DPrintf(const char *fmt, ...)
     char *argptr;
     char msg[MAXPRINTMSG];
 
-    if (!g_8c3e9e18 || !g_8c3e9e18->integer) {
+    if (!com_raster || !com_raster->integer) {
         return;
     }
     msg[0] = '^';
     msg[1] = '5';
     VA_START(argptr, fmt);
     Q_vsnprintf(msg + 2, fmt, argptr, sizeof(msg) - 2);
-    fn_8c0aaefa(msg);
-    fn_8c057fa4(msg);
+    CL_ConsolePrint(msg);
+    DC_Printf(msg);
 }
 
 void Com_Error(int code, const char *fmt, ...)
@@ -158,7 +158,7 @@ void Com_Error(int code, const char *fmt, ...)
     char com_errorMessage[MAXPRINTMSG];
 
     if (com_errorEntered) {
-        fn_8c05597c("recursive error");
+        Sys_Error("recursive error");
     }
     com_errorEntered = 1;
 
@@ -202,19 +202,19 @@ void Z_Free(void *ptr)
     if (!((char *)ptr)[1] && (c == '0' || c == '1')) {
         return;
     }
-    fn_8c07444e(ptr);
+    Z_FreeBlock(ptr);
 }
 
-void fn_8c07444e(void *ptr)
+void Z_FreeBlock(void *ptr)
 {
-    fn_8c06c86c(mainzone, ptr);
+    Zone_Free(mainzone, ptr);
 }
 
 void *Z_Malloc(int size)
 {
     void *buf;
 
-    buf = fn_8c06c816(mainzone, size);
+    buf = Zone_Alloc(mainzone, size);
     if (!buf) {
         Com_Error(ERR_FATAL, "Z_Malloc: failure on %d bytes", size);
     }
@@ -226,7 +226,7 @@ void *Z_Malloc2(int size)
 {
     void *buf;
 
-    buf = fn_8c06c816(mainzone, size);
+    buf = Zone_Alloc(mainzone, size);
     if (!buf) {
         Com_Error(ERR_FATAL, "Z_Malloc2: failure on %d bytes", size);
     }
@@ -241,7 +241,7 @@ void Com_InitZoneMemory(void)
     void *buf;
 
     buf = Hunk_Alloc(ZONE_SIZE, "zone");
-    mainzone = fn_8c06cac2(buf, ZONE_SIZE, "zone");
+    mainzone = Z_CreateZone(buf, ZONE_SIZE, "zone");
 }
 
 int Hunk_MemoryRemaining(void)
@@ -357,12 +357,12 @@ void Com_EventLoop(void)
     msg_t buf;
     sysEvent_t ev;
 
-    fn_8c07673c(&buf, bufData, sizeof(bufData));
+    MSG_Init(&buf, bufData, sizeof(bufData));
     while (1) {
-        if (!fn_8c052986(&ev, &buf)) {
+        if (!Sys_GetPacket(&ev, &buf)) {
             break;
         }
-        fn_8c04e8b0(&ev, &buf);
+        CL_PacketEvent(&ev, &buf);
     }
 }
 
@@ -389,16 +389,16 @@ void Com_Frame(void)
 
     while (1) {
         do {
-            com_frameTime = fn_8c057fb0();
+            com_frameTime = Sys_Milliseconds();
             msec = com_frameTime - com_lastTime;
         } while (msec < 33);
         com_lastTime = com_frameTime;
         msec = Com_ModifyMsec(msec);
-        fn_8c055780();
+        DC_PollPeripherals();
         Com_EventLoop();
         Cbuf_Execute();
         SV_Frame(msec);
-        fn_8c04ee20(msec);
+        CL_Frame(msec);
     }
 }
 
@@ -407,25 +407,25 @@ void Com_Init(void)
     int err;
 
     if (setjmp(abortframe)) {
-        fn_8c05597c("Error during initialization");
+        Sys_Error("Error during initialization");
     }
     Com_InitZoneMemory();
     Cbuf_Init();
     Cmd_Init();
     Cvar_Init();
-    fn_8c0aae50();
+    Con_Init();
     FS_InitFilesystem();
     FS_LoadZipFile("system/system.zip");
     com_timescale = Cvar_Get("timescale", "1", 8);
-    g_8c3e9e18 = Cvar_Get("raster", "0", 0x100);
+    com_raster = Cvar_Get("raster", "0", 0x100);
     com_blood = Cvar_Get("com_blood", "1", 0);
     cl_paused = Cvar_Get("cl_paused", "0", 0);
     com_sv_running = Cvar_Get("sv_running", "0", 0);
     com_cl_running = Cvar_Get("cl_running", "0", 0);
-    fn_8c0781a6();
+    Netchan_Init();
     SV_Init();
-    fn_8c04eec0();
-    fn_8c052772();
+    CL_Init();
+    NET_Init();
     hunk_lowBase = hunk_low.permanent;
     com_fullyInitialized = 1;
 
@@ -435,33 +435,33 @@ void Com_Init(void)
             return;
         }
         if (err != 4 && err != 5 && err != 2 && err != 7) {
-            fn_8c052638();
-            g_8c5219d8 = 0;
+            NET_Disconnect();
+            uiGameType = 0;
         }
         if (err == 6) {
-            if (g_8c525be4 == 1 && g_8c525b6c == 1) {
-                fn_8c054fb8();
+            if (uiMenuCommand == 1 && menuStackDepth == 1) {
+                Sys_Quit();
             }
-        } else if (*(int *)(g_8c232be0 + 0x8c8) || *(int *)(g_8c232be0 + 0x8cc)) {
+        } else if (*(int *)(cls + 0x8c8) || *(int *)(cls + 0x8cc)) {
             err = 4;
         }
         SV_Shutdown(0);
-        fn_8c04d9e2();
+        CL_DisconnectAll();
     }
     if (err == 1) {
-        fn_8c0aea14(8, -1);
+        UI_SetActiveMenu(8, -1);
     } else if (err == 5) {
-        fn_8c0aea14(7, -1);
+        UI_SetActiveMenu(7, -1);
     } else if (err == 2) {
-        fn_8c0aea14(6, -1);
+        UI_SetActiveMenu(6, -1);
     } else if (err == 7) {
-        fn_8c0aea14(14, -1);
+        UI_SetActiveMenu(14, -1);
     } else {
         if (err) {
-            fn_8c04d4a8();
+            CL_FlushMemory();
         }
-        fn_8c04d53a();
-        fn_8c0aea14(1, -1);
+        CL_StartHunkUsers();
+        UI_SetActiveMenu(1, -1);
     }
     Com_Frame();
 }

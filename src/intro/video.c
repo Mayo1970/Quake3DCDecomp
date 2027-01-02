@@ -87,10 +87,10 @@ struct Player {
     PlayerVtbl *vtbl;
 };
 
-extern Player *intro_8c0669c0;
-extern int intro_8c0669e8;
-extern int intro_8c0669ec;
-extern int intro_8c0669f0;
+extern Player *introPlayer;
+extern int introMovieDone;
+extern int introFadeStart;
+extern int introTicks;
 
 static Uint32 s_chain = 0;
 static StripContext s_context = {
@@ -99,19 +99,19 @@ static StripContext s_context = {
     0,
 };
 
-Surface intro_8c082a00;
-Surface intro_8c082a20;
-VertexBuffer intro_8c082a40;
-StripHead intro_8c082b30;
-Surface *intro_8c082b70[2];
-VideoConfig intro_8c082b78;
-void *intro_8c082d70;
-Sint32 intro_8c082d74[3];
-Uint8 intro_8c082d80[0x1900];
+Surface introFrameSurface0;
+Surface introFrameSurface1;
+VertexBuffer introVertexBufferDesc;
+StripHead introFadeStripHead;
+Surface *introSurfaces[2];
+VideoConfig introVideoConfig;
+void *introTextureWork;
+Sint32 introFrameIds[3];
+Uint8 introVertexBuffer[0x1900];
 
-void intro_8c010080(void);
-void intro_8c0104a8(Sint32 mode, Sint32 format, Sint32 count);
-void intro_8c0109f8(void);
+void Intro_ExitToBoot(void);
+void Intro_InitSystem(Sint32 mode, Sint32 format, Sint32 count);
+void Intro_WaitRender(void);
 
 void *memcpy(void *dst, const void *src, Uint32 n);
 void *memset(void *dst, int c, Uint32 n);
@@ -122,46 +122,46 @@ void syFree(void *p);
 Uint32 syChainAddHandler(int ev, void (*fn)(void *), Uint32 prio, void *arg);
 void syChainDeleteHandler(Uint32 id);
 void pdExecPeripheralServer(void);
-void fn_8c11e1d2(void);
+void pdMouseExecServer(void);
 Sint32 gdFsChangeDir(const char *name);
 
 int kmSetDisplayMode(int mode, int bpp, int dither, int aa);
-int fn_8c0b79c0(void (*fn)(void *), long a);
-int fn_8c0b8568(VideoConfig *config);
-int fn_8c0b8448(KMPACKEDARGB color);
+int kmSetPALEXTCallback(void (*fn)(void *), long a);
+int kmSetSystemConfiguration(VideoConfig *config);
+int kmSetBorderColor(KMPACKEDARGB color);
 int kmGenerateStripHead01(StripHead *head, StripContext *ctx);
-int fn_8c0b8094(VideoConfig *config);
-int fn_8c0b7f3c(VertexBuffer *desc);
+int kmBeginScene(VideoConfig *config);
+int kmBeginPass(VertexBuffer *desc);
 int kmStartStrip(VertexBuffer *desc, StripHead *head);
-int fn_8c0b8acc(VertexBuffer *desc, void *vertex, int type, int size);
-int fn_8c0b8ac8(VertexBuffer *desc);
-int fn_8c0b8260(VertexBuffer *desc);
-int fn_8c0b8478(int flag);
+int kmSetVertex(VertexBuffer *desc, void *vertex, int type, int size);
+int kmEndStrip(VertexBuffer *desc);
+int kmEndPass(VertexBuffer *desc);
+int kmRender(int flag);
 int kmEndScene(VideoConfig *config);
 int kmWaitVBlank(void);
 int kmGetRenderStatus(Sint32 frame);
-int fn_8c0b8764(Surface *surf, int width, int height, int type);
-int fn_8c0b899c(Surface *surf, void *src);
+int kmCreateTextureSurface(Surface *surf, int width, int height, int type);
+int kmLoadTexture(Surface *surf, void *src);
 int kmGenerateStripHead03(StripHead *head, StripContext *ctx);
 int kmFreeTexture(Surface *surf);
 
-Sint32 fn_8c0e2df8(void);
+Sint32 a64FileInit(void);
 Sint32 a64FileGetSize(const char *name, Uint32 *size);
 Sint32 a64FileLoad(const char *name, void *buf, Uint32 size);
 void acIntInstallCallbackHandler(void *fn);
 Sint32 acIntInit(void);
 Sint32 acSystemInit(Sint32 type, void *driver, Uint32 size, Sint32 messaging);
-Sint32 fn_8c0bb340(void);
+Sint32 acSystemShutdown(void);
 Uint32 acSystemGetFirstFreeSoundMemory(void);
 Sint32 acSetTransferMode(Sint32 mode);
 void mwSetupAudio64(Uint32 sound_ram, Uint32 size, Sint32 *ports, Uint32 nport);
 
-void intro_8c01063c(int *p)
+void Intro_PALExtCallback(int *p)
 {
     p[1] = 1;
 }
 
-VertexBuffer *intro_8c010642(Sint32 *mode, Sint32 *format, Sint32 *count, Sint32 *latency)
+VertexBuffer *Intro_InitVideo(Sint32 *mode, Sint32 *format, Sint32 *count, Sint32 *latency)
 {
     KMPACKEDARGB border;
 
@@ -181,49 +181,49 @@ VertexBuffer *intro_8c010642(Sint32 *mode, Sint32 *format, Sint32 *count, Sint32
     *format = 4;
     *count = 1;
     *latency = 2;
-    intro_8c0104a8(*mode, *format, *count);
+    Intro_InitSystem(*mode, *format, *count);
     if (*mode == 122) {
-        fn_8c0b79c0((void (*)(void *))intro_8c01063c, 0);
+        kmSetPALEXTCallback((void (*)(void *))Intro_PALExtCallback, 0);
         kmSetDisplayMode(122, 4, 1, 0);
     }
 
-    intro_8c082b70[0] = &intro_8c082a00;
-    intro_8c082b70[1] = &intro_8c082a20;
-    intro_8c082d70 = (void *)(((Uint32)syMalloc(0x100000) & 0x0fffffff) | 0xa0000000);
-    intro_8c082b78.size = sizeof(intro_8c082b78);
-    intro_8c082b78.flags = 0x100031;
-    intro_8c082b78.surfaces = intro_8c082b70;
-    intro_8c082b78.surface_count = 2;
-    intro_8c082b78.texture_memory = 0x400000;
-    intro_8c082b78.texture_count = 64;
-    intro_8c082b78.small_vq_count = 64;
-    intro_8c082b78.vertex_buffer = intro_8c082d80;
-    intro_8c082b78.buffer_desc = &intro_8c082a40;
-    intro_8c082b78.bank_count = 2;
-    intro_8c082b78.texture_work = intro_8c082d70;
-    intro_8c082b78.texture_work_size = 0x100000;
-    intro_8c082b78.opaque = 1;
-    intro_8c082b78.opaque_mod = 0;
-    intro_8c082b78.trans_mod = 0;
-    intro_8c082b78.buffer_share[0] = 0.0f;
-    intro_8c082b78.buffer_share[1] = 0.0f;
-    intro_8c082b78.buffer_share[2] = 100.0f;
-    intro_8c082b78.buffer_share[3] = 0.0f;
-    intro_8c082b78.buffer_share[4] = 0.0f;
-    fn_8c0b8568(&intro_8c082b78);
+    introSurfaces[0] = &introFrameSurface0;
+    introSurfaces[1] = &introFrameSurface1;
+    introTextureWork = (void *)(((Uint32)syMalloc(0x100000) & 0x0fffffff) | 0xa0000000);
+    introVideoConfig.size = sizeof(introVideoConfig);
+    introVideoConfig.flags = 0x100031;
+    introVideoConfig.surfaces = introSurfaces;
+    introVideoConfig.surface_count = 2;
+    introVideoConfig.texture_memory = 0x400000;
+    introVideoConfig.texture_count = 64;
+    introVideoConfig.small_vq_count = 64;
+    introVideoConfig.vertex_buffer = introVertexBuffer;
+    introVideoConfig.buffer_desc = &introVertexBufferDesc;
+    introVideoConfig.bank_count = 2;
+    introVideoConfig.texture_work = introTextureWork;
+    introVideoConfig.texture_work_size = 0x100000;
+    introVideoConfig.opaque = 1;
+    introVideoConfig.opaque_mod = 0;
+    introVideoConfig.trans_mod = 0;
+    introVideoConfig.buffer_share[0] = 0.0f;
+    introVideoConfig.buffer_share[1] = 0.0f;
+    introVideoConfig.buffer_share[2] = 100.0f;
+    introVideoConfig.buffer_share[3] = 0.0f;
+    introVideoConfig.buffer_share[4] = 0.0f;
+    kmSetSystemConfiguration(&introVideoConfig);
 
     border.packed = 0;
-    fn_8c0b8448(border);
-    kmGenerateStripHead01(&intro_8c082b30, &s_context);
+    kmSetBorderColor(border);
+    kmGenerateStripHead01(&introFadeStripHead, &s_context);
     gdFsChangeDir("\\QUAKE3\\INTRO");
-    return &intro_8c082a40;
+    return &introVertexBufferDesc;
 }
 
-void intro_8c01075c(void)
+void Intro_ShutdownVideo(void)
 {
 }
 
-void intro_8c010760(void (*fn)(void *))
+void Intro_SetVBlankHandler(void (*fn)(void *))
 {
     if (s_chain) {
         syChainDeleteHandler(s_chain);
@@ -231,26 +231,26 @@ void intro_8c010760(void (*fn)(void *))
     s_chain = syChainAddHandler(0x900, fn, 0x90, NULL);
 }
 
-void intro_8c01078c(void)
+void Intro_BeginFrame(void)
 {
-    fn_8c0b8094(&intro_8c082b78);
-    fn_8c0b7f3c(&intro_8c082a40);
+    kmBeginScene(&introVideoConfig);
+    kmBeginPass(&introVertexBufferDesc);
 }
 
-void intro_8c010820(void)
+void Intro_EndFrame(void)
 {
     FlatVertex v[4];
     FlatVertex *p;
     float t;
     int i;
 
-    if (intro_8c0669ec) {
-        t = (intro_8c0669f0 - intro_8c0669ec) * 1.5f / TICKS;
+    if (introFadeStart) {
+        t = (introTicks - introFadeStart) * 1.5f / TICKS;
         if (t > 1.0f) {
             t = 1.0f;
-            intro_8c0669e8 = 1;
+            introMovieDone = 1;
         }
-        kmStartStrip(&intro_8c082a40, &intro_8c082b30);
+        kmStartStrip(&introVertexBufferDesc, &introFadeStripHead);
         v[0].control = 0xe0000000;
         v[0].x = 0.0f;
         v[0].y = 480.0f;
@@ -284,25 +284,25 @@ void intro_8c010820(void)
         v[3].g = 0.0f;
         v[3].b = 0.0f;
         for (p = v, i = 0; i < 4; i++, p++) {
-            fn_8c0b8acc(&intro_8c082a40, p, 1, sizeof(*p));
+            kmSetVertex(&introVertexBufferDesc, p, 1, sizeof(*p));
         }
-        fn_8c0b8ac8(&intro_8c082a40);
-        intro_8c0669c0->vtbl->SetOutVol(intro_8c0669c0, (Sint32)(-(t * 999.0f) / 4.0f));
+        kmEndStrip(&introVertexBufferDesc);
+        introPlayer->vtbl->SetOutVol(introPlayer, (Sint32)(-(t * 999.0f) / 4.0f));
     }
-    fn_8c0b8260(&intro_8c082a40);
-    intro_8c082d74[1] = intro_8c082d74[0];
-    intro_8c082d74[0] = fn_8c0b8478(0);
-    kmEndScene(&intro_8c082b78);
+    kmEndPass(&introVertexBufferDesc);
+    introFrameIds[1] = introFrameIds[0];
+    introFrameIds[0] = kmRender(0);
+    kmEndScene(&introVideoConfig);
     pdExecPeripheralServer();
-    fn_8c11e1d2();
+    pdMouseExecServer();
 }
 
-void intro_8c0109f8(void)
+void Intro_WaitRender(void)
 {
     int stat;
 
     for (;;) {
-        stat = kmGetRenderStatus(intro_8c082d74[1]);
+        stat = kmGetRenderStatus(introFrameIds[1]);
         if (stat != NOT_FINISHED) {
             break;
         }
@@ -310,7 +310,7 @@ void intro_8c0109f8(void)
     }
 }
 
-void intro_8c010a22(void)
+void Intro_InitAudio(void)
 {
     const char *name;
     Uint32 size;
@@ -320,25 +320,25 @@ void intro_8c010a22(void)
     Uint32 ram;
     Uint32 i;
 
-    fn_8c0e2df8();
+    a64FileInit();
     acIntInstallCallbackHandler(NULL);
     if (!acIntInit()) {
-        intro_8c010080();
+        Intro_ExitToBoot();
     }
     name = "AUDIO64.DRV";
     if (!a64FileGetSize(name, &size)) {
-        intro_8c010080();
+        Intro_ExitToBoot();
     }
     room = (size + SECTOR - 1) & ~(SECTOR - 1);
     driver = syMalloc(room);
     if (driver == NULL) {
-        intro_8c010080();
+        Intro_ExitToBoot();
     }
     if (!a64FileLoad(name, driver, room)) {
-        intro_8c010080();
+        Intro_ExitToBoot();
     }
     if (!acSystemInit(1, driver, size, 0)) {
-        intro_8c010080();
+        Intro_ExitToBoot();
     }
     syFree(driver);
     ram = acSystemGetFirstFreeSoundMemory();
@@ -349,13 +349,13 @@ void intro_8c010a22(void)
     acSetTransferMode(1);
 }
 
-void intro_8c010ae4(void)
+void Intro_ShutdownAudio(void)
 {
-    fn_8c0bb340();
+    acSystemShutdown();
 }
 
 /* Loads a 512x512 PVR, fades it in, shows it for some seconds and fades it out. */
-void intro_8c010b44(const char *name, float seconds)
+void Intro_ShowScreen(const char *name, float seconds)
 {
     Uint32 size;
     int start;
@@ -372,23 +372,23 @@ void intro_8c010b44(const char *name, float seconds)
     Uint32 color;
 
     if (!a64FileGetSize(name, &size)) {
-        intro_8c010080();
+        Intro_ExitToBoot();
     }
     size = (size + SECTOR - 1) & ~(SECTOR - 1);
     buf = syMalloc(size);
     if (buf == NULL) {
-        intro_8c010080();
+        Intro_ExitToBoot();
     }
     if (!a64FileLoad(name, buf, size)) {
-        intro_8c010080();
+        Intro_ExitToBoot();
     }
-    stat = fn_8c0b8764(&tex, 512, 512, 257);
+    stat = kmCreateTextureSurface(&tex, 512, 512, 257);
     if (stat) {
-        intro_8c010080();
+        Intro_ExitToBoot();
     }
-    stat = fn_8c0b899c(&tex, (Uint8 *)buf + 16);
+    stat = kmLoadTexture(&tex, (Uint8 *)buf + 16);
     if (stat) {
-        intro_8c010080();
+        Intro_ExitToBoot();
     }
     syFree(buf);
 
@@ -397,7 +397,7 @@ void intro_8c010b44(const char *name, float seconds)
     memset(&head, 0, sizeof(head));
     stat = kmGenerateStripHead03(&head, &ctx);
     if (stat) {
-        intro_8c010080();
+        Intro_ExitToBoot();
     }
 
     v[0].control = 0xe0000000;
@@ -425,14 +425,14 @@ void intro_8c010b44(const char *name, float seconds)
     v[3].u = 1.0f;
     v[3].v = 0.0f;
 
-    start = intro_8c0669f0;
+    start = introTicks;
     leaving = 0;
     for (;;) {
-        t = (intro_8c0669f0 - start) * 1.0f / TICKS;
+        t = (introTicks - start) * 1.0f / TICKS;
         if (!leaving) {
             if (t >= seconds) {
                 leaving = 1;
-                start = intro_8c0669f0;
+                start = introTicks;
             }
         } else {
             t = 1.0f - t;
@@ -450,18 +450,18 @@ void intro_8c010b44(const char *name, float seconds)
         for (i = 0; i < 4; i++) {
             v[i].color = color;
         }
-        fn_8c0b8094(&intro_8c082b78);
-        fn_8c0b7f3c(&intro_8c082a40);
-        kmStartStrip(&intro_8c082a40, &head);
+        kmBeginScene(&introVideoConfig);
+        kmBeginPass(&introVertexBufferDesc);
+        kmStartStrip(&introVertexBufferDesc, &head);
         for (p = v, i = 0; i < 4; i++, p++) {
-            fn_8c0b8acc(&intro_8c082a40, p, 3, sizeof(*p));
+            kmSetVertex(&introVertexBufferDesc, p, 3, sizeof(*p));
         }
-        fn_8c0b8ac8(&intro_8c082a40);
-        fn_8c0b8260(&intro_8c082a40);
-        intro_8c082d74[1] = intro_8c082d74[0];
-        intro_8c082d74[0] = fn_8c0b8478(0);
-        kmEndScene(&intro_8c082b78);
+        kmEndStrip(&introVertexBufferDesc);
+        kmEndPass(&introVertexBufferDesc);
+        introFrameIds[1] = introFrameIds[0];
+        introFrameIds[0] = kmRender(0);
+        kmEndScene(&introVideoConfig);
     }
-    intro_8c0109f8();
+    Intro_WaitRender();
     kmFreeTexture(&tex);
 }

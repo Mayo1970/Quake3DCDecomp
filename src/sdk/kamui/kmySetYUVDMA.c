@@ -29,7 +29,7 @@ int kmySetYUVDMA(void *h, KMDWORD base, void *source, KMDWORD size, KMDWORD mode
     d->mode = 3;
     d->kind = 9;
     d->flags = 0x8100;
-    /* Reusing h for the zero moves d out of r4, as on the disc (compare fn_8c0db448.c). */
+    /* Reusing h for the zero moves d out of r4, as on the disc (compare kmySetTADMA.c). */
     h = 0;
     d->pad30 = (unsigned short)(KMDWORD)h;
     return (int)(KMDWORD)h;

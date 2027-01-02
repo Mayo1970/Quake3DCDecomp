@@ -3,7 +3,7 @@
 #define VBLANK_TIMEOUT 0x3d09 /* TMU ticks */
 #define VBLANK_FLAG 0x2000
 
-unsigned long fn_8c0d9e5a(unsigned long off);
+unsigned long kmiReadRegister(unsigned long off);
 
 int kmyWaitVBlank(void)
 {
@@ -16,7 +16,7 @@ int kmyWaitVBlank(void)
     start = *tmu;
     high = 1;
     while (start - *tmu < VBLANK_TIMEOUT) {
-        v = fn_8c0d9e5a(0x10c);
+        v = kmiReadRegister(0x10c);
         if ((v & VBLANK_FLAG) == 0) {
             high = 0;
             break;
@@ -24,7 +24,7 @@ int kmyWaitVBlank(void)
     }
     if (high == 0) {
         while (start - *tmu < VBLANK_TIMEOUT) {
-            v = fn_8c0d9e5a(0x10c);
+            v = kmiReadRegister(0x10c);
             if ((v & VBLANK_FLAG) != 0) {
                 break;
             }

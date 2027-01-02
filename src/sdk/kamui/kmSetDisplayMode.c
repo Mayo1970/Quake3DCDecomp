@@ -5,74 +5,74 @@ typedef struct {
     char pad04[0x0c - 0x04];
     unsigned long mode;
     unsigned long dither;
-    unsigned long x14;
+    unsigned long antialias;
     unsigned long bpp;
     unsigned long flags;
-    long x20;
-    int x24;
-    int x28;
+    long vertical_scale_mode;
+    int vertical_filter_mode;
+    int flicker_filter;
     char pad2c[0x93c - 0x2c];
-    int x93c;
+    int blanked;
     char pad940[0x964 - 0x940];
-    unsigned long x964;
-    unsigned long x968;
-    unsigned long x96c;
-    unsigned long x970;
+    unsigned long nDisplayMode;
+    unsigned long nPALExtMode;
+    unsigned long pal_ext_mode;
+    unsigned long no_vsync_wait_at_mode_change;
 } KmGlobal;
 
-extern KmGlobal g_8c527644;
+extern KmGlobal kmiExtension;
 
-void fn_8c0c9b74(int mode);
-void fn_8c0ca094(int mode);
-void fn_8c0c9d6c(int mode);
-void fn_8c0c9844(int mode);
-void fn_8c0c9a5c(int mode);
-int fn_8c0ca1c4(int n);
-int fn_8c0c8ebc(unsigned long mode, int aa, unsigned long *a, long *b);
+void kmyInitializeNTSC(int mode);
+void kmyInitializeVGA(int mode);
+void kmyInitializePAL(int mode);
+void kmyInitializeJAMMA15KHz(int mode);
+void kmyInitializeJAMMA31KHz(int mode);
+int kmyRequestCallback(int n);
+int kmyGetDefaultFilterMode(unsigned long mode, int aa, unsigned long *a, long *b);
 int kmyWaitVBlank(void);
-int fn_8c0cae60(int bpp);
-int fn_8c0c7e28(int n);
+int kmySetDisplayBpp(int bpp);
+int kmyBlankScreen(int n);
 
 int kmSetDisplayMode(int mode, int bpp, int dither, int aa)
 {
     void (*tab[4])(int);
 
-    if (g_8c527644.type == 0) {
-        tab[0] = fn_8c0c9b74;
-        tab[1] = fn_8c0ca094;
-        tab[2] = fn_8c0c9d6c;
-        tab[3] = fn_8c0ca094;
+    if (kmiExtension.type == 0) {
+        tab[0] = kmyInitializeNTSC;
+        tab[1] = kmyInitializeVGA;
+        tab[2] = kmyInitializePAL;
+        tab[3] = kmyInitializeVGA;
         if ((mode & 0x42) == 0x42) {
-            g_8c527644.x964 = mode;
-            fn_8c0ca1c4(11);
-            g_8c527644.x96c = g_8c527644.x968;
+            kmiExtension.nDisplayMode = mode;
+            kmyRequestCallback(11);
+            kmiExtension.pal_ext_mode = kmiExtension.nPALExtMode;
         }
-    } else if (g_8c527644.type == 0x10000) {
-        tab[0] = fn_8c0c9844;
-        tab[1] = fn_8c0c9a5c;
-        tab[2] = fn_8c0c9844;
-        tab[3] = fn_8c0c9a5c;
+    } else if (kmiExtension.type == 0x10000) {
+        tab[0] = kmyInitializeJAMMA15KHz;
+        tab[1] = kmyInitializeJAMMA31KHz;
+        tab[2] = kmyInitializeJAMMA15KHz;
+        tab[3] = kmyInitializeJAMMA31KHz;
     } else {
         return 1;
     }
-    g_8c527644.x24 = 1;
-    g_8c527644.mode = mode;
-    g_8c527644.bpp = bpp;
-    g_8c527644.dither = dither;
-    fn_8c0c8ebc(g_8c527644.mode, aa, &g_8c527644.x14, &g_8c527644.x20);
-    if (g_8c527644.x20 == 2 || g_8c527644.x20 == 10 ||
-        (g_8c527644.x20 >= 30 && g_8c527644.x20 <= 34)) {
-        g_8c527644.x28 = 1;
+    kmiExtension.vertical_filter_mode = 1;
+    kmiExtension.mode = mode;
+    kmiExtension.bpp = bpp;
+    kmiExtension.dither = dither;
+    kmyGetDefaultFilterMode(kmiExtension.mode, aa, &kmiExtension.antialias, &kmiExtension.vertical_scale_mode);
+    if (kmiExtension.vertical_scale_mode == 2 || kmiExtension.vertical_scale_mode == 10 ||
+        (kmiExtension.vertical_scale_mode >= 30 && kmiExtension.vertical_scale_mode <= 34)) {
+        kmiExtension.flicker_filter = 1;
     } else {
-        g_8c527644.x28 = 0;
+        kmiExtension.flicker_filter = 0;
     }
-    g_8c527644.flags |= 3;
-    if (g_8c527644.x970 == 0) {
+    kmiExtension.flags |= 3;
+    if (kmiExtension.no_vsync_wait_at_mode_change == 0) {
         kmyWaitVBlank();
     }
     tab[mode & 3](mode);
-    fn_8c0cae60(bpp);
-    fn_8c0c7e28(1);
-    g_8c527644.x93c = 1;
+    kmySetDisplayBpp(bpp);
+    kmyBlankScreen(1);
+    kmiExtension.blanked = 1;
     return 0;
 }

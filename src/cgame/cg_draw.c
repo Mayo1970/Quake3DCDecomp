@@ -213,7 +213,7 @@ typedef struct {
 typedef struct {
     int flags;
     char pad0[0x8c8 - 4];
-    int connectPacketCount;
+    int localServer;
     int demoPlayback;
     char pad1[0x9e77c - 0x8d0];
     int localNums[MAX_SPLIT];
@@ -221,18 +221,18 @@ typedef struct {
 } clientStatic_t;
 
 extern cg_t *g_client;
-extern cgs_t g_8c17d7a0;
-extern clientStatic_t g_8c232be0;
+extern cgs_t cgs;
+extern clientStatic_t cls;
 extern centity_t cg_entities[];
-extern int g_8c2d136c;
-extern font_t g_8c10d820;
-extern font_t g_8c10d6e0;
-extern font_t g_8c10d7f8;
+extern int numLocalViews;
+extern font_t fontFixed_120x140;
+extern font_t fontFixed_100x100;
+extern font_t fontFixed_150x150;
 extern vec3_t vec3_origin;
-extern qhandle_t g_8c180a64;
-extern qhandle_t g_8c180a68;
+extern qhandle_t cgsRedFlagModel;
+extern qhandle_t cgsBlueFlagModel;
 
-int fn_8c05387c(int local, int a, int b, int sound);
+int DC_VmuDrawLcd(int local, int a, int b, int sound);
 void Q_strncpyz(char *dest, const char *src, int destsize);
 void CG_Trace(trace_t *result, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int skipNumber, int mask);
 int CM_PointContents(const vec3_t p, int model);
@@ -247,41 +247,41 @@ void R_ModelBounds(qhandle_t model, vec3_t mins, vec3_t maxs);
 double sin(double x);
 int rand(void);
 void _builtin_fsca(long angle, float *sinv, float *cosv);
-const char *fn_8c040c34(int index);
+const char *CG_ConfigString(int index);
 char *Info_ValueForKey(const char *s, const char *key);
-void fn_8c0af84c(const char *src, int size, int flags, char *dest);
-void fn_8c0af304(int x, int y, int w, int h, int color, int color2, qhandle_t shader);
-void fn_8c0aef24(int x, int y, void *font, int color, int flags, const char *str);
+void UI2_CopyVisibleChars(const char *src, int size, int flags, char *dest);
+void UI2_DrawPicGradientV(int x, int y, int w, int h, int color, int color2, qhandle_t shader);
+void UI2_DrawString(int x, int y, void *font, int color, int flags, const char *str);
 
-void fn_8c038a04(int clientNum, int sound)
+void CG_DrawVmuImage(int clientNum, int sound)
 {
     int i, num;
 
-    if (!g_8c17d7a0.localcg[clientNum]) {
+    if (!cgs.localcg[clientNum]) {
         return;
     }
     if (!sound) {
-        sound = g_8c17d7a0.clientinfo[clientNum].rewardSound;
+        sound = cgs.clientinfo[clientNum].rewardSound;
     }
-    num = g_8c17d7a0.localcg[clientNum]->localNum;
+    num = cgs.localcg[clientNum]->localNum;
     for (i = 0; i < MAX_SPLIT; i++) {
-        if (g_8c232be0.localNums[i] == num) {
-            fn_8c05387c(i, 0, 0, sound);
+        if (cls.localNums[i] == num) {
+            DC_VmuDrawLcd(i, 0, 0, sound);
         }
     }
 }
 
-void fn_8c038ae4(const char *str)
+void CG_CenterPrint(const char *str)
 {
     char *s;
 
-    if (g_8c2d136c > 1) {
+    if (numLocalViews > 1) {
         return;
     }
     Q_strncpyz(g_client->centerPrint, str, sizeof(g_client->centerPrint));
     g_client->centerPrintTime = g_client->time + 3000;
     g_client->centerPrintY = 120;
-    g_client->centerPrintFont = &g_8c10d820;
+    g_client->centerPrintFont = &fontFixed_120x140;
     g_client->centerPrintLines = 1;
     g_client->centerPrintFlags = 0;
     g_client->centerPrintColor = 0xa0a0a0ff;
@@ -351,7 +351,7 @@ void CG_DrawHead(int x, int y, int w, int h, int clientNum, vec3_t headAngles)
     vec3_t origin;
     vec3_t mins, maxs;
 
-    ci = &g_8c17d7a0.clientinfo[clientNum];
+    ci = &cgs.clientinfo[clientNum];
     if (!ci->infoValid) {
         return;
     }
@@ -369,7 +369,7 @@ void CG_DrawFlagModel(int x, int y, int w, int h, int team)
     vec3_t origin, angles;
     vec3_t mins, maxs;
 
-    cm = team == TEAM_RED ? g_8c180a64 : g_8c180a68;
+    cm = team == TEAM_RED ? cgsRedFlagModel : cgsBlueFlagModel;
     R_ModelBounds(cm, mins, maxs);
     origin[0] = (maxs[2] - mins[2]) * (0.7 / 0.268);
     origin[1] = 0.5 * (mins[1] + maxs[1]);
@@ -420,19 +420,19 @@ void CG_DrawStatusBarHead(int x, int y)
     CG_DrawHead(x, y - size, size, size, g_client->snap->ps.clientNum, angles);
 }
 
-void fn_8c0392c8(int x, int y, int clientNum, float alpha)
+void CG_DrawPlayerIconAndName(int x, int y, int clientNum, float alpha)
 {
     clientInfo_t *ci;
     const char *s;
     char name[32];
     int color, color2;
 
-    ci = &g_8c17d7a0.clientinfo[clientNum];
+    ci = &cgs.clientinfo[clientNum];
     if (!ci->infoValid) {
         return;
     }
-    s = fn_8c040c34(CS_PLAYERS + clientNum);
-    fn_8c0af84c(Info_ValueForKey(s, "n"), 32, 11, name);
+    s = CG_ConfigString(CS_PLAYERS + clientNum);
+    UI2_CopyVisibleChars(Info_ValueForKey(s, "n"), 32, 11, name);
     color = (int)(alpha * 255) | 0xffffff00;
     /* This dead block is inferred; the match needs it. */
     if (0) {
@@ -440,11 +440,11 @@ void fn_8c0392c8(int x, int y, int clientNum, float alpha)
     }
     color2 = (int)(alpha * 255) | 0xa0a0a000;
     if (x < 320) {
-        fn_8c0af304(x, y, 52, 52, color, 0xffffff00, ci->modelIcon);
-        fn_8c0aef24(x, y + 52, &g_8c10d6e0, color2, 515, name);
+        UI2_DrawPicGradientV(x, y, 52, 52, color, 0xffffff00, ci->modelIcon);
+        UI2_DrawString(x, y + 52, &fontFixed_100x100, color2, 515, name);
     } else {
-        fn_8c0af304(x - 52, y, 52, 52, color, 0xffffff00, ci->modelIcon);
-        fn_8c0aef24(x, y + 52, &g_8c10d6e0, color2, 517, name);
+        UI2_DrawPicGradientV(x - 52, y, 52, 52, color, 0xffffff00, ci->modelIcon);
+        UI2_DrawString(x, y + 52, &fontFixed_100x100, color2, 517, name);
     }
 }
 
@@ -472,7 +472,7 @@ void CG_DrawAttacker(void)
             return;
         }
     }
-    fn_8c0392c8(620, 40, clientNum, alpha);
+    CG_DrawPlayerIconAndName(620, 40, clientNum, alpha);
 }
 
 void CG_DrawCrosshairNames(void)
@@ -498,10 +498,10 @@ void CG_DrawCrosshairNames(void)
             return;
         }
     }
-    fn_8c0392c8(20, 40, g_client->crosshairClientNum, alpha);
+    CG_DrawPlayerIconAndName(20, 40, g_client->crosshairClientNum, alpha);
 }
 
-void fn_8c0af2bc(int x, int y, int w, int h, int color, qhandle_t shader);
+void UI2_DrawPicNoClip(int x, int y, int w, int h, int color, qhandle_t shader);
 char *va(const char *format, ...);
 
 void CG_DrawReward(void)
@@ -519,7 +519,7 @@ void CG_DrawReward(void)
         alpha = 1.0 - (g_client->time - g_client->rewardTime) * 0.0025;
         if (alpha <= 0) {
             g_client->rewardTime = 0;
-            fn_8c038a04(g_client->snap->ps.clientNum, 0);
+            CG_DrawVmuImage(g_client->snap->ps.clientNum, 0);
             return;
         }
     }
@@ -528,22 +528,22 @@ void CG_DrawReward(void)
     if (g_client->rewardCount < 5) {
         x = 320 - g_client->rewardCount * 48 / 2;
         for (i = 0; i < g_client->rewardCount; i++) {
-            fn_8c0af2bc(x, y, 48, 48, color, g_client->rewardShader);
+            UI2_DrawPicNoClip(x, y, 48, 48, color, g_client->rewardShader);
             x += 48;
         }
     } else {
-        fn_8c0af2bc(296, y, 48, 48, color, g_client->rewardShader);
-        fn_8c0aef24(359, y + 15, &g_8c10d6e0, color, 3, "X");
-        fn_8c0aef24(379, y + 10, &g_8c10d7f8, color, 3, va("%d", g_client->rewardCount));
+        UI2_DrawPicNoClip(296, y, 48, 48, color, g_client->rewardShader);
+        UI2_DrawString(359, y + 15, &fontFixed_100x100, color, 3, "X");
+        UI2_DrawString(379, y + 10, &fontFixed_150x150, color, 3, va("%d", g_client->rewardCount));
     }
     if (g_client->rewardSound) {
-        fn_8c038a04(g_client->snap->ps.clientNum, g_client->rewardSound);
+        CG_DrawVmuImage(g_client->snap->ps.clientNum, g_client->rewardSound);
         g_client->rewardSound = 0;
     }
 }
 
-int fn_8c0aed34(int color2, int color, float frac);
-void fn_8c055d78(void *dest, const void *src, int count);
+int UI2_LerpColor(int color2, int color, float frac);
+void Com_Memcpy(void *dest, const void *src, int count);
 
 void CG_DrawCenterString(void)
 {
@@ -569,13 +569,13 @@ void CG_DrawCenterString(void)
     } else if (frac > 1) {
         frac = 1;
     }
-    color = fn_8c0aed34(g_client->centerPrintColor2, g_client->centerPrintColor, frac);
+    color = UI2_LerpColor(g_client->centerPrintColor2, g_client->centerPrintColor, frac);
     height = g_client->centerPrintFont->scaleY * g_client->centerPrintFont->height;
     spacing = height * 0.2f;
     y = g_client->centerPrintY;
     if (g_client->centerPrintFlags & 1) {
         font = &local;
-        fn_8c055d78(font, g_client->centerPrintFont, sizeof(local));
+        Com_Memcpy(font, g_client->centerPrintFont, sizeof(local));
         frac += 0.25;
         font->scaleX *= frac;
         font->scaleY *= frac;
@@ -599,8 +599,8 @@ void CG_DrawCenterString(void)
         if (l > 127) {
             l = 127;
         }
-        fn_8c0af84c(start, l + 1, 31, linebuffer);
-        fn_8c0aef24(320, y, font, color, 521, linebuffer);
+        UI2_CopyVisibleChars(start, l + 1, 31, linebuffer);
+        UI2_DrawString(320, y, font, color, 521, linebuffer);
         if (!c) {
             return;
         }
@@ -609,7 +609,7 @@ void CG_DrawCenterString(void)
     }
 }
 
-extern qhandle_t g_8c180ac8[];
+extern qhandle_t cgsCrosshairShader[];
 
 void CG_DrawCrosshair(void)
 {
@@ -626,42 +626,44 @@ void CG_DrawCrosshair(void)
             w *= f;
             h *= f;
         }
-        fn_8c0af2bc(g_client->refdef.x + 0.5 * (g_client->refdef.width - w), g_client->refdef.y + 0.5 * (g_client->refdef.height - h), w, h, -1, g_8c180ac8[g_client->drawCrosshair->integer - 1]);
+        UI2_DrawPicNoClip(g_client->refdef.x + 0.5 * (g_client->refdef.width - w),
+            g_client->refdef.y + 0.5 * (g_client->refdef.height - h), w, h, -1,
+            cgsCrosshairShader[g_client->drawCrosshair->integer - 1]);
     }
 }
 
 
-int fn_8c0460cc(void);
-void fn_8c0a9f50(void);
+int CG_DrawScoreboard(void);
+void Con_DrawNotify(void);
 
-void fn_8c039924(void)
+void CG_DrawIntermission(void)
 {
-    if (g_8c17d7a0.gametype == 2) {
+    if (cgs.gametype == 2) {
         return;
     }
-    fn_8c0460cc();
-    if (g_client->cvar28->integer && g_8c2d136c == 1) {
-        fn_8c0a9f50();
+    CG_DrawScoreboard();
+    if (g_client->cvar28->integer && numLocalViews == 1) {
+        Con_DrawNotify();
     }
 }
 
-extern font_t g_8c10d2f8;
-extern font_t g_8c10d280;
-extern font_t g_8c10d4d8;
-extern font_t g_8c10d118;
-extern font_t g_8c10d2a8;
-extern font_t g_8c10d438;
-extern font_t g_8c10d708;
-extern font_t g_8c10d0c8;
-extern font_t g_8c10d0a0;
-extern font_t g_8c10d1b8;
-extern int g_8c2334ac;
-extern qhandle_t g_8c525aa0;
+extern font_t fontProp_80x80;
+extern font_t fontProp_80x150;
+extern font_t fontBigGlow_80x120;
+extern font_t fontProp_81x60;
+extern font_t fontProp_200x200;
+extern font_t fontBigGlow_160x160;
+extern font_t fontFixed_120x120;
+extern font_t fontProp_121x90;
+extern font_t fontProp_59x44;
+extern font_t fontProp_108x80;
+extern int clsDemoPlayback;
+extern qhandle_t uiShader_white;
 typedef struct { qhandle_t x; } one_t;
 
-void fn_8c050a88(int sfx, int channel);
+void S_StartLocalSound(int sfx, int channel);
 int sprintf(char *s, const char *format, ...);
-void fn_8c0af39c(int x, int y, int w, int h, int color, int color2, qhandle_t shader);
+void UI2_DrawPicGradientH(int x, int y, int w, int h, int color, int color2, qhandle_t shader);
 
 void CG_DrawWarmupPlayers(void)
 {
@@ -669,26 +671,26 @@ void CG_DrawWarmupPlayers(void)
     clientInfo_t *ci1, *ci2;
 
     if (g_client->warmup < 0) {
-        fn_8c0aef24(320, 40, &g_8c10d2f8, 0xff7700ff, 25, "WAITING FOR PLAYERS");
+        UI2_DrawString(320, 40, &fontProp_80x80, 0xff7700ff, 25, "WAITING FOR PLAYERS");
         g_client->warmupCount = 0;
         return;
     }
     ci1 = NULL;
     ci2 = NULL;
-    for (i = 0; i < g_8c17d7a0.maxclients; i++) {
-        if (g_8c17d7a0.clientinfo[i].infoValid && g_8c17d7a0.clientinfo[i].team == 0) {
+    for (i = 0; i < cgs.maxclients; i++) {
+        if (cgs.clientinfo[i].infoValid && cgs.clientinfo[i].team == 0) {
             if (!ci1) {
-                ci1 = &g_8c17d7a0.clientinfo[i];
+                ci1 = &cgs.clientinfo[i];
             } else {
-                ci2 = &g_8c17d7a0.clientinfo[i];
+                ci2 = &cgs.clientinfo[i];
                 break;
             }
         }
     }
     if (ci1 && ci2) {
-        fn_8c0aef24(270, 40, &g_8c10d280, 0xd0d0d0ff, 517, ci1->name);
-        fn_8c0aef24(320, 42, &g_8c10d4d8, 0xff7700ff, 24, "VS");
-        fn_8c0aef24(370, 40, &g_8c10d280, 0xd0d0d0ff, 515, ci2->name);
+        UI2_DrawString(270, 40, &fontProp_80x150, 0xd0d0d0ff, 517, ci1->name);
+        UI2_DrawString(320, 42, &fontBigGlow_80x120, 0xff7700ff, 24, "VS");
+        UI2_DrawString(370, 40, &fontProp_80x150, 0xd0d0d0ff, 515, ci2->name);
     }
 }
 
@@ -704,26 +706,26 @@ void CG_DrawWarmup(void)
     if (sec < 0) {
         sec = 0;
     }
-    fn_8c0aef24(320, 94, &g_8c10d118, 0xd0d000ff, 9, "STARTS IN:");
+    UI2_DrawString(320, 94, &fontProp_81x60, 0xd0d000ff, 9, "STARTS IN:");
     if (sec == g_client->warmupCount) {
         return;
     }
     g_client->warmupCount = sec;
     switch (sec) {
     case 0:
-        fn_8c050a88(g_8c17d7a0.count1Sound, 7);
+        S_StartLocalSound(cgs.count1Sound, 7);
         break;
     case 1:
-        fn_8c050a88(g_8c17d7a0.count2Sound, 7);
+        S_StartLocalSound(cgs.count2Sound, 7);
         break;
     case 2:
-        fn_8c050a88(g_8c17d7a0.count3Sound, 7);
+        S_StartLocalSound(cgs.count3Sound, 7);
         break;
     }
     sprintf(g_client->centerPrint, "%d", sec + 1);
     g_client->centerPrintTime = g_client->time + 1000;
     g_client->centerPrintY = 128;
-    g_client->centerPrintFont = &g_8c10d2a8;
+    g_client->centerPrintFont = &fontProp_200x200;
     g_client->centerPrintLines = 1;
     if (sec <= 2) {
         g_client->centerPrintFlags = 1;
@@ -737,65 +739,65 @@ void CG_DrawWarmup(void)
 }
 
 
-void fn_8c039baa(void)
+void CG_DrawStatusMessages(void)
 {
     int black;
     int sec;
     int color;
     const char *s;
 
-    if (g_8c2334ac) {
-        fn_8c0aef24(320, 40, &g_8c10d438, 0x8888ffff, 24, "DEMO MODE");
+    if (clsDemoPlayback) {
+        UI2_DrawString(320, 40, &fontBigGlow_160x160, 0x8888ffff, 24, "DEMO MODE");
         CG_DrawCrosshairNames();
         CG_DrawAttacker();
         return;
     }
-    if (g_8c17d7a0.voteTime) {
-        if (g_8c17d7a0.voteModified) {
-            g_8c17d7a0.voteModified = 0;
-            fn_8c050a88(g_8c17d7a0.voteSound, 6);
+    if (cgs.voteTime) {
+        if (cgs.voteModified) {
+            cgs.voteModified = 0;
+            S_StartLocalSound(cgs.voteSound, 6);
         }
-        sec = (30000 - (g_client->time - g_8c17d7a0.voteTime)) / 1000;
+        sec = (30000 - (g_client->time - cgs.voteTime)) / 1000;
         if (sec < 0) {
             sec = 0;
         }
-        fn_8c0aef24(320, 40, &g_8c10d708, 0xff7700ff, 25, va("VOTE: %d", sec));
-        fn_8c0aef24(320, 60, &g_8c10d708, 0xa0a0a0ff, 9, g_8c17d7a0.voteString);
-        fn_8c0aef24(320, 80, &g_8c10d708, 0xa0a0a0ff, 9, va("NO:%d YES:%d", g_8c17d7a0.voteNo, g_8c17d7a0.voteYes));
+        UI2_DrawString(320, 40, &fontFixed_120x120, 0xff7700ff, 25, va("VOTE: %d", sec));
+        UI2_DrawString(320, 60, &fontFixed_120x120, 0xa0a0a0ff, 9, cgs.voteString);
+        UI2_DrawString(320, 80, &fontFixed_120x120, 0xa0a0a0ff, 9, va("NO:%d YES:%d", cgs.voteNo, cgs.voteYes));
     }
     black = 255;
     if (g_client->snap->ps.persistant[3] == 3) {
-        fn_8c0af39c(0, 394, 320, 46, 0, -1, g_8c525aa0);
-        fn_8c0af39c(320, 394, 320, 46, -1, 0, g_8c525aa0);
-        fn_8c0aef24(320, 398, &g_8c10d0c8, black, 8, "SPECTATOR");
-        s = g_8c17d7a0.gametype == 1 ? "WAITING TO PLAY" : "PRESS START TO PLAY";
-        fn_8c0aef24(320, 426, &g_8c10d0a0, black, 8, s);
-        if (g_8c17d7a0.gametype == 1) {
+        UI2_DrawPicGradientH(0, 394, 320, 46, 0, -1, uiShader_white);
+        UI2_DrawPicGradientH(320, 394, 320, 46, -1, 0, uiShader_white);
+        UI2_DrawString(320, 398, &fontProp_121x90, black, 8, "SPECTATOR");
+        s = cgs.gametype == 1 ? "WAITING TO PLAY" : "PRESS START TO PLAY";
+        UI2_DrawString(320, 426, &fontProp_59x44, black, 8, s);
+        if (cgs.gametype == 1) {
             CG_DrawWarmupPlayers();
             CG_DrawWarmup();
         }
     } else if (g_client->snap->ps.pm_flags & 4096) {
-        fn_8c0af39c(0, 40, 320, 46, 0, -1, g_8c525aa0);
-        fn_8c0af39c(320, 40, 320, 46, -1, 0, g_8c525aa0);
-        fn_8c0aef24(320, 42, &g_8c10d0a0, black, 8, "FOLLOWING");
-        if (g_8c17d7a0.clientinfo[g_client->snap->ps.clientNum].team == 1) {
+        UI2_DrawPicGradientH(0, 40, 320, 46, 0, -1, uiShader_white);
+        UI2_DrawPicGradientH(320, 40, 320, 46, -1, 0, uiShader_white);
+        UI2_DrawString(320, 42, &fontProp_59x44, black, 8, "FOLLOWING");
+        if (cgs.clientinfo[g_client->snap->ps.clientNum].team == 1) {
             color = 0xc00000ff;
-        } else if (g_8c17d7a0.clientinfo[g_client->snap->ps.clientNum].team == 2) {
+        } else if (cgs.clientinfo[g_client->snap->ps.clientNum].team == 2) {
             color = 0xc0ff;
         } else {
             color = black;
         }
-        fn_8c0aef24(320, 62, &g_8c10d0c8, color, 1560, g_8c17d7a0.clientinfo[g_client->snap->ps.clientNum].name);
+        UI2_DrawString(320, 62, &fontProp_121x90, color, 1560, cgs.clientinfo[g_client->snap->ps.clientNum].name);
         CG_DrawWarmup();
     } else if (g_client->warmup) {
         CG_DrawWarmupPlayers();
         CG_DrawWarmup();
     }
-    if (g_8c2d136c == 1) {
+    if (numLocalViews == 1) {
         CG_DrawCrosshairNames();
         CG_DrawAttacker();
         if (g_client->cvar28->integer) {
-            fn_8c0a9f50();
+            Con_DrawNotify();
         }
     }
 }
@@ -828,19 +830,19 @@ void CG_DrawDisconnect(void)
 {
     usercmd_t cmd;
 
-    if (g_8c232be0.connectPacketCount) {
+    if (cls.localServer) {
         return;
     }
-    if (g_8c232be0.demoPlayback) {
+    if (cls.demoPlayback) {
         return;
     }
     CL_GetUserCmd(g_client->localNum, CL_GetCurrentCmdNumber(g_client->localNum) - 63, &cmd);
     if (cmd.serverTime <= g_client->snap->ps.commandTime || cmd.serverTime > g_client->time) {
         return;
     }
-    fn_8c0af2bc(0, 110, 640, 70, 0x101010c0, g_8c525aa0);
-    fn_8c0aef24(320, 120, &g_8c10d1b8, 0xff7700ff, 24, "CONNECTION");
-    fn_8c0aef24(320, 150, &g_8c10d1b8, 0xff7700ff, 24, "INTERRUPTED!");
+    UI2_DrawPicNoClip(0, 110, 640, 70, 0x101010c0, uiShader_white);
+    UI2_DrawString(320, 120, &fontProp_108x80, 0xff7700ff, 24, "CONNECTION");
+    UI2_DrawString(320, 150, &fontProp_108x80, 0xff7700ff, 24, "INTERRUPTED!");
     g_client->centerPrintTime = 0;
 }
 
@@ -851,7 +853,7 @@ void CG_DrawLagometer(int x, int y, int w, int h)
     float mid, range;
     float vscale;
 
-    fn_8c0af2bc(x, y, w, h, 0x101010ff, g_8c525aa0);
+    UI2_DrawPicNoClip(x, y, w, h, 0x101010ff, uiShader_white);
     range = h / 3;
     mid = y + range;
     vscale = range / 300;
@@ -863,13 +865,13 @@ void CG_DrawLagometer(int x, int y, int w, int h)
             if (v > range) {
                 v = range;
             }
-            fn_8c0af2bc(x + w - a, mid - v, 1, v, 0xffff00ff, g_8c525aa0);
+            UI2_DrawPicNoClip(x + w - a, mid - v, 1, v, 0xffff00ff, uiShader_white);
         } else if (v < 0) {
             v = -v;
             if (v > range) {
                 v = range;
             }
-            fn_8c0af2bc(x + w - a, mid, 1, v, 0xffff, g_8c525aa0);
+            UI2_DrawPicNoClip(x + w - a, mid, 1, v, 0xffff, uiShader_white);
         }
     }
     range = h / 2;
@@ -890,9 +892,9 @@ void CG_DrawLagometer(int x, int y, int w, int h)
             if (v > range) {
                 v = range;
             }
-            fn_8c0af2bc(x + w - a, mid - v, 1, v, h, g_8c525aa0);
+            UI2_DrawPicNoClip(x + w - a, mid - v, 1, v, h, uiShader_white);
         } else if (v < 0) {
-            fn_8c0af2bc(x + w - a, y, 1, range, 0xff0000ff, g_8c525aa0);
+            UI2_DrawPicNoClip(x + w - a, y, 1, range, 0xff0000ff, uiShader_white);
         }
     }
 }
@@ -901,7 +903,7 @@ void CG_AddLagometerFrameInfo(void)
 {
     int offset;
 
-    if (!(g_8c232be0.flags & 2)) {
+    if (!(cls.flags & 2)) {
         return;
     }
     offset = g_client->time - *(int *)((char *)g_client + 44);
@@ -911,7 +913,7 @@ void CG_AddLagometerFrameInfo(void)
 
 void CG_AddLagometerSnapshotInfo(snapInfo_t *snap)
 {
-    if (!(g_8c232be0.flags & 2)) {
+    if (!(cls.flags & 2)) {
         return;
     }
     if (!snap) {
@@ -946,7 +948,7 @@ typedef struct {
     float s, t;
 } polyVert_t;
 
-polyVert_t g_8c1003c8[8] = {
+polyVert_t statusBarHealthVerts[8] = {
     {270, 423, 0, 0},
     {275, 418, 0, 0},
     {364, 418, 0, 0},
@@ -956,21 +958,21 @@ polyVert_t g_8c1003c8[8] = {
     {280, 455, 0, 0},
     {270, 445, 0, 0},
 };
-extern int g_8c17d914, g_8c17d918, g_8c17d7a4;
-extern qhandle_t g_8c180b84;
-extern qhandle_t g_8c180a6c;
-extern qhandle_t g_8c180b8c;
-extern qhandle_t g_8c180b90;
-extern font_t g_8c10d140;
-extern font_t g_8c10d2d0;
-extern weaponInfo_t g_8c226d30[];
-extern itemInfo_t g_8c22753c[];
+extern int cgsScores1, cgsScores2, cgsGametype;
+extern qhandle_t cgsHudStatShader;
+extern qhandle_t cgsArmorModel;
+extern qhandle_t cgsRedFlagShader;
+extern qhandle_t cgsBlueFlagShader;
+extern font_t fontProp_50x50;
+extern font_t fontProp_70x60;
+extern weaponInfo_t cgWeaponsAmmoIcon[];
+extern itemInfo_t cgItemsIcon[];
 extern gitem_t bg_itemlist[];
 
-void fn_8c0af43c(int x, int y, int w, int h, int color);
-void fn_8c0af4e6(int x, int y, int w, int h, int color);
-void fn_8c07cc90(polyVert_t *p, int n, qhandle_t shader, int color);
-void fn_8c07c7ec(float x, float y, float w, float h, float s1, float t1, float s2, float t2, int color, qhandle_t shader);
+void UI2_FillCutCornerRect(int x, int y, int w, int h, int color);
+void UI2_DrawRect(int x, int y, int w, int h, int color);
+void RE_DrawPoly2D(polyVert_t *p, int n, qhandle_t shader, int color);
+void RE_StretchPic(float x, float y, float w, float h, float s1, float t1, float s2, float t2, int color, qhandle_t shader);
 gitem_t *BG_FindItemForPowerup(int pw);
 
 void CG_DrawStatusBar(void)
@@ -1016,15 +1018,15 @@ void CG_DrawStatusBar(void)
             sorted[active++] = i;
         }
     }
-    fn_8c0af43c(19, 408, 142, 47, 0x10101080);
-    fn_8c0af43c(167, 408, 97, 47, 0x10101080);
-    fn_8c0af43c(376, 408, 97, 47, 0x10101080);
+    UI2_FillCutCornerRect(19, 408, 142, 47, 0x10101080);
+    UI2_FillCutCornerRect(167, 408, 97, 47, 0x10101080);
+    UI2_FillCutCornerRect(376, 408, 97, 47, 0x10101080);
     if (active) {
         color = 0x101010c0;
     } else {
         color = 0x10101080;
     }
-    fn_8c0af43c(479, 408, 142, 47, color);
+    UI2_FillCutCornerRect(479, 408, 142, 47, color);
     if (team == 1) {
         color = 0x500000c0;
     } else if (team == 2) {
@@ -1032,13 +1034,13 @@ void CG_DrawStatusBar(void)
     } else {
         color = 0x101010c0;
     }
-    fn_8c07cc90(g_8c1003c8, 8, g_8c525aa0, color);
-    fn_8c07c7ec(355, 370, 256, 64, 0, 0, 1, 1, -96, g_8c17d7a0.statusShader);
-    fn_8c07c7ec(29, 370, 256, 64, 1, 0, 0, 1, -96, g_8c17d7a0.statusShader);
+    RE_DrawPoly2D(statusBarHealthVerts, 8, uiShader_white, color);
+    RE_StretchPic(355, 370, 256, 64, 0, 0, 1, 1, -96, cgs.statusShader);
+    RE_StretchPic(29, 370, 256, 64, 1, 0, 0, 1, -96, cgs.statusShader);
 
-    s1 = g_8c17d7a0.scores1;
-    s2 = g_8c17d7a0.scores2;
-    if (g_8c17d7a0.gametype >= 3) {
+    s1 = cgs.scores1;
+    s2 = cgs.scores2;
+    if (cgs.gametype >= 3) {
         if (s1 > 99) {
             v = 99;
         } else if (s1 < -99) {
@@ -1057,24 +1059,24 @@ void CG_DrawStatusBar(void)
         sprintf(scoreB, "%d", v);
         if (s1 >= s2) {
             if (team == 1) {
-                fn_8c0af2bc(26, 415, 64, 32, 0x40000080, g_8c525aa0);
-                fn_8c0af4e6(26, 415, 64, 32, 0xff8888c0);
+                UI2_DrawPicNoClip(26, 415, 64, 32, 0x40000080, uiShader_white);
+                UI2_DrawRect(26, 415, 64, 32, 0xff8888c0);
             } else if (team == 2) {
-                fn_8c0af2bc(90, 415, 64, 32, 0x4080, g_8c525aa0);
-                fn_8c0af4e6(90, 415, 64, 32, 0x8888ffc0);
+                UI2_DrawPicNoClip(90, 415, 64, 32, 0x4080, uiShader_white);
+                UI2_DrawRect(90, 415, 64, 32, 0x8888ffc0);
             }
-            fn_8c0aef24(82, 426, &g_8c10d140, 0xcc4444c0, 4, scoreA);
-            fn_8c0aef24(98, 426, &g_8c10d140, 0x8888ffc0, 2, scoreB);
+            UI2_DrawString(82, 426, &fontProp_50x50, 0xcc4444c0, 4, scoreA);
+            UI2_DrawString(98, 426, &fontProp_50x50, 0x8888ffc0, 2, scoreB);
         } else {
             if (team == 1) {
-                fn_8c0af2bc(90, 415, 64, 32, 0x40000080, g_8c525aa0);
-                fn_8c0af4e6(90, 415, 64, 32, 0xff8888c0);
+                UI2_DrawPicNoClip(90, 415, 64, 32, 0x40000080, uiShader_white);
+                UI2_DrawRect(90, 415, 64, 32, 0xff8888c0);
             } else if (team == 2) {
-                fn_8c0af2bc(26, 415, 64, 32, 0x4080, g_8c525aa0);
-                fn_8c0af4e6(29, 415, 64, 32, 0x8888ffc0);
+                UI2_DrawPicNoClip(26, 415, 64, 32, 0x4080, uiShader_white);
+                UI2_DrawRect(29, 415, 64, 32, 0x8888ffc0);
             }
-            fn_8c0aef24(82, 426, &g_8c10d140, 0x8888ffc0, 4, scoreB);
-            fn_8c0aef24(98, 426, &g_8c10d140, 0xcc4444c0, 2, scoreA);
+            UI2_DrawString(82, 426, &fontProp_50x50, 0x8888ffc0, 4, scoreB);
+            UI2_DrawString(98, 426, &fontProp_50x50, 0xcc4444c0, 2, scoreA);
         }
     } else {
         team = ps->persistant[0];
@@ -1099,23 +1101,23 @@ void CG_DrawStatusBar(void)
         sprintf(scoreB, "%d", v);
         if (s1 != -9999) {
             if (team == s1) {
-                fn_8c0af2bc(26, 417, 64, 30, 0x4060, g_8c525aa0);
-                fn_8c0af4e6(26, 417, 64, 30, 0x8888ff60);
+                UI2_DrawPicNoClip(26, 417, 64, 30, 0x4060, uiShader_white);
+                UI2_DrawRect(26, 417, 64, 30, 0x8888ff60);
                 color = 0x8888ffa0;
             } else {
                 color = 0x707070ff;
             }
-            fn_8c0aef24(82, 426, &g_8c10d140, color, 4, scoreA);
+            UI2_DrawString(82, 426, &fontProp_50x50, color, 4, scoreA);
         }
         if (s2 != -9999) {
             if (team == s2 && team != s1) {
-                fn_8c0af2bc(90, 417, 64, 30, 0x4060, g_8c525aa0);
-                fn_8c0af4e6(90, 417, 64, 30, 0x8888ff60);
+                UI2_DrawPicNoClip(90, 417, 64, 30, 0x4060, uiShader_white);
+                UI2_DrawRect(90, 417, 64, 30, 0x8888ff60);
                 color = 0x8888ffa0;
             } else {
                 color = 0x707070ff;
             }
-            fn_8c0aef24(98, 426, &g_8c10d140, color, 2, scoreB);
+            UI2_DrawString(98, 426, &fontProp_50x50, color, 2, scoreB);
         }
     }
 
@@ -1137,9 +1139,9 @@ void CG_DrawStatusBar(void)
             if (value > 999) {
                 value = 999;
             }
-            fn_8c0aef24(217, 379, &g_8c10d2d0, color, flags, va("%d", value));
+            UI2_DrawString(217, 379, &fontProp_70x60, color, flags, va("%d", value));
         }
-        model = g_8c226d30[cent->weapon].ammoModel;
+        model = cgWeaponsAmmoIcon[cent->weapon].ammoModel;
     } else {
         model = 0;
     }
@@ -1160,15 +1162,15 @@ void CG_DrawStatusBar(void)
     } else {
         flags = 8;
     }
-    fn_8c0aef24(320, 426, &g_8c10d2f8, color, flags, va("%d", value));
+    UI2_DrawString(320, 426, &fontProp_80x80, color, flags, va("%d", value));
 
     value = ps->stats[3];
     if (value > 0) {
         if (value > 999) {
             value = 999;
         }
-        fn_8c0aef24(423, 379, &g_8c10d2d0, 0x88ffff, 8, va("%d", value));
-        armorModel = g_8c17d7a0.armorModel;
+        UI2_DrawString(423, 379, &fontProp_70x60, 0x88ffff, 8, va("%d", value));
+        armorModel = cgs.armorModel;
     } else {
         armorModel = 0;
     }
@@ -1188,8 +1190,8 @@ void CG_DrawStatusBar(void)
                 color = (int)((fade - value) * 255) | 0xffffff00;
                 flags = 136;
             }
-            fn_8c0aef24(523, 422, &g_8c10d2f8, 0xff7700ff, flags, va("%d", value));
-            fn_8c0af2bc(555, 408, 48, 48, color, g_8c22753c[item - bg_itemlist].icon);
+            UI2_DrawString(523, 422, &fontProp_80x80, 0xff7700ff, flags, va("%d", value));
+            UI2_DrawPicNoClip(555, 408, 48, 48, color, cgItemsIcon[item - bg_itemlist].icon);
         }
     }
 
@@ -1205,28 +1207,28 @@ void CG_DrawStatusBar(void)
                 fade = 0;
             }
         }
-        fn_8c0af2bc(20, 332, 48, 48, (int)(fade * 160) | 0xffffff00, g_8c22753c[v2].icon);
-        fn_8c0aef24(76, 347, &g_8c10d6e0, (int)(fade * 255) | 0xa0a0a000, 2, bg_itemlist[v2].pickup_name);
+        UI2_DrawPicNoClip(20, 332, 48, 48, (int)(fade * 160) | 0xffffff00, cgItemsIcon[v2].icon);
+        UI2_DrawString(76, 347, &fontFixed_100x100, (int)(fade * 255) | 0xa0a0a000, 2, bg_itemlist[v2].pickup_name);
     }
     }
 
     if (g_client->predictedPlayerState.powerups[7]) {
-        shader = g_8c180b8c;
+        shader = cgsRedFlagShader;
     } else if (g_client->predictedPlayerState.powerups[8]) {
-        shader = g_8c180b90;
+        shader = cgsBlueFlagShader;
     } else {
         shader = 0;
     }
     y = 332;
     if (shader) {
         _builtin_fsca((long)(g_client->time * 135.59502f), &s, &c);
-        color = fn_8c0aed34(0x808080a0, -96, 0.5f * s + 0.5f);
-        fn_8c0af2bc(572, y, 48, 48, color, shader);
+        color = UI2_LerpColor(0x808080a0, -96, 0.5f * s + 0.5f);
+        UI2_DrawPicNoClip(572, y, 48, 48, color, shader);
         y = 282;
     }
     shader = g_client->snap->ps.stats[1];
     if (shader) {
-        fn_8c0af2bc(572, y, 48, 48, -96, g_8c22753c[shader].icon);
+        UI2_DrawPicNoClip(572, y, 48, 48, -96, cgItemsIcon[shader].icon);
     }
 
     VectorClear(angles);
@@ -1247,11 +1249,11 @@ void CG_DrawStatusBar(void)
     }
 }
 
-extern font_t g_8c10d370;
-extern font_t g_8c10d398;
-extern qhandle_t g_8c180a70;
+extern font_t fontProp_60x120;
+extern font_t fontProp_120x120;
+extern qhandle_t cgsArmorIcon;
 
-void fn_8c03ac8c(void)
+void CG_DrawStatusBar2Player(void)
 {
     int sorted[16];
     float c;
@@ -1286,12 +1288,12 @@ void fn_8c03ac8c(void)
                 fade = 0;
             }
         }
-        fn_8c0af2bc(20, 410, 48, 48, (int)(fade * 160) | 0xffffff00, g_8c22753c[sec].icon);
+        UI2_DrawPicNoClip(20, 410, 48, 48, (int)(fade * 160) | 0xffffff00, cgItemsIcon[sec].icon);
     }
     }
 
     if (cent->weapon) {
-        fn_8c0af43c(88, 408, 140, 55, 0x101010c0);
+        UI2_FillCutCornerRect(88, 408, 140, 55, 0x101010c0);
         value = ps->ammo[cent->weapon];
         if (value >= 0) {
             if (g_client->predictedPlayerState.weaponstate == 3 && g_client->predictedPlayerState.weaponTime > 100) {
@@ -1309,9 +1311,9 @@ void fn_8c03ac8c(void)
             if (value > 999) {
                 value = 999;
             }
-            fn_8c0aef24(180, 420, &g_8c10d370, color, flags, va("%d", value));
+            UI2_DrawString(180, 420, &fontProp_60x120, color, flags, va("%d", value));
         }
-        fn_8c0af2bc(94, 410, 48, 48, -96, g_8c226d30[cent->weapon].ammoIcon);
+        UI2_DrawPicNoClip(94, 410, 48, 48, -96, cgWeaponsAmmoIcon[cent->weapon].ammoIcon);
     }
 
     if (team == 1) {
@@ -1321,7 +1323,7 @@ void fn_8c03ac8c(void)
     } else {
         color = 0x101010c0;
     }
-    fn_8c0af43c(239, 408, 162, 55, color);
+    UI2_FillCutCornerRect(239, 408, 162, 55, color);
 
     value = ps->stats[0];
     if (value > 999) {
@@ -1339,16 +1341,16 @@ void fn_8c03ac8c(void)
     } else {
         flags = 8;
     }
-    fn_8c0aef24(345, 420, &g_8c10d370, color, flags, va("%d", value));
+    UI2_DrawString(345, 420, &fontProp_60x120, color, flags, va("%d", value));
 
     value = ps->stats[3];
     if (value > 0) {
-        fn_8c0af43c(412, 408, 140, 55, 0x101010c0);
+        UI2_FillCutCornerRect(412, 408, 140, 55, 0x101010c0);
         if (value > 999) {
             value = 999;
         }
-        fn_8c0aef24(504, 420, &g_8c10d370, 0x88ffff, 8, va("%d", value));
-        fn_8c0af2bc(418, 410, 48, 48, -96, g_8c180a70);
+        UI2_DrawString(504, 420, &fontProp_60x120, 0x88ffff, 8, va("%d", value));
+        UI2_DrawPicNoClip(418, 410, 48, 48, -96, cgsArmorIcon);
     }
 
     active = 0;
@@ -1374,8 +1376,8 @@ void fn_8c03ac8c(void)
                 color = (int)((fade - sec) * 255) | 0xffffff00;
                 flags = 136;
             }
-            fn_8c0aef24(600, 372, &g_8c10d370, 0xff7700ff, flags, va("%d", sec));
-            fn_8c0af2bc(576, 410, 48, 48, color, g_8c22753c[item - bg_itemlist].icon);
+            UI2_DrawString(600, 372, &fontProp_60x120, 0xff7700ff, flags, va("%d", sec));
+            UI2_DrawPicNoClip(576, 410, 48, 48, color, cgItemsIcon[item - bg_itemlist].icon);
         }
         y = 310;
     } else {
@@ -1383,26 +1385,26 @@ void fn_8c03ac8c(void)
     }
 
     if (g_client->predictedPlayerState.powerups[7]) {
-        shader = g_8c180b8c;
+        shader = cgsRedFlagShader;
     } else if (g_client->predictedPlayerState.powerups[8]) {
-        shader = g_8c180b90;
+        shader = cgsBlueFlagShader;
     } else {
         shader = 0;
     }
     if (shader) {
         _builtin_fsca((long)(g_client->time * 135.59502f), &s, &c);
-        color = fn_8c0aed34(0x808080a0, -96, 0.5f * s + 0.5f);
-        fn_8c0af2bc(576, y, 48, 48, color, shader);
+        color = UI2_LerpColor(0x808080a0, -96, 0.5f * s + 0.5f);
+        UI2_DrawPicNoClip(576, y, 48, 48, color, shader);
         y = y - 52;
     }
     holdable = g_client->snap->ps.stats[1];
     if (holdable) {
-        fn_8c0af2bc(576, y, 48, 48, -96, g_8c22753c[holdable].icon);
+        UI2_DrawPicNoClip(576, y, 48, 48, -96, cgItemsIcon[holdable].icon);
     }
     CG_DrawStatusBarHead(240, 465);
 }
 
-void fn_8c03b234(void)
+void CG_DrawStatusBar4Player(void)
 {
     int sorted[16];
     float c;
@@ -1437,12 +1439,12 @@ void fn_8c03b234(void)
                 fade = 0;
             }
         }
-        fn_8c0af2bc(20, 410, 48, 48, (int)(fade * 160) | 0xffffff00, g_8c22753c[sec].icon);
+        UI2_DrawPicNoClip(20, 410, 48, 48, (int)(fade * 160) | 0xffffff00, cgItemsIcon[sec].icon);
     }
     }
 
     if (cent->weapon) {
-        fn_8c0af43c(88, 408, 140, 55, 0x101010c0);
+        UI2_FillCutCornerRect(88, 408, 140, 55, 0x101010c0);
         value = ps->ammo[cent->weapon];
         if (value >= 0) {
             if (g_client->predictedPlayerState.weaponstate == 3 && g_client->predictedPlayerState.weaponTime > 100) {
@@ -1460,7 +1462,7 @@ void fn_8c03b234(void)
             if (value > 999) {
                 value = 999;
             }
-            fn_8c0aef24(158, 420, &g_8c10d398, color, flags, va("%d", value));
+            UI2_DrawString(158, 420, &fontProp_120x120, color, flags, va("%d", value));
         }
     }
 
@@ -1471,7 +1473,7 @@ void fn_8c03b234(void)
     } else {
         color = 0x101010c0;
     }
-    fn_8c0af43c(239, 408, 162, 55, color);
+    UI2_FillCutCornerRect(239, 408, 162, 55, color);
 
     value = ps->stats[0];
     if (value > 999) {
@@ -1489,15 +1491,15 @@ void fn_8c03b234(void)
     } else {
         flags = 8;
     }
-    fn_8c0aef24(320, 420, &g_8c10d398, color, flags, va("%d", value));
+    UI2_DrawString(320, 420, &fontProp_120x120, color, flags, va("%d", value));
 
     value = ps->stats[3];
     if (value > 0) {
-        fn_8c0af43c(412, 408, 140, 55, 0x101010c0);
+        UI2_FillCutCornerRect(412, 408, 140, 55, 0x101010c0);
         if (value > 999) {
             value = 999;
         }
-        fn_8c0aef24(482, 420, &g_8c10d398, 0x88ffff, 8, va("%d", value));
+        UI2_DrawString(482, 420, &fontProp_120x120, 0x88ffff, 8, va("%d", value));
     }
 
     active = 0;
@@ -1523,8 +1525,8 @@ void fn_8c03b234(void)
                 color = (int)((fade - sec) * 255) | 0xffffff00;
                 flags = 136;
             }
-            fn_8c0aef24(600, 372, &g_8c10d398, 0xff7700ff, flags, va("%d", sec));
-            fn_8c0af2bc(576, 410, 48, 48, color, g_8c22753c[item - bg_itemlist].icon);
+            UI2_DrawString(600, 372, &fontProp_120x120, 0xff7700ff, flags, va("%d", sec));
+            UI2_DrawPicNoClip(576, 410, 48, 48, color, cgItemsIcon[item - bg_itemlist].icon);
         }
         y = 310;
     } else {
@@ -1532,21 +1534,21 @@ void fn_8c03b234(void)
     }
 
     if (g_client->predictedPlayerState.powerups[7]) {
-        shader = g_8c17d7a0.redFlagShader;
+        shader = cgs.redFlagShader;
     } else if (g_client->predictedPlayerState.powerups[8]) {
-        shader = g_8c17d7a0.blueFlagShader;
+        shader = cgs.blueFlagShader;
     } else {
         shader = 0;
     }
     if (shader) {
         _builtin_fsca((long)(g_client->time * 135.59502f), &s, &c);
-        color = fn_8c0aed34(0x808080a0, -96, 0.5f * s + 0.5f);
-        fn_8c0af2bc(576, y, 48, 48, color, shader);
+        color = UI2_LerpColor(0x808080a0, -96, 0.5f * s + 0.5f);
+        UI2_DrawPicNoClip(576, y, 48, 48, color, shader);
         y -= 52;
     }
     holdable = g_client->snap->ps.stats[1];
     if (holdable) {
-        fn_8c0af2bc(576, y, 48, 48, -96, g_8c22753c[holdable].icon);
+        UI2_DrawPicNoClip(576, y, 48, 48, -96, cgItemsIcon[holdable].icon);
     }
 }
 
@@ -1557,31 +1559,31 @@ void CG_DrawWeaponSelect(void);
 void CG_Draw2D(void)
 {
     if (g_client->snap->ps.pm_type == 5) {
-        fn_8c039924();
+        CG_DrawIntermission();
         return;
     }
     if (cl_paused->integer) {
-        if (g_8c232be0.numLocal > 1) {
-            fn_8c0aef24(320, 40, &g_8c10d438, 0x8888ffff, 24, va("PLAYER %d", g_client->localNum + 1));
+        if (cls.numLocal > 1) {
+            UI2_DrawString(320, 40, &fontBigGlow_160x160, 0x8888ffff, 24, va("PLAYER %d", g_client->localNum + 1));
         }
         return;
     }
-    fn_8c039baa();
+    CG_DrawStatusMessages();
     if (g_client->snap->ps.persistant[3] == 3) {
         CG_DrawCrosshair();
     } else if (g_client->snap->ps.stats[0] > 0) {
         CG_DrawCrosshair();
         CG_DrawReward();
         CG_DrawWeaponSelect();
-        if (g_8c232be0.numLocal == 1) {
+        if (cls.numLocal == 1) {
             CG_DrawStatusBar();
-        } else if (g_8c232be0.numLocal == 2) {
-            fn_8c03ac8c();
-        } else if (g_8c232be0.numLocal >= 3) {
-            fn_8c03b234();
+        } else if (cls.numLocal == 2) {
+            CG_DrawStatusBar2Player();
+        } else if (cls.numLocal >= 3) {
+            CG_DrawStatusBar4Player();
         }
     }
-    if (!fn_8c0460cc()) {
+    if (!CG_DrawScoreboard()) {
         CG_DrawCenterString();
     }
     CG_DrawDisconnect();

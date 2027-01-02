@@ -420,9 +420,9 @@ extern gentity_t g_entities[];
 extern vec3_t vec3_origin;
 extern gitem_t bg_itemlist[];
 extern qboolean itemRegistered[];
-extern cvar_t *g_8c316948;
-extern cvar_t *g_8c31695c;
-extern cvar_t *g_8c316988;
+extern cvar_t *g_gametype;
+extern cvar_t *g_dmflags;
+extern cvar_t *g_inactivity;
 
 static vec3_t playerMins = {-15, -15, -24};
 static vec3_t playerMaxs = {15, 15, 32};
@@ -889,7 +889,7 @@ void ClientUserinfoChanged(int clientNum) {
     if (client->pers.maxHealth < 1 || client->pers.maxHealth > 100) {
         client->pers.maxHealth = 100;
     }
-    if (!(ent->r.svFlags & SVF_BOT) && (g_8c31695c->integer & 0x20000)) {
+    if (!(ent->r.svFlags & SVF_BOT) && (g_dmflags->integer & 0x20000)) {
         client->pers.maxHealth = 150;
     }
     client->ps.stats[STAT_MAX_HEALTH] = client->pers.maxHealth;
@@ -904,7 +904,7 @@ void ClientUserinfoChanged(int clientNum) {
         ForceClientSkin(client, model, "blue");
         break;
     }
-    if (g_8c316948->integer >= GT_TEAM && client->sess.sessionTeam == TEAM_SPECTATOR) {
+    if (g_gametype->integer >= GT_TEAM && client->sess.sessionTeam == TEAM_SPECTATOR) {
         ForceClientSkin(client, model, "red");
     }
 
@@ -1003,7 +1003,7 @@ void ClientBegin(int clientNum) {
         tent = G_TempEntity(ent->client->ps.origin, EV_PLAYER_TELEPORT_IN);
         tent->s.clientNum = ent->s.clientNum;
 
-        if (g_8c316948->integer != GT_TOURNAMENT) {
+        if (g_gametype->integer != GT_TOURNAMENT) {
             SV_GameSendServerCommand(-1, va("print \"%s^7 entered the game\n\"", client->pers.netname));
         }
     }
@@ -1030,7 +1030,7 @@ void ClientSpawn(gentity_t *ent) {
 
     if (client->sess.sessionTeam == TEAM_SPECTATOR) {
         spawnPoint = SelectSpectatorSpawnPoint(spawn_origin, spawn_angles);
-    } else if (g_8c316948->integer == GT_CTF) {
+    } else if (g_gametype->integer == GT_CTF) {
         spawnPoint = SelectCTFSpawnPoint(client->sess.sessionTeam, client->pers.teamState.state, spawn_origin, spawn_angles);
     } else {
         do {
@@ -1097,7 +1097,7 @@ void ClientSpawn(gentity_t *ent) {
     client->ps.clientNum = index;
 
     client->ps.stats[STAT_WEAPONS] = (1 << WP_MACHINEGUN);
-    if (g_8c316948->integer == GT_TEAM) {
+    if (g_gametype->integer == GT_TEAM) {
         client->ps.ammo[WP_MACHINEGUN] = 50;
     } else {
         client->ps.ammo[WP_MACHINEGUN] = 100;
@@ -1112,7 +1112,7 @@ void ClientSpawn(gentity_t *ent) {
         i = 200;
     }
     ent->health = client->ps.stats[STAT_HEALTH] = i;
-    if (!(ent->r.svFlags & SVF_BOT) && (g_8c31695c->integer & 0x10000)) {
+    if (!(ent->r.svFlags & SVF_BOT) && (g_dmflags->integer & 0x10000)) {
         client->ps.stats[STAT_ARMOR] = 150;
     }
 
@@ -1138,7 +1138,7 @@ void ClientSpawn(gentity_t *ent) {
     client->ps.pm_time = 100;
 
     client->respawnTime = level.time;
-    client->inactivityTime = level.time + g_8c316988->integer * 1000;
+    client->inactivityTime = level.time + g_inactivity->integer * 1000;
     client->latched_buttons = 0;
     client->buttons = -1;
 
@@ -1150,12 +1150,12 @@ void ClientSpawn(gentity_t *ent) {
     } else {
         G_UseTargets(spawnPoint, ent);
 
-        if (!(ent->r.svFlags & SVF_BOT) && (g_8c31695c->integer & 0x100000)) {
+        if (!(ent->r.svFlags & SVF_BOT) && (g_dmflags->integer & 0x100000)) {
             for (i = WP_GAUNTLET; i < WP_NUM_WEAPONS; i++) {
                 client->ps.ammo[i] = -1;
             }
         }
-        if (!(ent->r.svFlags & SVF_BOT) && (g_8c31695c->integer & 0x40000)) {
+        if (!(ent->r.svFlags & SVF_BOT) && (g_dmflags->integer & 0x40000)) {
             for (i = WP_GAUNTLET; i < WP_NUM_WEAPONS; i++) {
                 item = BG_FindItemForWeapon(i);
                 if (item && itemRegistered[item - bg_itemlist]) {
@@ -1219,7 +1219,7 @@ void ClientDisconnect(int clientNum) {
 
     G_LogPrintf("ClientDisconnect: %i\n", clientNum);
 
-    if (g_8c316948->integer == GT_TOURNAMENT && !level.intermissiontime
+    if (g_gametype->integer == GT_TOURNAMENT && !level.intermissiontime
         && !level.warmupTime && level.sortedClients[1] == clientNum) {
         level.clients[level.sortedClients[0]].sess.wins++;
         ClientUserinfoChanged(level.sortedClients[0]);

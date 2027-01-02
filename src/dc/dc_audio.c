@@ -1,5 +1,5 @@
 /* CD audio tracks and AICA sound effects through gdFs and Audio64. */
-#define DC_ASSERT(x) if (!(x)) fn_8c054f68(__FILE__, __LINE__)
+#define DC_ASSERT(x) if (!(x)) DC_AssertFailed(__FILE__, __LINE__)
 #define SQRT(x) (1.0f / _builtin_fsrra(x))
 
 #define CF_ACTIVE 1
@@ -35,21 +35,21 @@ typedef struct {
 extern channel_t s_channels[48];
 extern channel_t loop_channels[16];
 
-Uint32 g_8c2e2bac;
-Uint32 g_8c2e2bb0;
-float g_8c2e2bb4;
-float g_8c2e2bb8;
-int g_8c2e2bbc;
-int g_8c2e2bc0;
-int g_8c2e2bc4;
-int g_8c10102c = -1;
+Uint32 sfxMemNext;
+Uint32 sfxMemBase;
+float sfxVolume;
+float cdVolume;
+int stereoSound;
+int cdCurrentTrack;
+int cdState;
+int cdQueuedTrack = -1;
 
 float _builtin_fsrra(float x);
-void fn_8c054f68(const char *file, int line);
-int fn_8c054a02(const char *name, int mode);
-int fn_8c054cc4(int f, int offset, int whence);
-int fn_8c054b00(int f, void *buf, int len);
-int fn_8c054a9a(int f);
+void DC_AssertFailed(const char *file, int line);
+int DC_open(const char *name, int mode);
+int DC_lseek(int f, int offset, int whence);
+int DC_read(int f, void *buf, int len);
+int DC_close(int f);
 void *Hunk_AllocateTempMemory(int size);
 void Hunk_FreeTempMemory(void *buf);
 void Com_DPrintf(const char *fmt, ...);
@@ -73,45 +73,45 @@ int acDigiPlay(int voice, int a, int b);
 int acDigiPlayWithParameters(int voice, Uint32 volume, Uint32 pan, int a, int b, int c, int rate,
                 int d, int loopEnd, int e, int f);
 Uint32 acSystemGetFirstFreeSoundMemory(void);
-int fn_8c0bb3ce(Uint32 *base);
+int acSystemGetBaseOfSoundMemory(Uint32 *base);
 int acIntInstallCallbackHandler(void (*fn)(Uint32 voice));
 int acIntInit(void);
 int acSystemInit(int type, void *driver, int size, int messaging);
 int acCdInit(void);
 int acSystemSetStereoOrMono(int a);
 
-void fn_8c053f16(void);
+void DC_StopCDTrack(void);
 
-void fn_8c053e7c(int track)
+void DC_PlayCDTrack(int track)
 {
     int cdTrack;
 
     if (track <= 0) {
-        fn_8c053f16();
+        DC_StopCDTrack();
         return;
     }
     cdTrack = (track - 1) % 16 + 4;
-    if ((g_8c2e2bc4 & 1) && cdTrack == g_8c2e2bc0) {
+    if ((cdState & 1) && cdTrack == cdCurrentTrack) {
         return;
     }
-    g_8c2e2bc0 = cdTrack;
+    cdCurrentTrack = cdTrack;
     gdFsDaPlay(cdTrack, cdTrack, 15);
-    acCdSetVolume(g_8c2e2bb8, g_8c2e2bb8);
-    if (g_8c2e2bbc) {
+    acCdSetVolume(cdVolume, cdVolume);
+    if (stereoSound) {
         acCdSetPan(0, 127);
     } else {
         acCdSetPan(64, 64);
     }
-    g_8c2e2bc4 = 1;
+    cdState = 1;
 }
 
-void fn_8c053f16(void)
+void DC_StopCDTrack(void)
 {
     void *gdfs;
 
-    if (g_8c2e2bc4) {
-        g_8c2e2bc4 = 0;
-        g_8c2e2bc0 = 0;
+    if (cdState) {
+        cdState = 0;
+        cdCurrentTrack = 0;
         while (gdFsDaStop()) {
         }
         gdfs = gdFsGetSysHn();
@@ -120,82 +120,82 @@ void fn_8c053f16(void)
     }
 }
 
-void fn_8c053f50(void)
+void DC_PauseCDTrack(void)
 {
-    if (!(g_8c2e2bc4 & 1)) {
+    if (!(cdState & 1)) {
         return;
     }
     while (gdFsDaPause()) {
     }
-    g_8c2e2bc4 = 2;
+    cdState = 2;
 }
 
-void fn_8c053f72(void)
+void DC_ResumeCDTrack(void)
 {
-    if (g_8c10102c >= 0) {
-        fn_8c053e7c(g_8c10102c);
-        g_8c10102c = -1;
+    if (cdQueuedTrack >= 0) {
+        DC_PlayCDTrack(cdQueuedTrack);
+        cdQueuedTrack = -1;
         return;
     }
-    if (g_8c2e2bc4 & 2) {
+    if (cdState & 2) {
         while (gdFsDaRelease(0)) {
         }
-        acCdSetVolume(g_8c2e2bb8, g_8c2e2bb8);
-        if (g_8c2e2bbc) {
+        acCdSetVolume(cdVolume, cdVolume);
+        if (stereoSound) {
             acCdSetPan(0, 127);
         } else {
             acCdSetPan(64, 64);
         }
-        g_8c2e2bc4 = 1;
+        cdState = 1;
         return;
     }
 }
 
-int fn_8c053fea(void)
+int DC_GetCDTrack(void)
 {
-    if (g_8c2e2bc4) {
-        if (g_8c10102c >= 0) {
-            return g_8c10102c;
-        } else if (g_8c2e2bc0) {
-            return g_8c2e2bc0 - 3;
+    if (cdState) {
+        if (cdQueuedTrack >= 0) {
+            return cdQueuedTrack;
+        } else if (cdCurrentTrack) {
+            return cdCurrentTrack - 3;
         }
     }
     return 0;
 }
 
-void fn_8c054012(int track)
+void DC_QueueCDTrack(int track)
 {
-    g_8c10102c = track;
+    cdQueuedTrack = track;
 }
 
-void fn_8c054018(float volume, float music, int stereo)
+void DC_SetVolumes(float volume, float music, int stereo)
 {
     int i;
 
     if (music <= 0) {
-        g_8c2e2bb8 = 0;
+        cdVolume = 0;
     } else if (music >= 1) {
-        g_8c2e2bb8 = 127;
+        cdVolume = 127;
     } else {
         for (i = 0; i < 2; i++) {
             music = SQRT(music);
         }
-        g_8c2e2bb8 = music * 127;
+        cdVolume = music * 127;
     }
     if (volume <= 0) {
-        g_8c2e2bb4 = 0;
+        sfxVolume = 0;
     } else if (volume >= 1) {
-        g_8c2e2bb4 = 255;
+        sfxVolume = 255;
     } else {
         for (i = 0; i < 3; i++) {
             volume = SQRT(volume);
         }
-        g_8c2e2bb4 = volume * 255;
+        sfxVolume = volume * 255;
     }
-    g_8c2e2bbc = stereo;
+    stereoSound = stereo;
 }
 
-void fn_8c0540ce(float volume)
+void DC_SetMasterVolume(float volume)
 {
     float v;
 
@@ -206,18 +206,18 @@ void fn_8c0540ce(float volume)
     } else {
         v = 15 / _builtin_fsrra(volume);
     }
-    if (g_8c2e2bac) {
+    if (sfxMemNext) {
         acSystemSetMasterVolume(v);
     }
 }
 
-void fn_8c054114(sfx_t *sfx, void *data, int len)
+void A_LoadSound(sfx_t *sfx, void *data, int len)
 {
     int id;
 
     sfx->handle = 0;
     sfx->soundLength = 0;
-    if (g_8c2e2bac + len - g_8c2e2bb0 > 0x200000) {
+    if (sfxMemNext + len - sfxMemBase > 0x200000) {
         Com_DPrintf("A_LoadSound: no sound mem for %s\n", sfx->soundName);
         return;
     }
@@ -236,14 +236,14 @@ void fn_8c054114(sfx_t *sfx, void *data, int len)
         Com_DPrintf("A_LoadSound: invalid length for sound %s\n", sfx->soundName);
         return;
     }
-    sfx->handle = g_8c2e2bac;
+    sfx->handle = sfxMemNext;
     sfx->soundLength = len;
-    acG2Write(g_8c2e2bac, data, len);
+    acG2Write(sfxMemNext, data, len);
     len = (len + 3) & ~3;
-    g_8c2e2bac = len + g_8c2e2bac;
+    sfxMemNext = len + sfxMemNext;
 }
 
-int fn_8c0541f2(channel_t *ch)
+int A_StopChannel(channel_t *ch)
 {
     int ok;
 
@@ -267,7 +267,7 @@ int fn_8c0541f2(channel_t *ch)
     return 1;
 }
 
-void fn_8c054246(channel_t *ch)
+void A_StartChannel(channel_t *ch)
 {
     sfx_t *sfx;
     int vol;
@@ -281,8 +281,8 @@ void fn_8c054246(channel_t *ch)
         return;
     }
     ch->flags |= CF_VOICE;
-    vol = g_8c2e2bb4 * ch->vol;
-    if (g_8c2e2bbc) {
+    vol = sfxVolume * ch->vol;
+    if (stereoSound) {
         pan = 15.5f * ch->pan + 15.5f;
     } else {
         pan = 15;
@@ -303,26 +303,26 @@ void fn_8c054246(channel_t *ch)
     }
 }
 
-void fn_8c05434c(channel_t *ch)
+void A_UpdateChannel(channel_t *ch)
 {
     if (!ch->vol || (ch->flags & CF_STOP)) {
-        fn_8c0541f2(ch);
+        A_StopChannel(ch);
     }
     if (ch->flags & CF_PLAYING) {
-        fn_8c054246(ch);
+        A_StartChannel(ch);
     } else if (ch->flags & CF_SPLIT) {
-        acDigiSetVolume(ch->index, g_8c2e2bb4 * ch->vol);
-        if (g_8c2e2bbc) {
+        acDigiSetVolume(ch->index, sfxVolume * ch->vol);
+        if (stereoSound) {
             acDigiSetPan(ch->index, 15.5f * ch->pan + 15.5f);
         } else {
             acDigiSetPan(ch->index, 15);
         }
     } else if (!(ch->flags & CF_ACTIVE)) {
-        fn_8c0541f2(ch);
+        A_StopChannel(ch);
     }
 }
 
-int fn_8c05440c(void)
+int A_CountActiveChannels(void)
 {
     int i;
     int n;
@@ -341,38 +341,38 @@ int fn_8c05440c(void)
     return n;
 }
 
-void fn_8c05448a(Uint32 voice)
+void A_VoiceFinished(Uint32 voice)
 {
     if (voice < 48) {
         s_channels[voice].flags &= ~CF_ACTIVE;
     }
 }
 
-void fn_8c0544aa(void)
+void A_ResetSoundMemory(void)
 {
-    g_8c2e2bac = acSystemGetFirstFreeSoundMemory();
-    fn_8c0bb3ce(&g_8c2e2bb0);
+    sfxMemNext = acSystemGetFirstFreeSoundMemory();
+    acSystemGetBaseOfSoundMemory(&sfxMemBase);
 }
 
-void fn_8c0544e0(void)
+void DC_InitAudio(void)
 {
     int stat;
     int f;
     int size;
     char *buf;
 
-    acIntInstallCallbackHandler(fn_8c05448a);
+    acIntInstallCallbackHandler(A_VoiceFinished);
     stat = acIntInit();
 #line 470 "dc/dc_audio.c"
     DC_ASSERT(stat == 1);
-    f = fn_8c054a02("A:\\QUAKE3\\BASEQ3\\SYSTEM\\AUDIO64.DRV", 512);
+    f = DC_open("A:\\QUAKE3\\BASEQ3\\SYSTEM\\AUDIO64.DRV", 512);
 #line 474 "dc/dc_audio.c"
     DC_ASSERT(f >= 0);
-    size = fn_8c054cc4(f, 0, 2);
-    fn_8c054cc4(f, 0, 0);
+    size = DC_lseek(f, 0, 2);
+    DC_lseek(f, 0, 0);
     buf = Hunk_AllocateTempMemory(size);
-    fn_8c054b00(f, buf, size);
-    fn_8c054a9a(f);
+    DC_read(f, buf, size);
+    DC_close(f);
     stat = acSystemInit(1, buf, size, 0);
 #line 487 "dc/dc_audio.c"
     DC_ASSERT(stat == 1);
@@ -381,7 +381,7 @@ void fn_8c0544e0(void)
     DC_ASSERT(stat == 1);
     acSystemSetStereoOrMono(0);
     acSystemSetMasterVolume(15);
-    g_8c2e2bac = acSystemGetFirstFreeSoundMemory();
-    fn_8c0bb3ce(&g_8c2e2bb0);
+    sfxMemNext = acSystemGetFirstFreeSoundMemory();
+    acSystemGetBaseOfSoundMemory(&sfxMemBase);
     Hunk_FreeTempMemory(buf);
 }

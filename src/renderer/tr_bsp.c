@@ -300,8 +300,7 @@ typedef struct {
     vec3_t sunDirection;
 } trGlobals_t;
 
-extern trGlobals_t g_8c4a83ec;
-#define tr g_8c4a83ec
+extern trGlobals_t tr;
 extern vec3_t vec3_origin;
 
 extern cvar_t *r_singleShader;
@@ -310,19 +309,19 @@ extern cvar_t *r_lightmap;
 extern cvar_t *r_vertexLight;
 extern cvar_t *r_mapOverBrightBits;
 
-void fn_8c0ad838(void);
-void fn_8c07bd6c(void);
-void fn_8c054f68(const char *file, int line);
+void UI_UpdateLoadingScreen(void);
+void R_SyncRenderThread(void);
+void DC_AssertFailed(const char *file, int line);
 void *Hunk_Alloc(int size, const char *name);
 void *Hunk_AllocateTempMemory(int size);
 void Hunk_FreeTempMemory(void *buf);
 void *memset(void *dest, int c, unsigned long count);
-void fn_8c055d78(void *dest, const void *src, int count);
+void Com_Memcpy(void *dest, const void *src, int count);
 void Com_Error(int level, const char *fmt, ...);
 void Com_DPrintf(const char *fmt, ...);
 void Com_sprintf(char *dest, int size, const char *fmt, ...);
 char *va(const char *fmt, ...);
-float fn_8c0b72a0(float x);
+float floorf(float x);
 float ceil(float x);
 int _slow_strcmp1(const char *a, const char *b);
 image_t *R_CreateImage(const char *name, const byte *pic, int width, int height, int wrapClampMode);
@@ -361,7 +360,7 @@ static void HSVtoRGB(float h, float s, float v, float rgb[3])
 
     h *= 5;
 
-    i = fn_8c0b72a0(h);
+    i = floorf(h);
     f = h - i;
 
     p = v * (1 - s);
@@ -436,7 +435,7 @@ static void R_LoadLightmaps(lump_t *l)
     int i, j;
     float maxIntensity = 0;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
     if (r_vertexLight->integer) {
         return;
@@ -450,7 +449,7 @@ static void R_LoadLightmaps(lump_t *l)
     image = Hunk_AllocateTempMemory(LIGHTMAP_SIZE * LIGHTMAP_SIZE * 4);
     buf = fileBase + l->fileofs;
 
-    fn_8c07bd6c();
+    R_SyncRenderThread();
 
     tr.numLightmaps = len / (LIGHTMAP_SIZE * LIGHTMAP_SIZE * 3);
 
@@ -510,7 +509,7 @@ static void R_LoadVisibility(lump_t *l)
     int len;
     byte *buf;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
     len = (s_worldData.numClusters + 63) & ~63;
     s_worldData.novis = Hunk_Alloc(len, "vis");
@@ -531,7 +530,7 @@ static void R_LoadVisibility(lump_t *l)
         byte *dest;
 
         dest = Hunk_Alloc(len - 8, "vis");
-        fn_8c055d78(dest, buf + 8, len - 8);
+        Com_Memcpy(dest, buf + 8, len - 8);
         s_worldData.vis = dest;
     }
 }
@@ -746,7 +745,7 @@ static void R_LoadSurfaces(lump_t *surfs, lump_t *verts, lump_t *indexLump)
     int numFaces, numMeshes, numTriSurfs, numFlares;
     int i;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
     numFaces = 0;
     numMeshes = 0;
@@ -806,7 +805,7 @@ static void R_LoadSubmodels(lump_t *l)
     bmodel_t *out;
     int i, j, count;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
     in = (void *)(fileBase + l->fileofs);
     if (l->filelen % sizeof(*in)) {
@@ -822,7 +821,7 @@ static void R_LoadSubmodels(lump_t *l)
         model = R_AllocModel();
 
         if (!model) {
-            fn_8c054f68("renderer/tr_bsp.c", 590);
+            DC_AssertFailed("renderer/tr_bsp.c", 590);
         }
 
         model->type = MOD_BRUSH;
@@ -857,7 +856,7 @@ static void R_LoadNodesAndLeafs(lump_t *nodeLump, lump_t *leafLump)
     mnode_t *out;
     int numNodes, numLeafs;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
     in = (void *)(fileBase + nodeLump->fileofs);
     if (nodeLump->filelen % sizeof(dnode_t) || leafLump->filelen % sizeof(dleaf_t)) {
@@ -918,7 +917,7 @@ static void R_LoadShaders(lump_t *l)
     int count;
     dshader_t *in;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
     in = (void *)(fileBase + l->fileofs);
     count = l->filelen / sizeof(*in);
@@ -936,7 +935,7 @@ static void R_LoadMarksurfaces(lump_t *l)
     int *in;
     msurface_t **out;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
     in = (void *)(fileBase + l->fileofs);
     if (l->filelen % sizeof(*in)) {
@@ -961,7 +960,7 @@ static void R_LoadPlanes(lump_t *l)
     int count;
     int bits;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
     in = (void *)(fileBase + l->fileofs);
     if (l->filelen % sizeof(*in)) {
@@ -1001,7 +1000,7 @@ static void R_LoadFogs(lump_t *l, lump_t *brushesLump, lump_t *sidesLump)
     long planeNum;
     int firstSide;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
     fogs = (void *)(fileBase + l->fileofs);
     if (l->filelen % sizeof(*fogs)) {
@@ -1105,7 +1104,7 @@ void R_LoadLightGrid(lump_t *l)
     world_t *w;
     float *wMins, *wMaxs;
 
-    fn_8c0ad838();
+    UI_UpdateLoadingScreen();
 
     w = &s_worldData;
 
@@ -1122,7 +1121,7 @@ void R_LoadLightGrid(lump_t *l)
 
     for (i = 0; i < 3; i++) {
         w->lightGridOrigin[i] = w->lightGridSize[i] * ceil(wMins[i] / w->lightGridSize[i]);
-        maxs[i] = w->lightGridSize[i] * fn_8c0b72a0(wMaxs[i] / w->lightGridSize[i]);
+        maxs[i] = w->lightGridSize[i] * floorf(wMaxs[i] / w->lightGridSize[i]);
         w->lightGridBounds[i] = (maxs[i] - w->lightGridOrigin[i]) / w->lightGridSize[i] + 1;
     }
 
@@ -1135,7 +1134,7 @@ void R_LoadLightGrid(lump_t *l)
     }
 
     w->lightGridData = Hunk_Alloc(l->filelen, "rmap");
-    fn_8c055d78(w->lightGridData, (void *)(fileBase + l->fileofs), l->filelen);
+    Com_Memcpy(w->lightGridData, (void *)(fileBase + l->fileofs), l->filelen);
 
     for (i = 0; i < numGridPoints; i++) {
         R_ColorShiftLightingBytes(&w->lightGridData[i * 8], &w->lightGridData[i * 8]);
@@ -1143,7 +1142,7 @@ void R_LoadLightGrid(lump_t *l)
     }
 }
 
-void fn_8c07ebc0(void)
+void RE_FinishWorldShaders(void)
 {
     int i;
     int count, step;
@@ -1164,7 +1163,7 @@ void fn_8c07ebc0(void)
             surf->shader = tr.defaultShader;
         }
         if (!(i % step)) {
-            fn_8c0ad838();
+            UI_UpdateLoadingScreen();
         }
     }
 

@@ -19,8 +19,8 @@ extern Bool acDigiPlayWithParameters(Uint32 voiceChannel, Uint32 volume, Uint32 
 extern Bool acDigiSetSampleRate(Uint32 voiceChannel, Uint32 rate);
 extern Bool acDigiSetVolume(Uint32 voiceChannel, Uint32 volume);
 extern Bool acDigiSetPan(Uint32 voiceChannel, Uint32 pan);
-extern void fn_8c0bb5ae(Uint32 wait);
-extern Uint32 fn_8c0e1ab4(void);
+extern void acSystemDelay(Uint32 wait);
+extern Uint32 libRand(void);
 extern Bool amBankFetchWaveLoopFlag(void *bank, Uint32 index, Uint32 *out);
 extern Bool amBankFetchWaveRandomPitch(void *bank, Uint32 index, Uint32 *out);
 extern Bool amBankFetchWaveSampleRate(void *bank, Uint32 index, Uint32 *out);
@@ -78,10 +78,9 @@ typedef struct {
     Uint32 qLast;
     Sint32 qEnabled;
 } AM_GLOBALS;
-extern AM_GLOBALS g_8c52b400;
-#define amg g_8c52b400
+extern AM_GLOBALS gAmSystem;
 
-extern Uint32 g_8c1182f0;
+extern Uint32 gInternalError;
 
 Bool amSoundStop(AM_SOUND *theSound);
 Bool _amSoundCloseVoiceChannel(AM_SOUND *theSound);
@@ -101,13 +100,13 @@ Bool amSoundSetQChannels(Uint32 firstQChannel, Uint32 numberOfQChannels)
         return FALSE;
     }
     if (numberOfQChannels == 0) {
-        amg.qFirst = 0;
-        amg.qLast = 0;
-        amg.qEnabled = 0;
+        gAmSystem.qFirst = 0;
+        gAmSystem.qLast = 0;
+        gAmSystem.qEnabled = 0;
     } else {
-        amg.qFirst = firstQChannel;
-        amg.qLast = firstQChannel + numberOfQChannels;
-        amg.qEnabled = 1;
+        gAmSystem.qFirst = firstQChannel;
+        gAmSystem.qLast = firstQChannel + numberOfQChannels;
+        gAmSystem.qEnabled = 1;
     }
 }
 
@@ -142,18 +141,18 @@ const Uint32 g_8c0fd9b8[16] = {
     0, 3, 4, 4, 5, 5, 6, 6, 7, 9, 11, 12, 18, 25, 50, 100
 };
 
-Bool fn_8c0dfef6(Uint32 mixerChannel)
+Bool amSoundIsQChannel(Uint32 mixerChannel)
 {
-    if (!amg.qEnabled) {
+    if (!gAmSystem.qEnabled) {
         return FALSE;
     }
-    if (mixerChannel >= amg.qFirst && mixerChannel <= amg.qLast) {
+    if (mixerChannel >= gAmSystem.qFirst && mixerChannel <= gAmSystem.qLast) {
         return TRUE;
     }
     return FALSE;
 }
 
-Bool fn_8c0dff48(Uint32 sourceMix, Uint32 *wetLevel, Uint32 *dryLevel)
+Bool amSoundGetMixLevels(Uint32 sourceMix, Uint32 *wetLevel, Uint32 *dryLevel)
 {
     if (wetLevel == NULL) {
         amErrorSet(101, "amSoundSetEffectsBuss - wetLevel is NULL");
@@ -226,7 +225,7 @@ Bool amSoundReleaseVoiceChannel(AM_SOUND *theSound)
     return TRUE;
 }
 
-Bool fn_8c0e00b0(Uint32 sampleRate, Uint32 percent, Uint32 *result)
+Bool amSoundRandomizeSampleRate(Uint32 sampleRate, Uint32 percent, Uint32 *result)
 {
     Uint32 range;
     Uint32 r;
@@ -236,7 +235,7 @@ Bool fn_8c0e00b0(Uint32 sampleRate, Uint32 percent, Uint32 *result)
         *result = sampleRate;
         return TRUE;
     } else {
-        r = fn_8c0e1ab4() % range;
+        r = libRand() % range;
         if (r & 1) {
             *result = sampleRate + r;
         } else {
@@ -518,7 +517,7 @@ Bool amSoundStop(AM_SOUND *theSound)
     if (!acDigiStop(theSound->voiceChannel)) {
 retry:
         retries++;
-        fn_8c0bb5ae(2000);
+        acSystemDelay(2000);
         if (!theSound->playing) {
             return TRUE;
         }
@@ -534,8 +533,8 @@ retry:
         if (!_amSoundCloseVoiceChannel(theSound)) {
             return FALSE;
         }
-        if (amg.voice.userCallback[theSound->voiceChannel]) {
-            callback = amg.voice.userCallback[theSound->voiceChannel];
+        if (gAmSystem.voice.userCallback[theSound->voiceChannel]) {
+            callback = gAmSystem.voice.userCallback[theSound->voiceChannel];
         }
         voiceChannel = theSound->voiceChannel;
         amVoiceFree(theSound->voiceChannel);
@@ -549,8 +548,8 @@ retry:
         if (!_amSoundCloseVoiceChannel(theSound)) {
             return FALSE;
         }
-        if (amg.voice.userCallback[theSound->voiceChannel]) {
-            callback = amg.voice.userCallback[theSound->voiceChannel];
+        if (gAmSystem.voice.userCallback[theSound->voiceChannel]) {
+            callback = gAmSystem.voice.userCallback[theSound->voiceChannel];
         }
         voiceChannel = theSound->voiceChannel;
         amVoiceFree(theSound->voiceChannel);
@@ -563,7 +562,7 @@ retry:
     return TRUE;
 }
 
-Bool fn_8c0e06b2(void)
+Bool amSoundStopAll(void)
 {
     Uint32 voiceChannel;
     /* volatile only to match: the disc code keeps this counter in memory. */
@@ -574,10 +573,10 @@ Bool fn_8c0e06b2(void)
     }
     for (voiceChannel = 0; voiceChannel < AM_VOICES; voiceChannel++) {
         retries = 0;
-        if (amg.voice.inUse[voiceChannel] == 1) {
+        if (gAmSystem.voice.inUse[voiceChannel] == 1) {
 retry:
             if (!acDigiClose(voiceChannel)) {
-                fn_8c0bb5ae(3000);
+                acSystemDelay(3000);
                 if (++retries > 20) {
                     goto next;
                 }
@@ -616,13 +615,14 @@ Bool amSoundPlay(AM_SOUND *theSound)
     } else if (theSound->voiceChannel == AM_NO_VOICE) {
         amErrorSet(0x2bf, "amSoundPlay - uninitialized voice channel");
         return FALSE;
-    } else if (!fn_8c0e00b0(theSound->sampleRate, theSound->pitchRange, &rate)) {
+    } else if (!amSoundRandomizeSampleRate(theSound->sampleRate, theSound->pitchRange, &rate)) {
         amVoiceFree(theSound->voiceChannel);
         theSound->voiceChannel = AM_NO_VOICE;
         amErrorSet(0x321, "amSoundPlay - unable to get random pitch amount");
         return FALSE;
     }
-    if (!fn_8c0dff48(theSound->sourceMix, &wet, &dry) || !amSoundPlayRaw(theSound->voiceChannel, theSound->size, theSound->address, rate,
+    if (!amSoundGetMixLevels(theSound->sourceMix, &wet, &dry) || !amSoundPlayRaw(theSound->voiceChannel,
+        theSound->size, theSound->address, rate,
                            theSound->audioType, theSound->f24, theSound->loop, theSound->callback,
                            dry, wet, theSound->volume, theSound->pan, theSound->mixerChannel,
                            theSound->effectsOn)) {
@@ -720,14 +720,14 @@ Bool amSoundPlayRaw(Uint32 voiceChannel, Uint32 sizeInBytes, Uint32 address, Uin
         mixer = 0;
     }
     if (effectsOnOrOff == 1) {
-        if (fn_8c0dfef6(mixer) == 1) {
+        if (amSoundIsQChannel(mixer) == 1) {
             pan = 64;
         }
     }
     if (!loop) {
         loopStart = last = samples - 10;
         if (last > 0xffff) {
-            g_8c1182f0 = AM_NO_VOICE;
+            gInternalError = AM_NO_VOICE;
         }
         sizeInBytes = 0;
         type = 0;
@@ -741,8 +741,8 @@ Bool amSoundPlayRaw(Uint32 voiceChannel, Uint32 sizeInBytes, Uint32 address, Uin
         amErrorSet(0x12d, "amSoundPlayRaw - play failed can't send driver command");
         return FALSE;
     }
-    if (fn_8c0dfef6(mixer) == 1) {
-        if (!acDspSetQSoundAngle(mixer - amg.qFirst, pan)) {
+    if (amSoundIsQChannel(mixer) == 1) {
+        if (!acDspSetQSoundAngle(mixer - gAmSystem.qFirst, pan)) {
             amErrorSet(0x12d, "amSoundPlayRaw - Warning: acDspSetQSoundAngle() failed");
         }
     }

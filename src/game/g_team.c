@@ -194,7 +194,7 @@ teamgame_t teamgame;
 extern level_locals_t level;
 extern gentity_t g_entities[];
 extern vec3_t vec3_origin;
-extern cvar_t *g_8c316948;
+extern cvar_t *g_gametype;
 extern cvar_t *g_maxclients;
 
 int rand(void);
@@ -282,7 +282,7 @@ qboolean OnSameTeam(gentity_t *ent1, gentity_t *ent2) {
         return qfalse;
     }
 
-    if (g_8c316948->integer < GT_TEAM) {
+    if (g_gametype->integer < GT_TEAM) {
         return qfalse;
     }
 

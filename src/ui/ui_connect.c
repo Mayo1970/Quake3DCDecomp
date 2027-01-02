@@ -79,79 +79,80 @@ typedef struct {
     char *text;
 } netstatus_t;
 
-extern clientStatic_t g_8c232be0;
-extern int g_8c2e130c;
-extern int g_8c2e1310;
-extern netstatus_t *g_8c2e1314;
-extern int g_8c525ac4;
-extern int g_8c525ac8;
-extern int g_8c525acc;
-extern int g_8c525ad0;
-extern int g_8c525ad4;
-extern int g_8c525b04;
-extern int g_8c525b08;
-extern int g_8c525b24;
-extern int g_8c525b28;
-extern int g_8c525c74;
-extern int g_8c525c7c;
-extern char g_8c5267cc[];
-extern font_t g_8c10d0a0;
-extern font_t g_8c10d0f0;
-extern font_t g_8c10d708;
+extern clientStatic_t cls;
+extern int netError;
+extern int netState;
+extern netstatus_t *net_whoami;
+extern int uiShader_connecticon_1;
+extern int uiShader_connecticon_2;
+extern int uiShader_connecticon_3;
+extern int uiShader_connecticon_4;
+extern int uiShader_connecticonerror;
+extern int uiShader_bracket_left;
+extern int uiShader_bracket_right;
+extern int uiShader_back_layer02;
+extern int uiShader_back_layer03;
+extern int uiSound_move;
+extern int uiSound_buzz;
+extern char internetDialInfo[];
+extern font_t fontProp_59x44;
+extern font_t fontProp_67x50;
+extern font_t fontFixed_120x120;
 
 char *va(char *format, ...);
-void fn_8c0522f2(void);
-int fn_8c0521e8(void);
-void fn_8c052638(void);
-void fn_8c0526a0(char *account);
-void fn_8c0ada14(helpbox_t *box);
-void fn_8c0adee0(char *title);
-void fn_8c0adf18(menu_t *m);
-void fn_8c0ae31a(rect_t *rects);
-void fn_8c0ae408(int a, int b, int c, int d, int e, int f, char *text);
-void fn_8c0ae612(int sound);
-void fn_8c0ae69c(int a, int b);
-void fn_8c0ae7a0(menu_t *m, int a);
-void fn_8c0ae940(shaderinfo_t *shaders);
-void fn_8c0aef24(int x, int y, font_t *font, unsigned int color, int style, char *text);
-void fn_8c0af296(int x, int y, int w, int h, unsigned int color, int shader);
-void fn_8c0b4384(void);
-void fn_8c0b637c(void);
+void NET_RunConnection(void);
+int NET_ConnectedSeconds(void);
+void NET_Disconnect(void);
+void NET_Connect(char *account);
+void UI2_InitHelpBox(helpbox_t *box);
+void UI2_DrawTitle(char *title);
+void UI2_DrawMenu(menu_t *m);
+void UI2_DrawRects(rect_t *rects);
+void UI2_DrawBracketFrame(int a, int b, int c, int d, int e, int f, char *text);
+void UI2_PlaySound(int sound);
+void UI2_PopMenu(int a, int b);
+void UI2_PushMenu(menu_t *m, int a);
+void UI2_RegisterShaders(shaderinfo_t *shaders);
+void UI2_DrawString(int x, int y, font_t *font, unsigned int color, int style, char *text);
+void UI2_DrawPic(int x, int y, int w, int h, unsigned int color, int shader);
+void Lobby_Open(void);
+void UI2_DrawCharacterBackdrop(void);
 
-static int g_8c5269a0;
-static unsigned int g_8c5269a4;
-static int g_8c5269a8;
-static int g_8c5269ac;
-static int g_8c5269b0;
+static int connectCancelled;
+static unsigned int connectDoneTime;
+static int connectStage;
+static int connectLastStage;
+static int connectErrorShown;
 
-static int fn_8c0b2a32(void *m, void *item, int down, int key);
-static void fn_8c0b2a68(void);
-static void fn_8c0b29f4(void);
+static int Connect_CancelKey(void *m, void *item, int down, int key);
+static void Connect_Frame(void);
+static void Connect_Draw(void);
 
-static shaderinfo_t g_8c10e644[] = {
-    { &g_8c525b24, "ui/back_layer02" },
-    { &g_8c525b28, "ui/back_layer03" },
-    { &g_8c525b04, "bracket_left" },
-    { &g_8c525b08, "bracket_right" },
-    { &g_8c525ac4, "ui/connecticon_1" },
-    { &g_8c525ac8, "ui/connecticon_2" },
-    { &g_8c525acc, "ui/connecticon_3" },
-    { &g_8c525ad0, "ui/connecticon_4" },
-    { &g_8c525ad4, "ui/connecticonerror" },
+static shaderinfo_t connectShaders[] = {
+    { &uiShader_back_layer02, "ui/back_layer02" },
+    { &uiShader_back_layer03, "ui/back_layer03" },
+    { &uiShader_bracket_left, "bracket_left" },
+    { &uiShader_bracket_right, "bracket_right" },
+    { &uiShader_connecticon_1, "ui/connecticon_1" },
+    { &uiShader_connecticon_2, "ui/connecticon_2" },
+    { &uiShader_connecticon_3, "ui/connecticon_3" },
+    { &uiShader_connecticon_4, "ui/connecticon_4" },
+    { &uiShader_connecticonerror, "ui/connecticonerror" },
     { NULL, NULL }
 };
-static rect_t g_8c10e694[] = {
-    { 135, 210, 88, 59, 0xffffffff, &g_8c525ac4 },
-    { 229, 210, 88, 59, 0xffffffff, &g_8c525ac8 },
-    { 323, 210, 88, 59, 0xffffffff, &g_8c525acc },
-    { 417, 210, 88, 59, 0xffffffff, &g_8c525ad0 },
+static rect_t connectIcons[] = {
+    { 135, 210, 88, 59, 0xffffffff, &uiShader_connecticon_1 },
+    { 229, 210, 88, 59, 0xffffffff, &uiShader_connecticon_2 },
+    { 323, 210, 88, 59, 0xffffffff, &uiShader_connecticon_3 },
+    { 417, 210, 88, 59, 0xffffffff, &uiShader_connecticon_4 },
     { 0, 0, 0, 0, 0, NULL }
 };
-static button_t g_8c10e70c = { { 100, 100, 320, 288, 0, NULL, fn_8c0b2a32, NULL }, "^/PRESS ^3\x12^/ TO CANCEL", 0x208, &g_8c10d708, 0xa0a0a0ff, 0xa0a0a0ff };
-static helpbox_t g_8c10e740 = { 102, 101, 0, 403, 16, { 0, 0, 0 }, NULL, 0, 26 };
-static void *g_8c10e77c[] = { &g_8c10e70c, &g_8c10e740 };
-static menu_t g_8c10e784 = { 0, 2, g_8c10e77c, fn_8c0b2a68, fn_8c0b29f4 };
-static char *g_8c10e7b0[] = {
+static button_t connectCancelButton = { { 100, 100, 320, 288, 0, NULL, Connect_CancelKey, NULL },
+    "^/PRESS ^3\x12^/ TO CANCEL", 0x208, &fontFixed_120x120, 0xa0a0a0ff, 0xa0a0a0ff };
+static helpbox_t connectHelpBox = { 102, 101, 0, 403, 16, { 0, 0, 0 }, NULL, 0, 26 };
+static void *connectItems[] = { &connectCancelButton, &connectHelpBox };
+static menu_t connectMenu = { 0, 2, connectItems, Connect_Frame, Connect_Draw };
+static char *connectHelpText[] = {
     "^/CONNECTING TO THE INTERNET. THIS MAY TAKE A FEW MINUTES. PLEASE WAIT. ",
     "^1THE CONNECTION HAS FAILED. PLEASE CHECK YOUR ACCOUNT INFORMATION.  YOUR USER NAME OR PASSWORD MAY REQUIRE THE CORRECT UPPER OR LOWER CASE LETTERS. YOU MAY NEED TO TURN OFF YOUR DREAMCAST, TURN IT BACK ON, AND TRY AGAIN. ",
     "^1YOUR INTERNET PROVIDER IS NOT RESPONDING.  PLEASE CHECK YOUR ACCOUNT INFORMATION AND TRY AGAIN. ",
@@ -162,7 +163,7 @@ static char *g_8c10e7b0[] = {
     "^1DHCP AND PPP OVER ETHERNET TESTS HAVE FAILED. IF YOU HAVE A STATIC ADDRESS PLEASE VERIFY THE LAN ACCOUNT FIELDS. CHECK THAT THE BROADBAND CABLE IS PLUGGED IN SECURELY. "
 };
 
-static void fn_8c0b2614(void)
+static void Connect_DrawStatus(void)
 {
     char *text;
     int msg;
@@ -170,8 +171,8 @@ static void fn_8c0b2614(void)
     rect_t *r;
     int t;
 
-    fn_8c0522f2();
-    switch (g_8c2e1310) {
+    NET_RunConnection();
+    switch (netState) {
     case 1:
     case 2:
     case 3:
@@ -183,8 +184,8 @@ static void fn_8c0b2614(void)
         break;
     case 8:
         text = "Connected!";
-        if (!g_8c5269a4) {
-            g_8c5269a4 = g_8c232be0.realtime + 3000;
+        if (!connectDoneTime) {
+            connectDoneTime = cls.realtime + 3000;
         }
         break;
     case 0:
@@ -193,9 +194,9 @@ static void fn_8c0b2614(void)
     default:
         text = "";
     }
-    fn_8c0aef24(320, 156, &g_8c10d0f0, 0xff7700ff, 8, text);
-    if (g_8c2e130c) {
-        switch (g_8c2e130c) {
+    UI2_DrawString(320, 156, &fontProp_67x50, 0xff7700ff, 8, text);
+    if (netError) {
+        switch (netError) {
         case 1:
             text = "Timeout.";
             msg = 2;
@@ -233,82 +234,82 @@ static void fn_8c0b2614(void)
             msg = 1;
             break;
         }
-        if (!g_8c5269b0) {
-            g_8c5269b0 = 1;
-            g_8c10e740.text = g_8c10e7b0[msg];
-            fn_8c0ada14(&g_8c10e740);
-            fn_8c0ae612(g_8c525c7c);
+        if (!connectErrorShown) {
+            connectErrorShown = 1;
+            connectHelpBox.text = connectHelpText[msg];
+            UI2_InitHelpBox(&connectHelpBox);
+            UI2_PlaySound(uiSound_buzz);
         }
-        fn_8c0aef24(320, 176, &g_8c10d0a0, 0xff7700ff, 136, text);
-    } else if (g_8c2e1310) {
-        switch (g_8c2e1310) {
+        UI2_DrawString(320, 176, &fontProp_59x44, 0xff7700ff, 136, text);
+    } else if (netState) {
+        switch (netState) {
         case 1:
-            g_8c5269a8 = 0;
+            connectStage = 0;
             text = "Starting...";
             break;
         case 2:
-            g_8c5269a8 = 1;
+            connectStage = 1;
             text = "Opening...";
             break;
         case 3:
-            g_8c5269a8 = 2;
+            connectStage = 2;
             text = "Dialing...";
             break;
         case 4:
-            g_8c5269a8 = 2;
+            connectStage = 2;
             text = "Logging In...";
             break;
         case 5:
         case 6:
         case 7:
-            g_8c5269a8 = 3;
+            connectStage = 3;
             text = "Configuring...";
             break;
         case 8:
-            g_8c5269a8 = 4;
-            text = g_8c2e1314->text;
+            connectStage = 4;
+            text = net_whoami->text;
             break;
         case 0:
-            g_8c5269a8 = 0;
+            connectStage = 0;
             text = "Disconnected!";
             break;
         default:
             text = "";
             break;
         }
-        if (g_8c5269a8 != g_8c5269ac && g_8c2e1310 >= 2) {
-            g_8c5269ac = g_8c5269a8;
-            fn_8c0ae612(g_8c525c74);
+        if (connectStage != connectLastStage && netState >= 2) {
+            connectLastStage = connectStage;
+            UI2_PlaySound(uiSound_move);
         }
-        fn_8c0aef24(320, 176, &g_8c10d0a0, 0x707070ff, 8, text);
+        UI2_DrawString(320, 176, &fontProp_59x44, 0x707070ff, 8, text);
     }
     for (i = 0; i < 4; i++) {
-        g_8c10e694[i].color = i < g_8c5269a8 ? 0xffffffff : 0xaaaaaa80;
+        connectIcons[i].color = i < connectStage ? 0xffffffff : 0xaaaaaa80;
     }
-    if (g_8c2e130c && g_8c5269a8) {
-        r = &g_8c10e694[g_8c5269a8 - 1];
-        fn_8c0af296(r->x, r->y, r->w, r->h, 0xffffff80, g_8c525ad4);
+    if (netError && connectStage) {
+        r = &connectIcons[connectStage - 1];
+        UI2_DrawPic(r->x, r->y, r->w, r->h, 0xffffff80, uiShader_connecticonerror);
     }
-    t = fn_8c0521e8();
-    fn_8c0aef24(320, 311, &g_8c10d708, 0x8888ffff, 8, va("%2.2d:%2.2d", t / 60, t % 60));
-    if (!g_8c2e1310 && g_8c5269a0) {
-        fn_8c0ae69c(0, -1);
-    } else if (g_8c2e1310 == 8 && g_8c5269a4 && g_8c5269a4 < (unsigned int)g_8c232be0.realtime) {
-        fn_8c0b4384();
+    t = NET_ConnectedSeconds();
+    UI2_DrawString(320, 311, &fontFixed_120x120, 0x8888ffff, 8, va("%2.2d:%2.2d", t / 60, t % 60));
+    if (!netState && connectCancelled) {
+        UI2_PopMenu(0, -1);
+    } else if (netState == 8 && connectDoneTime && connectDoneTime < (unsigned int)cls.realtime) {
+        Lobby_Open();
     }
 }
 
-static void fn_8c0b29f4(void)
+static void Connect_Draw(void)
 {
-    fn_8c0b637c();
-    fn_8c0ae408(70, 130, 160, 220, 500, 0xaf38, NULL);
-    fn_8c0ae31a(g_8c10e694);
-    fn_8c0b2614();
-    fn_8c0adee0("CONNECT");
-    fn_8c0adf18(&g_8c10e784);
+    UI2_DrawCharacterBackdrop();
+    UI2_DrawBracketFrame(70, 130, 160, 220, 500, 0xaf38, NULL);
+    UI2_DrawRects(connectIcons);
+    Connect_DrawStatus();
+    UI2_DrawTitle("CONNECT");
+    UI2_DrawMenu(&connectMenu);
 }
 
-static int fn_8c0b2a32(void *m, void *item, int down, int key)
+static int Connect_CancelKey(void *m, void *item, int down, int key)
 {
     (void)down;
     (void)item;
@@ -320,33 +321,33 @@ static int fn_8c0b2a32(void *m, void *item, int down, int key)
     case 27:
     case 'x':
     case 'X':
-        g_8c5269a0 = 1;
-        fn_8c052638();
+        connectCancelled = 1;
+        NET_Disconnect();
         break;
     }
     return 1;
 }
 
-static void fn_8c0b2a68(void)
+static void Connect_Frame(void)
 {
-    fn_8c0ada14(&g_8c10e740);
-    if (!g_8c2e1310) {
-        fn_8c0ae69c(1, -1);
+    UI2_InitHelpBox(&connectHelpBox);
+    if (!netState) {
+        UI2_PopMenu(1, -1);
     }
 }
 
-void fn_8c0b2a8a(void)
+void Connect_Open(void)
 {
-    fn_8c0ae940(g_8c10e644);
-    g_8c10e740.text = g_8c10e7b0[0];
-    g_8c5269a0 = 0;
-    g_8c5269a4 = 0;
-    g_8c5269ac = g_8c5269a8 = 0;
-    g_8c5269b0 = 0;
-    g_8c10e694[0].color = 0xaaaaaa80;
-    g_8c10e694[1].color = 0xaaaaaa80;
-    g_8c10e694[2].color = 0xaaaaaa80;
-    g_8c10e694[3].color = 0xaaaaaa80;
-    fn_8c0526a0(g_8c5267cc);
-    fn_8c0ae7a0(&g_8c10e784, 0);
+    UI2_RegisterShaders(connectShaders);
+    connectHelpBox.text = connectHelpText[0];
+    connectCancelled = 0;
+    connectDoneTime = 0;
+    connectLastStage = connectStage = 0;
+    connectErrorShown = 0;
+    connectIcons[0].color = 0xaaaaaa80;
+    connectIcons[1].color = 0xaaaaaa80;
+    connectIcons[2].color = 0xaaaaaa80;
+    connectIcons[3].color = 0xaaaaaa80;
+    NET_Connect(internetDialInfo);
+    UI2_PushMenu(&connectMenu, 0);
 }
